@@ -54,7 +54,7 @@ Qwen4-35B-A3B, 40 development cases, one run.
 - Asked about the permitted ambient temperature, it picked one side in both variants, although the sources contradict each other.
 - The judge was too lenient: it counted both answers with invented conflicts as correct. We have since made it stricter but have not judged the answers again.
 
-[Full report](../checks/2026-12-15-a-gegen-b.md)
+[Full report](../checks/2026-12-15-a-versus-b.md)
 
 ## Search
 bge-m3, 132 passages, 76 expected pieces of evidence. The table shows how many appear among the first results.
@@ -65,14 +65,14 @@ bge-m3, 132 passages, 76 expected pieces of evidence. The table shows how many a
 | Keywords alone | 48 | 58 | 64 |
 | Both merged with equal weight | 63 | 68 | 72 |
 
-[All methods compared](../decisions/0002-stichwortsuche.md)
+[All methods compared](../decisions/0002-keyword-search.md)
 
 ## Follow-up questions
-20 self-written conversations with 36 pieces of evidence. The first 10 results contain 31 of them with the raw follow-up question and all 36 with the rewritten one. Rewriting takes about one second. An earlier run found 35. [Report](../checks/2026-12-15-folgefragen.md)
+20 self-written conversations with 36 pieces of evidence. The first 10 results contain 31 of them with the raw follow-up question and all 36 with the rewritten one. Rewriting takes about one second. An earlier run found 35. [Report](../checks/2026-12-15-follow-up-questions.md)
 
 ## Real documents
-- **Word numbering:** In three real contracts, all 92 list paragraphs match Microsoft Word. Nine more third-party files showed no differences after one fix. If a number cannot be determined reliably, Axiom shows "-". [Report](../checks/2026-12-15-word-nummern.md)
-- **Sections:** Of the 22 sections in a 32-page collective agreement, 19 reach the model in full. Two are too long, and only the beginning of the last one was checked. [Report](../checks/2026-12-15-echte-vertraege.md)
+- **Word numbering:** In three real contracts, all 92 list paragraphs match Microsoft Word. Nine more third-party files showed no differences after one fix. If a number cannot be determined reliably, Axiom shows "-". [Report](../checks/2026-12-15-word-numbering.md)
+- **Sections:** Of the 22 sections in a 32-page collective agreement, 19 reach the model in full. Two are too long, and only the beginning of the last one was checked. [Report](../checks/2026-12-15-real-contracts.md)
 
 ## Limits
 - **Exploratory:** few cases, mostly self-written, and only one run for the answer comparison.
@@ -90,4 +90,4 @@ bge-m3, 132 passages, 76 expected pieces of evidence. The table shows how many a
 | `pnpm versuch:folgefragen` | Rewriting follow-up questions | Ollama, language model |
 | `pnpm versuch:varianten` | All documents versus search | Ollama, language model |
 
-Raw data is in the `results/` folder of each experiment under `experiments/`. Options and counting rules: [benchmark design (German)](../architecture/messung.md).
+Raw data is in the `results/` folder of each experiment under `experiments/`. Options and counting rules: [benchmark design (German)](../architecture/measurement.md).

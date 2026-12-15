@@ -7,7 +7,7 @@ Stand: 2026-12-15. Ergänzt `phase-1.md`, alles dort gilt weiter.
 - `docx`: Der Extractor erzeugt Text mit `#`-Überschriften, Absätze durch Leerzeile getrennt, Tabellenzeilen als `| a | b |`. Dieser Text ist der Dokumenttext, auf den Zitate zeigen. Läuft wie PDF im eigenen Thread.
 
 ## Suche
-- Die 10 besten Vektortreffer bleiben immer erhalten, bis zu 3 fehlende Stichworttreffer (FTS5, deutsche Wortstämme) kommen dahinter. Begründung und Messung: `docs/decisions/0002-stichwortsuche.md`.
+- Die 10 besten Vektortreffer bleiben immer erhalten, bis zu 3 fehlende Stichworttreffer (FTS5, deutsche Wortstämme) kommen dahinter. Begründung und Messung: `docs/decisions/0002-keyword-search.md`.
 - Nennt die Frage eine Abschnittsnummer („§ 7“, „4.1.3“, „Punkt 13“), steht dieser Abschnitt ganz vorn, bis zum nächsten Abschnitt und höchstens 12 Passagen (`src/search/section-numbers.ts`). Gibt es die Nummer mehrmals, teilen sich bis zu 3 Stellen diese Plätze.
 - Der Stichwortindex umfasst alle Notebooks. Gefiltert wird bei der Abfrage, die Worthäufigkeiten für bm25 zählen aber über alles.
 - Fällt genau ein Weg aus oder fehlen Vektoren, ist der Status `teilweise`, fallen beide aus, `fehler`.
@@ -38,7 +38,7 @@ NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt EVERLAST_DEV_MODEL=qwen4-35b-a3b \
 - `src/answer/openai-compatible.ts` spricht die OpenAI-kompatible Schnittstelle, `LISAPC_URL` ändert die Adresse. Der Modellname muss zum geladenen Profil passen.
 - Zitate kommen als `<zitat nr="2">…</zitat>` im Text. `src/answer/quote-tags.ts` sucht sie in den Passagen und gibt immer den Wortlaut der Passage weiter. Toleriert werden nur andere Leerräume und Anführungszeichen. Danach läuft dieselbe Zitatprüfung wie für jedes Modell.
 - LisaPC hat einen Slot: Nutzt ihn eine andere Sitzung, wartet die Antwort.
-- Messung: `docs/checks/2026-12-15-qwen-zitate.md`.
+- Messung: `docs/checks/2026-12-15-qwen-quotes.md`.
 
 ## Chats
 - Ein Notebook hat mindestens einen Chat, Quellen gelten für alle. Verlauf und Folgefragen sehen nur den eigenen Chat.
@@ -52,7 +52,7 @@ NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt EVERLAST_DEV_MODEL=qwen4-35b-a3b \
 - Scheitert es oder dauert es länger als 10 Sekunden, sucht die App mit der Frage selbst und schreibt das ins Log. Der Nutzer sieht davon nichts.
 - `fundstellen` formuliert nicht um. Claude braucht eine eigene Umsetzung.
 - Die Tokens zählen zum Zweck `suche`.
-- Messung: `docs/checks/2026-12-15-folgefragen.md`.
+- Messung: `docs/checks/2026-12-15-follow-up-questions.md`.
 
 ## HTTP, neu
 | Methode und Pfad | Eingabe | Ergebnis |

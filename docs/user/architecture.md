@@ -36,7 +36,7 @@ Vectors are stored with the name of their model and never compared across models
 | No LangChain | A few clearly defined model calls don't need a framework |
 | No agent, no graph database | Not needed for this task |
 
-Detailed reasoning (German): [embeddings](../decisions/0001-embeddings.md), [keyword search](../decisions/0002-stichwortsuche.md).
+Detailed reasoning (German): [embeddings](../decisions/0001-embeddings.md), [keyword search](../decisions/0002-keyword-search.md).
 
 ## Security
 - **Login:** password stored as a scrypt hash, cookie with `HttpOnly`, `SameSite=Strict` and `Secure`, at most 5 failed attempts per address in 15 minutes

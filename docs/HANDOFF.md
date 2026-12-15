@@ -26,15 +26,15 @@ Fertig, wenn beide Versuche entschieden und dokumentiert sind. Phase 1 wurde vor
 ## Phase 2
 Fertig auf Branch `phase-2`, ohne externe APIs: DOCX und Markdown, Vorschlag „neue Fassung“, Stichwortsuche, mehrere Notebooks. Aufbau und neue Routen: `docs/architecture/phase-2.md`.
 
-- Die Stichwortsuche ergänzt die Vektorsuche, statt gleichberechtigt gemischt zu werden. Warum: `docs/decisions/0002-stichwortsuche.md`. Mit dem OpenAI-Modell neu messen (`pnpm versuch:stichworte`).
+- Die Stichwortsuche ergänzt die Vektorsuche, statt gleichberechtigt gemischt zu werden. Warum: `docs/decisions/0002-keyword-search.md`. Mit dem OpenAI-Modell neu messen (`pnpm versuch:stichworte`).
 - Browser-Test gegen den echten Server: leerer `EVERLAST_DATA_DIR`, dann `E2E_BASE_URL` und `E2E_PASSWORD`.
 
-Zum Entwickeln gibt es formulierte Antworten von Qwen auf LisaPC (`docs/architecture/phase-2.md`), kein Teil des Produkts. Das Umformulieren von Folgefragen läuft damit (`docs/checks/2026-12-15-folgefragen.md`). Der Messaufbau A gegen B steht und lief einmal mit Qwen (`docs/architecture/messung.md`, `docs/checks/2026-12-15-a-gegen-b.md`).
+Zum Entwickeln gibt es formulierte Antworten von Qwen auf LisaPC (`docs/architecture/phase-2.md`), kein Teil des Produkts. Das Umformulieren von Folgefragen läuft damit (`docs/checks/2026-12-15-follow-up-questions.md`). Der Messaufbau A gegen B steht und lief einmal mit Qwen (`docs/architecture/measurement.md`, `docs/checks/2026-12-15-a-versus-b.md`).
 
 Auf Claude warten: Umformulieren von Folgefragen (Schnittstelle steht), formulierte Antworten, Messung A gegen B (Aufbau steht, Zahlen fehlen). Ohne diese drei ist Phase 2 nicht abgabefähig.
 
 ### Messung A gegen B
-Ein Lauf mit Qwen über die 40 Entwicklungsfälle: B (Suche der App) braucht 18 % der Eingabetokens von A (alle Dokumente) und fast halb so viel Zeit. Ein Qualitätsvorteil ist damit nicht belegt. Zahlen, Einzelfälle und Schwächen des Richters: `docs/checks/2026-12-15-a-gegen-b.md`.
+Ein Lauf mit Qwen über die 40 Entwicklungsfälle: B (Suche der App) braucht 18 % der Eingabetokens von A (alle Dokumente) und fast halb so viel Zeit. Ein Qualitätsvorteil ist damit nicht belegt. Zahlen, Einzelfälle und Schwächen des Richters: `docs/checks/2026-12-15-a-versus-b.md`.
 
 Für die Abgabe fehlen:
 - Claude als Antwortmodell und ein Richter, der nicht dasselbe Modell ist. `experiments/variants/lisapc.ts` verdrahtet bisher nur LisaPC.
@@ -43,7 +43,7 @@ Für die Abgabe fehlen:
 - Kosten in Geld und die Importkosten. Gemessen werden bisher nur Tokens und Dauer je Frage.
 
 ### Bekannte Lücken aus Phase 2
-- Nummern aus DOCX: „1.“ bis „4.1.6“ stimmen in drei echten Verträgen mit Word überein (`docs/checks/2026-12-15-echte-vertraege.md`). „a)“ stimmt in fremden Dateien, automatisches „§ 1“ ist nur an selbst gebauten geprüft (`docs/checks/2026-12-15-word-nummern.md`). Ist eine Nummer nicht sicher bestimmbar, steht „- “ statt einer geratenen. Vor `docx-2` importierte Dateien behalten ihre alten Nummern. Dieselbe Datei erneut hochladen lehnt die App ab, die Quelle muss vorher gelöscht werden.
+- Nummern aus DOCX: „1.“ bis „4.1.6“ stimmen in drei echten Verträgen mit Word überein (`docs/checks/2026-12-15-real-contracts.md`). „a)“ stimmt in fremden Dateien, automatisches „§ 1“ ist nur an selbst gebauten geprüft (`docs/checks/2026-12-15-word-numbering.md`). Ist eine Nummer nicht sicher bestimmbar, steht „- “ statt einer geratenen. Vor `docx-2` importierte Dateien behalten ihre alten Nummern. Dieselbe Datei erneut hochladen lehnt die App ab, die Quelle muss vorher gelöscht werden.
 - Nicht eingelesen werden Kopf- und Fußzeilen, Kommentare, Formeln und Textfelder ohne Ersatztext. Verborgener Text fehlt absichtlich; ist er nur über eine Formatvorlage verborgen, wird er mitgelesen.
 - Fragen nach einer Nummer („Was steht in § 7?“) bringen den ganzen Abschnitt ans Modell, aber höchstens 12 Passagen. Längere Paragrafen sind abgeschnitten, ohne dass das Modell es erfährt (IT-KV § 4 und § 15).
 - Verschiedene Verträge nach demselben Muster werden als neue Fassung vorgeschlagen.
@@ -76,7 +76,7 @@ Fertig, aber noch nicht mit der App verbunden:
 - `src/import/match.ts`: findet unveränderte Passagen einer neuen Fassung, unabhängig von Passagengrenzen.
 
 Als Nächstes:
-1. Baseline abschließen: Der Lauf `2026-12-15T22-33-41.547Z.jsonl` misst A und B auf 8dd077a, drei Läufe. Mit dem neuen Richter bewerten, zuerst die vier bekannten Fehlurteile aus `docs/checks/2026-12-15-a-gegen-b.md` ansehen. Dann Ergebnis nach `docs/checks/`, Tag setzen, neue Stichprobe an Lisa.
+1. Baseline abschließen: Der Lauf `2026-12-15T22-33-41.547Z.jsonl` misst A und B auf 8dd077a, drei Läufe. Mit dem neuen Richter bewerten, zuerst die vier bekannten Fehlurteile aus `docs/checks/2026-12-15-a-versus-b.md` ansehen. Dann Ergebnis nach `docs/checks/`, Tag setzen, neue Stichprobe an Lisa.
 2. `pnpm versuch:aussagen` gegen LisaPC laufen lassen und auswerten. Nicht gleichzeitig mit einer Messung, der Server hat nur einen Platz.
 3. `src/claims/relate.ts` bauen. Der Store verlangt für `löst ab` und `vereinbar` eine Belegstelle. Geltungsbereich und Zeitraum der Relation fehlen im Schema noch.
 4. An die Warteschlange anschließen, dann Wissens-Diff, Wissensansicht und Variante C.

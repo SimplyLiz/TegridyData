@@ -4,7 +4,7 @@ Stand: 2026-12-15 · Microsoft Word 16 (Mac) · 9 fremde Word-Dateien, 7 selbst 
 
 **Ergebnis:** Nach einer Korrektur zeigt die App keine falsche Nummer mehr. „a)“ stimmt auch in fremden Dateien. Automatisches „§ 1“ kam in keiner fremden Datei vor und ist nur an selbst gebauten geprüft.
 
-Verglichen wurde wie in [echte-vertraege](2026-12-15-echte-vertraege.md), Abschnitt „Nummern aus Word“: Absatz für Absatz die von Word angezeigte Nummer gegen den Text der App. Bei Aufzählungspunkten zählt „-“ als gleich.
+Verglichen wurde wie in [real-contracts](2026-12-15-real-contracts.md), Abschnitt „Nummern aus Word“: Absatz für Absatz die von Word angezeigte Nummer gegen den Text der App. Bei Aufzählungspunkten zählt „-“ als gleich.
 
 ## Fremde Dateien
 

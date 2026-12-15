@@ -82,7 +82,7 @@ Teilenummern, Paragrafen, Namen und Komposita kommen in den Entwicklungsfällen 
 - „Yildiz“ für „Yıldız“ fand die Stichwortsuche erst nach einer Korrektur, die auf diese Probe zurückgeht. Das Ergebnis ist deshalb kein unabhängiger Beleg.
 
 ## Nachtrag: echte Verträge
-Am selben Tag an vier echten Verträgen geprüft (226 Passagen, `docs/checks/2026-12-15-echte-vertraege.md`):
+Am selben Tag an vier echten Verträgen geprüft (226 Passagen, `docs/checks/2026-12-15-real-contracts.md`):
 - Die Ergänzung hat in einem Fall geholfen: „Nummer 4.1.3“ liegt bei den Vektoren auf Rang 43, bei den Stichwörtern auf Rang 2 und kommt so auf Platz 11 zum Modell.
 - Bei „§ 7“ reicht sie nicht: Vektor Rang 118, Stichwort Rang 7, also nicht unter den 3 Zusatztreffern.
 - Anders als bei den drei Paragrafen-Proben oben findet die Vektorsuche diese Nummern nicht unter den ersten 10.
