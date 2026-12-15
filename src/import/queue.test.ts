@@ -4,8 +4,9 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { ExtractError, type Extractor } from '../extract/extract.ts'
 import { txtExtractor } from '../extract/txt.ts'
+import { searchInput } from '../passages/input.ts'
 import { fakeEmbedder, setup } from '../server/test-setup.ts'
-import { embeddingInput, passageHash } from './queue.ts'
+import { passageHash } from './queue.ts'
 
 /** Jeder Absatz eine eigene Passage. */
 const long = (count: number) =>
@@ -44,7 +45,7 @@ describe('Ablauf', () => {
   })
 
   it('bildet Eingabe und Hash fest', () => {
-    expect(embeddingInput('T', ['A', 'B'], 'x')).toBe('T > A > B\n\nx')
+    expect(searchInput('T', ['A', 'B'], 'x')).toBe('T > A > B\n\nx')
     expect(passageHash('a\n  ü', ['H'])).toBe(passageHash('a ü', ['H']))
     expect(passageHash('a', ['H'])).not.toBe(passageHash('a', ['I']))
     expect(passageHash('a', ['H'])).not.toBe(passageHash('A', ['H']))

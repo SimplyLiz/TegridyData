@@ -462,6 +462,9 @@ describe('Fragen per SSE', () => {
     await t.upload('Text')
     await t.imports.idle()
     down = true
+    t.store.keywordHits = () => {
+      throw new Error('aus')
+    }
     const failed = await ask()
     expect([empty?.searchStatus, failed?.searchStatus]).toEqual(['leer', 'fehler'])
     expect(empty?.error).not.toBe(failed?.error)

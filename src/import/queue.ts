@@ -3,6 +3,7 @@ import { setImmediate } from 'node:timers/promises'
 import type { Embedder } from '../embeddings/embedder.ts'
 import { ExtractError, type Extractor } from '../extract/extract.ts'
 import type { Log } from '../log.ts'
+import { searchInput } from '../passages/input.ts'
 import { splitPassages } from '../passages/split.ts'
 import type { ImportStep, TextBox } from '../shared/api.ts'
 import type { OriginalFiles } from '../store/files.ts'
@@ -18,11 +19,6 @@ const STEP_ERRORS: Record<ImportStep, string> = {
   zerlegen: 'Der Text konnte nicht in Passagen zerlegt werden.',
   indexieren:
     'Der Suchindex konnte nicht aufgebaut werden. „Wiederholen“ macht an derselben Stelle weiter.',
-}
-
-/** Modelleingabe: Titel, Überschriftenpfad, Text, wie in Versuch 2 gemessen. */
-export function embeddingInput(title: string, headings: string[], text: string): string {
-  return `${[title, ...headings].join(' > ')}\n\n${text}`
 }
 
 /** Gleicher Inhalt unter gleichem Überschriftenpfad, unabhängig von Umbruch und Unicode-Form. */
@@ -165,7 +161,7 @@ export class ImportQueue {
       const batch = this.#store.passagesToEmbed(version.id, model, BATCH_SIZE)
       if (batch.length === 0) return
       const vectors = await this.#embedder.embed(
-        batch.map((p) => embeddingInput(p.title, p.headings, p.text)),
+        batch.map((p) => searchInput(p.title, p.headings, p.text)),
         'passage',
       )
       if (this.#stopped) return

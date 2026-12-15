@@ -7,9 +7,9 @@ Stand: 2026-12-15. Ergänzt `phase-1.md`, alles dort gilt weiter.
 - `docx`: Der Extractor erzeugt Text mit `#`-Überschriften, Absätze durch Leerzeile getrennt, Tabellenzeilen als `| a | b |`. Dieser Text ist der Dokumenttext, auf den Zitate zeigen. Läuft wie PDF im eigenen Thread.
 
 ## Suche
-- Vektorsuche und Stichwortsuche (FTS5) werden per Reciprocal Rank Fusion gemischt, Gleichstand nach Passagen-ID.
-- Den Tokenizer entscheidet `docs/decisions/0002-stichwortsuche.md`.
-- Fällt genau ein Weg aus, ist der Status `teilweise`, fallen beide aus, `fehler`.
+- Die 10 besten Vektortreffer bleiben immer erhalten, bis zu 3 fehlende Stichworttreffer (FTS5, deutsche Wortstämme) kommen dahinter. Begründung und Messung: `docs/decisions/0002-stichwortsuche.md`.
+- Der Stichwortindex umfasst alle Notebooks. Gefiltert wird bei der Abfrage, die Worthäufigkeiten für bm25 zählen aber über alles.
+- Fällt genau ein Weg aus oder fehlen Vektoren, ist der Status `teilweise`, fallen beide aus, `fehler`.
 
 ## Vorschlag „neue Fassung“
 Wird ein Upload ohne `sourceId` zum ersten Mal durchsuchbar, vergleicht der Server Namen und Inhalt mit den älteren Quellen des Notebooks. Der Vorschlag steht in `SourceView.suggestion`, bis der Nutzer entscheidet. Bis dahin sind es zwei normale Quellen. Annehmen verschiebt die Fassung in die ältere Quelle, deren Titel bleibt.

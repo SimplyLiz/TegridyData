@@ -2,6 +2,8 @@ import { randomUUID } from 'node:crypto'
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite'
 import type { ExtractedText } from '../extract/extract.ts'
 import type { Candidate, Similar } from '../import/similar.ts'
+import { searchInput } from '../passages/input.ts'
+import { indexText, matchQuery } from '../search/keywords.ts'
 import type {
   AnswerSegment,
   AnswerStatus,
@@ -117,6 +119,7 @@ export class Store {
     )
     this.#migrate()
     this.#db.exec('PRAGMA foreign_keys = ON')
+    this.#indexMissingWords()
     if (!this.#get('SELECT 1 FROM notebook')) {
       this.#run('INSERT INTO notebook (id, name) VALUES (?, ?)', randomUUID(), 'Mein Notebook')
     }
@@ -618,6 +621,13 @@ export class Store {
            (SELECT id FROM document_text WHERE version_id = ?)`,
         versionId,
       )
+      const document = this.#get(
+        `SELECT s.title, d.text FROM document_text d
+         JOIN source_version v ON v.id = d.version_id
+         JOIN source s ON s.id = v.source_id WHERE d.id = ?`,
+        documentTextId,
+      )
+      if (!document) throw new Error('Kein Dokumenttext')
       for (const [i, p] of passages.entries()) {
         this.#run(
           `INSERT INTO passage (id, document_text_id, start, "end", page, headings, hash)
@@ -631,8 +641,66 @@ export class Store {
           JSON.stringify(p.headings),
           p.hash,
         )
+        this.#indexWords(
+          this.#get('SELECT last_insert_rowid() AS seq')?.seq as number,
+          document.title as string,
+          p.headings,
+          (document.text as string).slice(p.start, p.end),
+        )
       }
     })
+  }
+
+  #indexWords(seq: number, title: string, headings: string[], text: string): void {
+    this.#run(
+      'INSERT INTO passage_words (rowid, words) VALUES (?, ?)',
+      seq,
+      indexText(searchInput(title, headings, text)),
+    )
+  }
+
+  /** Passagen aus der Zeit vor dem Stichwortindex. */
+  #indexMissingWords(): void {
+    this.#transaction(() => {
+      const rows = this.#all(
+        `SELECT p.seq, p.document_text_id, p.start, p."end", p.headings, s.title FROM passage p
+         JOIN document_text d ON d.id = p.document_text_id
+         JOIN source_version v ON v.id = d.version_id
+         JOIN source s ON s.id = v.source_id
+         WHERE p.seq NOT IN (SELECT rowid FROM passage_words) ORDER BY p.document_text_id`,
+      )
+      let document = { id: '', text: '' }
+      for (const row of rows) {
+        const id = row.document_text_id as string
+        if (document.id !== id) {
+          const text = this.#get('SELECT text FROM document_text WHERE id = ?', id)?.text as string
+          document = { id, text }
+        }
+        this.#indexWords(
+          row.seq as number,
+          row.title as string,
+          JSON.parse(row.headings as string),
+          document.text.slice(row.start as number, row.end as number),
+        )
+      }
+    })
+  }
+
+  /** IDs der ausgewählten Passagen mit mindestens einem Stichwort der Frage, beste zuerst. */
+  keywordHits(notebookId: string, question: string): string[] {
+    const match = matchQuery(question)
+    if (match === null) return []
+    return this.#all(
+      `SELECT p.id FROM passage_words w
+       JOIN passage p ON p.seq = w.rowid
+       JOIN document_text d ON d.id = p.document_text_id
+       JOIN source_version v ON v.id = d.version_id
+       JOIN source s ON s.id = v.source_id
+       WHERE passage_words MATCH ? AND s.notebook_id = ? AND v.selected = 1
+       ORDER BY bm25(passage_words), p.id`,
+      match,
+      notebookId,
+    ).map((row) => row.id as string)
   }
 
   /** Nächste Passagen der Fassung ohne Vektor dieses Modells, mit Text. */

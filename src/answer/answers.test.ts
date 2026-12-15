@@ -187,7 +187,28 @@ describe('Regel 3: Suche', () => {
     expect((await ask(t)).final.searchStatus).toBe('leer')
   })
 
-  it('meldet den Ausfall des Embedders als Fehler, ohne Modellaufruf', async () => {
+  it('antwortet beim Ausfall des Embedders aus der Stichwortsuche', async () => {
+    let down = false
+    const model = scriptedModel([])
+    const embedder = fakeEmbedder({
+      before: () => {
+        if (down) throw new Error('aus')
+      },
+    })
+    const t = setup({ model, embedder })
+    await t.importText('a.txt', 'Die Reisekosten werden monatlich erstattet.')
+    down = true
+    const ask1 = await ask(t, 'Wann gibt es Reisekosten?')
+    expect(ask1.final.searchStatus).toBe('teilweise')
+    expect(model.requests).toHaveLength(1)
+    // Ohne Stichworttreffer bleibt offen, ob es etwas gäbe: kein Modellaufruf, keine Entwarnung.
+    const ask2 = await ask(t, 'Zebra?')
+    expect(ask2.final).toMatchObject({ searchStatus: 'teilweise', status: 'unvollstaendig' })
+    expect(ask2.final.error).toContain('heißt nicht')
+    expect(model.requests).toHaveLength(1)
+  })
+
+  it('meldet den Ausfall beider Suchwege als Fehler, ohne Modellaufruf', async () => {
     let down = false
     const model = scriptedModel([])
     const embedder = fakeEmbedder({
@@ -198,6 +219,9 @@ describe('Regel 3: Suche', () => {
     const t = setup({ model, embedder })
     await t.importText('a.txt', TEXT)
     down = true
+    t.store.keywordHits = () => {
+      throw new Error('aus')
+    }
     expect((await ask(t)).final).toMatchObject({ searchStatus: 'fehler', status: 'unvollstaendig' })
     expect(model.requests).toHaveLength(0)
   })

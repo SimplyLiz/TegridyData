@@ -88,10 +88,8 @@ export function randomAllInTopK(n: number, m: number, k: number): number {
   return p
 }
 
-export interface VariantReport {
-  variant: Variant
+export interface RankingReport {
   passages: number
-  dimension: number
   cases: number
   casesWithoutEvidence: number
   evidence: number
@@ -102,26 +100,24 @@ export interface VariantReport {
   recallByCategory: Record<string, Record<string, { found: number; total: number }>>
   ranks: EvidenceRank[]
   over10: { caseId: string; evidenceId: string; rank: number }[]
+}
+
+export interface VariantReport extends RankingReport {
+  variant: Variant
+  dimension: number
   seconds: number
 }
 
-export async function measureVariant(
+/**
+ * Misst eine beliebige Rangfolge. `order` bekommt die Nummer des Falls und die Indizes der
+ * aktiven Passagen und gibt davon die gefundenen zurück, beste zuerst. Nicht gefunden = Rang ∞.
+ */
+export function measureRanking(
   split: Split,
-  embedder: Embedder,
-  variant: Variant,
-): Promise<VariantReport> {
-  const started = performance.now()
-  const all = indexPassages(split, variant)
-  const vectors = await embedder.embed(
-    all.map((p) => p.input),
-    'passage',
-  )
+  all: IndexedPassage[],
+  order: (caseIndex: number, active: number[]) => number[],
+): RankingReport {
   const cases = split.families.flatMap((f) => f.cases)
-  const questions = await embedder.embed(
-    cases.map((c) => c.question),
-    'frage',
-  )
-
   const ranks: EvidenceRank[] = []
   const reciprocal: number[] = []
   let casesWithoutEvidence = 0
@@ -134,13 +130,8 @@ export async function measureVariant(
     const active = all
       .map((_, i) => i)
       .filter((i) => !c.deselected.includes(all[i]?.document ?? ''))
-    const order = rankPassages(
-      questions[ci] as Float32Array,
-      active.map((i) => vectors[i] as Float32Array),
-      active.map((i) => all[i] as IndexedPassage),
-    )
     const rankOf = new Map<number, number>() // Index in `all` → Rang
-    for (const [r, pos] of order.entries()) rankOf.set(active[pos] as number, r + 1)
+    for (const [r, i] of order(ci, active).entries()) rankOf.set(i, r + 1)
 
     let best = Number.POSITIVE_INFINITY
     for (const e of c.evidence) {
@@ -153,7 +144,7 @@ export async function measureVariant(
         return p.document === e.document && p.start < end && p.end > start
       })
       if (hits.length === 0) throw new Error(`${c.id}/${e.id}: keine Passage überlappt das Zitat`)
-      const hitRanks = hits.map((i) => rankOf.get(i) as number)
+      const hitRanks = hits.map((i) => rankOf.get(i) ?? Number.POSITIVE_INFINITY)
       best = Math.min(best, ...hitRanks)
       ranks.push({
         caseId: c.id,
@@ -198,9 +189,7 @@ export async function measureVariant(
   }
 
   return {
-    variant,
     passages: all.length,
-    dimension: vectors[0]?.length ?? 0,
     cases: cases.length,
     casesWithoutEvidence,
     evidence: ranks.length,
@@ -213,6 +202,46 @@ export async function measureVariant(
     over10: ranks
       .filter((r) => r.rank > 10)
       .map((r) => ({ caseId: r.caseId, evidenceId: r.evidenceId, rank: r.rank })),
+  }
+}
+
+/** Rangfolge der Vektorsuche für `measureRanking`. */
+export async function vectorOrder(
+  split: Split,
+  embedder: Embedder,
+  all: IndexedPassage[],
+): Promise<{ order: (caseIndex: number, active: number[]) => number[]; dimension: number }> {
+  const vectors = await embedder.embed(
+    all.map((p) => p.input),
+    'passage',
+  )
+  const questions = await embedder.embed(
+    split.families.flatMap((f) => f.cases).map((c) => c.question),
+    'frage',
+  )
+  return {
+    dimension: vectors[0]?.length ?? 0,
+    order: (ci, active) =>
+      rankPassages(
+        questions[ci] as Float32Array,
+        active.map((i) => vectors[i] as Float32Array),
+        active.map((i) => all[i] as IndexedPassage),
+      ).map((pos) => active[pos] as number),
+  }
+}
+
+export async function measureVariant(
+  split: Split,
+  embedder: Embedder,
+  variant: Variant,
+): Promise<VariantReport> {
+  const started = performance.now()
+  const all = indexPassages(split, variant)
+  const { order, dimension } = await vectorOrder(split, embedder, all)
+  return {
+    variant,
+    dimension,
+    ...measureRanking(split, all, order),
     seconds: (performance.now() - started) / 1000,
   }
 }
