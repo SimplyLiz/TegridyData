@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { isExactQuote } from '../citations/verify.ts'
+import { type KnowledgeState, knowledgeState } from '../claims/view.ts'
 import type { Embedder } from '../embeddings/embedder.ts'
 import type { Log } from '../log.ts'
 import { type SearchResult, search } from '../search/search.ts'
@@ -11,7 +12,8 @@ import type {
   CitationView,
 } from '../shared/api.ts'
 import type { Snapshot, Store, StoredPassage } from '../store/store.ts'
-import type { AnswerEvent, AnswerModel, Turn } from './model.ts'
+import { answerKnowledge, conflictContext, traceOf } from './knowledge.ts'
+import type { AnswerEvent, AnswerModel, AnswerRequest, Turn } from './model.ts'
 
 export const TOP_K = 10
 const HISTORY = 10
@@ -52,14 +54,23 @@ export class Answers {
   readonly #embedder: Embedder
   readonly #model: AnswerModel
   readonly #log: Log
+  readonly #knowledge: boolean
   readonly #shutdown = new AbortController()
   readonly #running = new Set<Promise<void>>()
 
-  constructor(deps: { store: Store; embedder: Embedder; model: AnswerModel; log: Log }) {
+  constructor(deps: {
+    store: Store
+    embedder: Embedder
+    model: AnswerModel
+    log: Log
+    /** Ist ein Modell zum Erschließen eingerichtet? Wie `KnowledgeView.available`. */
+    knowledge?: boolean
+  }) {
     this.#store = deps.store
     this.#embedder = deps.embedder
     this.#model = deps.model
     this.#log = deps.log
+    this.#knowledge = deps.knowledge ?? false
   }
 
   /** Nach dem Serverstart: Was ein Absturz offen ließ, wird nie mehr fertig. */
@@ -71,6 +82,23 @@ export class Answers {
   async stop(): Promise<void> {
     this.#shutdown.abort()
     await Promise.allSettled(this.#running)
+  }
+
+  /** Antworten eines Chats samt Konflikten und der Angabe, ob sie überholt sind, im heutigen Stand. */
+  list(chat: ChatView): AnswerView[] {
+    return this.#withKnowledge(chat, this.#store.answers(chat.id))
+  }
+
+  #withKnowledge(chat: ChatView, answers: AnswerView[]): AnswerView[] {
+    const revision = this.#store.notebook(chat.notebookId)?.revision
+    if (answers.length === 0 || revision === undefined) return answers
+    const state = knowledgeState(this.#store, chat.notebookId)
+    const traces = this.#store.claims.answerTraces({ chatId: chat.id })
+    const now = { revision, available: this.#knowledge }
+    return answers.map((answer) => {
+      const knowledge = answerKnowledge(state, answer, traces.get(answer.id), now)
+      return knowledge ? { ...answer, knowledge } : answer
+    })
   }
 
   /** Das letzte Ereignis ist `final`. `client` bricht ab, wenn niemand mehr zuhört. */
@@ -93,6 +121,7 @@ export class Answers {
     // Alles Weitere beruht auf diesem Stand, auch wenn sich das Notebook währenddessen ändert.
     // Zwischen hier und der Suche darf kein await stehen.
     const snapshot = this.#store.snapshot(notebookId, this.#embedder.model)
+    const knowledge: KnowledgeState = knowledgeState(this.#store, notebookId)
 
     let found: SearchResult = { status: 'fehler', hits: [] }
     try {
@@ -124,7 +153,9 @@ export class Answers {
     await emit({ type: 'start', answer })
 
     const finish = async (segments: AnswerSegment[], error: string | null) => {
-      const final: AnswerView = this.#store.finishAnswer(answer.id, segments, error)
+      const trace = traceOf(knowledge, found.hits, segments)
+      const stored = this.#store.finishAnswer(answer.id, segments, error, trace)
+      const [final = stored] = this.#withKnowledge(chat, [stored])
       await emit({ type: 'final', answer: final })
     }
     if (signal.aborted) return finish([], this.#abortReason())
@@ -141,12 +172,25 @@ export class Answers {
       )
     }
 
-    const hits = found.hits.map((hit) => ({ hit, text: passageText(snapshot, hit) }))
-    const request = {
+    const conflicts = conflictContext(knowledge, found.hits, snapshot.passages)
+    const toPassage = (hit: StoredPassage) => ({
+      title: hit.title,
+      headings: hit.headings,
+      text: passageText(snapshot, hit),
+    })
+    const request: AnswerRequest = {
       question,
       history,
-      passages: hits.map(({ hit, text }) => ({ title: hit.title, headings: hit.headings, text })),
+      passages: found.hits.map(toPassage),
+      ...(conflicts && {
+        conflicts: { passages: conflicts.passages.map(toPassage), notes: conflicts.notes },
+      }),
     }
+    // In der Reihenfolge von `allPassages`.
+    const hits = [...found.hits, ...(conflicts?.passages ?? [])].map((hit) => ({
+      hit,
+      text: passageText(snapshot, hit),
+    }))
     const { segments: raw, error: streamError } = await this.#generate(request, signal, emit)
 
     this.#store.setAnswerStatus(answer.id, 'wird_geprueft')

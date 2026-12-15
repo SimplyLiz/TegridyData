@@ -62,6 +62,8 @@ export function setup(
   options: {
     embedder?: Embedder
     model?: AnswerModel
+    /** Wie `Answers`: Ist ein Modell zum Erschließen eingerichtet? */
+    knowledge?: boolean
     extractors?: Extractor[]
     dir?: string
     dbPath?: string
@@ -89,7 +91,13 @@ export function setup(
   const embedder = options.embedder ?? fakeEmbedder()
   const extractors = options.extractors ?? [txtExtractor]
   const imports = new ImportQueue({ store, files, extractors, embedder, log })
-  const answers = new Answers({ store, embedder, model: options.model ?? passagesOnlyModel, log })
+  const answers = new Answers({
+    store,
+    embedder,
+    model: options.model ?? passagesOnlyModel,
+    log,
+    ...(options.knowledge !== undefined && { knowledge: options.knowledge }),
+  })
   const admin = {
     passwordHash: options.adminPasswordHash ?? null,
     keys: new ApiKeys({

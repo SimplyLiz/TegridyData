@@ -352,7 +352,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
   })
 
   app.get('/api/chats/:id/answers', (c) =>
-    c.json<AnswerView[]>(store.answers(chatOr404(c.req.param('id')).id)),
+    c.json<AnswerView[]>(deps.answers.list(chatOr404(c.req.param('id')))),
   )
 
   app.post('/api/chats/:id/questions', async (c) => {

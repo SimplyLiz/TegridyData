@@ -32,7 +32,7 @@ async function ask(
   const last = events.at(-1)
   if (last?.type !== 'final') throw new Error('Kein final am Ende')
   // Was beim Nutzer ankommt, steht genauso in der Datenbank.
-  expect(t.store.answers(t.chat.id).at(-1)).toEqual(last.answer)
+  expect(t.answers.list(t.chat).at(-1)).toEqual(last.answer)
   return { events, final: last.answer }
 }
 
