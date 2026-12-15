@@ -12,19 +12,21 @@ export interface DiffRelation {
   kind: RelationKind
 }
 
-/** Gleicher Gegenstand oder gleiches Merkmal, ohne Deutung. */
-export function sameTopic(
-  a: Pick<DiffClaim, 'subject' | 'attribute'>,
-  b: Pick<DiffClaim, 'subject' | 'attribute'>,
-): boolean {
+type Topic = Pick<DiffClaim, 'subject' | 'attribute'>
+
+/** 2: gleicher Gegenstand und gleiches Merkmal, 1: eins davon, 0: keins. Ohne Deutung. */
+function topicScore(a: Topic, b: Topic): number {
   const normalize = (s: string) => s.normalize('NFKC').toLowerCase().replace(/\s+/g, ' ').trim()
   return (
-    normalize(a.subject) === normalize(b.subject) ||
-    normalize(a.attribute) === normalize(b.attribute)
+    Number(normalize(a.subject) === normalize(b.subject)) +
+    Number(normalize(a.attribute) === normalize(b.attribute))
   )
 }
 
-/** Je früher, desto eher ist die alte Aussage die Vorgängerin der neuen. */
+/** Gleicher Gegenstand oder gleiches Merkmal. */
+export const sameTopic = (a: Topic, b: Topic): boolean => topicScore(a, b) > 0
+
+/** Je früher, desto eher ist die alte Aussage bei gleichem Thema die Vorgängerin der neuen. */
 const CHANGE: RelationKind[] = ['löst ab', 'widerspricht', 'unklar', 'vereinbar']
 
 function neighbors(relations: readonly DiffRelation[]): Map<string, Map<string, RelationKind[]>> {
@@ -69,26 +71,41 @@ export function pairVersions(
     if (equal.length > 0) same.set(id, equal)
   }
   const kept = new Set([...same.values()].flat())
-  const changed = new Map<string, string>()
-  const covered = new Set<string>()
-  for (const claim of own) {
-    if (same.has(claim.id)) continue
-    const before = previous
-      .flatMap((p) => {
-        if (kept.has(p.id)) return []
+  const gone = previous.filter((p) => !kept.has(p.id))
+  const edges = own
+    .filter(({ id }) => !same.has(id))
+    .flatMap((claim) =>
+      gone.map((p) => {
         const ranks = kindsOf(claim.id, p.id).map((kind) => CHANGE.indexOf(kind))
         const rank = Math.min(...ranks.filter((r) => r >= 0))
-        const topic = sameTopic(claim, p)
-        if (rank === Infinity || (rank >= CHANGE.indexOf('unklar') && !topic)) return []
-        return [{ id: p.id, rank, topic }]
-      })
-      .sort((x, y) => Number(y.topic) - Number(x.topic) || x.rank - y.rank)
-    for (const { id } of before) covered.add(id)
-    const taken = new Set(changed.values())
-    const best = before.find(({ id }) => !taken.has(id)) ?? before[0]
-    if (best) changed.set(claim.id, best.id)
+        return { from: claim.id, to: p.id, rank, topic: topicScore(claim, p) }
+      }),
+    )
+    .filter(({ rank }) => rank !== Infinity)
+    .sort((x, y) => y.topic - x.topic || x.rank - y.rank)
+
+  const changed = new Map<string, string>()
+  /** Die besten Paare zuerst, möglichst jede alte Aussage nur einmal. */
+  function assign(candidates: typeof edges) {
+    const taken = new Set<string>()
+    for (const { from, to } of candidates) {
+      if (changed.has(from) || taken.has(to)) continue
+      changed.set(from, to)
+      taken.add(to)
+    }
+    for (const { from, to } of candidates) if (!changed.has(from)) changed.set(from, to)
   }
-  const missing = previous.map((p) => p.id).filter((id) => !kept.has(id) && !covered.has(id))
+  // Erst Ablösung und Widerspruch. Zeilen einer Preistabelle sind untereinander nur verträglich:
+  // Eine andere Zeile ist keine Vorgängerin, solange eine Aussage genau diese ändert.
+  const isFirm = ({ rank }: { rank: number }) => rank < CHANGE.indexOf('unklar')
+  const firm = edges.filter(isFirm)
+  assign(firm)
+  const replaced = new Set(firm.map((e) => e.to))
+  assign(edges.filter((e) => !isFirm(e) && e.topic > 0 && !replaced.has(e.to)))
+
+  // Was nur verträglich und niemandes Vorgängerin ist, fehlt: Ob es entfallen ist, klärt die Prüfung.
+  const covered = new Set([...replaced, ...changed.values()])
+  const missing = gone.map((p) => p.id).filter((id) => !covered.has(id))
   return { same, changed, missing }
 }
 
@@ -122,6 +139,10 @@ export function knowledgeDiff(input: DiffInput): DiffItem[] {
   const { own, previous, others, relations } = input
   const { same, changed, missing } = pairVersions(own, previous, relations)
   const isOwn = new Set(own.map((c) => c.id))
+  const isPrevious = new Set(previous.map((c) => c.id))
+  /** Beide Fassungen ausgewählt: Was sich zwischen ihnen unterscheidet, heißt `geändert`. */
+  const isBetweenVersions = ({ claimIds: [a, b] }: Conflict) =>
+    (isOwn.has(a) && isPrevious.has(b)) || (isOwn.has(b) && isPrevious.has(a))
 
   const statusBefore = new Map(input.before.map((c) => [c.id, c]))
   const isKnown = ({ claimIds: [a, b], status, preferredId }: Conflict) => {
@@ -137,13 +158,15 @@ export function knowledgeDiff(input: DiffInput): DiffItem[] {
   const conflicts: DiffItem[] = []
   const inConflict = new Set<string>()
   for (const conflict of input.after) {
-    if (conflict.status === 'zu klären' || isKnown(conflict)) continue
-    const [a, b] = conflict.claimIds
+    if (conflict.status === 'zu klären' || isBetweenVersions(conflict) || isKnown(conflict))
+      continue
+    const [first, second] = conflict.claimIds
+    // Die Aussage dieser Fassung steht als „nachher“.
+    const [a, b] = isOwn.has(first) && !isOwn.has(second) ? [second, first] : [first, second]
     const { preferredId } = conflict
     for (const id of [a, b]) inConflict.add(id)
     if (conflict.status === 'offen') {
-      const [before, after] = isOwn.has(a) && !isOwn.has(b) ? [b, a] : [a, b]
-      conflicts.push({ kind: 'widerspricht', before, after, conflictId: conflict.id })
+      conflicts.push({ kind: 'widerspricht', before: a, after: b, conflictId: conflict.id })
     } else {
       // Gehört keine Seite dieser Fassung, hat sie einen fremden Konflikt geklärt.
       const supersedes = preferredId !== null && (isOwn.has(a) || isOwn.has(b))
@@ -171,8 +194,10 @@ export function knowledgeDiff(input: DiffInput): DiffItem[] {
       : [{ kind: 'neu', before: null, after: id, conflictId: null }]
   })
   const gone = missing.flatMap((id): DiffItem[] => {
-    const result = input.missing?.get(id)
-    if (result === undefined || result === 'ja') return []
+    if (input.missing === null) return []
+    // Ohne Ergebnis ist die Prüfung ausgefallen. Dann verschwindet die Aussage nicht still.
+    const result = input.missing.get(id)
+    if (result === 'ja') return []
     const kind = result === 'nein' ? 'entfallen' : 'nicht erneut gefunden'
     return [{ kind, before: id, after: null, conflictId: null }]
   })
