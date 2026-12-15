@@ -1,0 +1,111 @@
+/** Nummerierte Migrationen: Eintrag i hebt `user_version` von i auf i + 1. Alte Einträge nie ändern. */
+export const MIGRATIONS: string[] = [
+  `
+  CREATE TABLE notebook (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL,
+    revision INTEGER NOT NULL DEFAULT 0
+  ) STRICT;
+
+  CREATE TABLE source (
+    seq INTEGER PRIMARY KEY,
+    id TEXT NOT NULL UNIQUE,
+    notebook_id TEXT NOT NULL REFERENCES notebook(id) ON DELETE CASCADE,
+    title TEXT NOT NULL
+  ) STRICT;
+  CREATE INDEX source_notebook ON source(notebook_id);
+
+  CREATE TABLE source_version (
+    seq INTEGER PRIMARY KEY,
+    id TEXT NOT NULL UNIQUE,
+    source_id TEXT NOT NULL REFERENCES source(id) ON DELETE CASCADE,
+    -- SHA-256 des Originals, zugleich Name der Datei im Datenordner
+    hash TEXT NOT NULL,
+    file_name TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('txt', 'pdf')),
+    selected INTEGER NOT NULL DEFAULT 0 CHECK (selected IN (0, 1)),
+    created_at TEXT NOT NULL,
+    UNIQUE (source_id, hash)
+  ) STRICT;
+  CREATE INDEX source_version_hash ON source_version(hash);
+
+  CREATE TABLE document_text (
+    id TEXT PRIMARY KEY,
+    version_id TEXT NOT NULL REFERENCES source_version(id) ON DELETE CASCADE,
+    parser TEXT NOT NULL,
+    text TEXT NOT NULL,
+    boxes TEXT NOT NULL,
+    pages TEXT NOT NULL,
+    UNIQUE (version_id, parser)
+  ) STRICT;
+  CREATE TRIGGER document_text_unveraenderlich BEFORE UPDATE ON document_text
+  BEGIN SELECT RAISE(ABORT, 'document_text ist unveränderlich'); END;
+
+  CREATE TABLE import_run (
+    version_id TEXT PRIMARY KEY REFERENCES source_version(id) ON DELETE CASCADE,
+    step TEXT NOT NULL CHECK (step IN ('registrieren', 'lesen', 'zerlegen', 'indexieren')),
+    status TEXT NOT NULL CHECK (status IN ('wartet', 'laeuft', 'durchsuchbar', 'fehler')),
+    done INTEGER NOT NULL DEFAULT 0,
+    total INTEGER NOT NULL DEFAULT 0,
+    error TEXT,
+    parser TEXT,
+    model TEXT,
+    -- 1, sobald die Fassung einmal durchsuchbar war. Nur der erste Abschluss ändert die Auswahl.
+    published INTEGER NOT NULL DEFAULT 0 CHECK (published IN (0, 1))
+  ) STRICT;
+
+  CREATE TABLE passage (
+    id TEXT PRIMARY KEY,
+    document_text_id TEXT NOT NULL REFERENCES document_text(id) ON DELETE CASCADE,
+    start INTEGER NOT NULL,
+    "end" INTEGER NOT NULL,
+    page INTEGER,
+    headings TEXT NOT NULL,
+    hash TEXT NOT NULL,
+    embedding BLOB,
+    model TEXT,
+    dimension INTEGER,
+    CHECK ((embedding IS NULL) = (model IS NULL) AND (embedding IS NULL) = (dimension IS NULL))
+  ) STRICT;
+  CREATE INDEX passage_document_text ON passage(document_text_id);
+
+  -- Frage und Antwort stehen in einer Zeile: Es gibt keine Frage ohne Antwortzustand.
+  CREATE TABLE message (
+    seq INTEGER PRIMARY KEY,
+    id TEXT NOT NULL UNIQUE,
+    notebook_id TEXT NOT NULL REFERENCES notebook(id) ON DELETE CASCADE,
+    question TEXT NOT NULL,
+    segments TEXT NOT NULL DEFAULT '[]',
+    search_status TEXT NOT NULL CHECK (search_status IN ('ok', 'teilweise', 'leer', 'fehler')),
+    status TEXT NOT NULL
+      CHECK (status IN ('wird_erzeugt', 'wird_geprueft', 'fertig', 'unvollstaendig')),
+    error TEXT,
+    model TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    versions TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  ) STRICT;
+  CREATE INDEX message_notebook ON message(notebook_id);
+
+  CREATE TABLE citation (
+    id TEXT PRIMARY KEY,
+    message_id TEXT NOT NULL REFERENCES message(id) ON DELETE CASCADE,
+    segment INTEGER NOT NULL,
+    position INTEGER NOT NULL,
+    -- NULL heißt: Quelle gelöscht. Titel und Wortlaut bleiben erhalten.
+    document_text_id TEXT REFERENCES document_text(id) ON DELETE SET NULL,
+    title TEXT NOT NULL,
+    start INTEGER NOT NULL,
+    "end" INTEGER NOT NULL,
+    quoted TEXT NOT NULL,
+    page INTEGER
+  ) STRICT;
+  CREATE INDEX citation_message ON citation(message_id);
+  CREATE INDEX citation_document_text ON citation(document_text_id);
+
+  CREATE TABLE session (
+    token_hash TEXT PRIMARY KEY,
+    expires_at INTEGER NOT NULL
+  ) STRICT;
+  `,
+]

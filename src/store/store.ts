@@ -1,0 +1,751 @@
+import { randomUUID } from 'node:crypto'
+import { DatabaseSync, type SQLInputValue } from 'node:sqlite'
+import type { ExtractedText } from '../extract/extract.ts'
+import type {
+  AnswerSegment,
+  AnswerStatus,
+  AnswerView,
+  CitationView,
+  DocumentTextView,
+  FileKind,
+  ImportStatus,
+  ImportStep,
+  NotebookView,
+  PageSize,
+  SearchStatus,
+  SourceView,
+  TextBox,
+  VersionView,
+} from '../shared/api.ts'
+import { MIGRATIONS } from './schema.ts'
+
+export interface VersionRow {
+  id: string
+  sourceId: string
+  notebookId: string
+  title: string
+  hash: string
+  fileName: string
+  kind: FileKind
+  step: ImportStep
+  status: ImportStatus
+  published: boolean
+}
+
+export interface NewPassage {
+  start: number
+  end: number
+  page: number | null
+  headings: string[]
+  hash: string
+}
+
+export interface StoredPassage {
+  id: string
+  documentTextId: string
+  title: string
+  start: number
+  end: number
+  page: number | null
+  headings: string[]
+}
+
+export interface SearchablePassage extends StoredPassage {
+  /** null, wenn es keinen Vektor des aktuellen Modells gibt. */
+  vector: Float32Array | null
+}
+
+/** Fester Stand, auf dem eine Antwort beruht. */
+export interface Snapshot {
+  revision: number
+  versionIds: string[]
+  passages: SearchablePassage[]
+  /** Dokumenttext-ID → Text. */
+  texts: Map<string, string>
+}
+
+export interface NewAnswer {
+  question: string
+  searchStatus: SearchStatus
+  model: string
+  revision: number
+  versionIds: string[]
+}
+
+export type Registered =
+  | { ok: true; versionId: string }
+  | { ok: false; reason: 'doppelt'; fileName: string }
+  | { ok: false; reason: 'quelle_fehlt' }
+
+type Row = Record<string, unknown>
+
+function toBlob(vector: Float32Array): Uint8Array {
+  return new Uint8Array(vector.buffer, vector.byteOffset, vector.byteLength)
+}
+
+function toVector(blob: Uint8Array): Float32Array {
+  // Kopie: Der Puffer aus SQLite ist nicht sicher auf 4 Byte ausgerichtet.
+  return new Float32Array(new Uint8Array(blob).buffer)
+}
+
+function toPassage(row: Row): StoredPassage {
+  return {
+    id: row.id as string,
+    documentTextId: row.document_text_id as string,
+    title: row.title as string,
+    start: row.start as number,
+    end: row.end as number,
+    page: row.page as number | null,
+    headings: JSON.parse(row.headings as string),
+  }
+}
+
+/** Alle SQL-Anweisungen. Synchron und in einem Prozess, jede Methode liest also einen festen Stand. */
+export class Store {
+  readonly #db: DatabaseSync
+
+  constructor(path: string) {
+    this.#db = new DatabaseSync(path)
+    this.#db.exec(
+      'PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;',
+    )
+    this.#migrate()
+    if (!this.#get('SELECT 1 FROM notebook')) {
+      this.#run('INSERT INTO notebook (id, name) VALUES (?, ?)', randomUUID(), 'Mein Notebook')
+    }
+  }
+
+  close(): void {
+    this.#db.close()
+  }
+
+  #migrate(): void {
+    const version = this.#get('PRAGMA user_version')?.user_version as number
+    if (version > MIGRATIONS.length) {
+      throw new Error(`Datenbank ist neuer (${version}) als dieses Programm (${MIGRATIONS.length})`)
+    }
+    for (let i = version; i < MIGRATIONS.length; i++) {
+      this.#transaction(() => {
+        this.#db.exec(MIGRATIONS[i] as string)
+        this.#db.exec(`PRAGMA user_version = ${i + 1}`)
+      })
+    }
+  }
+
+  #get(sql: string, ...params: SQLInputValue[]): Row | undefined {
+    return this.#db.prepare(sql).get(...params)
+  }
+
+  #all(sql: string, ...params: SQLInputValue[]): Row[] {
+    return this.#db.prepare(sql).all(...params)
+  }
+
+  #run(sql: string, ...params: SQLInputValue[]): number {
+    return Number(this.#db.prepare(sql).run(...params).changes)
+  }
+
+  #transaction<T>(work: () => T): T {
+    this.#db.exec('BEGIN IMMEDIATE')
+    try {
+      const result = work()
+      this.#db.exec('COMMIT')
+      return result
+    } catch (error) {
+      if (this.#db.isTransaction) this.#db.exec('ROLLBACK')
+      throw error
+    }
+  }
+
+  #bumpRevision(notebookId: string): void {
+    this.#run('UPDATE notebook SET revision = revision + 1 WHERE id = ?', notebookId)
+  }
+
+  // --- Notebooks und Quellen ---
+
+  notebooks(): NotebookView[] {
+    return this.#all('SELECT id FROM notebook ORDER BY rowid').map(
+      (row) => this.notebook(row.id as string) as NotebookView,
+    )
+  }
+
+  notebook(id: string): NotebookView | null {
+    const notebook = this.#get('SELECT id, name, revision FROM notebook WHERE id = ?', id)
+    if (!notebook) return null
+    const sources = new Map<string, SourceView>()
+    for (const row of this.#all(
+      'SELECT id, title FROM source WHERE notebook_id = ? ORDER BY seq',
+      id,
+    )) {
+      sources.set(row.id as string, {
+        id: row.id as string,
+        title: row.title as string,
+        versions: [],
+      })
+    }
+    const versions = this.#all(
+      `SELECT v.*, r.step, r.status, r.done, r.total, r.error,
+         (SELECT d.id FROM document_text d WHERE d.version_id = v.id ORDER BY d.rowid DESC LIMIT 1)
+           AS document_text_id
+       FROM source_version v
+       JOIN source s ON s.id = v.source_id
+       JOIN import_run r ON r.version_id = v.id
+       WHERE s.notebook_id = ? ORDER BY v.seq DESC`,
+      id,
+    )
+    for (const row of versions) {
+      const view: VersionView = {
+        id: row.id as string,
+        fileName: row.file_name as string,
+        kind: row.kind as FileKind,
+        createdAt: row.created_at as string,
+        selected: row.selected === 1,
+        documentTextId: row.document_text_id as string | null,
+        import: {
+          status: row.status as ImportStatus,
+          step: row.step as ImportStep,
+          done: row.done as number,
+          total: row.total as number,
+          error: row.error as string | null,
+        },
+      }
+      sources.get(row.source_id as string)?.versions.push(view)
+    }
+    return {
+      id: notebook.id as string,
+      name: notebook.name as string,
+      revision: notebook.revision as number,
+      sources: [...sources.values()],
+    }
+  }
+
+  /** Schritt „registrieren“. Das Original muss schon geschrieben sein. */
+  registerVersion(input: {
+    notebookId: string
+    sourceId: string | null
+    title: string
+    fileName: string
+    kind: FileKind
+    hash: string
+  }): Registered {
+    return this.#transaction((): Registered => {
+      if (
+        input.sourceId !== null &&
+        !this.#get(
+          'SELECT 1 FROM source WHERE id = ? AND notebook_id = ?',
+          input.sourceId,
+          input.notebookId,
+        )
+      ) {
+        return { ok: false, reason: 'quelle_fehlt' }
+      }
+      const same = this.#get(
+        `SELECT v.file_name FROM source_version v JOIN source s ON s.id = v.source_id
+         WHERE s.notebook_id = ? AND v.hash = ?`,
+        input.notebookId,
+        input.hash,
+      )
+      if (same) return { ok: false, reason: 'doppelt', fileName: same.file_name as string }
+
+      const sourceId = input.sourceId ?? randomUUID()
+      if (input.sourceId === null) {
+        this.#run(
+          'INSERT INTO source (id, notebook_id, title) VALUES (?, ?, ?)',
+          sourceId,
+          input.notebookId,
+          input.title,
+        )
+      }
+      const versionId = randomUUID()
+      this.#run(
+        `INSERT INTO source_version (id, source_id, hash, file_name, kind, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        versionId,
+        sourceId,
+        input.hash,
+        input.fileName,
+        input.kind,
+        new Date().toISOString(),
+      )
+      this.#run(
+        `INSERT INTO import_run (version_id, step, status) VALUES (?, 'lesen', 'wartet')`,
+        versionId,
+      )
+      this.#bumpRevision(input.notebookId)
+      return { ok: true, versionId }
+    })
+  }
+
+  version(id: string): VersionRow | null {
+    const row = this.#get(
+      `SELECT v.*, s.notebook_id, s.title, r.step, r.status, r.published
+       FROM source_version v
+       JOIN source s ON s.id = v.source_id
+       JOIN import_run r ON r.version_id = v.id
+       WHERE v.id = ?`,
+      id,
+    )
+    if (!row) return null
+    return {
+      id: row.id as string,
+      sourceId: row.source_id as string,
+      notebookId: row.notebook_id as string,
+      title: row.title as string,
+      hash: row.hash as string,
+      fileName: row.file_name as string,
+      kind: row.kind as FileKind,
+      step: row.step as ImportStep,
+      status: row.status as ImportStatus,
+      published: row.published === 1,
+    }
+  }
+
+  setSelected(version: VersionRow, selected: boolean): void {
+    this.#transaction(() => {
+      const changed = this.#run(
+        'UPDATE source_version SET selected = ? WHERE id = ? AND selected <> ?',
+        Number(selected),
+        version.id,
+        Number(selected),
+      )
+      if (changed > 0) this.#bumpRevision(version.notebookId)
+    })
+  }
+
+  /** Gibt das Notebook und die Hashes zurück, die keine Fassung mehr nutzt; null, wenn es die Quelle nicht gibt. */
+  deleteSource(id: string): { notebookId: string; unusedHashes: string[] } | null {
+    return this.#transaction(() => {
+      const source = this.#get('SELECT notebook_id FROM source WHERE id = ?', id)
+      if (!source) return null
+      const hashes = this.#all('SELECT DISTINCT hash FROM source_version WHERE source_id = ?', id)
+      this.#run('DELETE FROM source WHERE id = ?', id)
+      this.#bumpRevision(source.notebook_id as string)
+      return {
+        notebookId: source.notebook_id as string,
+        unusedHashes: hashes
+          .map((row) => row.hash as string)
+          .filter((hash) => !this.#get('SELECT 1 FROM source_version WHERE hash = ?', hash)),
+      }
+    })
+  }
+
+  usedHashes(): Set<string> {
+    return new Set(
+      this.#all('SELECT DISTINCT hash FROM source_version').map((r) => r.hash as string),
+    )
+  }
+
+  documentText(id: string): DocumentTextView | null {
+    const row = this.#get(
+      `SELECT d.*, v.kind, s.title FROM document_text d
+       JOIN source_version v ON v.id = d.version_id
+       JOIN source s ON s.id = v.source_id
+       WHERE d.id = ?`,
+      id,
+    )
+    if (!row) return null
+    return {
+      id: row.id as string,
+      versionId: row.version_id as string,
+      title: row.title as string,
+      kind: row.kind as FileKind,
+      text: row.text as string,
+      boxes: JSON.parse(row.boxes as string) as TextBox[],
+      pages: JSON.parse(row.pages as string) as PageSize[],
+    }
+  }
+
+  /** Seite, auf der eine Textstelle beginnt; null ohne Seiten. */
+  pageAt(documentTextId: string, position: number): number | null {
+    const row = this.#get(
+      `SELECT json_extract(b.value, '$.page') AS page
+       FROM document_text d, json_each(d.boxes) b
+       WHERE d.id = ? AND json_extract(b.value, '$.end') > ?
+       ORDER BY b.key LIMIT 1`,
+      documentTextId,
+      position,
+    )
+    return (row?.page as number | undefined) ?? null
+  }
+
+  // --- Import ---
+
+  /**
+   * Beim Start: Unterbrochene Importe warten wieder. Durchsuchbare Fassungen, denen Vektoren des
+   * aktuellen Modells fehlen, werden neu eingebettet.
+   */
+  requeueImports(model: string): void {
+    this.#transaction(() => {
+      this.#run(`UPDATE import_run SET status = 'wartet' WHERE status = 'laeuft'`)
+      this.#run(
+        `UPDATE import_run SET status = 'wartet', step = 'indexieren', done = 0, total = 0
+         WHERE status = 'durchsuchbar' AND version_id IN (
+           SELECT d.version_id FROM document_text d JOIN passage p ON p.document_text_id = d.id
+           WHERE p.model IS NOT ?)`,
+        model,
+      )
+    })
+  }
+
+  /** Nächster wartender Import des Notebooks, älteste Fassung zuerst. */
+  nextImport(notebookId: string): string | null {
+    const row = this.#get(
+      `SELECT v.id FROM source_version v
+       JOIN source s ON s.id = v.source_id
+       JOIN import_run r ON r.version_id = v.id
+       WHERE s.notebook_id = ? AND r.status = 'wartet' ORDER BY v.seq LIMIT 1`,
+      notebookId,
+    )
+    return (row?.id as string | undefined) ?? null
+  }
+
+  /** false, wenn die Fassung inzwischen gelöscht ist. Gilt für alle `…Import…`-Schreibzugriffe. */
+  beginImportStep(versionId: string, step: ImportStep): boolean {
+    return (
+      this.#run(
+        `UPDATE import_run SET step = ?, status = 'laeuft', done = 0, total = 0, error = NULL
+         WHERE version_id = ?`,
+        step,
+        versionId,
+      ) > 0
+    )
+  }
+
+  failImport(versionId: string, error: string): boolean {
+    return (
+      this.#run(
+        `UPDATE import_run SET status = 'fehler', error = ? WHERE version_id = ?`,
+        error,
+        versionId,
+      ) > 0
+    )
+  }
+
+  /** Setzt beim gescheiterten Schritt wieder an. false, wenn nichts gescheitert ist. */
+  retryImport(versionId: string): boolean {
+    return (
+      this.#run(
+        `UPDATE import_run SET status = 'wartet', error = NULL
+         WHERE version_id = ? AND status = 'fehler'`,
+        versionId,
+      ) > 0
+    )
+  }
+
+  hasDocumentText(versionId: string, parser: string): boolean {
+    return !!this.#get(
+      'SELECT 1 FROM document_text WHERE version_id = ? AND parser = ?',
+      versionId,
+      parser,
+    )
+  }
+
+  saveDocumentText(versionId: string, parser: string, extracted: ExtractedText): boolean {
+    return this.#transaction(() => {
+      if (
+        this.#run('UPDATE import_run SET parser = ? WHERE version_id = ?', parser, versionId) === 0
+      )
+        return false
+      this.#run(
+        `INSERT INTO document_text (id, version_id, parser, text, boxes, pages)
+         VALUES (?, ?, ?, ?, ?, ?)`,
+        randomUUID(),
+        versionId,
+        parser,
+        extracted.text,
+        JSON.stringify(extracted.boxes),
+        JSON.stringify(extracted.pages),
+      )
+      return true
+    })
+  }
+
+  /** Neuester Text der Fassung. */
+  textOfVersion(versionId: string): { id: string; text: string; boxes: TextBox[] } | null {
+    const row = this.#get(
+      `SELECT id, text, boxes FROM document_text WHERE version_id = ? ORDER BY rowid DESC LIMIT 1`,
+      versionId,
+    )
+    if (!row) return null
+    return {
+      id: row.id as string,
+      text: row.text as string,
+      boxes: JSON.parse(row.boxes as string),
+    }
+  }
+
+  /** Ersetzt alle Passagen der Fassung; je Fassung gibt es nur die Passagen eines Texts. */
+  replacePassages(versionId: string, documentTextId: string, passages: NewPassage[]): void {
+    this.#transaction(() => {
+      this.#run(
+        `DELETE FROM passage WHERE document_text_id IN
+           (SELECT id FROM document_text WHERE version_id = ?)`,
+        versionId,
+      )
+      for (const [i, p] of passages.entries()) {
+        this.#run(
+          `INSERT INTO passage (id, document_text_id, start, "end", page, headings, hash)
+           VALUES (?, ?, ?, ?, ?, ?, ?)`,
+          // Feste Breite, damit die Reihenfolge nach ID der im Dokument entspricht.
+          `${documentTextId}#${String(i).padStart(6, '0')}`,
+          documentTextId,
+          p.start,
+          p.end,
+          p.page,
+          JSON.stringify(p.headings),
+          p.hash,
+        )
+      }
+    })
+  }
+
+  /** Nächste Passagen der Fassung ohne Vektor dieses Modells, mit Text. */
+  passagesToEmbed(
+    versionId: string,
+    model: string,
+    limit: number,
+  ): (StoredPassage & { text: string })[] {
+    const rows = this.#all(
+      `SELECT p.*, s.title FROM passage p
+       JOIN document_text d ON d.id = p.document_text_id
+       JOIN source_version v ON v.id = d.version_id
+       JOIN source s ON s.id = v.source_id
+       WHERE v.id = ? AND p.model IS NOT ? ORDER BY p.id LIMIT ?`,
+      versionId,
+      model,
+      limit,
+    )
+    if (rows.length === 0) return []
+    // In JavaScript schneiden: substr() zählt Codepunkte, Positionen sind UTF-16-Einheiten.
+    const text = this.textOfVersion(versionId)?.text ?? ''
+    return rows.map((row) => {
+      const p = toPassage(row)
+      return { ...p, text: text.slice(p.start, p.end) }
+    })
+  }
+
+  saveEmbeddings(model: string, rows: { id: string; vector: Float32Array }[]): void {
+    this.#transaction(() => {
+      for (const { id, vector } of rows) {
+        this.#run(
+          'UPDATE passage SET embedding = ?, model = ?, dimension = ? WHERE id = ?',
+          toBlob(vector),
+          model,
+          vector.length,
+          id,
+        )
+      }
+    })
+  }
+
+  /** Fortschritt aus dem Bestand gezählt, nicht mitgeführt. */
+  updateEmbeddingProgress(versionId: string, model: string): boolean {
+    const count = this.#get(
+      `SELECT COUNT(*) AS total, COUNT(*) FILTER (WHERE p.model = ?) AS done
+       FROM passage p JOIN document_text d ON d.id = p.document_text_id WHERE d.version_id = ?`,
+      model,
+      versionId,
+    )
+    return (
+      this.#run(
+        'UPDATE import_run SET done = ?, total = ?, model = ? WHERE version_id = ?',
+        count?.done as number,
+        count?.total as number,
+        model,
+        versionId,
+      ) > 0
+    )
+  }
+
+  /**
+   * Abschluss: durchsuchbar, Auswahl und Revision in einer Transaktion. Die neue Fassung löst die
+   * übrigen derselben Quelle ab, außer eine neuere ist schon fertig (späte Wiederholung).
+   */
+  finishImport(versionId: string): boolean {
+    return this.#transaction(() => {
+      const version = this.version(versionId)
+      if (!version) return false
+      this.#run(
+        `UPDATE import_run SET status = 'durchsuchbar', error = NULL, published = 1
+         WHERE version_id = ?`,
+        versionId,
+      )
+      if (version.published) return true
+      const newer = this.#get(
+        `SELECT 1 FROM source_version v JOIN import_run r ON r.version_id = v.id
+         WHERE v.source_id = ? AND r.published = 1
+           AND v.seq > (SELECT seq FROM source_version WHERE id = ?)`,
+        version.sourceId,
+        versionId,
+      )
+      if (newer) return true
+      this.#run(
+        'UPDATE source_version SET selected = (id = ?) WHERE source_id = ?',
+        versionId,
+        version.sourceId,
+      )
+      this.#bumpRevision(version.notebookId)
+      return true
+    })
+  }
+
+  // --- Fragen und Antworten ---
+
+  snapshot(notebookId: string, model: string): Snapshot {
+    const revision = this.#get('SELECT revision FROM notebook WHERE id = ?', notebookId)
+      ?.revision as number
+    const selected = `FROM source_version v JOIN source s ON s.id = v.source_id
+      WHERE s.notebook_id = ? AND v.selected = 1`
+    const versionIds = this.#all(`SELECT v.id ${selected} ORDER BY v.seq`, notebookId).map(
+      (r) => r.id as string,
+    )
+    const rows = this.#all(
+      `SELECT p.id, p.document_text_id, p.start, p."end", p.page, p.headings, s.title,
+         CASE WHEN p.model = ? THEN p.embedding END AS embedding
+       FROM passage p
+       JOIN document_text d ON d.id = p.document_text_id
+       JOIN source_version v ON v.id = d.version_id
+       JOIN source s ON s.id = v.source_id
+       WHERE s.notebook_id = ? AND v.selected = 1 ORDER BY p.id`,
+      model,
+      notebookId,
+    )
+    const passages = rows.map((row) => ({
+      ...toPassage(row),
+      vector: row.embedding === null ? null : toVector(row.embedding as Uint8Array),
+    }))
+    const texts = new Map<string, string>()
+    for (const row of this.#all(
+      `SELECT id, text FROM document_text WHERE version_id IN (SELECT v.id ${selected})`,
+      notebookId,
+    )) {
+      texts.set(row.id as string, row.text as string)
+    }
+    return { revision, versionIds, passages, texts }
+  }
+
+  createAnswer(notebookId: string, input: NewAnswer): AnswerView {
+    const id = randomUUID()
+    this.#run(
+      `INSERT INTO message
+         (id, notebook_id, question, search_status, status, model, revision, versions, created_at)
+       VALUES (?, ?, ?, ?, 'wird_erzeugt', ?, ?, ?, ?)`,
+      id,
+      notebookId,
+      input.question,
+      input.searchStatus,
+      input.model,
+      input.revision,
+      JSON.stringify(input.versionIds),
+      new Date().toISOString(),
+    )
+    return this.answer(id) as AnswerView
+  }
+
+  setAnswerStatus(id: string, status: AnswerStatus): void {
+    this.#run('UPDATE message SET status = ? WHERE id = ?', status, id)
+  }
+
+  /** Speichert das Ergebnis. Zitate auf inzwischen gelöschte Quellen bekommen keine Dokumenttext-ID. */
+  finishAnswer(id: string, segments: AnswerSegment[], error: string | null): AnswerView {
+    return this.#transaction(() => {
+      this.#run(
+        'UPDATE message SET segments = ?, status = ?, error = ? WHERE id = ?',
+        JSON.stringify(segments.map(({ text, invalidCitation }) => ({ text, invalidCitation }))),
+        error === null ? 'fertig' : 'unvollstaendig',
+        error,
+        id,
+      )
+      for (const [s, segment] of segments.entries()) {
+        for (const [c, citation] of segment.citations.entries()) {
+          this.#run(
+            `INSERT INTO citation
+               (id, message_id, segment, position, document_text_id, title, start, "end", quoted, page)
+             VALUES (?, ?, ?, ?, (SELECT id FROM document_text WHERE id = ?), ?, ?, ?, ?, ?)`,
+            citation.id,
+            id,
+            s,
+            c,
+            citation.documentTextId,
+            citation.title,
+            citation.start,
+            citation.end,
+            citation.quoted,
+            citation.page,
+          )
+        }
+      }
+      return this.answer(id) as AnswerView
+    })
+  }
+
+  answer(id: string): AnswerView | null {
+    return this.#answers('id = ?', id)[0] ?? null
+  }
+
+  answers(notebookId: string): AnswerView[] {
+    return this.#answers('notebook_id = ?', notebookId)
+  }
+
+  #answers(where: string, param: string): AnswerView[] {
+    const citations = new Map<string, CitationView[]>()
+    for (const row of this.#all(
+      `SELECT * FROM citation WHERE message_id IN (SELECT id FROM message WHERE ${where})
+       ORDER BY message_id, segment, position`,
+      param,
+    )) {
+      const key = `${row.message_id}/${row.segment}`
+      const list = citations.get(key) ?? []
+      citations.set(key, list)
+      list.push({
+        id: row.id as string,
+        title: row.title as string,
+        documentTextId: row.document_text_id as string | null,
+        start: row.start as number,
+        end: row.end as number,
+        quoted: row.quoted as string,
+        page: row.page as number | null,
+      })
+    }
+    return this.#all(`SELECT * FROM message WHERE ${where} ORDER BY seq`, param).map((row) => ({
+      id: row.id as string,
+      question: row.question as string,
+      segments: (
+        JSON.parse(row.segments as string) as { text: string; invalidCitation: boolean }[]
+      ).map((segment, i) => ({ ...segment, citations: citations.get(`${row.id}/${i}`) ?? [] })),
+      searchStatus: row.search_status as SearchStatus,
+      status: row.status as AnswerStatus,
+      error: row.error as string | null,
+      model: row.model as string,
+      revision: row.revision as number,
+      createdAt: row.created_at as string,
+    }))
+  }
+
+  /** Beim Start: Antworten, die ein Absturz offen gelassen hat. */
+  closeHangingAnswers(error: string): number {
+    return this.#run(
+      `UPDATE message SET status = 'unvollstaendig', error = ?
+       WHERE status IN ('wird_erzeugt', 'wird_geprueft')`,
+      error,
+    )
+  }
+
+  // --- Sitzungen ---
+
+  createSession(tokenHash: string, expiresAt: number): void {
+    this.#run('DELETE FROM session WHERE expires_at <= ?', Date.now())
+    this.#run('INSERT INTO session (token_hash, expires_at) VALUES (?, ?)', tokenHash, expiresAt)
+  }
+
+  hasSession(tokenHash: string): boolean {
+    return !!this.#get(
+      'SELECT 1 FROM session WHERE token_hash = ? AND expires_at > ?',
+      tokenHash,
+      Date.now(),
+    )
+  }
+
+  deleteSession(tokenHash: string): void {
+    this.#run('DELETE FROM session WHERE token_hash = ?', tokenHash)
+  }
+}
