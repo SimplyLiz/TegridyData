@@ -137,6 +137,32 @@ test('die Anfrage verlangt die Form als JSON-Schema', async () => {
   })
 })
 
+test('vom Server verworfene Ausgabe ist falsche Form, ein anderer 502 eine gescheiterte Anfrage', async () => {
+  const judgeWith = (reply: () => Response) => {
+    const prompts: string[] = []
+    const judge = openAiCompatibleJudge({
+      baseUrl: 'http://ungenutzt',
+      apiKey: '',
+      model: 'm',
+      fetch: async (_, init) => {
+        prompts.push(JSON.parse(String(init?.body)).messages[1].content)
+        return reply()
+      },
+    })
+    return { judge, prompts }
+  }
+  const error = { code: 'structured_output_failed', message: 'not valid JSON' }
+  const rejected = judgeWith(() => Response.json({ error }, { status: 502 }))
+  const [row] = await judgeAll(rejected.judge, [answer('A')])
+  expect(row?.status).toMatchObject({ ok: false, retry: false })
+  expect(rejected.prompts[1]).not.toBe(rejected.prompts[0])
+  expect(rejected.prompts[1]).toContain(rejected.prompts[0])
+
+  const gateway = judgeWith(() => new Response('Bad Gateway', { status: 502 }))
+  const [open] = await judgeAll(gateway.judge, [answer('A')])
+  expect(open?.status).toEqual({ ok: false, reason: 'm: HTTP 502', retry: true })
+})
+
 test('alte Urteilsdateien scheitern mit verständlicher Meldung', () => {
   const dir = mkdtempSync(join(tmpdir(), 'everlast-urteile-'))
   try {
