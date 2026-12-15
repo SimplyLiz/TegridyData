@@ -151,7 +151,7 @@ const KIND_NAMES: Record<ConditionKind, string> = {
  * Rahmt Dokumentinhalt ein. Die Kennung hängt vom Inhalt ab: Ein Dokument kann das Ende seines
  * Blocks nicht vortäuschen, und dieselbe Eingabe ergibt trotzdem immer denselben Prompt.
  */
-function blocks(parts: [name: string, content: string][]): string {
+export function blocks(parts: [name: string, content: string][]): string {
   const id = hash(JSON.stringify(parts)).slice(0, 12)
   return parts
     .map(([name, content]) => `### ${name} ${id}\n${content}\n### Ende ${name} ${id}`)
@@ -207,7 +207,8 @@ export const EXTRACT_VERSION: string = (() => {
   )
 })()
 
-function windows(passages: readonly Passage[]): TextRange[] {
+/** Teile des Texts, die in einen Aufruf passen, an Passagengrenzen. */
+export function windows(passages: readonly Passage[]): TextRange[] {
   const result: TextRange[] = []
   for (const { start, end } of passages) {
     const open = result.at(-1)
