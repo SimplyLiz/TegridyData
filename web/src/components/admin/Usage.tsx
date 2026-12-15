@@ -1,8 +1,23 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import type { TokenCounts, UsageDays, UsageGroup, UsageView } from '../../../../src/shared/admin.ts'
+import type {
+  TokenCounts,
+  UsageDays,
+  UsageGroup,
+  UsageProvider,
+  UsageView,
+} from '../../../../src/shared/admin.ts'
 import { adminApi } from '../../adminApi.ts'
 import { messageOf } from '../../api.ts'
-import { assignSlots, chartData, formatNumber, purposeLabels, type Slots } from '../../lib/usage.ts'
+import {
+  assignSlots,
+  chartData,
+  formatCostSum,
+  formatNumber,
+  formatUsd,
+  providerName,
+  purposeLabels,
+  type Slots,
+} from '../../lib/usage.ts'
 import { UsageChart } from './UsageChart.tsx'
 
 const periods: UsageDays[] = [7, 30, 90]
@@ -101,10 +116,39 @@ function Figures({ view, slots }: { view: UsageView; slots: Slots }) {
   const data = useMemo(() => chartData(view.perDay, slots), [view, slots])
   return (
     <>
+      <Providers providers={view.providers} />
       <Totals total={view.total} />
       <UsageChart key={view.days} data={data} />
       <GroupTable groups={view.groups} />
     </>
+  )
+}
+
+function Providers({ providers }: { providers: UsageProvider[] }) {
+  return (
+    <div>
+      <h3 id="providers-title">Kosten nach Anbieter</h3>
+      <ul className="providers" aria-labelledby="providers-title">
+        {providers.map((entry) => (
+          <li key={entry.provider}>
+            <span>{providerName(entry.provider)}</span>
+            <span className="total-value">{entry.local ? 'kostenlos' : formatCostSum(entry)}</span>
+            <span className="muted">
+              {formatNumber(
+                entry.inputTokens +
+                  entry.outputTokens +
+                  entry.cacheReadTokens +
+                  entry.cacheWriteTokens,
+              )}{' '}
+              Tokens{entry.local && ', lokal'}
+            </span>
+          </li>
+        ))}
+      </ul>
+      <p className="muted">
+        In US-Dollar, aus Tokens und Listenpreisen berechnet. Es gilt die Rechnung des Anbieters.
+      </p>
+    </div>
   )
 }
 
@@ -159,6 +203,7 @@ function GroupTable({ groups }: { groups: UsageGroup[] }) {
                   {label}
                 </th>
               ))}
+              <th scope="col">Kosten</th>
             </tr>
           </thead>
           <tbody>
@@ -167,12 +212,13 @@ function GroupTable({ groups }: { groups: UsageGroup[] }) {
                 <th scope="row">
                   {group.model}
                   <span className="muted">
-                    {purposeLabels[group.purpose]}, {group.provider}
+                    {purposeLabels[group.purpose]}, {providerName(group.provider)}
                   </span>
                 </th>
                 {columns.map(({ key }) => (
                   <td key={key}>{formatNumber(group[key])}</td>
                 ))}
+                <td>{group.costUsd === null ? 'unbekannt' : formatUsd(group.costUsd)}</td>
               </tr>
             ))}
           </tbody>

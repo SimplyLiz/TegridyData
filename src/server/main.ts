@@ -9,6 +9,7 @@ import { usageRecorder } from '../admin/usage.ts'
 import { Answers } from '../answer/answers.ts'
 import { passagesOnlyModel } from '../answer/passages-only.ts'
 import { ollamaEmbedder } from '../embeddings/ollama.ts'
+import { OPENAI_MODELS, openAiEmbedder } from '../embeddings/openai.ts'
 import { docxExtractor } from '../extract/docx.ts'
 import { isolated } from '../extract/isolated.ts'
 import { mdExtractor } from '../extract/md.ts'
@@ -47,6 +48,16 @@ try {
 } catch (error) {
   exitWith((error as Error).message)
 }
+const embeddings = env.EVERLAST_EMBEDDINGS || 'bge-m3'
+const openAiModel = OPENAI_MODELS.find((model) => model === embeddings)
+if (!openAiModel && embeddings !== 'bge-m3') {
+  exitWith(`EVERLAST_EMBEDDINGS ist ungültig. Möglich: bge-m3, ${OPENAI_MODELS.join(', ')}`)
+}
+if (openAiModel && !masterKey) {
+  exitWith(
+    `EVERLAST_EMBEDDINGS=${openAiModel} braucht EVERLAST_MASTER_KEY für den OpenAI-Schlüssel`,
+  )
+}
 const port = Number(env.PORT || 4173)
 if (!Number.isInteger(port) || port < 1 || port > 65535) exitWith(`PORT ist ungültig: ${env.PORT}`)
 const hostname = env.HOST || '127.0.0.1'
@@ -55,10 +66,14 @@ const dataDir = resolve(env.EVERLAST_DATA_DIR || 'data')
 mkdirSync(dataDir, { recursive: true, mode: 0o700 })
 const store = new Store(join(dataDir, 'everlast.db'))
 const files = originalFiles(join(dataDir, 'originals'))
-const embedder = ollamaEmbedder({
-  ...(env.OLLAMA_URL && { baseUrl: env.OLLAMA_URL }),
-  recordUsage: usageRecorder(store.admin, log),
-})
+const keys = new ApiKeys({ store: store.admin, masterKey })
+const recordUsage = usageRecorder(store.admin, log)
+const embedder = openAiModel
+  ? openAiEmbedder({ model: openAiModel, apiKey: () => keys.reveal('openai'), recordUsage })
+  : ollamaEmbedder({ ...(env.OLLAMA_URL && { baseUrl: env.OLLAMA_URL }), recordUsage })
+if (openAiModel && !keys.reveal('openai')) {
+  log('Kein lesbarer OpenAI-Schlüssel: Importe scheitern, bis er im Admin-Bereich hinterlegt ist')
+}
 const extractors = [
   txtExtractor,
   mdExtractor,
@@ -76,7 +91,7 @@ const app = createApp({
   passwordHash,
   admin: {
     passwordHash: adminPasswordHash,
-    keys: new ApiKeys({ store: store.admin, masterKey }),
+    keys,
   },
   secureCookie: env.EVERLAST_INSECURE_COOKIE !== '1',
   trustProxy: env.EVERLAST_TRUST_PROXY === '1',
@@ -89,7 +104,9 @@ const server = serve({ fetch: app.fetch, port, hostname }, () => {
   files.removeExcept(store.usedHashes())
   answers.recover()
   imports.resume()
-  log(`Everlast läuft auf http://${hostname}:${port}, Daten in ${dataDir}`)
+  log(
+    `Everlast läuft auf http://${hostname}:${port}, Daten in ${dataDir}, Embeddings: ${embedder.model}`,
+  )
 }) as Server
 server.on('error', (error) => exitWith(`Server kann nicht starten: ${error.message}`))
 

@@ -4,10 +4,12 @@ import type {
   UsageDay,
   UsageDays,
   UsageGroup,
+  UsageProvider,
   UsagePurpose,
   UsageView,
 } from '../shared/admin.ts'
 import type { AdminStore } from '../store/admin.ts'
+import { costUsd, isLocal } from './prices.ts'
 
 /** Ein Aufruf mit den Zahlen des Anbieters. Tokenarten, die er nicht kennt, zählen 0. */
 export interface UsageEvent {
@@ -85,7 +87,13 @@ export function usageView(store: AdminStore, days: UsageDays, now = Date.now()):
       const { provider, model, purpose } = row
       add(total, row)
       const groupKey = JSON.stringify([provider, model, purpose])
-      const group = groups.get(groupKey) ?? { provider, model, purpose, ...noTokens() }
+      const group = groups.get(groupKey) ?? {
+        provider,
+        model,
+        purpose,
+        ...noTokens(),
+        costUsd: null,
+      }
       add(group, row)
       groups.set(groupKey, group)
       const modelKey = JSON.stringify([provider, model])
@@ -95,10 +103,38 @@ export function usageView(store: AdminStore, days: UsageDays, now = Date.now()):
     }
     perDay.push({ day, models: [...models.values()].sort((a, b) => b.tokens - a.tokens) })
   }
+  return { days, perDay, ...withCosts([...groups.values()], total) }
+}
+
+/** Rechnet Kosten aus und fasst nach Anbieter zusammen. */
+export function withCosts(
+  counted: UsageGroup[],
+  counts: TokenCounts,
+): Pick<UsageView, 'total' | 'providers' | 'groups'> {
+  const total = { ...counts, costUsd: 0, incomplete: false }
+  const providers = new Map<string, UsageProvider>()
+  const groups = counted.map((g) => ({ ...g, costUsd: costUsd(g.provider, g.model, g) }))
+  for (const group of groups) {
+    const { provider } = group
+    const sum = providers.get(provider) ?? {
+      provider,
+      local: isLocal(provider),
+      ...noTokens(),
+      costUsd: 0,
+      incomplete: false,
+    }
+    providers.set(provider, sum)
+    add(sum, group)
+    for (const target of [sum, total]) {
+      target.costUsd += group.costUsd ?? 0
+      target.incomplete ||= group.costUsd === null
+    }
+  }
   return {
-    days,
     total,
-    groups: [...groups.values()].sort((a, b) => tokens(b) - tokens(a)),
-    perDay,
+    providers: [...providers.values()].sort(
+      (a, b) => b.costUsd - a.costUsd || tokens(b) - tokens(a),
+    ),
+    groups: groups.sort((a, b) => tokens(b) - tokens(a)),
   }
 }

@@ -146,6 +146,9 @@ test('Zeitraum wechseln, Diagramm per Tastatur, schmal ohne seitliches Scrollen'
   test.skip(!mock, 'Prüft die Beispieldaten des Mocks.')
   await openAdmin(page)
   const usage = page.getByRole('region', { name: 'Token-Verbrauch' })
+  const providers = usage.getByRole('list', { name: 'Kosten nach Anbieter' }).getByRole('listitem')
+  await expect(providers.filter({ hasText: 'Ollama' })).toContainText('kostenlos')
+  await expect(providers.filter({ hasText: 'Anthropic' })).toContainText(/mindestens [\d.,]+ \$/)
   const chart = usage.getByRole('slider')
   await expect(chart).toHaveAttribute('aria-valuemax', '30')
   await usage.getByRole('button', { name: '90 Tage' }).click()
@@ -177,7 +180,10 @@ test('überholte Antworten und leerer Zeitraum', async ({ page }) => {
       outputTokens: 0,
       cacheReadTokens: 0,
       cacheWriteTokens: 0,
+      costUsd: 0,
+      incomplete: false,
     },
+    providers: [],
     groups: [],
     perDay: [],
   })

@@ -88,6 +88,8 @@ it('trennt Tokenarten und sortiert absteigend über alle Arten', () => {
     outputTokens: 2,
     cacheReadTokens: 30,
     cacheWriteTokens: 4,
+    costUsd: 0,
+    incomplete: true,
   })
   expect(view.groups.map((g) => g.purpose)).toEqual(['antwort', 'import', 'suche'])
   expect(view.perDay.at(-1)?.models).toEqual([
@@ -143,4 +145,37 @@ it('die Abfrage nach Zeit nutzt den Index', () => {
   const plan = raw.prepare('EXPLAIN QUERY PLAN SELECT * FROM usage_event WHERE at >= 1').all()
   raw.close()
   expect(JSON.stringify(plan)).toContain('usage_event_at')
+})
+
+it('trennt nach Anbieter: lokal kostenlos, bezahlt mit Preis, unbekannt nie als 0', () => {
+  const { store } = setup()
+  const now = Date.now()
+  const paid = { provider: 'anthropic', model: 'claude-opus-5-5', purpose: 'antwort' } as const
+  store.admin.addUsage(now, row(5_000_000))
+  store.admin.addUsage(now, row(1_000_000, { provider: 'openai', model: 'text-embedding-3-small' }))
+  store.admin.addUsage(
+    now,
+    row(1_000_000, {
+      ...paid,
+      outputTokens: 100_000,
+      cacheReadTokens: 1_000_000,
+      cacheWriteTokens: 100_000,
+    }),
+  )
+  const known = usageView(store.admin, 7, now)
+  expect(known.providers).toMatchObject([
+    { provider: 'anthropic', local: false, calls: 1, incomplete: false },
+    { provider: 'openai', local: false, calls: 1, incomplete: false },
+    { provider: 'ollama', local: true, calls: 1, costUsd: 0, incomplete: false },
+  ])
+  // 4 Eingabe + 2 Ausgabe + 0,20 Cache gelesen + 0,50 Cache geschrieben
+  expect(known.providers[0]?.costUsd).toBeCloseTo(6.7)
+  expect(known.providers[1]?.costUsd).toBeCloseTo(0.02)
+  expect(known.total.costUsd).toBeCloseTo(6.72)
+
+  store.admin.addUsage(now, row(1, { ...paid, model: 'claude-neu' }))
+  const unknown = usageView(store.admin, 7, now)
+  expect(unknown.groups.find((g) => g.model === 'claude-neu')?.costUsd).toBeNull()
+  expect(unknown.total.incomplete).toBe(true)
+  expect(unknown.providers.map((p) => p.incomplete)).toEqual([true, false, false])
 })
