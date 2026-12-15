@@ -1,31 +1,31 @@
-# 0001: Embeddings über OpenAI, lokal vorerst bge-m3
+# 0001: Embeddings via OpenAI, bge-m3 locally for now
 
-Stand: 2026-12-15 · Entschieden von Lisa, Modellgröße noch offen
+As of 2026-12-15 · Decided by Lisa, model size still open
 
-**Entscheidung:** Auf dem Hetzner-Server kommen die Embeddings von OpenAI. Beim Entwickeln auf dem Mac läuft vorerst bge-m3 über Ollama, ohne Schlüssel und Kosten. Auf dem Server läuft kein Embedding-Modell.
+**Decision:** On the Hetzner server the embeddings come from OpenAI. While developing on the Mac, bge-m3 runs via Ollama for now, without key or cost. No embedding model runs on the server.
 
-**Folgen:**
-- Vektoren verschiedener Modelle sind nicht vergleichbar. Modell und Dimension werden zu jedem Embedding gespeichert. Die Suche vergleicht nur Vektoren desselben Modells, ein Wechsel heißt neu einbetten.
-- Mit bge-m3 gemessener Recall gilt nicht für den Server. Schwellen, Messung A/B/C und die zurückgehaltenen Fälle laufen mit dem OpenAI-Modell.
-- Dokumenttexte und Suchfragen gehen an zwei Anbieter: Anthropic und OpenAI. README und Upload-Dialog nennen beide.
-- Fällt OpenAI aus, bleibt die Stichwortsuche. Der Suchstatus ist dann `teilweise`.
+**Consequences:**
+- Vectors from different models are not comparable. Model and dimension are stored with every embedding. The search only compares vectors of the same model, a switch means re-embedding.
+- Recall measured with bge-m3 does not apply to the server. Thresholds, measurement A/B/C and the held-out cases run with the OpenAI model.
+- Document texts and search queries go to two providers: Anthropic and OpenAI. The README and the upload dialog name both.
+- If OpenAI is down, the keyword search remains. The search status is then `teilweise` (partial).
 
-**Offen, entscheidet Versuch 2:** `text-embedding-3-small` (1536 Dimensionen, etwa 0,02 $ je Million Tokens) oder `text-embedding-3-large` (3072, etwa 0,13 $). Preise abgeleitet aus den Seiten je Dollar in der OpenAI-Doku.
+**Open, to be decided by experiment 2:** `text-embedding-3-small` (1536 dimensions, about $0.02 per million tokens) or `text-embedding-3-large` (3072, about $0.13). Prices derived from the pages per dollar in the OpenAI docs.
 
-## Versuch 2, Teil bge-m3
+## Experiment 2, bge-m3 part
 
-Gemessen am 2026-12-15 auf den Entwicklungsfällen: 132 Passagen, 76 Belegstellen in 36 Fällen, 4 Fälle ohne Belege. Reine Vektorsuche. Wiederholbar mit `pnpm versuch:embeddings`, Rohdaten in `experiments/embeddings/results/`.
+Measured on 2026-12-15 on the development cases: 132 passages, 76 pieces of evidence in 36 cases, 4 cases without evidence. Pure vector search. Repeatable with `pnpm versuch:embeddings`, raw data in `experiments/embeddings/results/`.
 
-| k | höchstens möglich | nur Text | mit Titel und Überschriften | Zufall |
+| k | at most possible | text only | with title and headings | Chance |
 |---|---|---|---|---|
-| 1 | 36 | 34 | 35 | 0,8 % |
-| 3 | 72 | 63 | 66 | 2,3 % |
-| 5 | 76 | 69 (90,8 %) | 71 (93,4 %) | 3,8 % |
-| 10 | 76 | 75 (98,7 %) | 75 (98,7 %) | 7,6 % |
-| 20 | 76 | 76 | 76 | 15,2 % |
+| 1 | 36 | 34 | 35 | 0.8 % |
+| 3 | 72 | 63 | 66 | 2.3 % |
+| 5 | 76 | 69 (90.8 %) | 71 (93.4 %) | 3.8 % |
+| 10 | 76 | 75 (98.7 %) | 75 (98.7 %) | 7.6 % |
+| 20 | 76 | 76 | 76 | 15.2 % |
 
-- „Höchstens möglich“: Viele Fälle haben mehrere Belegstellen, auf Platz 1 passt nur eine. Die Werte bei k = 1 und 3 sind deshalb nicht als Prozent von 76 zu lesen.
-- Titel und Überschriftenpfad gehen vorerst mit in die Eingabe. Der Vorsprung von zwei Belegstellen bei k = 5 ist zu klein für einen Nachweis, mit OpenAI werden wieder beide Varianten gemessen.
-- Einziger Beleg jenseits von Rang 10: `urlaub-teilurlaub/anwendung` (Rang 13 und 19). Die Frage nennt nur Daten, der Beleg verweist auf einen Paragrafen.
-- Bei k ab 10 ist kaum noch Platz für Unterschiede. Der OpenAI-Vergleich muss sich auf k = 3 und 5 sowie auf die einzelnen Ränge stützen. Liegen small und large dort gleichauf, spricht der Preis für small.
-- Der Bestand ist klein. Für größere Notebooks sagt die Messung nichts aus.
+- "At most possible": Many cases have several pieces of evidence, only one fits at rank 1. The values at k = 1 and 3 should therefore not be read as a percentage of 76.
+- Title and heading path go into the input for now. The lead of two pieces of evidence at k = 5 is too small to count as proof, with OpenAI both variants will be measured again.
+- The only evidence beyond rank 10: `urlaub-teilurlaub/anwendung` (rank 13 and 19). The question names only dates, the evidence refers to a paragraph.
+- From k = 10 on there is hardly any room left for differences. The OpenAI comparison has to rely on k = 3 and 5 and on the individual ranks. If small and large are level there, the price speaks for small.
+- The corpus is small. The measurement says nothing about larger notebooks.

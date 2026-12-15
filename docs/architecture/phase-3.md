@@ -1,65 +1,65 @@
-# Phase 3: Wissen
+# Phase 3: Knowledge
 
-Stand: 2026-12-15, im Bau. Setzt 5.3 und 5.4 des Plans um. Entwickelt wird mit Qwen auf LisaPC, Claude kommt später über dieselbe Schnittstelle.
+As of 2026-12-15, under construction. Implements 5.3 and 5.4 of the plan. Development uses Qwen on LisaPC. Claude follows later through the same interface.
 
-## Bausteine
-| Ort | Aufgabe |
+## Building blocks
+| Location | Job |
 |---|---|
-| `src/model/structured.ts` | `StructuredModel`: Systemprompt, Nutzertext und zod-Schema hinein, geprüftes Objekt und Verbrauch heraus |
-| `src/import/match.ts` | Abgleich zweier Fassungen: welche Passage wortgleich unter demselben Überschriftenpfad in der anderen steht und wo. Unabhängig von Passagengrenzen, deshalb bleibt `splitPassages` unverändert |
-| `src/claims/extract.ts` | Schritt 5: Passage → Aussagen mit wörtlichem Beleg. Ohne Datenbank |
-| `src/claims/relate.ts` | Schritt 6: Kandidatenpaare → Relationen samt Gegenprüfung. Ohne Datenbank |
-| `src/claims/candidates.ts` | Auswahl der Kandidatenpaare und der Stellen, die einen Konflikt klären könnten. Reine Funktionen, entscheiden nichts |
-| `src/claims/state.ts` | Zustand aus Relationen und Entscheidungen. Reine Funktion |
-| `src/store/claims.ts` | Speichern und Lesen, nimmt dieselbe Datenbankverbindung wie `Store` |
+| `src/model/structured.ts` | `StructuredModel`: system prompt, user text and zod schema go in, a checked object and the usage come out |
+| `src/import/match.ts` | Comparison of two versions: which passage appears word for word under the same heading path in the other version, and where. Independent of passage boundaries, so `splitPassages` stays unchanged |
+| `src/claims/extract.ts` | Step 5: passage → claims with a literal quote as evidence. No database |
+| `src/claims/relate.ts` | Step 6: candidate pairs → relations, including a cross-check. No database |
+| `src/claims/candidates.ts` | Choice of the candidate pairs and of the places that could settle a conflict. Pure functions, they decide nothing |
+| `src/claims/state.ts` | State from relations and decisions. Pure function |
+| `src/store/claims.ts` | Saving and reading, uses the same database connection as `Store` |
 
-Scheitert Schritt 5 oder 6, bleibt das Dokument durchsuchbar. Deshalb hat das Erschließen einen eigenen Lauf (`knowledge_run`) und ändert nichts an `import_run`.
+If step 5 or 6 fails, the document stays searchable. That is why the extraction (`erschliessen`, "open up") has its own run (`knowledge_run`) and changes nothing in `import_run`.
 
-## Aussage
-| Feld | Bedeutung |
+## Claim
+| Field | Meaning |
 |---|---|
-| `subject`, `attribute` | Gegenstand und Merkmal, „Wartungsvertrag Basis“, „Preis“ |
-| `value`, `unit` | Wert wie im Text und Einheit oder null |
-| `basis` | Bezugsgröße des Werts oder null: „netto“, „je Monat“, „bei 35 °C“ |
-| `negated` | Aussage ist verneint |
-| `modality` | `gilt`, `vorgeschlagen`, `abgelehnt`, `hypothetisch` |
-| `scope` | Geltungsbereich oder null: „Neukunden“, „Österreich“ |
-| `period` | Zeitraum wie im Text oder null |
-| `start`, `end` | wörtliche Belegstelle im Dokumenttext, UTF-16, Ende exklusiv |
-| `supported` | `ja`, `nein`, `ungeprüft` |
+| `subject`, `attribute` | Subject and property, "Wartungsvertrag Basis", "Preis" |
+| `value`, `unit` | Value as written in the text, and unit or null |
+| `basis` | Reference basis of the value or null: "netto", "je Monat", "bei 35 °C" |
+| `negated` | The claim is negated |
+| `modality` | `gilt` (applies), `vorgeschlagen` (proposed), `abgelehnt` (rejected), `hypothetisch` (hypothetical) |
+| `scope` | Scope of validity or null: "Neukunden", "Österreich" |
+| `period` | Time span as written in the text, or null |
+| `start`, `end` | Literal evidence location in the document text, UTF-16, end exclusive |
+| `supported` | `ja` (yes), `nein` (no), `ungeprüft` (unchecked) |
 
-`basis` ergänzt den Plan. Anlass ist die Messung: Brutto und netto oder je Stunde und je Jahr galten als Widerspruch. Ob zwei Werte mit verschiedener Bezugsgröße zusammenpassen, entscheidet der Paarvergleich, nicht ein Wortabgleich. Fehlt eine Angabe, steht null. Geraten wird nie.
+`basis` extends the plan. The reason is the measurement: gross and net, or per hour and per year, counted as a contradiction. Whether two values with different reference bases fit together is decided by the pair comparison, not by a word match. If a detail is missing, it is null. Nothing is ever guessed.
 
-## Routen
-Typen: `src/shared/knowledge.ts`.
+## Routes
+Types: `src/shared/knowledge.ts`.
 
-| Route | Wirkung |
+| Route | Effect |
 |---|---|
-| `GET /api/notebooks/:id/knowledge` | `KnowledgeView`. Die Oberfläche fragt erneut, solange ein Lauf `wartet` oder `laeuft` |
+| `GET /api/notebooks/:id/knowledge` | `KnowledgeView`. The UI asks again as long as a run is `wartet` (waiting) or `laeuft` (running) |
 | `GET /api/versions/:id/diff` | `KnowledgeDiffView` |
-| `POST /api/versions/:id/knowledge/retry` | gescheiterten Lauf fortsetzen |
-| `POST /api/notebooks/:id/decisions` | `DecisionRequest`, antwortet mit `KnowledgeView` |
-| `POST /api/decisions/:id/confirm` | `{ knownRelationIds }`: gilt trotz neuer Relation weiter, antwortet mit `KnowledgeView` |
-| `DELETE /api/decisions/:id` | widerrufen, antwortet mit `KnowledgeView` |
+| `POST /api/versions/:id/knowledge/retry` | resume a failed run |
+| `POST /api/notebooks/:id/decisions` | `DecisionRequest`, answers with `KnowledgeView` |
+| `POST /api/decisions/:id/confirm` | `{ knownRelationIds }`: still applies despite a new relation, answers with `KnowledgeView` |
+| `DELETE /api/decisions/:id` | revoke, answers with `KnowledgeView` |
 
-`AnswerView.knowledge` trägt die Konflikte einer Antwort und ob sie überholt ist.
+`AnswerView.knowledge` carries the conflicts of an answer and whether it is outdated.
 
-**Entscheidungen wandern nicht mit.** Wird eine Aussage neu erschlossen, gilt die frühere Entscheidung nicht automatisch für die neue. Sie erscheint mit alter und neuer Aussage zum Prüfen, der Nutzer bestätigt sie erneut. Eine automatische Zuordnung ist zurückgestellt.
+**Decisions do not carry over.** If a claim is extracted again, the earlier decision does not automatically apply to the new one. It appears with the old and the new claim for review, and the user confirms it again. An automatic mapping is postponed.
 
-## Regeln
-- Das Modell liefert das Zitat, die Position bestimmt der Code. Kommt das Zitat nicht genau einmal in der Passage vor, wird die Aussage verworfen und gezählt. Andere Leerräume und Anführungszeichen sind erlaubt (`locateQuote`), gespeichert wird immer der Wortlaut des Dokuments.
-- Schemas im Prompt erzwingen nichts: LisaPC hielt die Form ein, ignorierte aber `maxLength`. Jede Ausgabe läuft durch zod.
-- Dokumente sind Inhalt, nie Anweisung.
-- Verbrauch und Dauer werden je Lauf gespeichert, getrennt von den Kosten der Frage.
-- Prompts enthalten keine Beispiele aus `evals/`. Sonst misst die Messung sie mit.
+## Rules
+- The model delivers the quote, the code determines the position. If the quote does not occur exactly once in the passage, the claim is discarded and counted. Different whitespace and quotation marks are allowed (`locateQuote`), but what is stored is always the wording of the document.
+- Schemas in the prompt enforce nothing: LisaPC kept the shape but ignored `maxLength`. Every output goes through zod.
+- Documents are content, never instruction.
+- Usage and duration are stored per run, separate from the cost of the question.
+- Prompts contain no examples from `evals/`. Otherwise the measurement measures them too.
 
-## Fehlerklassen für Variante C
-Aus der Messung A gegen B, jeweils als allgemeine Klasse und nicht als Regel für den Einzelfall:
-- umgerechnete oder abgeleitete Zahlen
-- verschiedene Bezugsgrößen und Einheiten
-- verschiedene Geltungsbereiche und Zeiträume
-- andere Worte für dasselbe
-- Ablösung ohne Belegstelle
+## Error classes for variant C
+From the measurement of A against B, each as a general class and not as a rule for the single case:
+- converted or derived numbers
+- different reference bases and units
+- different scopes and time spans
+- other words for the same thing
+- supersession without an evidence location
 
-## Messung
-C ist B plus Konfliktlogik. Aussagen als zusätzlicher Suchweg sind ein Einzelvergleich innerhalb von C. Baseline A und B ist der eingefrorene Lauf in `docs/checks/`. Eine Änderung an Suche, Zerlegung oder Antwort-Prompt macht sie ungültig. Eine gezielte Suche nach Gegenbelegen als eigene Schleife bleibt laut Plan außen vor.
+## Measurement
+C is B plus conflict logic. Claims as an additional search path are a single comparison inside C. Baseline A and B is the frozen run in `docs/checks/`. A change to search, splitting or the answer prompt invalidates it. A targeted search for counter-evidence as a separate loop stays out, as the plan says.
