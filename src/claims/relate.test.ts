@@ -397,6 +397,17 @@ describe('Klärung durch eine dritte Stelle', () => {
     expect(model.requests.filter((r) => isCheck(r.user))).toHaveLength(1)
     expect(results.flatMap((r) => r.relations).every((r) => r.kind === 'ohne Bezug')).toBe(true)
   })
+
+  test('eine übernommene Aussage steht der Prüfung durch eine neue nicht im Weg', async () => {
+    const relations: KnownRelation[] = [{ a: 'a1', b: 'b1', kind: 'widerspricht' }]
+    const next = testDocument('c', 'Blatt LX-01 hängt im Flur. Es ist blau.', [
+      { quote: 'im Flur', subject: 'Aushang', carriedFrom: 'x1' },
+      { quote: 'blau', subject: 'Aushang' },
+    ])
+    const model = reader()
+    await reconcile(model, [a, b, next], { id: 'c2', relations })
+    expect(model.requests.filter((r) => isCheck(r.user))).toHaveLength(1)
+  })
 })
 
 describe('Angaben aus anderen Absätzen', () => {

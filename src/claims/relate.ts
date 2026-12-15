@@ -438,9 +438,12 @@ function conflictsFor({
   similarity,
 }: ReconcileInput): { sides: Sides; refs: PassageRef[] }[] {
   const claims = new Map([...stock, claim].map((c) => [c.id, c]))
-  const own = [...claims.values()]
-    .filter((c) => c.documentTextId === claim.documentTextId)
-    .sort((a, b) => a.start - b.start || a.end - b.end || (a.id < b.id ? -1 : 1))
+  const all = [...claims.values()].filter((c) => c.documentTextId === claim.documentTextId)
+  // Übernommene Aussagen sind schon abgeglichen und kommen nicht mehr an die Reihe.
+  const added = all.filter((c) => !c.carriedFrom)
+  const own = (added.length > 0 ? added : all).sort(
+    (a, b) => a.start - b.start || a.end - b.end || (a.id < b.id ? -1 : 1),
+  )
   const pairs = new Map<string, { sides: Sides; proven: boolean }>()
   for (const relation of relations) {
     if (relation.kind === 'gleich' || relation.kind === 'ohne Bezug') continue
