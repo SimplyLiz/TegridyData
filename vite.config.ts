@@ -2,6 +2,7 @@ import { createReadStream, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { type Connect, defineConfig, type Plugin } from 'vite'
+import { appName } from './web/src/lib/app.ts'
 
 const pdfjs = join(import.meta.dirname, 'node_modules/pdfjs-dist')
 // Schriften, Zeichentabellen und Bilddecoder, die pdf.js zur Laufzeit nachlädt. quickjs wäre für Formularskripte.
@@ -33,6 +34,14 @@ function pdfAssetsPlugin(): Plugin {
         })
       }
     },
+  }
+}
+
+/** Der Seitentitel steht schon im HTML und nimmt denselben Namen wie die Oberfläche. */
+function appNamePlugin(): Plugin {
+  return {
+    name: 'app-name',
+    transformIndexHtml: (html) => html.replaceAll('%APP_NAME%', appName),
   }
 }
 
@@ -73,7 +82,7 @@ export default defineConfig(() => {
   const proxy = mock ? {} : { '/api': { target: 'http://127.0.0.1:4173', changeOrigin: false } }
   return {
     root: 'web',
-    plugins: [react(), pdfAssetsPlugin(), ...(mock ? [mockPlugin()] : [])],
+    plugins: [react(), appNamePlugin(), pdfAssetsPlugin(), ...(mock ? [mockPlugin()] : [])],
     build: { outDir: 'dist', emptyOutDir: true },
     server: { host: '127.0.0.1', port: 5183, strictPort: true, proxy },
     preview: {

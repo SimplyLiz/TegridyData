@@ -1,5 +1,6 @@
-.chat {
-  background: var(--paper);
+.center {
+  container: mitte / inline-size;
+  background: var(--canvas);
 }
 
 .chat-head {
@@ -13,6 +14,11 @@
 
 .chat-head > .button {
   flex: none;
+}
+
+.conflicts-button[data-open="true"] .icon,
+.conflicts-button .count {
+  color: var(--conflict-text);
 }
 
 .chat-note {
@@ -82,8 +88,16 @@
 
 button.chip[aria-current],
 .source-link[aria-current] .chip {
-  outline: 2px solid var(--ink);
-  outline-offset: 1px;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* Der Satz, dessen Beleg offen ist. Alle anderen tragen nur ihre Nummer. */
+.segment-active {
+  background: var(--accent-wash);
+  box-shadow: 0 0 0 0.125rem var(--accent-wash);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
 }
 
 /* Fingerfläche ohne den Zeilenabstand zu verändern. */
@@ -347,6 +361,10 @@ button.chip::after {
   font-size: var(--text-m);
 }
 
+.source-link .kind-icon {
+  align-self: center;
+}
+
 .source-link-title {
   flex: none;
   max-width: 100%;
@@ -498,8 +516,7 @@ button.chip::after {
 }
 
 .composer-field {
-  display: flex;
-  align-items: flex-end;
+  display: grid;
   border: 1px solid var(--line-strong);
   border-radius: 6px;
   background: var(--paper);
@@ -510,8 +527,44 @@ button.chip::after {
   box-shadow: 0 0 0 1px var(--accent);
 }
 
+.composer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 0 0.3125rem 0.3125rem 0.375rem;
+}
+
+/* Sagt vor dem Fragen, was durchsucht wird, und führt zur Auswahl. */
+.scope {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  min-height: 2rem;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius);
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+.scope:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.scope .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.scope[data-empty="true"] {
+  color: var(--alarm);
+}
+
 .composer textarea {
-  flex: 1;
   min-width: 0;
   max-height: 11rem;
   padding: 0.6875rem 0.875rem;
@@ -536,7 +589,7 @@ button.chip::after {
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  margin: 0.3125rem;
+  flex: none;
   border-radius: var(--radius);
   background: var(--accent);
   color: var(--on-accent);

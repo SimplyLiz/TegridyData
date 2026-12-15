@@ -1,6 +1,6 @@
 .evidence {
   position: relative;
-  background: var(--hover);
+  background: var(--sidebar);
 }
 
 .evidence-heading {
@@ -23,10 +23,6 @@
 
 .stepper {
   display: flex;
-}
-
-.evidence .icon-button:hover:not(:disabled) {
-  background: var(--sidebar);
 }
 
 .evidence-note {
@@ -103,7 +99,7 @@ mark {
   animation: mark-inline 600ms 120ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
 }
 
-/* Mitten in einer Stelle kein Überstand, sonst stehen gelbe Splitter an den Zeilenrändern. */
+/* Mitten in einer Stelle kein Überstand, sonst stehen farbige Splitter an den Zeilenrändern. */
 mark[data-continues] {
   padding-left: 0;
   margin-left: 0;
@@ -139,10 +135,11 @@ mark[data-continued] {
 
 .pdf-mark {
   position: absolute;
-  background: #ffd23f;
+  /* Die Seite ist auch im dunklen Aussehen weiß. */
+  background: #ddcff6;
   mix-blend-mode: multiply;
   scroll-margin: 4rem;
-  box-shadow: 0 0 0 1.5px #ffd23f;
+  box-shadow: 0 0 0 1.5px #ddcff6;
   transform-origin: left;
   animation: mark-box 350ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
 }

@@ -206,7 +206,7 @@ export function decisionRequest(
 export function excerptAround(
   text: string,
   { start, end, quoted }: { start: number; end: number; quoted: string },
-  reach = 220,
+  reach = 120,
 ): { before: string; marked: string; after: string } | null {
   if (start < 0 || end > text.length || text.slice(start, end) !== quoted) return null
   let from = Math.max(0, start - reach)

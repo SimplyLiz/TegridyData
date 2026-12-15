@@ -8,8 +8,11 @@ body,
 h1,
 h2,
 h3,
+h4,
+h5,
 p,
 ul,
+dl,
 blockquote {
   margin: 0;
 }
@@ -30,7 +33,9 @@ body {
 
 h1,
 h2,
-h3 {
+h3,
+h4,
+h5 {
   font-size: inherit;
   font-weight: 600;
   text-wrap: balance;
@@ -131,6 +136,52 @@ button:disabled {
   border-color: var(--ink);
 }
 
+/* Anzahl hinter einer Bezeichnung. */
+.count {
+  color: var(--ink-soft);
+  font-weight: 500;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.kind-icon {
+  width: 1.125rem;
+  height: 1.3125rem;
+  flex: none;
+}
+
+.kind-icon path {
+  fill: var(--paper);
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.kind-icon text {
+  fill: var(--ink-soft);
+  font: 700 8px var(--ui);
+}
+
+progress {
+  display: block;
+  width: 100%;
+  height: 4px;
+  border: 0;
+  appearance: none;
+  background: var(--line);
+}
+
+progress::-webkit-progress-bar {
+  background: var(--line);
+}
+
+progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
 .button.small {
   min-height: 2rem;
   padding: 0.1875rem 0.625rem;
@@ -193,7 +244,7 @@ button:disabled {
   border-color: var(--alarm);
 }
 
-/* Reiter mit Belegnummer. Gelb ist im ganzen Programm nur hier und an der Fundstelle. */
+/* Reiter mit Belegnummer, in derselben Farbe wie die Fundstelle. */
 .chip {
   display: inline-block;
   min-width: 1.375rem;

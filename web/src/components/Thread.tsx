@@ -47,14 +47,30 @@ function route(): string {
   const pane = document.querySelector('.evidence')
   if (!from || !to || !pane) return ''
   const start = from.getBoundingClientRect()
-  const end = to.getClientRects()[0]
+  // Beginnt die Stelle mitten im Satz, endet der Faden am Anfang ihrer zweiten Zeile. Sonst liefe er
+  // quer durch den Text davor. Gibt es keine zweite, läuft er darunter entlang.
+  const [first, second] = lines(to)
+  const end = first && second && second.left < first.left - 1 ? second : first
   if (!end || start.width === 0 || end.width === 0) return ''
   if (!visible(from, start) || !visible(to, end)) return ''
   const gutter = Math.round(pane.getBoundingClientRect().left)
   const y1 = Math.round(start.bottom) + 1.5
-  const y2 = Math.round(end.top + end.height / 2) + 0.5
+  const y2 =
+    end === second ? Math.round(end.top + end.height / 2) + 0.5 : Math.round(end.bottom) + 0.5
   if (gutter <= start.right || end.left <= gutter) return ''
-  return `M${start.left} ${y1}H${gutter + 0.5}V${y2}H${Math.round(end.left)}`
+  return `M${start.left} ${y1}H${gutter + 0.5}V${y2}H${Math.round(end.left) - 4}`
+}
+
+/** Zeilen der Stelle: im PDF je ein Kasten, im Text ein umbrochenes Element. */
+function lines(mark: Element): DOMRect[] {
+  const boxes = mark.matches('.pdf-mark')
+    ? [...(mark.parentElement?.querySelectorAll('.pdf-mark') ?? [])]
+    : [mark]
+  const rects = boxes.flatMap((box) => [...box.getClientRects()])
+  const [first] = rects
+  return rects.filter(
+    (rect) => rect === first || (first && rect.top > first.top + first.height / 2),
+  )
 }
 
 function visible(element: Element, rect: DOMRect): boolean {
