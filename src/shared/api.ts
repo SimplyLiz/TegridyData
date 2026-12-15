@@ -1,6 +1,6 @@
 /** Vertrag zwischen Server und Oberfläche. Nur Typen, keine Abhängigkeiten. */
 
-export type FileKind = 'txt' | 'pdf'
+export type FileKind = 'txt' | 'md' | 'docx' | 'pdf'
 
 export type ImportStep = 'registrieren' | 'lesen' | 'zerlegen' | 'indexieren'
 export type ImportStatus = 'wartet' | 'laeuft' | 'durchsuchbar' | 'fehler'
@@ -26,14 +26,23 @@ export interface VersionView {
   selected: boolean
   /** null, bis Schritt „lesen“ fertig ist. */
   documentTextId: string | null
-  /** Seiten ab 1 ohne lesbaren Text. Sie werden nicht durchsucht. Leer bei TXT. */
+  /** Seiten ab 1 ohne lesbaren Text. Sie werden nicht durchsucht. Nur bei PDF. */
   pagesWithoutText: number[]
   import: ImportView
+}
+
+/** Die Quelle sieht nach einer neuen Fassung einer älteren Quelle desselben Notebooks aus. */
+export interface VersionSuggestion {
+  sourceId: string
+  title: string
+  reason: 'name' | 'inhalt'
 }
 
 export interface SourceView {
   id: string
   title: string
+  /** Offener Vorschlag, bis der Nutzer ihn annimmt oder ablehnt. Sonst null. */
+  suggestion: VersionSuggestion | null
   /** Neueste zuerst. */
   versions: VersionView[]
 }
@@ -69,7 +78,7 @@ export interface DocumentTextView {
   title: string
   kind: FileKind
   text: string
-  /** Leer bei TXT. Aufsteigend nach `start`, ohne Überlappung. */
+  /** Nur bei PDF gefüllt. Aufsteigend nach `start`, ohne Überlappung. */
   boxes: TextBox[]
   pages: PageSize[]
 }
