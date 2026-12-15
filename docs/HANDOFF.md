@@ -34,7 +34,7 @@ Auf Claude warten: Umformulieren von Folgefragen, formulierte Antworten, Messung
 ### Bekannte Lücken aus Phase 2
 - Nummern aus DOCX: „1.“ bis „4.1.6“ stimmen in drei echten Verträgen mit Word überein (`docs/checks/2026-12-15-echte-vertraege.md`). „§ 1“ und „a)“ sind nur an selbst erzeugten Dateien geprüft. Ist eine Nummer nicht sicher bestimmbar, steht „- “ statt einer geratenen.
 - Nicht eingelesen werden Kopf- und Fußzeilen, Kommentare, Formeln und Textfelder ohne Ersatztext. Verborgener Text fehlt absichtlich; ist er nur über eine Formatvorlage verborgen, wird er mitgelesen.
-- Fragen nach einer Nummer („Was steht in § 7?“) finden den Abschnitt, bei PDF bekommt das Antwortmodell aber oft nur dessen Anfang. Zahlen stehen im selben Bericht, im Nachtrag.
+- Fragen nach einer Nummer („Was steht in § 7?“) bringen den ganzen Abschnitt ans Modell, aber höchstens 12 Passagen. Längere Paragrafen sind abgeschnitten, ohne dass das Modell es erfährt (IT-KV § 4 und § 15).
 - Verschiedene Verträge nach demselben Muster werden als neue Fassung vorgeschlagen.
 - Die DOCX-Ansicht zeigt die Markdown-Zeichen vor Überschriften („## 3.4“).
 - Nach dem Annehmen einer neuen Fassung bleiben deren Vektoren unter dem alten Titel berechnet, bis neu eingebettet wird. Der Stichwortindex nutzt sofort den neuen.

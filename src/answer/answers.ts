@@ -91,6 +91,7 @@ export class Answers {
           {
             embedder: this.#embedder,
             keywords: (text) => this.#store.keywordHits(notebookId, text),
+            textOf: (passage) => passageText(snapshot, passage),
             log: this.#log,
           },
           snapshot.passages,

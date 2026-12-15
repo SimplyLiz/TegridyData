@@ -2,7 +2,7 @@
 
 Stand: 2026-12-15 · Code: `b3063f7` · bge-m3, Antwortmodell `fundstellen`
 
-**Ergebnis:** Alle 92 Listenabsätze aus drei Word-Verträgen stimmen mit Word überein. Bei Fragen nach einer bestimmten Nummer erreichte § 7 des IT-KV das Antwortmodell nicht. Das ist behoben, bei langen Abschnitten kommt aber oft nur der Anfang an.
+**Ergebnis:** Alle 92 Listenabsätze aus drei Word-Verträgen stimmen mit Word überein. Bei Fragen nach einer bestimmten Nummer erreichte § 7 des IT-KV das Antwortmodell nicht. Das ist behoben, das Modell bekommt jetzt den ganzen Abschnitt bis höchstens 12 Passagen.
 
 ## Dokumente
 Nicht im Repo, weil es fremde Texte sind.
@@ -56,7 +56,16 @@ Seit `src/search/section-numbers.ts` stehen bei Fragen nach „§ 7“, „4.1.3
 | Was steht in Punkt 13 des Arbeitsvertrags? | 1 | 1 | 1 |
 | Was regelt § 5 / § 8 / § 9 / § 12 / § 15 im IT-KV? (neu) | 1 / 3 / 2 / 1 / 12 | je 1 | 11 / 11 / 11 / 1 / 11 |
 
-**Noch offen:** Das Modell bekommt oft nur den Anfang des Abschnitts. Im PDF gibt es keinen Überschriftenpfad, deshalb gehören die folgenden Passagen für die Suche nicht erkennbar dazu. In der Trefferpassage stehen von § 7 599 von 1.042 Zeichen, von § 5 132 von 6.544, von § 8 290 von 5.530 und von § 9 61 von 5.797.
+### Nachtrag: der ganze Abschnitt statt nur der Anfang
+Mit der neuen Reihenfolge allein bekam das Modell oft nur den Anfang: von § 5 132 von 6.544 Zeichen, von § 9 61 von 5.797. Jetzt steht der gefragte Abschnitt bis zum nächsten Abschnitt ganz vorn, höchstens 12 Passagen. Die 10 Vektortreffer bleiben dahinter erhalten, die Plätze in den Tabellen oben gelten deshalb nicht mehr.
+
+Gemessen mit „Was regelt § n im IT-KV?“ für alle 22 Paragrafen:
+- 19 kommen vollständig an, bis auf Leerraum zwischen Passagen.
+- § 4 (7.276 von 8.681 Zeichen) und § 15 (9.376 von 15.412) sind länger als die Obergrenze.
+- Bei § 22, dem letzten, ist nur der Anfang geprüft. Danach folgt kein Paragraf, der ihn beendet.
+- § 10 gibt es zweimal, im Vertrag und in einer abgedruckten Vorschrift im Anhang. Beide Stellen gehen ans Modell und teilen sich die 12 Plätze.
+
+Der Preis: Bei Nummernfragen gehen 13 bis 25 statt 10 bis 13 Passagen ans Modell, höchstens rund 17.700 Zeichen.
 
 ## Weitere Beobachtungen
 - **Falscher Vorschlag „neue Fassung“:** Der Arbeitervertrag wird als neue Fassung des Angestelltenvertrags vorgeschlagen. Beide folgen demselben Muster, sind aber verschiedene Verträge.

@@ -19,6 +19,8 @@ function run(
   query: number[] | Error,
   k = 10,
   words: string[] | Error = [],
+  question = 'Frage',
+  texts: Record<string, string> = {},
 ) {
   let calls = 0
   const logs: string[] = []
@@ -34,8 +36,13 @@ function run(
     if (words instanceof Error) throw words
     return words
   }
-  const deps = { embedder, keywords, log: (message: string) => logs.push(message) }
-  return search(deps, passages, 'Frage', k).then((r) => ({
+  const deps = {
+    embedder,
+    keywords,
+    textOf: (p: SearchablePassage) => texts[p.id] ?? '',
+    log: (message: string) => logs.push(message),
+  }
+  return search(deps, passages, question, k).then((r) => ({
     status: r.status,
     ids: r.hits.map((h) => h.id),
     calls,
@@ -62,6 +69,16 @@ describe('search', () => {
     const words = ['f', 'a', 'e', 'd', 'c']
     expect((await run(passages, [1, 0], 2, words)).ids).toEqual(['a', 'b', 'f', 'e', 'd'])
     expect((await run(passages, [1, 0], 2, ['unbekannt'])).ids).toEqual(['a', 'b'])
+  })
+
+  it('stellt den gefragten Abschnitt nach vorn und behält alle Vektortreffer', async () => {
+    const ids = ['a', 'b', 'c', 'd', 'e']
+    const passages = ids.map((id, i) => ({ ...passage(id, [10 - i, i]), start: i }))
+    const texts = { b: 'Verweis auf § 7.', c: '§ 7 Titel', d: 'Weiter.', e: '§ 8 Titel' }
+    const ask = (query: number[] | Error) =>
+      run(passages, query, 2, ['c', 'b', 'e'], 'Was steht in § 7?', texts)
+    expect((await ask([1, 0])).ids).toEqual(['c', 'd', 'a', 'b', 'e'])
+    expect((await ask(new Error('aus'))).ids).toEqual(['c', 'd', 'b'])
   })
 
   it('Regel 3: hält leer, Ausfall eines Wegs, beider Wege und fehlende Vektoren auseinander', async () => {

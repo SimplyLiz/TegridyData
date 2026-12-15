@@ -8,6 +8,7 @@ Stand: 2026-12-15. Ergänzt `phase-1.md`, alles dort gilt weiter.
 
 ## Suche
 - Die 10 besten Vektortreffer bleiben immer erhalten, bis zu 3 fehlende Stichworttreffer (FTS5, deutsche Wortstämme) kommen dahinter. Begründung und Messung: `docs/decisions/0002-stichwortsuche.md`.
+- Nennt die Frage eine Abschnittsnummer („§ 7“, „4.1.3“, „Punkt 13“), steht dieser Abschnitt ganz vorn, bis zum nächsten Abschnitt und höchstens 12 Passagen (`src/search/section-numbers.ts`). Gibt es die Nummer mehrmals, teilen sich bis zu 3 Stellen diese Plätze.
 - Der Stichwortindex umfasst alle Notebooks. Gefiltert wird bei der Abfrage, die Worthäufigkeiten für bm25 zählen aber über alles.
 - Fällt genau ein Weg aus oder fehlen Vektoren, ist der Status `teilweise`, fallen beide aus, `fehler`.
 

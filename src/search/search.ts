@@ -2,6 +2,7 @@ import type { Embedder } from '../embeddings/embedder.ts'
 import type { Log } from '../log.ts'
 import type { SearchStatus } from '../shared/api.ts'
 import type { SearchablePassage } from '../store/store.ts'
+import { askedSections } from './section-numbers.ts'
 
 export interface SearchResult {
   status: SearchStatus
@@ -45,13 +46,19 @@ async function byVector(
 /**
  * Sucht auf einem festen Stand. Die besten k nach Vektor bleiben immer erhalten, Stichworttreffer
  * ergänzen sie nur: Gleichberechtigt gemischt wurde die Suche messbar schlechter (Entscheidung 0002).
- * Ohne Vektoren bestimmen allein die Stichwörter die Reihenfolge.
+ * Ohne Vektoren bestimmen allein die Stichwörter die Reihenfolge. Fragt jemand nach „§ 7“ oder
+ * „Nummer 4.1.3“, steht dieser Abschnitt zusätzlich ganz vorn, in der Reihenfolge des Dokuments.
  *
  * Regel 3: `leer` heißt keine Passagen, `fehler` heißt beide Wege ausgefallen, `teilweise` heißt ein
  * Weg ausgefallen oder Vektoren fehlen. `keywords` läuft vor dem ersten await, also auf demselben Stand.
  */
 export async function search(
-  deps: { embedder: Embedder; keywords: (question: string) => string[]; log: Log },
+  deps: {
+    embedder: Embedder
+    keywords: (question: string) => string[]
+    textOf: (passage: SearchablePassage) => string
+    log: Log
+  },
   passages: SearchablePassage[],
   question: string,
   k: number,
@@ -82,7 +89,11 @@ export async function search(
 
   if (!words && !nearest) return { status: 'fehler', hits: [] }
   const status = complete ? 'ok' : 'teilweise'
-  if (!nearest) return { status, hits: (words ?? []).slice(0, k) }
-  const extra = (words ?? []).filter((p) => !nearest.includes(p)).slice(0, EXTRA_KEYWORD_HITS)
-  return { status, hits: [...nearest, ...extra] }
+  const asked = askedSections(question, words ?? [], passages, deps.textOf)
+  const add = (hits: SearchablePassage[]) => [...new Set([...asked, ...hits])]
+  if (!nearest) return { status, hits: add((words ?? []).slice(0, k)) }
+  const extra = (words ?? [])
+    .filter((p) => !nearest.includes(p) && !asked.includes(p))
+    .slice(0, EXTRA_KEYWORD_HITS)
+  return { status, hits: add([...nearest, ...extra]) }
 }
