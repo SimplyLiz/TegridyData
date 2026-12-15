@@ -172,7 +172,7 @@ describe('Nummern aus den Vorlagen', () => {
     ).toBe('# 1 A\n\n## 1.1 B\n\n# 2 C\n\n## 2.1 D\n\n## 2.2 E')
   })
 
-  // Erwartete Nummern hat Word 16 angezeigt, siehe docs/checks/2026-12-15-word-nummern.md.
+  // Erwartete Nummern hat Word 16 angezeigt, siehe docs/checks/2026-12-15-word-numbering.md.
   it('zählt eine übersprungene Ebene mit ihrem Startwert mit', async () => {
     expect(
       await textOf(

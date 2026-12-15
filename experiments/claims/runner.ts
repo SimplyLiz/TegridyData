@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
 import { extractClaims, findConditions } from '../../src/claims/extract.ts'
 import {
@@ -10,6 +11,13 @@ import { appendLine, cutUnfinishedLine, describeError } from '../variants/format
 import { type InputDocument, type Meta, passageKey, type Row, readLog } from './format.ts'
 
 const CALL_MS = 300_000
+
+export function gitSha(): string {
+  const git = (...args: string[]) =>
+    execFileSync('git', args, { cwd: import.meta.dirname, encoding: 'utf8' }).trim()
+  const changed = git('status', '--porcelain', '--untracked-files=no') !== ''
+  return git('rev-parse', 'HEAD') + (changed ? '-geändert' : '')
+}
 
 /** Legt die Datei an oder prüft, dass sie zum selben Versuch gehört. Gibt die fertigen Zeilen zurück. */
 export function openRun(path: string, meta: Meta, resume: boolean): Map<string, Row> {
@@ -34,14 +42,15 @@ export function openRun(path: string, meta: Meta, resume: boolean): Map<string, 
 }
 
 /** Wirft nie: Ein Fehler steht mit Grund und Verbrauch im Ergebnis. */
-async function measure<T extends { usage: TokenCounts }>(
+export async function measure<T extends { usage: TokenCounts }>(
   signal: AbortSignal,
   work: (signal: AbortSignal) => Promise<T>,
+  timeoutMs = CALL_MS,
 ): Promise<{ value: T | null; error: string | null; usage: TokenCounts; ms: number }> {
   const started = performance.now()
   const elapsed = () => Math.round(performance.now() - started)
   try {
-    const value = await work(AbortSignal.any([signal, AbortSignal.timeout(CALL_MS)]))
+    const value = await work(AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]))
     return { value, error: null, usage: value.usage, ms: elapsed() }
   } catch (error) {
     const usage = error instanceof StructuredModelError ? error.usage : { ...NO_TOKENS }

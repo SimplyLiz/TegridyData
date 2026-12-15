@@ -1,0 +1,49 @@
+/** Kleine Bestände für die Tests von Schritt 6. */
+import { splitPassages } from '../passages/split.ts'
+import type { RelateClaim, RelateDocument } from './candidates.ts'
+
+export interface TestClaim extends Partial<RelateClaim> {
+  /** Steht genau einmal im Dokument. */
+  quote: string
+}
+
+export function testDocument(
+  id: string,
+  text: string,
+  claims: TestClaim[] = [],
+  { title = id, date = null }: { title?: string; date?: string | null } = {},
+): { id: string; document: RelateDocument; claims: RelateClaim[] } {
+  const passages = splitPassages(text, 'md')
+  return {
+    id,
+    document: { title, date, text, passages },
+    claims: claims.map(({ quote, ...fields }, i) => {
+      const start = text.indexOf(quote)
+      const passage = passages.find((p) => p.start <= start && start < p.end)
+      if (start < 0 || !passage) throw new Error(`„${quote}“ fehlt in ${id}`)
+      return {
+        id: `${id}${i + 1}`,
+        documentTextId: id,
+        passageStart: passage.start,
+        start,
+        end: start + quote.length,
+        subject: 'Lampe',
+        attribute: 'Leistung',
+        value: 'Wert',
+        unit: null,
+        basis: null,
+        negated: false,
+        modality: 'gilt',
+        scope: null,
+        period: null,
+        supported: 'ungeprüft',
+        ...fields,
+      }
+    }),
+  }
+}
+
+export type TestDocument = ReturnType<typeof testDocument>
+
+export const documentsOf = (list: readonly TestDocument[]) =>
+  new Map(list.map((d) => [d.id, d.document]))

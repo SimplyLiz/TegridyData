@@ -36,7 +36,7 @@ Vectors are stored with the name of their model and never compared across models
 | No LangChain | A few clearly defined model calls don't need a framework |
 | No agent, no graph database | Not needed for this task |
 
-Detailed reasoning (German): [embeddings](../decisions/0001-embeddings.md), [keyword search](../decisions/0002-stichwortsuche.md).
+Detailed reasoning: [embeddings](../decisions/0001-embeddings.md), [keyword search](../decisions/0002-keyword-search.md).
 
 ## Security
 - **Login:** password stored as a scrypt hash, cookie with `HttpOnly`, `SameSite=Strict` and `Secure`, at most 5 failed attempts per address in 15 minutes
@@ -47,4 +47,4 @@ Detailed reasoning (German): [embeddings](../decisions/0001-embeddings.md), [key
 Not implemented yet: a daily limit for API costs. User accounts are not planned for the prototype.
 
 ## For developers
-The technical contracts, including HTTP routes, are in [`docs/architecture/`](../architecture/). The full plan is in [`docs/plans/`](../plans/2026-12-15-plan.md). Both are in German.
+The technical contracts, including HTTP routes, are in [`docs/architecture/`](../architecture/). The full plan is in [`docs/plans/`](../plans/2026-12-15-plan.md).

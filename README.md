@@ -60,22 +60,20 @@ The language model and the embeddings each sit behind a small interface. Search,
 
 ## Results
 
-40 development cases, one run with Qwen4. We compare giving the model **all documents** with giving it only what **Axiom's search** finds.
+40 development cases. The final figures follow before the release. We compare giving the model **all documents** with giving it only what **Axiom's search** finds.
 
 | | All documents | Axiom's search |
 |---|---|---|
-| All expected facts stated | 32 of 36 | **36 of 36** |
-| Expected evidence cited | 69 of 76 | **71 of 76** |
-| Invalid quotes | 0 of 140 | 0 of 141 |
-| Input tokens | 462,422 | **84,375** |
-| Median answer time | 8.9 s | **4.9 s** |
-| False conflicts reported* | **0 of 28** | 2 of 28 |
+| All expected facts stated | TBD before release | TBD before release |
+| Expected evidence cited | TBD before release | TBD before release |
+| Invalid quotes | TBD before release | TBD before release |
+| Input tokens | TBD before release | TBD before release |
+| Median answer time | TBD before release | TBD before release |
+| False conflicts reported | TBD before release | TBD before release |
 
-\* *Judged by Qwen4 itself, so not an independent verdict. All other rows are measured by code.*
+The prompt was developed on these same cases, and results for one model do not apply to another. Another 20 cases stay sealed until the final evaluation.
 
-**What this shows:** Search needs only 18% of the input tokens, with no expected facts missing. **What it does not show:** that the answers are better overall. One run over 40 cases is too little for that. The prompt was also developed on these same cases, and the numbers do not apply to Claude. Another 20 cases stay sealed until the final evaluation.
-
-All results, including the bad ones: [Tests and benchmarks](docs/user/benchmarks.md).
+All results, including the bad ones: [Tests and benchmarks](docs/user/benchmarks.md). Interim results are in the [reports](docs/checks/).
 
 ## Quick start
 
@@ -107,7 +105,7 @@ Then open <http://127.0.0.1:4173>. You will find sample documents in `evals/docu
 | [Novara acceptance suite](docs/user/novara.md) | The complete workflow on eleven documents, expected results, how we test |
 | [Research question](docs/user/research.md) | What we want to study after the prototype |
 
-The user documentation is in English. Internal working documents, code comments and test documents are in German.
+All documentation is in English. Code comments, the user interface and the test documents are in German.
 
 ## What comes next
 
