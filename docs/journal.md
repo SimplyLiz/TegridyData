@@ -1,6 +1,6 @@
 # Development journal
 
-Covers 15 December 2026, 19:02, to 16 December 2026, 00:09 (commit times, UTC+1). Last commit covered: `6c62d4e`.
+Started on 15 December 2026. Times are commit times (UTC+1).
 
 ## About this journal
 
@@ -186,9 +186,15 @@ Commits: `84efe75`, `fe29fd2`, `1b22ca2`.
 - `45cf5e0` added the knowledge routes and types (`src/shared/knowledge.ts`, 153 lines) and documented one rule: decisions do not carry over automatically when a statement is re-derived. The old decision appears next to the new statement for the user to confirm again, and automatic matching was postponed.
 - `149841b` added the demo package for a fictional company, Novara Systems (11 documents, a decision 54 EUR against a decision 62 EUR, a clarification, three versions of a price policy, a contract amendment). `789cf9b` turned it into an acceptance suite with eight ordered steps and expected answers, with a checker that each expected quote occurs exactly once in the text the app extracts ([user/novara.md](user/novara.md)). Rules written down: expected results are committed before the first run; no prompt may contain examples from the suite; every run is recorded with date, commit and model, failures included. The suite is a controlled demo known during development, so it is kept separate from the benchmark.
 - Before the first run, all eleven files were sent through extraction. Amounts, tables and section numbers arrived intact. Comparing versions 1.0 and 1.1 of the price policy showed a problem: the content is identical, but two of three passages count as changed, because the version and date in the page header are part of the extracted text. [user/novara.md](user/novara.md) says the comparison must ignore running headers and footers, and that the fix is in progress.
-- `3237b05` added the baseline run: answers from the local Qwen model on commit `8dd077a`, A and B, three runs. The commit has 240 answers and says "noch nicht bewertet" (not yet graded). We state no correctness result for it. It is the frozen baseline: [architecture/phase-3.md](architecture/phase-3.md) says that any change to search, splitting or the answer prompt makes it invalid.
+- `3237b05` added the baseline run: answers from the local Qwen model on commit `8dd077a`, A and B, three runs. The commit has 240 answers and says "noch nicht bewertet" (not yet graded). We state no correctness result for it. It will be frozen once it has been graded. [architecture/phase-3.md](architecture/phase-3.md) says that any change to search, splitting or the answer prompt makes it invalid.
 
 Commits: `45cf5e0`, `149841b`, `3237b05`, `789cf9b`, `6c62d4e`. Raw data: [experiments/variants/results/](../experiments/variants/results/).
+
+### 14. Documentation in English, final numbers postponed (16 Dec)
+
+**What happened.** All repository documentation is being moved to English; the reports and decisions were renamed along the way (`08b4bff`). The A versus B figures and the test counts in the README and in [user/benchmarks.md](user/benchmarks.md) were replaced by "TBD before release" (`50143f7`), because they went out of date with each merge and each run. Interim numbers are kept in this journal and in the reports. The figures quoted from `user/benchmarks.md` in entry 12 are the ones it showed at that time.
+
+Commits: `42485ea`, `08b4bff`, `50143f7`.
 
 ## Turning points
 
