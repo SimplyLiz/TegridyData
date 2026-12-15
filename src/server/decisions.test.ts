@@ -305,21 +305,19 @@ it('öffnet den Konflikt beim Widerruf wieder, ein zweiter Widerruf scheitert', 
   expect(await t.knowledgeOf()).toEqual(view)
 })
 
-it('behält den Wortlaut, wenn erst eine und dann beide Quellen gelöscht sind', async () => {
+it('behält den Wortlaut, wenn eine Quelle gelöscht ist, und entfällt mit der zweiten', async () => {
   const { t, mai, juni, conflict } = await withConflict()
   const view = await decide(t, vorrang(conflict, { reason: 'Laut Einkauf' }))
   const { id, claims } = only(view.decisions)
-  for (const { sourceId } of [juni, mai]) {
-    await t.ok('DELETE', `/sources/${sourceId}`)
-    const after = await t.knowledgeOf()
-    expect(after.conflicts).toEqual([])
-    expect(only(after.decisions)).toMatchObject({
-      ...{ id, claims, reason: 'Laut Einkauf', revoked: false },
-      review: { cause: 'Aussage ersetzt', candidates: [] },
-    })
-  }
-  const revoked = await t.ok<KnowledgeView>('DELETE', `/decisions/${id}`)
-  expect(only(revoked.decisions)).toMatchObject({ claims, revoked: true, review: null })
+  await t.ok('DELETE', `/sources/${juni.sourceId}`)
+  const after = await t.knowledgeOf()
+  expect(after.conflicts).toEqual([])
+  expect(only(after.decisions)).toMatchObject({
+    ...{ id, claims, reason: 'Laut Einkauf', revoked: false },
+    review: { cause: 'Aussage ersetzt', candidates: [] },
+  })
+  await t.ok('DELETE', `/sources/${mai.sourceId}`)
+  expect((await t.knowledgeOf()).decisions).toEqual([])
 })
 
 it('verlangt eine Anmeldung', async () => {

@@ -71,7 +71,7 @@ Creating a decision answers 201, the other two 200. Errors of the three decision
 - If a new extraction of the same version replaced the old claim, only its snapshot counts. Then every open conflict with a claim of the same source on the same subject or attribute is a candidate.
 - In a candidate, `claims` is in the order of the decision, so the successor of the preferred claim comes first.
 - Confirming again is a new decision with `replaces`. It revokes the old one in the same transaction.
-- The snapshot of both sides stays readable when the claims or their sources are deleted, even both. Only deleting the notebook removes it.
+- The snapshot of both sides stays readable when the claims are replaced or one of the two sources is deleted. Once the sources of both sides are gone, the decision is deleted too: deleting a source removes its texts.
 
 ## What the diff compares
 - The stock without this version against the stock with it, whatever is selected right now. Without it, the previous version applies. Other versions of the same source do not count. The previous version stays in the second stock only if the user has selected both.

@@ -446,14 +446,9 @@ describe('Löschen', () => {
     })
 
     t.store.deleteSource(a.sourceId)
-    for (const table of ['knowledge_run', 'knowledge_passage', 'claim', 'relation']) {
+    for (const table of ['knowledge_run', 'knowledge_passage', 'claim', 'relation', 'decision']) {
       expect(raw.prepare(`SELECT * FROM ${table}`).all()).toEqual([])
     }
-    // Auch ganz ohne Aussagen bleibt der Wortlaut lesbar.
-    expect(t.claims.decisions(t.notebookId)).toMatchObject([
-      { id, revoked: false, sides: [{ id: b.claimId }, { quoted: 'Aussage aus a.' }] },
-    ])
-    expect(t.states().reviews.get(id)).toEqual({ relationIds: [], decisionIds: [] })
   })
 
   it('während des Laufs: Schreibzugriffe geben false zurück', async () => {
