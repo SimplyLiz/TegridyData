@@ -57,6 +57,8 @@ interface Counters {
   unsure: boolean[]
   /** Listen und Ebenen, die schon vorkamen. */
   seen: Set<string>
+  /** Wie `seen`: übersprungen, bevor der Neustart der Liste dort greifen konnte. */
+  skipped: Set<string>
   last: string
   restarted: boolean
   /** Vorlage, über die die Zähler zuerst erreicht wurden. */
@@ -295,6 +297,7 @@ export class WordStyles {
         counts: [],
         unsure: LEVELS.map(() => false),
         seen: new Set(),
+        skipped: new Set(),
         last: '',
         restarted: false,
         entry,
@@ -307,7 +310,7 @@ export class WordStyles {
   }
 
   #count(counters: Counters, template: Template, listId: string, list: List, level: number): void {
-    const { counts, unsure, seen } = counters
+    const { counts, unsure, seen, skipped } = counters
     const definition = list.levels.get(level) ?? template.levels.get(level)
     const override = list.starts.get(level)
 
@@ -320,15 +323,14 @@ export class WordStyles {
     const key = `${listId}/${level}`
     const first = !seen.has(key)
     seen.add(key)
-    for (const upper of list.starts.keys()) {
-      if (upper < level && !seen.has(`${listId}/${upper}`)) unsure[upper] = true
-    }
+    for (const upper of LEVELS.slice(0, level)) this.#skip(counters, template, listId, list, upper)
 
     const start = override ?? definition?.start
     const count = counts[level]
     if (first && override !== undefined) {
       counts[level] = override
-      unsure[level] = false
+      // Nach einem Sprung zeigt Word hier je nach Liste den Startwert oder schon den nächsten.
+      unsure[level] = skipped.has(key)
     } else if (count === undefined) {
       counts[level] = start ?? 0
       if (start === undefined) unsure[level] = true
@@ -349,6 +351,28 @@ export class WordStyles {
       if (restart !== undefined && level >= restart) continue
       counts[lower] = undefined
       unsure[lower] = false
+      for (const key of skipped) if (key.endsWith(`/${lower}`)) skipped.delete(key)
+    }
+  }
+
+  /**
+   * Fehlt über einem Absatz eine Ebene, zählt Word sie mit ihrem Startwert mit: Nach „§ 1“ und „a)“
+   * folgt „(2)“. Mit dem Neustart einer Liste verrechnet Word das uneinheitlich.
+   */
+  #skip(counters: Counters, template: Template, listId: string, list: List, level: number): void {
+    const { counts, unsure, seen, skipped } = counters
+    const start = template.levels.get(level)?.start
+    const override = list.starts.get(level)
+    const key = `${listId}/${level}`
+    if (override !== undefined && !seen.has(key) && !skipped.has(key)) {
+      skipped.add(key)
+      if (counts[level] !== undefined || override !== start) unsure[level] = true
+    }
+    if (counts[level] !== undefined) return
+    counts[level] = override ?? start ?? 0
+    const replaced = list.levels.get(level)
+    if (override === undefined && (start === undefined || (replaced && replaced.start !== start))) {
+      unsure[level] = true
     }
   }
 
@@ -363,7 +387,6 @@ export class WordStyles {
       const index = Number(digit) - 1
       const count = counts[index]
       const format = definition.legal ? 'decimal' : definitionOf(index)?.format
-      // Übersprungene Ebenen zeigt nicht jedes Word gleich an.
       const part =
         index > level || count === undefined || unsure[index] ? null : formatCount(count, format)
       if (part === null) known = false
