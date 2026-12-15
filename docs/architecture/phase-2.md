@@ -14,6 +14,13 @@ Stand: 2026-12-15. Ergänzt `phase-1.md`, alles dort gilt weiter.
 ## Vorschlag „neue Fassung“
 Wird ein Upload ohne `sourceId` zum ersten Mal durchsuchbar, vergleicht der Server Namen und Inhalt mit den älteren Quellen des Notebooks. Der Vorschlag steht in `SourceView.suggestion`, bis der Nutzer entscheidet. Bis dahin sind es zwei normale Quellen. Annehmen verschiebt die Fassung in die ältere Quelle, deren Titel bleibt.
 
+## Antworten im Chat
+`web/src/components/Markdown.tsx` gestaltet Absätze, Überschriften, Listen, Tabellen, Zitate, Code, fett, kursiv und Links. HTML, Bilder und Linkdefinitionen bleiben als Text stehen.
+
+- Alle Stücke einer Antwort werden zusammen geparst. Belege kommen über ihre Quellposition hinter das letzte sichtbare Zeichen ihres Stücks, auch mitten in `**…**` oder einer Tabellenzelle.
+- „Mitarbeiter*innen und Kolleg*innen“ wird nicht kursiv. Listennummern bleiben, wie sie im Text stehen.
+- PDF-Fundstellen und die Dokumentansicht zeigen weiter den reinen Text.
+
 ## HTTP, neu
 | Methode und Pfad | Eingabe | Ergebnis |
 |---|---|---|

@@ -1,6 +1,7 @@
 import type { AnswerSegment, AnswerView, CitationView } from '../../../src/shared/api.ts'
 import { inProgress, isStatement, numberCitations, VERBATIM_MODEL } from '../lib/answer.ts'
 import { Icon } from './Icon.tsx'
+import { Markdown } from './Markdown.tsx'
 
 interface Props {
   answer: AnswerView
@@ -117,9 +118,7 @@ export function Answer(props: Props) {
             {answer.segments.map((segment, index) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: Segmente sind unveränderlich geordnet.
               <div key={index} className="finding" data-invalid={segment.invalidCitation}>
-                <p className={segment.citations.length > 0 ? 'verbatim' : 'answer-text'}>
-                  {displayed(segment)}
-                </p>
+                <Finding segment={segment} />
                 {segment.invalidCitation && <InvalidTag />}
                 {segment.citations.map((citation) => (
                   <SourceLink
@@ -136,38 +135,35 @@ export function Answer(props: Props) {
         ) : (
           <div className={working ? 'provisional' : undefined}>
             {working && <p className="provisional-label">Vorläufig, noch ungeprüft</p>}
-            <p className="answer-text">
-              {answer.segments.map((segment, index) => (
-                // biome-ignore lint/suspicious/noArrayIndexKey: Segmente sind unveränderlich geordnet.
-                <span key={index}>
-                  <span
-                    className={
-                      working || !isStatement(segment.text)
-                        ? undefined
-                        : segment.invalidCitation
-                          ? 'segment-invalid'
-                          : segment.citations.length === 0
-                            ? 'segment-unsupported'
-                            : undefined
-                    }
-                  >
-                    {segment.text.trimEnd()}
-                  </span>
-                  {segment.invalidCitation && <InvalidTag />}
-                  {segment.citations.map((citation) => (
-                    <Chip
-                      key={citation.id}
-                      citation={citation}
-                      number={numberOf(citation)}
-                      active={numberOf(citation) === activeNumber}
-                      onOpen={onOpen}
-                    />
-                  ))}
-                  {/* Leerraum hinter den Nummern, sonst kleben sie am nächsten Satz. */}
-                  {segment.text.slice(segment.text.trimEnd().length)}
-                </span>
-              ))}
-            </p>
+            <Markdown
+              className="answer-text"
+              live={working}
+              parts={answer.segments.map((segment) => ({
+                text: segment.text,
+                className:
+                  working || !isStatement(segment.text)
+                    ? undefined
+                    : segment.invalidCitation
+                      ? 'segment-invalid'
+                      : segment.citations.length === 0
+                        ? 'segment-unsupported'
+                        : undefined,
+                after: (segment.invalidCitation || segment.citations.length > 0) && (
+                  <>
+                    {segment.invalidCitation && <InvalidTag />}
+                    {segment.citations.map((citation) => (
+                      <Chip
+                        key={citation.id}
+                        citation={citation}
+                        number={numberOf(citation)}
+                        active={numberOf(citation) === activeNumber}
+                        onOpen={onOpen}
+                      />
+                    ))}
+                  </>
+                ),
+              }))}
+            />
           </div>
         ))}
 
@@ -223,10 +219,14 @@ export function Answer(props: Props) {
   )
 }
 
-/** Im PDF endet jede Druckzeile mit einem Umbruch, der zum Layout gehört und nicht zum Satz. */
-function displayed({ text, citations }: AnswerSegment): string {
-  const fromPdf = citations.some((citation) => citation.page !== null)
-  return fromPdf ? text.trim().replace(/(?<!\n)\n(?!\n)/g, ' ') : text.trim()
+function Finding({ segment: { text, citations } }: { segment: AnswerSegment }) {
+  const className = citations.length > 0 ? 'verbatim' : 'answer-text'
+  // Im PDF endet jede Druckzeile mit einem Umbruch, der zum Layout gehört und nicht zum Satz.
+  // Sternchen und Rauten sind dort wörtlich gemeint.
+  if (citations.some((citation) => citation.page !== null)) {
+    return <p className={className}>{text.trim().replace(/(?<!\n)\n(?!\n)/g, ' ')}</p>
+  }
+  return <Markdown className={className} parts={[{ text: text.trim() }]} />
 }
 
 function InvalidTag() {
