@@ -132,4 +132,35 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE source ADD COLUMN suggested_id TEXT REFERENCES source(id) ON DELETE SET NULL;
   ALTER TABLE source ADD COLUMN suggested_reason TEXT CHECK (suggested_reason IN ('name', 'inhalt'));
   `,
+  // `seq` statt der versteckten rowid: Nur ein echter Schlüssel bleibt bei VACUUM gleich.
+  // Den Index füllt der Store beim Öffnen, denn die Wortstämme bildet TypeScript.
+  `
+  CREATE TABLE passage_neu (
+    seq INTEGER PRIMARY KEY,
+    id TEXT NOT NULL UNIQUE,
+    document_text_id TEXT NOT NULL REFERENCES document_text(id) ON DELETE CASCADE,
+    start INTEGER NOT NULL,
+    "end" INTEGER NOT NULL,
+    page INTEGER,
+    headings TEXT NOT NULL,
+    hash TEXT NOT NULL,
+    embedding BLOB,
+    model TEXT,
+    dimension INTEGER,
+    CHECK ((embedding IS NULL) = (model IS NULL) AND (embedding IS NULL) = (dimension IS NULL))
+  ) STRICT;
+  INSERT INTO passage_neu
+    (id, document_text_id, start, "end", page, headings, hash, embedding, model, dimension)
+    SELECT id, document_text_id, start, "end", page, headings, hash, embedding, model, dimension
+    FROM passage ORDER BY id;
+  DROP TABLE passage;
+  ALTER TABLE passage_neu RENAME TO passage;
+  CREATE INDEX passage_document_text ON passage(document_text_id);
+
+  CREATE VIRTUAL TABLE passage_words USING fts5(
+    words, content = '', contentless_delete = 1, tokenize = 'unicode61 remove_diacritics 2'
+  );
+  CREATE TRIGGER passage_words_loeschen AFTER DELETE ON passage
+  BEGIN DELETE FROM passage_words WHERE rowid = old.seq; END;
+  `,
 ]

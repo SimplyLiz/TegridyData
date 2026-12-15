@@ -87,7 +87,16 @@ export class Answers {
     try {
       found = await orAbort(
         signal,
-        search({ embedder: this.#embedder, log: this.#log }, snapshot.passages, question, TOP_K),
+        search(
+          {
+            embedder: this.#embedder,
+            keywords: (text) => this.#store.keywordHits(notebookId, text),
+            log: this.#log,
+          },
+          snapshot.passages,
+          question,
+          TOP_K,
+        ),
       )
     } catch {
       // Nur der Abbruch landet hier; er wird unten als Grund gespeichert.
@@ -111,11 +120,12 @@ export class Answers {
       return finish([], 'Die Suche ist ausgefallen. Das heißt nicht, dass es keine Treffer gibt.')
     }
     if (found.status === 'leer') {
+      return finish([], 'Es ist keine durchsuchbare Quelle ausgewählt.')
+    }
+    if (found.hits.length === 0) {
       return finish(
         [],
-        snapshot.passages.length > 0
-          ? 'Die ausgewählten Quellen sind noch nicht für die Suche aufbereitet.'
-          : 'Es ist keine durchsuchbare Quelle ausgewählt.',
+        'Nur die Stichwortsuche lief, und sie fand nichts. Das heißt nicht, dass es keine Treffer gibt.',
       )
     }
 

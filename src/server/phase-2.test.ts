@@ -136,6 +136,7 @@ it('hebt eine Datenbank aus Phase 1 an, ohne Fassungen, Texte oder Zitate zu ver
     documentTextId: 'd',
   })
   expect(store.snapshot('n', 'x').passages).toHaveLength(1)
+  expect(store.keywordHits('n', 'Gruß')).toEqual(['d#000000'])
   // Fremdschlüssel gelten wieder und zeigen auf die neue Tabelle.
   store.deleteSource('s')
   expect(store.documentText('d')).toBeNull()
@@ -145,4 +146,20 @@ it('hebt eine Datenbank aus Phase 1 an, ohne Fassungen, Texte oder Zitate zu ver
     { document_text_id: null, quoted: 'Grüße' },
   ])
   after.close()
+})
+
+it('findet Stichwörter nur in ausgewählten Fassungen des Notebooks und vergisst Gelöschtes', async () => {
+  const t = setup()
+  const id = await t.importText('a.txt', 'Die Wartungen des KZ-12 übernimmt die Werkstatt.')
+  const found = () => t.store.keywordHits(t.notebookId, 'Wer macht die Wartung am KZ12?').length
+  expect(found()).toBe(1)
+  expect(t.store.keywordHits(t.store.createNotebook('Zweites').id, 'Wartung')).toEqual([])
+  expect(t.store.keywordHits(t.notebookId, '" OR * 🙂')).toEqual([])
+  const version = t.store.version(id)
+  if (!version) throw new Error()
+  t.store.setSelected(version, false)
+  expect(found()).toBe(0)
+  t.store.setSelected(version, true)
+  t.store.deleteSource(version.sourceId)
+  expect(found()).toBe(0)
 })
