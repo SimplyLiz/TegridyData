@@ -79,9 +79,16 @@ export type Verdict<T> = { ok: true; value: T } | z.infer<typeof unjudged>
 
 export const STATUSES = ['beantwortet', 'widerspruch', 'zu-klären', 'keine-antwort'] as const
 export type Status = (typeof STATUSES)[number]
+export const LIMITS = ['ja', 'nein', 'nicht zutreffend'] as const
+export const SUPPORT = ['ja', 'teilweise', 'nein'] as const
+export type Support = (typeof SUPPORT)[number]
+
+/** Zählt hoch, wenn alte Urteilsdateien nicht mehr lesbar sind. Die ersten hatten keine Nummer. */
+export const JUDGE_FORMAT = 2
 
 const judgeMeta = z.object({
   type: z.literal('meta'),
+  format: z.literal(JUDGE_FORMAT),
   judge: z.string(),
   promptHash: z.string(),
   answers: z.string(),
@@ -97,11 +104,44 @@ const judgeRow = z.object({
   /** Hash dessen, was der Richter sah. Passt er nicht mehr, gilt das Urteil nicht. */
   inputHash: z.string(),
   status: verdict(z.enum(STATUSES)),
-  correct: verdict(z.object({ correct: z.boolean(), reason: z.string() })),
+  /** Wesentliche Angaben der Sollantwort, die fehlen. */
+  missing: verdict(z.array(z.string())),
+  /** Falsche Behauptungen, auch erfundene Widersprüche und falsche Rechnungen. */
+  wrong: verdict(z.array(z.string())),
+  limits: verdict(z.object({ respected: z.enum(LIMITS), reason: z.string() })),
+  conclusion: verdict(z.object({ allowed: z.boolean(), reason: z.string() })),
   /** Alle Segmente mit Zitaten, `segment` ist der Index in der Antwort. */
-  support: verdict(z.array(z.object({ segment: z.number(), supported: z.boolean() }))),
+  support: verdict(z.array(z.object({ segment: z.number(), supported: z.enum(SUPPORT) }))),
 })
 export type JudgeRow = z.infer<typeof judgeRow>
+
+/** Die Teilurteile des Richters, jedes eine eigene Anfrage. */
+export const CRITERIA = [
+  'status',
+  'missing',
+  'wrong',
+  'limits',
+  'conclusion',
+  'support',
+] as const satisfies (keyof JudgeRow)[]
+export type Criterion = (typeof CRITERIA)[number]
+
+/**
+ * „Richtig“ urteilt nicht das Modell, es folgt aus den Teilurteilen. Null heißt nicht bewertbar: Ein
+ * Teilurteil fehlt, und kein anderes schließt „richtig“ schon aus. Die Stützung zählt nicht mit.
+ */
+export function isCorrect(row: JudgeRow, expected: Status): boolean | null {
+  const { status, missing, wrong, limits, conclusion } = row
+  const parts = [
+    status.ok ? status.value === expected : null,
+    missing.ok ? missing.value.length === 0 : null,
+    wrong.ok ? wrong.value.length === 0 : null,
+    limits.ok ? limits.value.respected !== 'nein' : null,
+    conclusion.ok ? conclusion.value.allowed : null,
+  ]
+  if (parts.includes(false)) return false
+  return parts.includes(null) ? null : true
+}
 
 export function rowKey(row: { caseId: string; variant: string; run: number }): string {
   return `${row.caseId}/${row.variant}/${row.run}`
@@ -205,7 +245,25 @@ export interface JudgeLog {
   rows: JudgeRow[]
 }
 
+/** Urteilsdatei mit älterem Format. Andere kaputte Dateien meldet erst `readJudgements`. */
+export function isOldJudgeFile(path: string): boolean {
+  const [first = ''] = readFileSync(path, 'utf8').split('\n', 1)
+  try {
+    const meta = z
+      .object({ type: z.literal('meta'), format: z.unknown().optional() })
+      .parse(JSON.parse(first))
+    return meta.format !== JUDGE_FORMAT
+  } catch {
+    return false
+  }
+}
+
 export function readJudgements(path: string): JudgeLog {
+  if (isOldJudgeFile(path)) {
+    throw new Error(
+      `${path} stammt von einer älteren Fassung des Richters und ist nicht mehr auswertbar. Antworten neu bewerten: pnpm versuch:varianten:bewerten <Antwortdatei>`,
+    )
+  }
   const [meta, ...rest] = readLines(path, z.union([judgeMeta, judgeRow]))
   if (meta?.type !== 'meta') throw new Error(`${path}: erste Zeile ohne Metadaten`)
   const rows = new Map<string, JudgeRow>()
