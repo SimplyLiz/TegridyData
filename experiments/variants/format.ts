@@ -1,0 +1,214 @@
+/** Dateiformate der Messung: Antworten und Urteile als JSONL, erste Zeile Metadaten. */
+import { createHash } from 'node:crypto'
+import { appendFileSync, readFileSync, truncateSync } from 'node:fs'
+import * as z from 'zod'
+import type { Split } from '../../evals/load.ts'
+import { CATEGORIES, type EvalCase } from '../../evals/schema.ts'
+
+const options = z.object({
+  variants: z.array(z.string()).min(1),
+  runs: z.number().int().positive(),
+  caseIds: z.array(z.string()).min(1),
+})
+export type RunOptions = z.infer<typeof options>
+
+const answerMeta = z.object({
+  type: z.literal('meta'),
+  model: z.string(),
+  embedder: z.string(),
+  promptHash: z.string(),
+  /** Dokumente, Titel, Fragen und Abwahl: alles, wovon die Antworten abhängen. */
+  inputHash: z.string(),
+  topK: z.number(),
+  gitSha: z.string(),
+  startedAt: z.string(),
+  options,
+})
+export type AnswerMeta = z.infer<typeof answerMeta>
+
+/** Jedes `--weiter` hinterlässt eine Zeile. Es gelten die zuletzt genannten Optionen. */
+const resumed = z.object({
+  type: z.literal('fortsetzung'),
+  gitSha: z.string(),
+  startedAt: z.string(),
+  options,
+})
+
+const citation = z.object({
+  /** Stelle im Dokument, null bei ungültigen Zitaten. */
+  document: z.string().nullable(),
+  start: z.number().nullable(),
+  end: z.number().nullable(),
+  quoted: z.string(),
+  valid: z.boolean(),
+})
+const segment = z.object({ text: z.string(), citations: z.array(citation) })
+export type Segment = z.infer<typeof segment>
+
+const answerRow = z.object({
+  type: z.literal('antwort'),
+  caseId: z.string(),
+  category: z.enum(CATEGORIES),
+  variant: z.string(),
+  run: z.number().int().positive(),
+  segments: z.array(segment),
+  passages: z.array(z.object({ document: z.string(), start: z.number(), end: z.number() })),
+  searchStatus: z.enum(['ok', 'teilweise', 'leer', 'fehler']).nullable(),
+  stop: z.enum(['fertig', 'abgelehnt', 'abgeschnitten']).nullable(),
+  /** Nicht null heißt gescheitert: keine verwertbare Antwort, `--weiter` wiederholt sie. */
+  error: z.string().nullable(),
+  searchMs: z.number().nullable(),
+  /** Beide ab der Frage, also mit Suche. */
+  firstTextMs: z.number().nullable(),
+  totalMs: z.number(),
+  /** null, wenn der Anbieter keine Zahl nennt. Geschätzt wird nie. */
+  inputTokens: z.number().nullable(),
+  outputTokens: z.number().nullable(),
+})
+export type AnswerRow = z.infer<typeof answerRow>
+
+const unjudged = z.object({
+  ok: z.literal(false),
+  reason: z.string(),
+  /** Die Anfrage selbst scheiterte, nicht die Form der Antwort: beim Fortsetzen wiederholen. */
+  retry: z.boolean(),
+})
+const verdict = <T extends z.ZodType>(value: T) =>
+  z.discriminatedUnion('ok', [z.object({ ok: z.literal(true), value }), unjudged])
+export type Verdict<T> = { ok: true; value: T } | z.infer<typeof unjudged>
+
+export const STATUSES = ['beantwortet', 'widerspruch', 'zu-klären', 'keine-antwort'] as const
+export type Status = (typeof STATUSES)[number]
+
+const judgeMeta = z.object({
+  type: z.literal('meta'),
+  judge: z.string(),
+  promptHash: z.string(),
+  answers: z.string(),
+  startedAt: z.string(),
+})
+export type JudgeMeta = z.infer<typeof judgeMeta>
+
+const judgeRow = z.object({
+  type: z.literal('urteil'),
+  caseId: z.string(),
+  variant: z.string(),
+  run: z.number().int().positive(),
+  /** Hash dessen, was der Richter sah. Passt er nicht mehr, gilt das Urteil nicht. */
+  inputHash: z.string(),
+  status: verdict(z.enum(STATUSES)),
+  correct: verdict(z.object({ correct: z.boolean(), reason: z.string() })),
+  /** Alle Segmente mit Zitaten, `segment` ist der Index in der Antwort. */
+  support: verdict(z.array(z.object({ segment: z.number(), supported: z.boolean() }))),
+})
+export type JudgeRow = z.infer<typeof judgeRow>
+
+export function rowKey(row: { caseId: string; variant: string; run: number }): string {
+  return `${row.caseId}/${row.variant}/${row.run}`
+}
+
+export function answerText(row: AnswerRow): string {
+  return row.segments.map((s) => s.text).join('')
+}
+
+export function hashOf(value: unknown): string {
+  return createHash('sha256').update(JSON.stringify(value)).digest('hex')
+}
+
+export function allCases(split: Split): EvalCase[] {
+  return split.families.flatMap((f) => f.cases)
+}
+
+export function documentTitles(split: Split): Map<string, string> {
+  return new Map(split.families.flatMap((f) => f.documents).map((d) => [d.path, d.title]))
+}
+
+/** Sollantworten fehlen mit Absicht: Sie zu korrigieren macht die Antworten nicht ungültig. */
+export function inputHash(split: Split): string {
+  return hashOf([
+    [...split.documents].sort(([a], [b]) => (a < b ? -1 : 1)),
+    [...documentTitles(split)].sort(([a], [b]) => (a < b ? -1 : 1)),
+    allCases(split).map((c) => [c.id, c.question, c.deselected]),
+  ])
+}
+
+export function checkInput(meta: AnswerMeta, split: Split): void {
+  if (meta.inputHash !== inputHash(split)) {
+    throw new Error('Dokumente oder Fragen haben sich seit dem Lauf geändert')
+  }
+}
+
+/** Mit allen Ursachen: „fetch failed“ allein sagt nicht, was los war. */
+export function describeError(error: unknown): string {
+  const parts: string[] = []
+  for (let e = error; e !== undefined && e !== null && parts.length < 5; ) {
+    if (!(e instanceof Error)) {
+      parts.push(String(e))
+      break
+    }
+    const code = 'code' in e ? String(e.code) : ''
+    parts.push(
+      [e.message || e.name, e.message.includes(code) ? '' : code].filter(Boolean).join(' '),
+    )
+    e = e.cause
+  }
+  return parts.join(' ← ') || 'unbekannter Fehler'
+}
+
+/** Synchron, damit nach jeder Antwort alles auf der Platte steht. */
+export function appendLine(path: string, value: unknown): void {
+  appendFileSync(path, `${JSON.stringify(value)}\n`)
+}
+
+/** Nach einem Absturz mitten im Schreiben: entfernt die angefangene letzte Zeile. */
+export function cutUnfinishedLine(path: string): void {
+  const content = readFileSync(path)
+  const end = content.lastIndexOf('\n') + 1
+  if (end < content.length) truncateSync(path, end)
+}
+
+/** Eine letzte Zeile ohne Zeilenende zählt nicht, jede andere kaputte Zeile ist ein Fehler. */
+function readLines<T>(path: string, schema: z.ZodType<T>): T[] {
+  return readFileSync(path, 'utf8')
+    .split('\n')
+    .slice(0, -1)
+    .map((line, i) => {
+      try {
+        return schema.parse(JSON.parse(line))
+      } catch (cause) {
+        throw new Error(`${path}, Zeile ${i + 1}: ungültig`, { cause })
+      }
+    })
+}
+
+export interface AnswerLog {
+  meta: AnswerMeta
+  options: RunOptions
+  /** Je Fall, Variante und Lauf die neueste Zeile. */
+  rows: AnswerRow[]
+}
+
+export function readAnswers(path: string): AnswerLog {
+  const [meta, ...rest] = readLines(path, z.union([answerMeta, resumed, answerRow]))
+  if (meta?.type !== 'meta') throw new Error(`${path}: erste Zeile ohne Metadaten`)
+  const rows = new Map<string, AnswerRow>()
+  let current = meta.options
+  for (const line of rest) {
+    if (line.type === 'antwort') rows.set(rowKey(line), line)
+    else current = line.options
+  }
+  return { meta, options: current, rows: [...rows.values()] }
+}
+
+export interface JudgeLog {
+  meta: JudgeMeta
+  rows: JudgeRow[]
+}
+
+export function readJudgements(path: string): JudgeLog {
+  const [meta, ...rest] = readLines(path, z.union([judgeMeta, judgeRow]))
+  if (meta?.type !== 'meta') throw new Error(`${path}: erste Zeile ohne Metadaten`)
+  const rows = new Map<string, JudgeRow>()
+  for (const line of rest) if (line.type === 'urteil') rows.set(rowKey(line), line)
+  return { meta, rows: [...rows.values()] }
+}

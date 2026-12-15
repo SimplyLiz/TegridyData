@@ -22,7 +22,10 @@
     "versuch:embeddings": "node experiments/embeddings/run.ts",
     "versuch:stichworte": "node experiments/keywords/run.ts",
     "versuch:zitate": "node experiments/quotes/run.ts",
-    "versuch:folgefragen": "node experiments/followups/run.ts"
+    "versuch:folgefragen": "node experiments/followups/run.ts",
+    "versuch:varianten": "node experiments/variants/run.ts",
+    "versuch:varianten:bewerten": "node experiments/variants/bewerten.ts",
+    "versuch:varianten:auswerten": "node experiments/variants/auswerten.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

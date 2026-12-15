@@ -30,8 +30,8 @@ Wird ein Upload ohne `sourceId` zum ersten Mal durchsuchbar, vergleicht der Serv
 Nur zum Entwickeln, bis Claude angebunden ist. Ohne `EVERLAST_DEV_MODEL` bleibt es bei `fundstellen`.
 
 ```sh
-security find-certificate -a -c "Madison Heimnetz CA" -p > ~/.config/madison-ca.pem   # einmalig, Node liest den Schlüsselbund hier nicht
-NODE_EXTRA_CA_CERTS=~/.config/madison-ca.pem EVERLAST_DEV_MODEL=qwen4-35b-a3b \
+security find-certificate -a -c "Madison Heimnetz CA" -p > ~/.madison-ca/ca.crt   # einmalig, Node liest den Schlüsselbund hier nicht
+NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt EVERLAST_DEV_MODEL=qwen4-35b-a3b \
   keymaster exec LISAPC_API_KEY --reason "Everlast lokal" -- pnpm server
 ```
 

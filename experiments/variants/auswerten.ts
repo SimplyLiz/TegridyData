@@ -1,0 +1,39 @@
+/**
+ * Messung A gegen B, Schritt 3: Tabellen. Ohne Netz und Schlüssel.
+ *
+ * pnpm versuch:varianten:auswerten <datei> [--urteile <datei>]
+ */
+import { readdirSync } from 'node:fs'
+import { basename, dirname, join } from 'node:path'
+import { parseArgs } from 'node:util'
+import { devSplit, main } from './cli.ts'
+import { evaluate, renderReport } from './evaluate.ts'
+import { checkInput, readAnswers, readJudgements } from './format.ts'
+
+await main(() => {
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: { urteile: { type: 'string' } },
+  })
+  const [path] = positionals
+  if (!path || positionals.length > 1) throw new Error('Aufruf: … <Antwortdatei> [--urteile …]')
+  const split = devSplit()
+  const log = readAnswers(path)
+  checkInput(log.meta, split)
+
+  const prefix = `${basename(path).replace(/\.jsonl$/, '')}.urteile-`
+  const found = readdirSync(dirname(path)).filter(
+    (f) => f.startsWith(prefix) && f.endsWith('.jsonl'),
+  )
+  if (values.urteile === undefined && found.length > 1) {
+    throw new Error(`Mehrere Urteilsdateien, eine mit --urteile wählen: ${found.join(', ')}`)
+  }
+  const judgePath = values.urteile ?? (found[0] && join(dirname(path), found[0]))
+  const judge = judgePath ? readJudgements(judgePath) : null
+
+  const { model, promptHash, gitSha, topK, startedAt } = log.meta
+  console.log(`# Messung der Varianten\n
+Antwortmodell ${model}, Prompt ${promptHash.slice(0, 8)}, TOP_K ${topK}, Code ${gitSha.replace(/^(.{7})[0-9a-f]+/, '$1')}, Start ${startedAt}
+${judge ? `Richter ${judge.meta.judge}, Prompt ${judge.meta.promptHash.slice(0, 8)}\n` : ''}`)
+  console.log(renderReport(evaluate(split, log, judge)))
+})
