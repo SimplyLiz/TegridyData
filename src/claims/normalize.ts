@@ -6,11 +6,12 @@ type Fields = Pick<
 >
 
 /** Bei jeder Änderung der Regeln erhöhen, sonst bleiben alte Aussagen stehen. */
-export const NORMALIZE_VERSION = 1
+export const NORMALIZE_VERSION = 2
 
-const NOT = /(?<!\p{L})(nicht|kein\p{L}*|nie|niemals|weder)(?!\p{L})/iu
+const NOT = /(?<!\p{L})(nichts?|kein\p{L}*|nie|niemals|weder)(?!\p{L})/iu
 const NO = /^nein(?!\p{L})/iu
-const WITHOUT = /^ohne(?!\p{L})/iu
+const WITHOUT = /(?<!\p{L})ohne(?!\p{L})/iu
+const NOT_WITHOUT = /(?<!\p{L})(nicht|nie|kein\p{L}*)\s+([^.;]*\s)?ohne(?!\p{L})/iu
 const PROHIBITION = /(?<!\p{L})(\p{L}*verbot|verboten|untersagt|unzulässig\p{L}*)(?!\p{L})/iu
 const ISSUE_DATE = /^stand(?!\p{L})/iu
 
@@ -35,8 +36,8 @@ function isNegated({ attribute, value, negated }: Fields, quote: string): boolea
     NO.test(value) ||
     NOT.test(value) ||
     PROHIBITION.test(value) ||
-    (WITHOUT.test(value) && !NOT.test(quote))
-  return !isInValue && !PROHIBITION.test(attribute)
+    (WITHOUT.test(value) && !NOT_WITHOUT.test(quote))
+  return !isInValue && !PROHIBITION.test(attribute) && !NOT.test(attribute)
 }
 
 /** „12 kg“ mit Einheit „kg“ wird „12“. Steht um die Einheit noch mehr, bleibt der Wert ganz. */
