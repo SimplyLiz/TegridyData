@@ -86,7 +86,10 @@ test('nichts aus einem Notebook taucht im anderen auf', async ({ page }) => {
   await expect(page.getByTestId('mark')).toContainText('900 €')
   const asked = `Was kostet die Miete ${run}? !langsam`
   const slow = await ask(page, asked)
-  await expect(slow.getByText('Vorläufig, noch ungeprüft')).toBeVisible()
+  // Nur der Mock kennt !langsam; der echte Server ist hier schon fertig.
+  if (!process.env.E2E_BASE_URL) {
+    await expect(slow.getByText('Vorläufig, noch ungeprüft')).toBeVisible()
+  }
   await question(page).fill('Entwurf für Alpha')
   let release = () => {}
   const held = new Promise<void>((resolve) => {
