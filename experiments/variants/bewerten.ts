@@ -9,8 +9,10 @@ import { parseArgs } from 'node:util'
 import { devSplit, main } from './cli.ts'
 import {
   appendLine,
+  CRITERIA,
   checkInput,
   cutUnfinishedLine,
+  JUDGE_FORMAT,
   type JudgeMeta,
   type JudgeRow,
   readAnswers,
@@ -35,6 +37,7 @@ await main(async (signal) => {
   const target = `${base}.jsonl`
   const meta: JudgeMeta = {
     type: 'meta',
+    format: JUDGE_FORMAT,
     judge: judge.name,
     promptHash: JUDGE_PROMPT_HASH,
     answers: basename(path),
@@ -61,9 +64,11 @@ await main(async (signal) => {
     signal,
     write(row) {
       appendLine(target, row)
-      const failed = [row.status, row.correct, row.support].filter((v) => !v.ok)
+      const failed = CRITERIA.map((name) => row[name]).filter((v) => !v.ok)
       if (failed.some((v) => !v.ok && v.retry)) retry++
-      console.log(`${++count}: ${row.caseId}, ${failed.length} von 3 nicht bewertbar`)
+      console.log(
+        `${++count}: ${row.caseId}, ${failed.length} von ${CRITERIA.length} nicht bewertbar`,
+      )
     },
   })
   if (signal.aborted || retry > 0) {

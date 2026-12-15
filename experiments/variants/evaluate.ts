@@ -6,12 +6,15 @@ import {
   type AnswerRow,
   allCases,
   answerText,
+  type Criterion,
   documentTitles,
   hashOf,
+  isCorrect,
   type JudgeLog,
   type JudgeRow,
   rowKey,
   type Status,
+  type Support,
 } from './format.ts'
 import { judgeInput } from './judge.ts'
 
@@ -39,6 +42,8 @@ export interface Count {
 }
 
 type Result = boolean | 'nicht bewertbar' | 'ohne Urteil'
+/** Nicht Zutreffendes steht weder in `hit` noch in `total`. */
+type CriterionResult = Result | 'nicht zutreffend'
 
 interface Metric {
   label: string
@@ -91,7 +96,7 @@ function answers(
   label: string,
   judged: boolean,
   applies: (s: Scored) => boolean,
-  result: (s: Scored) => Result,
+  result: (s: Scored) => CriterionResult,
 ): Metric {
   return {
     label,
@@ -102,6 +107,7 @@ function answers(
         const r = result(s)
         if (r === 'nicht bewertbar') return { unjudgeable: 1 }
         if (r === 'ohne Urteil') return { missing: 1 }
+        if (r === 'nicht zutreffend') return {}
         return { hit: Number(r), total: 1 }
       }),
   }
@@ -109,9 +115,43 @@ function answers(
 
 const correct = (s: Scored): Result => {
   if (!s.judgement) return 'ohne Urteil'
-  const { correct: verdict } = s.judgement
-  return verdict.ok ? verdict.value.correct : 'nicht bewertbar'
+  return isCorrect(s.judgement, s.c.expected.status) ?? 'nicht bewertbar'
 }
+
+/** Ein Teilurteil für sich, unabhängig von den anderen. */
+function criterion<C extends Criterion>(
+  label: string,
+  name: C,
+  result: (value: Extract<JudgeRow[C], { ok: true }>['value'], s: Scored) => CriterionResult,
+): Metric {
+  return answers(
+    label,
+    true,
+    () => true,
+    (s) => {
+      if (!s.judgement) return 'ohne Urteil'
+      const verdict = s.judgement[name]
+      return verdict.ok ? result(verdict.value, s) : 'nicht bewertbar'
+    },
+  )
+}
+
+function support(label: string, wanted: Support): Metric {
+  return {
+    label,
+    judged: true,
+    measure: (rows) =>
+      sum(rows, (s) => {
+        if (s.failed) return {}
+        const cited = s.row.segments.filter((segment) => segment.citations.length > 0).length
+        if (!s.judgement) return { missing: cited }
+        const { support: verdict } = s.judgement
+        if (!verdict.ok) return { unjudgeable: cited }
+        return { hit: verdict.value.filter((v) => v.supported === wanted).length, total: cited }
+      }),
+  }
+}
+
 const hasStatus =
   (status: Status) =>
   (s: Scored): Result => {
@@ -122,13 +162,13 @@ const expects = (status: Status) => (s: Scored) => s.c.expected.status === statu
 const statusMetric = (label: string, applies: (s: Scored) => boolean, status: Status) =>
   answers(label, true, applies, hasStatus(status))
 
-function unjudgeable(label: string, field: 'status' | 'correct' | 'support'): Metric {
+function unjudgeable(label: string, name: Criterion): Metric {
   return {
-    label,
+    label: `Nicht bewertbar: ${label}`,
     judged: true,
     measure: (rows) =>
       sum(rows, ({ judgement }) =>
-        judgement ? { hit: Number(!judgement[field].ok), total: 1 } : {},
+        judgement ? { hit: Number(!judgement[name].ok), total: 1 } : {},
       ),
   }
 }
@@ -241,6 +281,13 @@ const METRICS: Metric[] = [
   ...CATEGORIES.map((category) =>
     answers(`Richtig: ${category}`, true, (s) => s.c.category === category, correct),
   ),
+  criterion('Kriterium: Status wie erwartet', 'status', (v, s) => v === s.c.expected.status),
+  criterion('Kriterium: nichts Wesentliches fehlt', 'missing', (v) => v.length === 0),
+  criterion('Kriterium: nichts Falsches behauptet', 'wrong', (v) => v.length === 0),
+  criterion('Kriterium: Einschränkungen beachtet (wo zutreffend)', 'limits', ({ respected }) =>
+    respected === 'nicht zutreffend' ? respected : respected === 'ja',
+  ),
+  criterion('Kriterium: Schlussfolgerung zulässig', 'conclusion', (v) => v.allowed),
   statusMetric('Konflikte erkannt', expects('widerspruch'), 'widerspruch'),
   statusMetric('Konflikte nur als zu-klären gemeldet', expects('widerspruch'), 'zu-klären'),
   statusMetric('Falsche Konflikte', expects('beantwortet'), 'widerspruch'),
@@ -254,22 +301,15 @@ const METRICS: Metric[] = [
   statusMetric('Zu-klären als Konflikt gemeldet', expects('zu-klären'), 'widerspruch'),
   statusMetric('Richtig enthalten', expects('keine-antwort'), 'keine-antwort'),
   statusMetric('Fälschlich enthalten', (s) => !expects('keine-antwort')(s), 'keine-antwort'),
-  {
-    label: 'Gestützte Segmente (von denen mit Zitat)',
-    judged: true,
-    measure: (rows) =>
-      sum(rows, (s) => {
-        if (s.failed) return {}
-        const cited = s.row.segments.filter((segment) => segment.citations.length > 0).length
-        if (!s.judgement) return { missing: cited }
-        const { support } = s.judgement
-        if (!support.ok) return { unjudgeable: cited }
-        return { hit: support.value.filter((v) => v.supported).length, total: cited }
-      }),
-  },
-  unjudgeable('Nicht bewertbar: Status', 'status'),
-  unjudgeable('Nicht bewertbar: Richtigkeit', 'correct'),
-  unjudgeable('Nicht bewertbar: Stützung', 'support'),
+  support('Gestützte Segmente (von denen mit Zitat)', 'ja'),
+  support('Teilweise gestützte Segmente', 'teilweise'),
+  support('Nicht gestützte Segmente', 'nein'),
+  unjudgeable('Status', 'status'),
+  unjudgeable('Fehlendes', 'missing'),
+  unjudgeable('Falsches', 'wrong'),
+  unjudgeable('Einschränkungen', 'limits'),
+  unjudgeable('Schlussfolgerung', 'conclusion'),
+  unjudgeable('Stützung', 'support'),
 ]
 
 export interface MetricRow {

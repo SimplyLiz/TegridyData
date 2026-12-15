@@ -8,7 +8,7 @@ import { basename, dirname, join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { devSplit, main } from './cli.ts'
 import { evaluate, renderReport } from './evaluate.ts'
-import { checkInput, readAnswers, readJudgements } from './format.ts'
+import { checkInput, isOldJudgeFile, readAnswers, readJudgements } from './format.ts'
 
 await main(() => {
   const { values, positionals } = parseArgs({
@@ -22,9 +22,15 @@ await main(() => {
   checkInput(log.meta, split)
 
   const prefix = `${basename(path).replace(/\.jsonl$/, '')}.urteile-`
-  const found = readdirSync(dirname(path)).filter(
-    (f) => f.startsWith(prefix) && f.endsWith('.jsonl'),
-  )
+  const all = readdirSync(dirname(path)).filter((f) => f.startsWith(prefix) && f.endsWith('.jsonl'))
+  // Alte Urteile stehen neben neuen und dürfen die Auswahl nicht stören. Mit --urteile scheitern sie.
+  const old = all.filter((f) => isOldJudgeFile(join(dirname(path), f)))
+  const found = all.filter((f) => !old.includes(f))
+  if (values.urteile === undefined && old.length > 0) {
+    console.error(
+      `Übergangen, weil von einer älteren Fassung des Richters: ${old.join(', ')}. Neu bewerten mit pnpm versuch:varianten:bewerten.`,
+    )
+  }
   if (values.urteile === undefined && found.length > 1) {
     throw new Error(`Mehrere Urteilsdateien, eine mit --urteile wählen: ${found.join(', ')}`)
   }

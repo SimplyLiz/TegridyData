@@ -23,11 +23,12 @@ function answer(caseId: string, variant: string, run: number, more: Partial<Answ
   return testRow({ caseId, variant, run, category, segments: both, ...more })
 }
 
-/** `null` heißt nicht bewertbar. */
-function judged(row: AnswerRow, status: Status | null, correct: boolean | null): JudgeRow {
+const no = { ok: false as const, reason: 'Form falsch', retry: false }
+
+/** `null` heißt nicht bewertbar. Ohne `more` hängt „richtig“ nur noch am Status. */
+function judged(row: AnswerRow, status: Status | null, more: Partial<JudgeRow> = {}): JudgeRow {
   const c = allCases(split).find((x) => x.id === row.caseId)
   if (!c) throw new Error('fehlt')
-  const no = { ok: false as const, reason: 'Form falsch', retry: false }
   return {
     type: 'urteil',
     caseId: row.caseId,
@@ -35,13 +36,17 @@ function judged(row: AnswerRow, status: Status | null, correct: boolean | null):
     run: row.run,
     inputHash: hashOf(judgeInput(row, c, documentTitles(split))),
     status: status === null ? no : { ok: true, value: status },
-    correct: correct === null ? no : { ok: true, value: { correct, reason: '' } },
+    missing: { ok: true, value: [] },
+    wrong: { ok: true, value: [] },
+    limits: { ok: true, value: { respected: 'nicht zutreffend', reason: '' } },
+    conclusion: { ok: true, value: { allowed: true, reason: '' } },
     support: {
       ok: true,
       value: row.segments.flatMap((s, segment) =>
-        s.citations.length > 0 ? [{ segment, supported: segment === 0 }] : [],
+        s.citations.length > 0 ? [{ segment, supported: segment === 0 ? 'ja' : 'teilweise' }] : [],
       ),
     },
+    ...more,
   }
 }
 
@@ -52,7 +57,7 @@ function report(rows: AnswerRow[], judgements: JudgeRow[] | null, runs: number, 
     caseIds: [...new Set(rows.map((r) => r.caseId))],
   }
   const log: JudgeLog | null = judgements && {
-    meta: { type: 'meta', judge, promptHash: 'j', answers: 'x', startedAt: '' },
+    meta: { type: 'meta', format: 2, judge, promptHash: 'j', answers: 'x', startedAt: '' },
     rows: judgements,
   }
   return evaluate(split, { meta: testMeta(split, options), options, rows }, log)
@@ -103,21 +108,22 @@ test('Codewerte ohne Richter', () => {
 })
 
 test('erkannte und falsche Konflikte, zu-klären und Enthaltungen getrennt', () => {
-  const verdicts: [string, string, number, Status | null, boolean | null][] = [
-    ['preis', 'A', 1, 'widerspruch', true],
-    ['preis', 'A', 2, 'beantwortet', false],
-    ['preis', 'A', 3, 'zu-klären', false],
-    ['preis-alt', 'A', 1, 'widerspruch', false],
-    ['preis-alt', 'A', 2, 'zu-klären', false],
-    ['preis-alt', 'A', 3, 'keine-antwort', false],
-    ['kantine', 'A', 1, 'keine-antwort', true],
-    ['kantine', 'A', 2, 'beantwortet', false],
-    ['kantine', 'A', 3, null, null],
+  const verdicts: [string, string, number, Status | null][] = [
+    ['preis', 'A', 1, 'widerspruch'],
+    ['preis', 'A', 2, 'beantwortet'],
+    ['preis', 'A', 3, 'zu-klären'],
+    // Alle Fakten da, nichts sonst bemängelt: Der erfundene Konflikt allein schließt „richtig“ aus.
+    ['preis-alt', 'A', 1, 'widerspruch'],
+    ['preis-alt', 'A', 2, 'zu-klären'],
+    ['preis-alt', 'A', 3, 'keine-antwort'],
+    ['kantine', 'A', 1, 'keine-antwort'],
+    ['kantine', 'A', 2, 'beantwortet'],
+    ['kantine', 'A', 3, null],
   ]
   const rows = verdicts.map(([id, v, run]) => answer(id, v, run))
   const r = report(
     rows,
-    verdicts.map(([, , , s, c], i) => judged(rows[i] as AnswerRow, s, c)),
+    verdicts.map(([, , , s], i) => judged(rows[i] as AnswerRow, s)),
     3,
   )
   const expected: [string, string][] = [
@@ -131,7 +137,11 @@ test('erkannte und falsche Konflikte, zu-klären und Enthaltungen getrennt', () 
     ['Fälschlich enthalten', '1 von 6'],
     ['Richtig', '2 von 8 (dazu 1 nicht bewertbar)'],
     ['Richtig: nicht-beantwortbar', '1 von 2 (dazu 1 nicht bewertbar)'],
+    ['Richtig: scheinwiderspruch', '0 von 3'],
+    ['Kriterium: Status', '2 von 8 (dazu 1 nicht bewertbar)'],
     ['Gestützte Segmente', '9 von 18'],
+    ['Teilweise gestützte', '9 von 18'],
+    ['Nicht gestützte', '0 von 18'],
     ['Nicht bewertbar: Status', '1 von 9'],
     ['Nicht bewertbar: Stützung', '0 von 9'],
   ]
@@ -141,12 +151,43 @@ test('erkannte und falsche Konflikte, zu-klären und Enthaltungen getrennt', () 
   expect(conflicts?.map(formatCount)).toEqual(['1 von 1', '0 von 1', '0 von 1'])
 })
 
+test('Einzelkriterien stehen für sich, auch wenn „richtig“ schon ausgeschlossen ist', () => {
+  const limits = (respected: 'ja' | 'nein') => ({
+    limits: { ok: true as const, value: { respected, reason: '' } },
+  })
+  const more: Partial<JudgeRow>[] = [
+    limits('ja'),
+    limits('nein'),
+    { missing: { ok: true, value: ['a', 'b'] }, wrong: no },
+    { wrong: { ok: true, value: ['erfundener Widerspruch'] } },
+    { conclusion: { ok: true, value: { allowed: false, reason: '' } } },
+    { conclusion: no },
+  ]
+  const rows = more.map((_, i) => answer('preis', 'A', i + 1))
+  const r = report(
+    rows,
+    rows.map((row, i) => judged(row, 'widerspruch', more[i])),
+    6,
+  )
+  const expected: [string, string][] = [
+    ['Richtig', '1 von 5 (dazu 1 nicht bewertbar)'],
+    ['Kriterium: Status', '6 von 6'],
+    ['Kriterium: nichts Wesentliches', '5 von 6'],
+    ['Kriterium: nichts Falsches', '4 von 5 (dazu 1 nicht bewertbar)'],
+    ['Kriterium: Einschränkungen', '1 von 2'],
+    ['Kriterium: Schlussfolgerung', '4 von 5 (dazu 1 nicht bewertbar)'],
+    ['Nicht bewertbar: Falsches', '1 von 6'],
+  ]
+  for (const [label, value] of expected)
+    expect([label, cell(r, label, 'A')]).toEqual([label, value])
+})
+
 test('gescheiterte Antworten bleiben im Nenner und stehen oben', () => {
   const rows = [
     answer('preis', 'A', 1),
     answer('preis', 'B', 1, { error: 'fetch failed', stop: null }),
   ]
-  const r = report(rows, [judged(rows[0] as AnswerRow, 'widerspruch', true)], 1)
+  const r = report(rows, [judged(rows[0] as AnswerRow, 'widerspruch')], 1)
   expect(cell(r, 'Gescheiterte', 'B')).toBe('1 von 1')
   expect(cell(r, 'Belegstellen zitiert', 'B')).toBe('0 von 2 (1 gescheitert)')
   expect(cell(r, 'Antworten mit allen Faktengruppen', 'B')).toBe('0 von 1 (1 gescheitert)')
@@ -157,8 +198,8 @@ test('gescheiterte Antworten bleiben im Nenner und stehen oben', () => {
 
 test('fehlende Antworten und Urteile stehen oben, Selbstbewertung auch', () => {
   const rows = [answer('preis', 'A', 1), answer('preis', 'A', 2), answer('preis', 'B', 1)]
-  const old = { ...judged(rows[1] as AnswerRow, 'widerspruch', true), inputHash: 'alt' }
-  const r = report(rows, [judged(rows[0] as AnswerRow, 'widerspruch', true), old], 2, 'test')
+  const old = { ...judged(rows[1] as AnswerRow, 'widerspruch'), inputHash: 'alt' }
+  const r = report(rows, [judged(rows[0] as AnswerRow, 'widerspruch'), old], 2, 'test')
   const text = renderReport(r)
   expect(text.startsWith('> **VERGLEICH UNVOLLSTÄNDIG: Variante B hat 1 von 2')).toBe(true)
   expect(text).toContain('BEWERTUNG UNVOLLSTÄNDIG: 2 Antworten ohne Urteil')
@@ -182,7 +223,10 @@ test('Schwankung und Fälle, in denen nur eine Variante richtig ist', () => {
     return values.map((value, i) => {
       const row = answer(id, variant, i + 1)
       rows.push(row)
-      return judged(row, 'beantwortet', value)
+      const status = allCases(split).find((c) => c.id === id)?.expected.status ?? null
+      return judged(row, status, {
+        conclusion: value === null ? no : { ok: true, value: { allowed: value, reason: '' } },
+      })
     })
   })
   const r = report(rows, judgements, 3)
