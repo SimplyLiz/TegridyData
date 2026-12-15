@@ -1,0 +1,24 @@
+Von: Tamer Yıldız
+An: Verteiler Alle Mitarbeitenden
+Datum: 15. September 2025
+Betreff: Neue Passwortlänge ab 1. Oktober
+
+Liebe Kolleginnen und Kollegen,
+
+die Versicherung hat uns bei der letzten Prüfung ein ordentliches Zeugnis ausgestellt, mit einer Ausnahme: Unsere Passwörter sind zu kurz. Das ändern wir jetzt.
+
+Ab dem 1. Oktober 2025 muss jedes Passwort mindestens 14 Zeichen haben. Ziffer 3.1 der Richtlinie Informationssicherheit vom 12. Februar 2024 wird zu diesem Datum durch diese Regelung ersetzt. Ausgenommen sind die Kassenkonten: Dort bleibt es bei der bisherigen Mindestlänge, weil die Kassenterminals längere Eingaben nicht annehmen.
+
+So läuft die Umstellung:
+
+- Beim ersten Anmelden im Oktober fordert Windows Sie auf, ein neues Passwort zu setzen.
+- Am einfachsten merkt man sich einen kurzen Satz oder vier Wörter, die nichts miteinander zu tun haben. Bitte nicht den Namen des Museums und auch nicht "Archaeopteryx". Den hatten bei der Prüfung elf Personen. 😉
+- Das neue Passwort gilt automatisch auch für E-Mail und VPN. Auf dem Diensthandy muss es einmal von Hand eingetragen werden.
+
+In der ersten Oktoberwoche sitzt unser Auszubildender Emre vormittags im Besprechungsraum im ersten Stock und hilft, wenn etwas klemmt. Eine Anmeldung ist nicht nötig, bringen Sie einfach Ihr Gerät mit.
+
+Noch eine Bitte zum Schluss: Wir rufen niemanden an, um ein Passwort abzufragen. Wenn das jemand tut, legen Sie auf und sagen Sie uns Bescheid.
+
+Viele Grüße
+Tamer Yıldız
+IT

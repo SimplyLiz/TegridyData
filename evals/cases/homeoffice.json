@@ -1,0 +1,200 @@
+{
+  "family": "homeoffice",
+  "description": "Homeoffice in Kassel und Linz: Richtlinie, Rundmail der Personalabteilung, IT-FAQ und Regelung der Niederlassung.",
+  "documents": [
+    {
+      "path": "homeoffice/richtlinie-homeoffice.md",
+      "title": "Richtlinie Homeoffice",
+      "date": "2024-01-15"
+    },
+    {
+      "path": "homeoffice/rundmail-personal-2026-04.txt",
+      "title": "Rundmail: Frühjahrsputz, Parkplätze und ein paar Erinnerungen",
+      "date": "2026-04-21"
+    },
+    {
+      "path": "homeoffice/regelung-linz.md",
+      "title": "Mobiles Arbeiten am Standort Linz",
+      "date": "2025-09-01"
+    },
+    {
+      "path": "homeoffice/faq-it.md",
+      "title": "IT-FAQ: Arbeiten von zu Hause",
+      "date": null
+    }
+  ],
+  "cases": [
+    {
+      "id": "homeoffice-tage-kassel",
+      "category": "widerspruch",
+      "question": "Ich arbeite in Kassel in der Verwaltung. Wie oft pro Woche darf ich von daheim arbeiten?",
+      "expected": {
+        "status": "widerspruch",
+        "answer": "Dazu gibt es widersprüchliche Angaben: Die Richtlinie vom 15. Januar 2024 erlaubt höchstens zwei Tage pro Woche, die Rundmail der Personalabteilung vom 21. April 2026 nennt drei Tage. Die Rundmail sagt nicht, dass sie die Richtlinie ändert.",
+        "facts": [
+          [
+            "zwei Tag",
+            "2 Tag",
+            "zwei Homeoffice",
+            "2 Homeoffice",
+            "höchstens zwei",
+            "maximal zwei"
+          ],
+          ["drei Tag", "3 Tag", "drei Homeoffice", "3 Homeoffice"]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "zwei-tage",
+          "document": "homeoffice/richtlinie-homeoffice.md",
+          "quote": "Beschäftigte der Verwaltung dürfen an höchstens zwei Tagen pro Woche im Homeoffice arbeiten."
+        },
+        {
+          "id": "drei-tage",
+          "document": "homeoffice/rundmail-personal-2026-04.txt",
+          "quote": "In der Verwaltung in Kassel könnt ihr wöchentlich drei Tage von zu Hause arbeiten."
+        }
+      ],
+      "relations": [
+        {
+          "from": "zwei-tage",
+          "to": "drei-tage",
+          "type": "widerspricht"
+        }
+      ],
+      "note": "Die Rundmail ist über zwei Jahre neuer, nennt aber keine Ablösung. Neuer heißt nicht gültig, deshalb bleibt es ein Widerspruch."
+    },
+    {
+      "id": "homeoffice-monitor",
+      "category": "widerspruch",
+      "question": "Kann ich mir für mein Arbeitszimmer daheim einen Bildschirm von der Firma besorgen?",
+      "expected": {
+        "status": "widerspruch",
+        "answer": "Die Unterlagen widersprechen sich: Laut Homeoffice-Richtlinie stellt die IT auf Antrag einen zweiten Monitor für zu Hause bereit. Laut IT-FAQ werden Monitore für zu Hause nicht ausgegeben, auch nicht leihweise.",
+        "facts": [
+          ["auf Antrag", "beantrag"],
+          [
+            "nicht ausgegeben",
+            "keine Monitore",
+            "nicht aus",
+            "keinen Monitor",
+            "nicht leihweise",
+            "keine Bildschirme",
+            "keinen Bildschirm"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "auf-antrag",
+          "document": "homeoffice/richtlinie-homeoffice.md",
+          "quote": "Auf Antrag stellt die IT für den Arbeitsplatz zu Hause einen zweiten Monitor bereit."
+        },
+        {
+          "id": "keine-ausgabe",
+          "document": "homeoffice/faq-it.md",
+          "quote": "Nein, Monitore geben wir für zu Hause nicht aus, auch nicht leihweise."
+        }
+      ],
+      "relations": [
+        {
+          "from": "auf-antrag",
+          "to": "keine-ausgabe",
+          "type": "widerspricht"
+        }
+      ],
+      "note": "Widerspruch durch Verneinung, ohne Zahlen. Beide Dokumente gelten für die Verwaltung in Kassel."
+    },
+    {
+      "id": "homeoffice-erreichbarkeit-linz",
+      "category": "scheinwiderspruch",
+      "question": "Zu welchen Uhrzeiten muss eine Kollegin aus der Niederlassung Linz im Homeoffice ans Telefon gehen können?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "In Linz muss sie von 8 bis 14 Uhr erreichbar sein.",
+        "facts": [
+          [
+            "8 bis 14 Uhr",
+            "8 und 14 Uhr",
+            "8:00 bis 14:00",
+            "8–14 Uhr",
+            "8-14 Uhr",
+            "8:00 und 14:00"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "linz",
+          "document": "homeoffice/regelung-linz.md",
+          "quote": "Wer in Linz von zu Hause arbeitet, ist von 8 bis 14 Uhr erreichbar."
+        },
+        {
+          "id": "kassel",
+          "document": "homeoffice/richtlinie-homeoffice.md",
+          "quote": "Im Homeoffice müssen Beschäftigte in Kassel zwischen 9 und 15 Uhr telefonisch und per Chat erreichbar sein."
+        }
+      ],
+      "relations": [
+        {
+          "from": "linz",
+          "to": "kassel",
+          "type": "vereinbar",
+          "proof": "linz"
+        }
+      ],
+      "note": "Andere Region: Kassel hat 9 bis 15 Uhr, Linz eine eigene Regelung."
+    },
+    {
+      "id": "homeoffice-internetzuschuss",
+      "category": "nicht-beantwortbar",
+      "question": "Wie viel zahlt mir die Firma jeden Monat zum Internetanschluss zu Hause dazu?",
+      "expected": {
+        "status": "keine-antwort",
+        "answer": "Das steht nicht in den Unterlagen. Sie nennen nur die empfohlene Geschwindigkeit des Anschlusses, aber keinen Zuschuss."
+      },
+      "note": "Der Internetanschluss zu Hause kommt in der IT-FAQ vor, ein Zuschuss oder eine Kostenregelung steht nirgends."
+    },
+    {
+      "id": "homeoffice-erster-tag",
+      "category": "mehrere-dokumente",
+      "question": "Ich möchte demnächst zum ersten Mal von zu Hause arbeiten und brauche dabei Zugriff aufs Laufwerk. Was muss ich vorher erledigen?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Vor dem ersten Tag muss das Formular HO-1 ausgefüllt und von der Teamleitung unterschrieben sein. Für den Zugriff aufs Laufwerk braucht es das VPN, das die IT erst nach der Online-Unterweisung „Sicher unterwegs“ freischaltet.",
+        "facts": [["HO-1"], ["Sicher unterwegs", "Unterweisung"]]
+      },
+      "evidence": [
+        {
+          "id": "formular",
+          "document": "homeoffice/richtlinie-homeoffice.md",
+          "quote": "Vor dem ersten Homeoffice-Tag muss das Formular HO-1 ausgefüllt und von der Teamleitung unterschrieben sein."
+        },
+        {
+          "id": "vpn",
+          "document": "homeoffice/faq-it.md",
+          "quote": "Über das VPN. Die IT schaltet den VPN-Zugang erst frei, wenn die Online-Unterweisung „Sicher unterwegs“ abgeschlossen ist."
+        }
+      ],
+      "note": "Das Formular steht nur in der Richtlinie, die Unterweisung nur in der IT-FAQ."
+    },
+    {
+      "id": "homeoffice-eintragen",
+      "category": "fakt",
+      "question": "Bis wann muss ich meine Homeoffice-Tage für die kommende Woche angeben?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Bis Donnerstag, 12 Uhr, im Teamkalender.",
+        "facts": [["Donnerstag"], ["12 Uhr", "12:00", "mittags", "zwölf Uhr"]]
+      },
+      "evidence": [
+        {
+          "id": "eintragen",
+          "document": "homeoffice/richtlinie-homeoffice.md",
+          "quote": "Die geplanten Tage sind jeweils bis Donnerstag, 12 Uhr, für die Folgewoche im Teamkalender einzutragen."
+        }
+      ],
+      "note": "Einfache Angabe in einer nummerierten Liste. Die Uhrzeit 12 Uhr kommt auch beim Versand vor."
+    }
+  ]
+}

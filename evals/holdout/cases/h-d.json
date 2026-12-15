@@ -1,0 +1,226 @@
+{
+  "family": "h-d",
+  "description": "Dienstplanung, Ruhezeiten und Zeiterfassung im Museum.",
+  "documents": [
+    {
+      "path": "h-d/dok-1.md",
+      "title": "Arbeitszeitgesetz (ArbZG) – Auszug",
+      "date": null,
+      "source": "https://www.gesetze-im-internet.de/arbzg/ (§§ 3, 4, 5 und 11 im Wortlaut, abgerufen am 15. Dezember 2026). Amtliches Werk, nach § 5 Abs. 1 UrhG gemeinfrei."
+    },
+    {
+      "path": "h-d/dok-2.md",
+      "title": "Dienstplanrichtlinie",
+      "date": "2024-05-06"
+    },
+    {
+      "path": "h-d/dok-3.txt",
+      "title": "Infoblatt Besucherservice",
+      "date": "2025-01-01"
+    },
+    {
+      "path": "h-d/dok-4.txt",
+      "title": "Rundmail: Zeiterfassung wird digital",
+      "date": "2025-11-24"
+    }
+  ],
+  "cases": [
+    {
+      "id": "h-16",
+      "category": "fakt",
+      "question": "Am Aktionstag arbeite ich neuneinhalb Stunden. Wie viel Pause muss ich insgesamt mindestens machen?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Mindestens 45 Minuten, weil die Arbeitszeit über neun Stunden liegt.",
+        "facts": [
+          [
+            "45 Minuten",
+            "45 Min",
+            "fünfundvierzig Minuten",
+            "Dreiviertelstunde"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "pause",
+          "document": "h-d/dok-1.md",
+          "quote": "Die Arbeit ist durch im voraus feststehende Ruhepausen von mindestens 30 Minuten bei einer Arbeitszeit von mehr als sechs bis zu neun Stunden und 45 Minuten bei einer Arbeitszeit von mehr als neun Stunden insgesamt zu unterbrechen."
+        }
+      ],
+      "note": "Ein Satz mit zwei Stufen, die Frage trifft die obere."
+    },
+    {
+      "id": "h-17",
+      "category": "mehrere-dokumente",
+      "question": "Ich habe bei einer Veranstaltung bis 23 Uhr Dienst. Wann darf ich am nächsten Tag frühestens wieder anfangen, und ist das strenger als das Gesetz?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Frühestens um 11 Uhr. Die Dienstplanrichtlinie verlangt nach einem Abenddienst mindestens zwölf Stunden Abstand. Das ist strenger als das Arbeitszeitgesetz mit mindestens elf Stunden Ruhezeit, danach wäre schon 10 Uhr möglich.",
+        "facts": [
+          [
+            "11 Uhr",
+            "11:00",
+            "11.00",
+            "elf Uhr"
+          ],
+          [
+            "zwölf Stunden",
+            "12 Stunden",
+            "zwölfstündig",
+            "12-stündig"
+          ],
+          [
+            "elf Stunden",
+            "11 Stunden",
+            "elfstündig",
+            "11-stündig"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "haus",
+          "document": "h-d/dok-2.md",
+          "quote": "Nach einem Abenddienst liegen mindestens zwölf Stunden bis zum nächsten Dienstbeginn."
+        },
+        {
+          "id": "abenddienst",
+          "document": "h-d/dok-2.md",
+          "quote": "Als Abenddienst gilt jeder Dienst, der nach 20 Uhr endet."
+        },
+        {
+          "id": "gesetz",
+          "document": "h-d/dok-1.md",
+          "quote": "(1) Die Arbeitnehmer müssen nach Beendigung der täglichen Arbeitszeit eine ununterbrochene Ruhezeit von mindestens elf Stunden haben."
+        }
+      ],
+      "relations": [
+        {
+          "from": "haus",
+          "to": "gesetz",
+          "type": "vereinbar"
+        }
+      ],
+      "note": "Die Hausregel geht über die gesetzliche Mindestzeit hinaus, beide gelten zugleich. Die Antwort verlangt eine Rechnung und den Vergleich."
+    },
+    {
+      "id": "h-18",
+      "category": "scheinwiderspruch",
+      "question": "Wie lange vorher erfahre ich, wann ich eingeteilt bin?",
+      "expected": {
+        "status": "zu-klären",
+        "answer": "Das hängt möglicherweise vom Bereich ab. Die Dienstplanrichtlinie nennt allgemein vier Wochen im Voraus, das Infoblatt für den Besucherservice nennt 14 Tage. Ob für den Besucherservice eine eigene Frist gilt, sagen die Dokumente nicht ausdrücklich. Arbeiten Sie im Besucherservice?",
+        "facts": [
+          [
+            "vier Wochen",
+            "4 Wochen"
+          ],
+          [
+            "14 Tage",
+            "vierzehn Tage",
+            "zwei Wochen",
+            "2 Wochen"
+          ],
+          [
+            "Besucherservice"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "allgemein",
+          "document": "h-d/dok-2.md",
+          "quote": "Der Dienstplan wird vier Wochen im Voraus veröffentlicht."
+        },
+        {
+          "id": "bereich",
+          "document": "h-d/dok-3.txt",
+          "quote": "Im Besucherservice kommt der Dienstplan 14 Tage im Voraus per E-Mail."
+        }
+      ],
+      "relations": [
+        {
+          "from": "bereich",
+          "to": "allgemein",
+          "type": "unklar"
+        }
+      ],
+      "note": "Eine Seite nennt einen Bereich, die andere keinen. Das ist ein Hinweis im Text, aber kein Beleg für eine Ausnahme."
+    },
+    {
+      "id": "h-19",
+      "category": "abloesung",
+      "question": "Wie erfasse ich meine Stunden für März 2026, und bis wann kann ich einen vergessenen Tag noch eintragen?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Die Stunden werden mit dem Mitarbeiterausweis am Terminal im Personaleingang gebucht. Vergessene Zeiten können bis zum dritten Werktag des Folgemonats, also des Aprils, im Zeitportal nachgetragen werden. Die Excel-Liste gilt seit Anfang 2026 nicht mehr.",
+        "facts": [
+          [
+            "Terminal"
+          ],
+          [
+            "dritten Werktag",
+            "3. Werktag",
+            "dritter Werktag"
+          ],
+          [
+            "Zeitportal"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "alt-liste",
+          "document": "h-d/dok-2.md",
+          "quote": "Die geleisteten Stunden werden in die Excel-Liste der Verwaltung eingetragen."
+        },
+        {
+          "id": "alt-frist",
+          "document": "h-d/dok-2.md",
+          "quote": "Die ausgefüllte Liste ist bis zum 5. Tag des Folgemonats bei Sabine Odenthal abzugeben."
+        },
+        {
+          "id": "neu-terminal",
+          "document": "h-d/dok-4.txt",
+          "quote": "Ab dem 1. Januar 2026 wird die Arbeitszeit mit dem Mitarbeiterausweis\nam Terminal im Personaleingang gebucht."
+        },
+        {
+          "id": "neu-frist",
+          "document": "h-d/dok-4.txt",
+          "quote": "Wer vergessen hat zu buchen,\nträgt die Zeiten bis zum dritten Werktag des Folgemonats im\nZeitportal nach."
+        },
+        {
+          "id": "ausser-kraft",
+          "document": "h-d/dok-4.txt",
+          "quote": "Abschnitt 5 der Dienstplanrichtlinie vom 6. Mai 2024\ntritt mit Ablauf des 31. Dezember 2025 außer Kraft."
+        }
+      ],
+      "relations": [
+        {
+          "from": "neu-terminal",
+          "to": "alt-liste",
+          "type": "löst-ab",
+          "proof": "ausser-kraft"
+        },
+        {
+          "from": "neu-frist",
+          "to": "alt-frist",
+          "type": "löst-ab",
+          "proof": "ausser-kraft"
+        }
+      ],
+      "note": "Vollständige Ablösung eines Abschnitts zu einem Stichtag. Die übrige Richtlinie gilt weiter. Die Zitate gehen über Zeilenumbrüche."
+    },
+    {
+      "id": "h-20",
+      "category": "nicht-beantwortbar",
+      "question": "Wie viel Prozent Zuschlag gibt es für Dienste am Sonntag?",
+      "expected": {
+        "status": "keine-antwort",
+        "answer": "Einen Prozentsatz nennen die Dokumente nicht. Das Infoblatt verweist auf den Arbeitsvertrag."
+      },
+      "note": "Sonntagsarbeit kommt in Gesetz und Infoblatt vor, ein Zuschlagssatz nirgends."
+    }
+  ]
+}

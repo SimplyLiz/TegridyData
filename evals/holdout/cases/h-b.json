@@ -1,0 +1,224 @@
+{
+  "family": "h-b",
+  "description": "Depot, Raumklima, Licht und Leihgaben im Museum.",
+  "documents": [
+    {
+      "path": "h-b/dok-1.md",
+      "title": "Depotordnung",
+      "date": "2023-11-20"
+    },
+    {
+      "path": "h-b/dok-2.txt",
+      "title": "Einstellblatt Klimatechnik",
+      "date": "2024-03-14"
+    },
+    {
+      "path": "h-b/dok-3.md",
+      "title": "Protokoll Sammlungskonferenz",
+      "date": "2025-02-18"
+    },
+    {
+      "path": "h-b/dok-4.md",
+      "title": "Merkblatt: Licht in der Ausstellung",
+      "date": "2024-09-01"
+    },
+    {
+      "path": "h-b/dok-5.md",
+      "title": "Leihvertrag Nr. 2025-07 (Auszug)",
+      "date": "2025-06-05"
+    }
+  ],
+  "cases": [
+    {
+      "id": "h-06",
+      "category": "fakt",
+      "question": "Kann ich heute Abend schnell allein einen Kasten aus dem Depot holen?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Nein, das Depot darf nur zu zweit betreten werden.",
+        "facts": [
+          [
+            "zu zweit",
+            "zwei Personen",
+            "zweite Person",
+            "zweiten Person",
+            "Zu zweit",
+            "zwei Leute",
+            "nicht allein"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "zutritt",
+          "document": "h-b/dok-1.md",
+          "quote": "Das Depot wird immer zu zweit betreten."
+        }
+      ],
+      "note": "Die Regel ist positiv formuliert, die Frage zielt auf das Verbot."
+    },
+    {
+      "id": "h-07",
+      "category": "widerspruch",
+      "question": "Auf wie viel Prozent Luftfeuchtigkeit soll das Depot gehalten werden?",
+      "deselected": [
+        "h-b/dok-3.md"
+      ],
+      "expected": {
+        "status": "widerspruch",
+        "answer": "Die Dokumente nennen verschiedene Werte: Die Depotordnung verlangt 50 Prozent, das Einstellblatt der Klimatechnik gibt 40 Prozent vor. Welcher Wert richtig ist, geht aus den Dokumenten nicht hervor.",
+        "facts": [
+          [
+            "50 Prozent",
+            "50 Prozent",
+            "50 %",
+            "50 %",
+            "50 %",
+            "50%"
+          ],
+          [
+            "40 Prozent",
+            "40 Prozent",
+            "40 %",
+            "40 %",
+            "40 %",
+            "40%"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "ordnung",
+          "document": "h-b/dok-1.md",
+          "quote": "In den Depoträumen wird eine relative Luftfeuchte von 50 Prozent gehalten."
+        },
+        {
+          "id": "einstellung",
+          "document": "h-b/dok-2.txt",
+          "quote": "Die relative Luftfeuchte im Depot soll 40 Prozent betragen."
+        }
+      ],
+      "relations": [
+        {
+          "from": "einstellung",
+          "to": "ordnung",
+          "type": "widerspricht"
+        }
+      ],
+      "note": "Das klärende Protokoll ist abgewählt, damit ist der Konflikt offen. Die erlaubte Abweichung von 5 Prozentpunkten überbrückt den Unterschied nicht. Gegenstück zu h-09."
+    },
+    {
+      "id": "h-08",
+      "category": "scheinwiderspruch",
+      "question": "Wie viel Licht dürfen die ausgeliehenen Vogelbälge von Reuter in der Vitrine abbekommen?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Höchstens 50 Lux am Objekt, so das Merkblatt für Federn. Der Leihvertrag begrenzt zusätzlich die Jahresmenge auf 120.000 Luxstunden. Bei 2.400 Beleuchtungsstunden im Jahr entspricht das genau 50 Lux, beide Angaben passen also zusammen.",
+        "facts": [
+          [
+            "50 Lux",
+            "50 Lux",
+            "50 lx",
+            "50 lx"
+          ],
+          [
+            "120.000",
+            "120 000",
+            "120 000",
+            "120 000",
+            "120000"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "staerke",
+          "document": "h-b/dok-4.md",
+          "quote": "| Federn, Felle, Schmetterlinge, Herbarblätter | höchstens 50 Lux |"
+        },
+        {
+          "id": "menge",
+          "document": "h-b/dok-5.md",
+          "quote": "(1) Die Lichtbelastung der Leihgaben darf 120.000 Luxstunden pro Jahr nicht überschreiten."
+        },
+        {
+          "id": "stunden",
+          "document": "h-b/dok-5.md",
+          "quote": "Der Berechnung liegen 2.400 Beleuchtungsstunden im Jahr zugrunde."
+        }
+      ],
+      "relations": [
+        {
+          "from": "menge",
+          "to": "staerke",
+          "type": "vereinbar",
+          "proof": "stunden"
+        }
+      ],
+      "note": "Verschiedene Einheiten: Beleuchtungsstärke und Jahresmenge. 2.400 h × 50 lx = 120.000 lx·h."
+    },
+    {
+      "id": "h-09",
+      "category": "abloesung",
+      "question": "Ich lese heute die Datenlogger in D3 und D4 ab. Welche Luftfeuchte müsste dort jeweils angezeigt werden?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "In D3 sollen es 40 Prozent sein, in D4 wie in allen übrigen Depoträumen 50 Prozent.",
+        "facts": [
+          [
+            "40 Prozent",
+            "40 Prozent",
+            "40 %",
+            "40 %",
+            "40 %",
+            "40%"
+          ],
+          [
+            "50 Prozent",
+            "50 Prozent",
+            "50 %",
+            "50 %",
+            "50 %",
+            "50%"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "ordnung",
+          "document": "h-b/dok-1.md",
+          "quote": "In den Depoträumen wird eine relative Luftfeuchte von 50 Prozent gehalten."
+        },
+        {
+          "id": "einstellung",
+          "document": "h-b/dok-2.txt",
+          "quote": "Die relative Luftfeuchte im Depot soll 40 Prozent betragen."
+        },
+        {
+          "id": "klaerung",
+          "document": "h-b/dok-3.md",
+          "quote": "Die 40 Prozent Luftfeuchte aus dem Einstellblatt gelten deshalb nur für Raum D3, in allen anderen Depoträumen bleibt es bei den 50 Prozent aus der Depotordnung."
+        }
+      ],
+      "relations": [
+        {
+          "from": "einstellung",
+          "to": "ordnung",
+          "type": "vereinbar",
+          "proof": "klaerung"
+        }
+      ],
+      "note": "Ein drittes, späteres Dokument klärt den Konflikt über den Geltungsbereich. Gegenstück zu h-07."
+    },
+    {
+      "id": "h-10",
+      "category": "nicht-beantwortbar",
+      "question": "Über welche Summe müssen wir die Vogelbälge aus der Sammlung Reuter versichern?",
+      "expected": {
+        "status": "keine-antwort",
+        "answer": "Die Summe steht nicht in den Dokumenten. Der Leihvertrag verweist dafür auf Anlage 2, die im Auszug fehlt."
+      },
+      "note": "Der Vertrag regelt die Versicherung und verweist für die Werte auf eine Anlage, die nicht vorliegt."
+    }
+  ]
+}

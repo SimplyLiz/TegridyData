@@ -1,0 +1,28 @@
+EINSTELLBLATT KLIMATECHNIK
+Aushang am Schaltschrank, Untergeschoss
+Ausgefüllt: 14. März 2024, R. Mertens (Haustechnik)
+
+Anlage:            Klimagerät Depot
+Steuerung:         Bedienfeld links neben der Tür
+
+VORGABEN
+
+Die relative Luftfeuchte im Depot soll 40 Prozent betragen.
+Die Temperatur steht auf 18 °C.
+Alarm bei Stromausfall: geht automatisch auf das Bereitschaftstelefon.
+
+BEDIENUNG
+
+1. Werte nur am Bedienfeld ändern, nicht direkt am Gerät.
+2. Nach jeder Änderung Datum und Kürzel auf der Rückseite eintragen.
+3. Das Bedienfeld braucht nach dem Einschalten etwa zwei Minuten. Nicht ungeduldig mehrfach drücken, sonst springt es zurück ins Hauptmenü.
+4. Bei jeder Meldung, die hier nicht erklärt ist, die Haustechnik rufen und nichts ausschalten. Auch nicht „nur kurz zum Testen“.
+5. Das Bedienfeld ist kein Ablageplatz für Kaffeetassen.
+
+HINWEISE
+
+Die Lüftungsgitter an der Rückwand bitte frei lassen. Im Januar standen dort wieder leere Transportkisten.
+
+Der Schlüssel für den Schaltschrank hängt im Schlüsselkasten der Haustechnik, Haken 22.
+
+Messwerte der Datenlogger liest die Restaurierung aus (J. Petzold). Wer einen Logger herumliegen sieht: bitte nicht wegräumen, die Dinger sehen aus wie vergessene Feuerzeuge, sind aber keine.

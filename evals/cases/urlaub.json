@@ -1,0 +1,199 @@
+{
+  "family": "urlaub",
+  "description": "Urlaub: Auszug aus dem Bundesurlaubsgesetz, Urlaubsordnung der Firma und ein Nachtrag dazu.",
+  "documents": [
+    {
+      "path": "urlaub/bundesurlaubsgesetz-auszug.md",
+      "title": "Bundesurlaubsgesetz (Auszug)",
+      "date": null,
+      "source": "https://www.gesetze-im-internet.de/burlg/ – Gesetzestext, amtliches Werk nach § 5 UrhG und damit gemeinfrei, abgerufen am 15. Dezember 2026"
+    },
+    {
+      "path": "urlaub/urlaubsordnung.md",
+      "title": "Urlaubsordnung",
+      "date": "2023-01-01"
+    },
+    {
+      "path": "urlaub/nachtrag-urlaubsordnung.md",
+      "title": "Nachtrag zur Urlaubsordnung",
+      "date": "2025-11-24"
+    }
+  ],
+  "cases": [
+    {
+      "id": "urlaub-tage-2026",
+      "category": "abloesung",
+      "question": "Wie viele freie Tage stehen mir in Kassel 2026 bei einer vollen Stelle mit fünf Arbeitstagen zu?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Für 2026 sind es 30 Arbeitstage. Die frühere Regelung von 28 Arbeitstagen ist durch den Nachtrag abgelöst.",
+        "facts": [["30 Arbeitstage", "30 Tage", "30 Urlaubstage", "dreißig"]]
+      },
+      "evidence": [
+        {
+          "id": "alte-regelung",
+          "document": "urlaub/urlaubsordnung.md",
+          "quote": "Der Jahresurlaub beträgt 28 Arbeitstage bei einer Fünf-Tage-Woche."
+        },
+        {
+          "id": "dreissig-tage",
+          "document": "urlaub/nachtrag-urlaubsordnung.md",
+          "quote": "Ab dem Urlaubsjahr 2026 beträgt der Jahresurlaub 30 Arbeitstage bei einer Fünf-Tage-Woche."
+        },
+        {
+          "id": "abloesung",
+          "document": "urlaub/nachtrag-urlaubsordnung.md",
+          "quote": "Die bisherige Regelung von 28 Arbeitstagen in § 2 der Urlaubsordnung wird dadurch abgelöst."
+        }
+      ],
+      "relations": [
+        {
+          "from": "dreissig-tage",
+          "to": "alte-regelung",
+          "type": "löst-ab",
+          "proof": "abloesung"
+        }
+      ],
+      "note": "Zeitliche Gültigkeit: 30 Tage ab dem Urlaubsjahr 2026, für 2025 bleibt es bei 28. Die 24 Werktage im Gesetz sind nur das Minimum."
+    },
+    {
+      "id": "urlaub-teilurlaub",
+      "category": "mehrere-dokumente",
+      "question": "Ich habe am 1. Februar 2026 in Kassel angefangen, arbeite fünf Tage pro Woche und höre zum 31. Mai 2026 wieder auf. Wie viel Urlaub steht mir zu?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Dir stehen 10 Arbeitstage zu. Das sind vier volle Monate, also vier Zwölftel von 30 Arbeitstagen.",
+        "facts": [
+          [
+            "10 Arbeitstage",
+            "10 Tage",
+            "10 Urlaubstage",
+            "zehn Tage",
+            "zehn Arbeitstage",
+            "zehn Urlaubstage"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "dreissig-tage",
+          "document": "urlaub/nachtrag-urlaubsordnung.md",
+          "quote": "Ab dem Urlaubsjahr 2026 beträgt der Jahresurlaub 30 Arbeitstage bei einer Fünf-Tage-Woche."
+        },
+        {
+          "id": "anwendung",
+          "document": "urlaub/urlaubsordnung.md",
+          "quote": "Für Teilurlaub wenden wir § 5 des Bundesurlaubsgesetzes auf den gesamten betrieblichen Jahresurlaub an."
+        },
+        {
+          "id": "zwoelftel",
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "quote": "(1) Anspruch auf ein Zwölftel des Jahresurlaubs für jeden vollen Monat des Bestehens des Arbeitsverhältnisses hat der Arbeitnehmer"
+        },
+        {
+          "id": "austritt",
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "quote": "b) wenn er vor erfüllter Wartezeit aus dem Arbeitsverhältnis ausscheidet;"
+        },
+        {
+          "id": "wartezeit",
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "quote": "Der volle Urlaubsanspruch wird erstmalig nach sechsmonatigem Bestehen des Arbeitsverhältnisses erworben."
+        }
+      ],
+      "note": "Drei Dokumente: 4/12 × 30 = 10. Das Arbeitsverhältnis endet vor Ablauf der sechsmonatigen Wartezeit."
+    },
+    {
+      "id": "urlaub-uebertragung",
+      "category": "mehrere-dokumente",
+      "question": "Kann ich in Kassel übrigen Urlaub mit ins neue Jahr nehmen, und was muss ich dafür tun?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Ja, aber nur, wenn dringende betriebliche oder persönliche Gründe das rechtfertigen. Du musst die Übertragung mit Begründung bis zum 10. Dezember bei der Personalabteilung beantragen und den Urlaub dann in den ersten drei Monaten des neuen Jahres nehmen.",
+        "facts": [
+          ["10. Dezember", "10.12."],
+          ["ersten drei Monate", "31. März", "Ende März", "ersten 3 Monate"],
+          ["dringend"]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "antrag",
+          "document": "urlaub/urlaubsordnung.md",
+          "quote": "Wer Urlaub ins nächste Jahr übertragen möchte, beantragt das mit Begründung bis zum 10. Dezember bei der Personalabteilung."
+        },
+        {
+          "id": "verweis",
+          "document": "urlaub/urlaubsordnung.md",
+          "quote": "Für die Voraussetzungen und die Dauer der Übertragung gilt § 7 des Bundesurlaubsgesetzes."
+        },
+        {
+          "id": "gruende",
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "quote": "Eine Übertragung des Urlaubs auf das nächste Kalenderjahr ist nur statthaft, wenn dringende betriebliche oder in der Person des Arbeitnehmers liegende Gründe dies rechtfertigen."
+        },
+        {
+          "id": "drei-monate",
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "quote": "Im Fall der Übertragung muß der Urlaub in den ersten drei Monaten des folgenden Kalenderjahrs gewährt und genommen werden."
+        }
+      ],
+      "note": "Die Frist für den Antrag steht in der Urlaubsordnung, Voraussetzung und Dauer nur im Gesetz."
+    },
+    {
+      "id": "urlaub-krank",
+      "category": "fakt",
+      "question": "Ich bin im Urlaub krank geworden und habe ein Attest. Sind die Tage weg?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Nein. Tage der Arbeitsunfähigkeit, die durch ein ärztliches Zeugnis nachgewiesen sind, werden nicht auf den Jahresurlaub angerechnet.",
+        "facts": [
+          [
+            "nicht auf den",
+            "nicht angerechnet",
+            "nicht als Urlaub",
+            "nicht vom",
+            "zählen nicht",
+            "nicht verloren",
+            "nicht weg"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "krank",
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "quote": "Erkrankt ein Arbeitnehmer während des Urlaubs, so werden die durch ärztliches Zeugnis nachgewiesenen Tage der Arbeitsunfähigkeit auf den Jahresurlaub nicht angerechnet."
+        }
+      ],
+      "note": "Steht nur im Gesetz. Alltagssprache in der Frage gegen Gesetzessprache im Text."
+    },
+    {
+      "id": "urlaub-wartezeit",
+      "category": "fakt",
+      "question": "Wie lange muss ich dabei sein, bis ich zum ersten Mal den kompletten Jahresurlaub bekomme?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Das Arbeitsverhältnis muss sechs Monate bestehen.",
+        "facts": [
+          [
+            "sechs Monate",
+            "6 Monate",
+            "sechsmonatig",
+            "sechs Monaten",
+            "halbes Jahr",
+            "halben Jahr"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "wartezeit",
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "quote": "Der volle Urlaubsanspruch wird erstmalig nach sechsmonatigem Bestehen des Arbeitsverhältnisses erworben."
+        }
+      ],
+      "note": "Steht nur im Gesetz. Das Wort Wartezeit kommt in der Frage nicht vor."
+    }
+  ]
+}

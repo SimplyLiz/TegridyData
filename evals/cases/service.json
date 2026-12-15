@@ -1,0 +1,199 @@
+{
+  "family": "service",
+  "description": "Kundendienst und Logistik: Servicezeiten, Einsatzplanung, Lieferübersicht, Aushang im Lager und ein Protokoll.",
+  "documents": [
+    {
+      "path": "service/servicezeiten.md",
+      "title": "Servicezeiten und Leistungen im Kundendienst",
+      "date": "2025-10-01"
+    },
+    {
+      "path": "service/leitfaden-disposition.txt",
+      "title": "Leitfaden Disposition",
+      "date": null
+    },
+    {
+      "path": "service/lieferuebersicht.md",
+      "title": "Lieferübersicht Ersatzteile und Geräte",
+      "date": "2025-08-04"
+    },
+    {
+      "path": "service/aushang-versand.txt",
+      "title": "Aushang Lager, Tor 2",
+      "date": "2025-11-12"
+    },
+    {
+      "path": "service/protokoll-service-logistik-2026-05.md",
+      "title": "Protokoll Service und Logistik, 12. Mai 2026",
+      "date": "2026-05-12"
+    }
+  ],
+  "cases": [
+    {
+      "id": "service-premium-anfahrt",
+      "category": "widerspruch",
+      "question": "Wie schnell muss bei einem Premium-Kunden jemand vor Ort sein, wenn er einen Ausfall meldet?",
+      "expected": {
+        "status": "widerspruch",
+        "answer": "Dazu gibt es zwei widersprüchliche Angaben: Die Übersicht der Servicezeiten sagt innerhalb von 4 Stunden zu, der Leitfaden Disposition verlangt spätestens nach sechs Stunden einen Techniker beim Kunden.",
+        "facts": [["4 Stunden", "vier Stunden"], ["sechs Stunden", "6 Stunden"]]
+      },
+      "evidence": [
+        {
+          "id": "vier-stunden",
+          "document": "service/servicezeiten.md",
+          "quote": "| Techniker vor Ort nach Störungsmeldung | am nächsten Werktag | innerhalb von 4 Stunden |"
+        },
+        {
+          "id": "sechs-stunden",
+          "document": "service/leitfaden-disposition.txt",
+          "quote": "Bei Premium-Verträgen muss nach einer Störungsmeldung spätestens nach sechs Stunden ein Techniker beim Kunden sein."
+        }
+      ],
+      "relations": [
+        {
+          "from": "vier-stunden",
+          "to": "sechs-stunden",
+          "type": "widerspricht"
+        }
+      ],
+      "note": "Tabellenspalte mit Ziffer gegen Fließtext mit Zahlwort. Beide Angaben meinen die Ankunft des Technikers nach der Meldung."
+    },
+    {
+      "id": "service-bestellschluss",
+      "category": "abloesung",
+      "question": "Bis wann muss eine Bestellung für ein Lagerteil da sein, damit es noch heute rausgeht?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Bis 14 Uhr. Der Aushang mit Annahmeschluss 12 Uhr ist laut Protokoll vom 12. Mai 2026 überholt.",
+        "facts": [["14 Uhr", "14:00"]]
+      },
+      "evidence": [
+        {
+          "id": "lieferuebersicht",
+          "document": "service/lieferuebersicht.md",
+          "quote": "Bestellungen für Lagerware, die bis 14 Uhr eingehen, verlassen noch am selben Tag das Haus."
+        },
+        {
+          "id": "aushang",
+          "document": "service/aushang-versand.txt",
+          "quote": "Annahmeschluss für den Versand von Lagerware am selben Tag ist 12 Uhr."
+        },
+        {
+          "id": "klaerung",
+          "document": "service/protokoll-service-logistik-2026-05.md",
+          "quote": "Der Aushang vom 12. November 2025 mit Annahmeschluss 12 Uhr ist überholt, es gilt wieder 14 Uhr wie in der Lieferübersicht."
+        }
+      ],
+      "relations": [
+        {
+          "from": "lieferuebersicht",
+          "to": "aushang",
+          "type": "löst-ab",
+          "proof": "klaerung"
+        }
+      ],
+      "note": "Klärung durch ein drittes Dokument. Es gilt die ältere Lieferübersicht, nicht der neuere Aushang."
+    },
+    {
+      "id": "service-hotline-juli",
+      "category": "scheinwiderspruch",
+      "question": "Erreicht ein Kunde an einem Mittwoch im Juli 2026 abends um halb acht noch jemanden an der Service-Hotline?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Ja. Vom 1. Juni bis 31. August 2026 ist die Hotline montags bis freitags bis 20 Uhr besetzt.",
+        "facts": [["20 Uhr", "20:00"]]
+      },
+      "evidence": [
+        {
+          "id": "sommer",
+          "document": "service/protokoll-service-logistik-2026-05.md",
+          "quote": "Vom 1. Juni bis 31. August 2026 ist die Service-Hotline montags bis freitags von 7 bis 20 Uhr besetzt."
+        },
+        {
+          "id": "ueblich",
+          "document": "service/servicezeiten.md",
+          "quote": "Die Service-Hotline ist montags bis freitags von 7 bis 18 Uhr besetzt."
+        }
+      ],
+      "relations": [
+        {
+          "from": "sommer",
+          "to": "ueblich",
+          "type": "vereinbar",
+          "proof": "sommer"
+        }
+      ],
+      "note": "Anderer Zeitraum: Die üblichen Zeiten enden um 18 Uhr, im Sommer 2026 gilt vorübergehend 20 Uhr."
+    },
+    {
+      "id": "service-terminabsage-kosten",
+      "category": "nicht-beantwortbar",
+      "question": "Was berechnen wir einem Kunden, der einen Technikertermin kurzfristig absagt?",
+      "expected": {
+        "status": "keine-antwort",
+        "answer": "Das steht nicht in den Unterlagen. Der Leitfaden beschreibt nur, wie abgesagte Termine eingetragen und neu angeboten werden, nennt aber keine Gebühr."
+      },
+      "note": "Absagen kommen im Leitfaden vor, eine Gebühr steht nirgends. Die 95 € gelten für Wochenendeinsätze bei Basis-Verträgen."
+    },
+    {
+      "id": "service-premium-sonntag",
+      "category": "mehrere-dokumente",
+      "question": "Bei einem Premium-Kunden fällt am Sonntag die Kühlung aus. Wo ruft er an, und kostet ihn der Einsatz extra?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Er erreicht den Notdienst rund um die Uhr unter der Durchwahl 77. Für den Wochenendeinsatz zahlt er als Premium-Kunde keinen Zuschlag.",
+        "facts": [
+          ["Durchwahl 77", "Nummer 77", "-77", "77"],
+          [
+            "keinen Zuschlag",
+            "kein Zuschlag",
+            "ohne Zuschlag",
+            "keinen Wochenendzuschlag",
+            "kein Wochenendzuschlag",
+            "keine Zusatzkosten",
+            "nicht extra",
+            "nichts extra",
+            "keine zusätzlichen Kosten"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "notdienst",
+          "document": "service/servicezeiten.md",
+          "quote": "Kunden mit Premium-Vertrag erreichen unseren Notdienst rund um die Uhr unter der Durchwahl 77, auch an Sonn- und Feiertagen."
+        },
+        {
+          "id": "zuschlag",
+          "document": "service/leitfaden-disposition.txt",
+          "quote": "Für Wochenendeinsätze berechnen wir Premium-Kunden keinen Zuschlag."
+        }
+      ],
+      "note": "Die Durchwahl steht in den Servicezeiten, der Zuschlag im Leitfaden. Nach der Ankunftszeit ist nicht gefragt, sie ist umstritten."
+    },
+    {
+      "id": "service-express",
+      "category": "fakt",
+      "question": "Was kostet es extra, wenn ein Ersatzteil in Deutschland schon morgen ankommen soll?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Der Expresszuschlag beträgt 45 € je Sendung.",
+        "facts": [["45 €", "45 Euro", "45,00 €", "45,00 Euro", "45€", "45 EUR"]]
+      },
+      "evidence": [
+        {
+          "id": "express",
+          "document": "service/lieferuebersicht.md",
+          "quote": "Für Expresslieferungen innerhalb Deutschlands berechnen wir einen Zuschlag von 45 € je Sendung."
+        },
+        {
+          "id": "ankunft",
+          "document": "service/lieferuebersicht.md",
+          "quote": "Die Ware ist dann am nächsten Werktag bis 12 Uhr beim Kunden."
+        }
+      ],
+      "note": "Die Frage umschreibt Express, ohne das Wort zu nennen."
+    }
+  ]
+}

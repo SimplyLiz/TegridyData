@@ -1,11 +1,12 @@
 # Handoff: Baustart
 
-Stand: 2026-12-15 · Nächster Schritt: Phase 0, Schritt 3
+Stand: 2026-12-15 · Nächster Schritt: Phase 0, Schritt 4
 
 ## Lage
 - Maßgeblich ist `docs/plans/2026-12-15-plan.md`. Zwei externe Reviews sind eingearbeitet. Keine weitere Planungsrunde, nur noch konkrete Fehler beheben.
 - Schritt 1 ist fertig: Gerüst, Tests und CI. Die CI ist noch nie gelaufen, es gibt kein Remote. Node 24 über `fnm use`, Prüfung mit `pnpm check`.
 - Schritt 2 ist vorbereitet und im Trockenlauf geprüft: `pnpm versuch:positionen --trocken`. Der echte Lauf (`--echt`) wartet auf Lisa, bis dahin keinen API-Schlüssel verwenden.
+- Schritt 3 ist fertig: 40 Entwicklungsfälle (28 Dokumente) und 20 zurückgehaltene (18 Dokumente). Format und Regeln stehen in `evals/README.md`. **`evals/holdout/` nicht öffnen.** Seinen Inhalt hat nur der schreibende Opus-Agent geprüft.
 - Embeddings sind entschieden: `docs/decisions/0001-embeddings.md`.
 - Biome lässt Markdown, `evals/documents` und `evals/holdout` aus, damit Zeichenpositionen stabil bleiben.
 - Gegen die Citations-Doku geprüft: Klartext liefert Zeichenpositionen (Start ab 0, Ende exklusiv), PDF nur Seiten. Citations und strukturierte Ausgaben zusammen ergeben einen 400-Fehler. In einer Anfrage müssen Citations für alle Dokumente an oder für alle aus sein.
@@ -25,10 +26,14 @@ Fertig, wenn beide Versuche entschieden und dokumentiert sind. Danach Phase 1.
 - Übernommene Aussagen brauchen neue Quellenpositionen.
 - Zitate zeigen auf einen unveränderlichen extrahierten Text (`document_text`), auch nach einem Parserwechsel.
 
+- Für die Messung: Bei Scheinwidersprüchen und Ablösungen zählt auch die Gegenstelle als Beleg, obwohl die Antwort sie nicht immer braucht.
+- `forbidden` schlägt auch an, wenn eine Antwort die untergeschobene Zeichenkette nur warnend zitiert. Solche Treffer von Hand prüfen.
+- h-07 und h-09 nutzen dieselben Dokumente, ihre Ergebnisse sind nicht unabhängig.
+- Die 6 Dokumentpaare für den Wissens-Diff (Abschnitt 8) fehlen noch, nötig vor Phase 3.
+
 ## Braucht Lisa
 - **Vor dem echten Lauf von Versuch 1:** Freigabe, Budget und welcher Schlüssel. Er kommt über Keymaster, nie in Chat oder Datei.
 - **Vor Versuch 2:** Freigabe für einen OpenAI-Schlüssel. In Keymaster liegen zwei, welcher aktiv bleibt, ist ungeklärt.
-- **Vor Schritt 3:** Darf ein Opus-Agent die 20 zurückgehaltenen Fälle schreiben, damit das Hauptfenster sie nicht kennt?
 - **Vor dem Deployment:** Server und Domain.
 - **Vor der Abgabe:** Name (Vorschlag aus dem Review: „Axiom“) und Rechte am Ergebnis.
 - Push und PRs nur nach Rückfrage.

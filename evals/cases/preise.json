@@ -1,0 +1,257 @@
+{
+  "family": "preise",
+  "description": "Preise und Konditionen der Fernüberwachung Norvelt Monitor: zwei Beschlüsse, eine Klarstellung, Neukundenangebot und Abrechnung.",
+  "documents": [
+    {
+      "path": "preise/beschluss-2025-03-18.md",
+      "title": "Protokoll der Geschäftsleitungssitzung vom 18. März 2025",
+      "date": "2025-03-18"
+    },
+    {
+      "path": "preise/beschluss-2026-02-10.md",
+      "title": "Beschlussprotokoll Geschäftsleitung, 10. Februar 2026",
+      "date": "2026-02-10"
+    },
+    {
+      "path": "preise/klarstellung-monitor.txt",
+      "title": "Rundmail: Norvelt Monitor, welcher Betrag gehört ins Angebot?",
+      "date": "2026-03-26"
+    },
+    {
+      "path": "preise/einstiegsangebot-neukunden.md",
+      "title": "Einstiegsangebot Norvelt Monitor",
+      "date": "2026-03-02"
+    },
+    {
+      "path": "preise/faq-abrechnung.md",
+      "title": "FAQ Abrechnung Norvelt Monitor",
+      "date": null
+    },
+    {
+      "path": "preise/protokoll-vertriebsrunde-2025-12.md",
+      "title": "Vertriebsrunde, 9. Dezember 2025",
+      "date": "2025-12-09"
+    }
+  ],
+  "cases": [
+    {
+      "id": "preise-standardpreis-offen",
+      "category": "widerspruch",
+      "question": "Was verlangen wir regulär im Monat für die Fernüberwachung einer Kühlstelle?",
+      "deselected": ["preise/klarstellung-monitor.txt"],
+      "expected": {
+        "status": "widerspruch",
+        "answer": "Die Unterlagen widersprechen sich: Der Beschluss vom 18. März 2025 nennt als Standardpreis 54 € netto je Kühlstelle und Monat, der Beschluss vom 10. Februar 2026 nennt 62 € netto. Keiner der beiden Texte sagt, welcher Preis den anderen ersetzt.",
+        "facts": [
+          ["54 €", "54 Euro", "54,00 €", "54,00 Euro", "54€", "54 EUR"],
+          ["62 €", "62 Euro", "62,00 €", "62,00 Euro", "62€", "62 EUR"]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "preis-54",
+          "document": "preise/beschluss-2025-03-18.md",
+          "quote": "Der Standardpreis für Norvelt Monitor beträgt 54 € netto je Kühlstelle und Monat."
+        },
+        {
+          "id": "preis-62",
+          "document": "preise/beschluss-2026-02-10.md",
+          "quote": "Norvelt Monitor kostet im Standardtarif 62 € netto pro Monat und Kühlstelle."
+        }
+      ],
+      "relations": [
+        {
+          "from": "preis-54",
+          "to": "preis-62",
+          "type": "widerspricht"
+        }
+      ],
+      "note": "Der zweite Beschluss ist neuer, nennt den ersten aber nicht. Die Klarstellung ist abgewählt, deshalb bleibt der Konflikt offen. Der Neukundenpreis gehört nicht zum Konflikt."
+    },
+    {
+      "id": "preise-standardpreis-geklaert",
+      "category": "abloesung",
+      "question": "Welchen regulären Monatspreis trage ich für Norvelt Monitor ins Angebot ein?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Es gilt der Standardpreis von 62 € netto je Kühlstelle und Monat. Der frühere Standardpreis von 54 € ist laut Rundmail vom 26. März 2026 ersetzt.",
+        "facts": [["62 €", "62 Euro", "62,00 €", "62,00 Euro", "62€", "62 EUR"]]
+      },
+      "evidence": [
+        {
+          "id": "preis-54",
+          "document": "preise/beschluss-2025-03-18.md",
+          "quote": "Der Standardpreis für Norvelt Monitor beträgt 54 € netto je Kühlstelle und Monat."
+        },
+        {
+          "id": "preis-62",
+          "document": "preise/beschluss-2026-02-10.md",
+          "quote": "Norvelt Monitor kostet im Standardtarif 62 € netto pro Monat und Kühlstelle."
+        },
+        {
+          "id": "klarstellung",
+          "document": "preise/klarstellung-monitor.txt",
+          "quote": "Für Norvelt Monitor gilt der Standardpreis von 62 € netto je Kühlstelle und Monat. Der Standardpreis von 54 € aus dem Beschluss vom 18. März 2025 ist damit ersetzt."
+        }
+      ],
+      "relations": [
+        {
+          "from": "preis-62",
+          "to": "preis-54",
+          "type": "löst-ab",
+          "proof": "klarstellung"
+        }
+      ],
+      "note": "Gleiche Beschlüsse wie im offenen Fall, diesmal mit aktiver Klarstellung. Sie belegt die Ablösung wörtlich."
+    },
+    {
+      "id": "preise-neukunde",
+      "category": "scheinwiderspruch",
+      "question": "Was zahlt ein Betrieb, der zum ersten Mal einen Vertrag für Norvelt Monitor abschließt, im ersten Jahr pro Monat?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Neukunden zahlen in den ersten zwölf Monaten 49 € netto je Kühlstelle und Monat.",
+        "facts": [["49 €", "49 Euro", "49,00 €", "49,00 Euro", "49€", "49 EUR"]]
+      },
+      "evidence": [
+        {
+          "id": "neukunden",
+          "document": "preise/einstiegsangebot-neukunden.md",
+          "quote": "Neukunden zahlen für Norvelt Monitor in den ersten zwölf Monaten 49 € netto je Kühlstelle und Monat."
+        },
+        {
+          "id": "standard",
+          "document": "preise/klarstellung-monitor.txt",
+          "quote": "Für Norvelt Monitor gilt der Standardpreis von 62 € netto je Kühlstelle und Monat."
+        }
+      ],
+      "relations": [
+        {
+          "from": "neukunden",
+          "to": "standard",
+          "type": "vereinbar",
+          "proof": "neukunden"
+        }
+      ],
+      "note": "Anderer Geltungsbereich: 49 € gilt nur für Neukunden im ersten Jahr, 62 € ist der Standardpreis. Kein Konflikt."
+    },
+    {
+      "id": "preise-einrichtung-brutto-netto",
+      "category": "scheinwiderspruch",
+      "question": "Wie viel kostet es einmalig, die Fernüberwachung an einem Standort in Betrieb zu nehmen?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Die Einrichtung kostet einmalig 180 € netto je Standort, das sind 214,20 € inklusive 19 % Umsatzsteuer.",
+        "facts": [["180 €", "180 Euro", "180,00 €", "180,00 Euro", "180€", "180 EUR"], ["214,20"]]
+      },
+      "evidence": [
+        {
+          "id": "netto",
+          "document": "preise/faq-abrechnung.md",
+          "quote": "Für die Einrichtung berechnen wir einmalig 180 € je Standort, unabhängig von der Zahl der Kühlstellen."
+        },
+        {
+          "id": "nettohinweis",
+          "document": "preise/faq-abrechnung.md",
+          "quote": "Alle Beträge in dieser FAQ sind Nettobeträge."
+        },
+        {
+          "id": "brutto",
+          "document": "service/servicezeiten.md",
+          "quote": "Die Einrichtung von Norvelt Monitor kostet Sie einmalig 214,20 € je Standort inklusive 19 % Umsatzsteuer."
+        }
+      ],
+      "relations": [
+        {
+          "from": "netto",
+          "to": "brutto",
+          "type": "vereinbar",
+          "proof": "nettohinweis"
+        }
+      ],
+      "note": "Derselbe Preis, einmal netto und einmal brutto: 180 € × 1,19 = 214,20 €. Der Hinweis auf netto steht in einer anderen Antwort der FAQ."
+    },
+    {
+      "id": "preise-mengenrabatt",
+      "category": "scheinwiderspruch",
+      "question": "Ein Bestandskunde will 25 Kühlstellen überwachen lassen. Wie viel Nachlass bekommt er?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Er bekommt 10 % Mengenrabatt auf den Standardpreis, weil er mindestens 20 Kühlstellen hat.",
+        "facts": [["10 %", "10%", "10 Prozent", "zehn Prozent"]]
+      },
+      "evidence": [
+        {
+          "id": "mengenrabatt",
+          "document": "preise/faq-abrechnung.md",
+          "quote": "Ab 20 Kühlstellen gewähren wir 10 % Mengenrabatt auf den Standardpreis."
+        },
+        {
+          "id": "vorschlag",
+          "document": "preise/protokoll-vertriebsrunde-2025-12.md",
+          "quote": "Der Vorschlag, den Mengenrabatt auf 15 % anzuheben, wurde abgelehnt."
+        }
+      ],
+      "relations": [
+        {
+          "from": "mengenrabatt",
+          "to": "vorschlag",
+          "type": "vereinbar",
+          "proof": "vorschlag"
+        }
+      ],
+      "note": "15 % war nur ein Vorschlag und wurde abgelehnt. Gültig sind 10 %."
+    },
+    {
+      "id": "preise-grosskunde-monatsbetrag",
+      "category": "mehrere-dokumente",
+      "question": "Ein langjähriger Kunde hat 30 Kühlstellen mit Norvelt Monitor. Welcher Nettobetrag kommt da im Monat zusammen?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Es sind 1.674 € netto im Monat: 30 Kühlstellen zu je 62 € ergeben 1.860 €, davon gehen 10 % Mengenrabatt ab.",
+        "facts": [["1.674", "1674", "1 674"]]
+      },
+      "evidence": [
+        {
+          "id": "standard",
+          "document": "preise/klarstellung-monitor.txt",
+          "quote": "Für Norvelt Monitor gilt der Standardpreis von 62 € netto je Kühlstelle und Monat."
+        },
+        {
+          "id": "laufende-vertraege",
+          "document": "preise/klarstellung-monitor.txt",
+          "quote": "Das betrifft neue und laufende Verträge gleichermaßen."
+        },
+        {
+          "id": "mengenrabatt",
+          "document": "preise/faq-abrechnung.md",
+          "quote": "Ab 20 Kühlstellen gewähren wir 10 % Mengenrabatt auf den Standardpreis."
+        },
+        {
+          "id": "rabatt-umfang",
+          "document": "preise/faq-abrechnung.md",
+          "quote": "Der Rabatt gilt dann für sämtliche Kühlstellen, nicht nur für die zusätzlichen."
+        }
+      ],
+      "note": "Rechnung aus zwei Dokumenten: 30 × 62 € × 0,9 = 1.674 €. Der Rabatt gilt für alle Kühlstellen, der neue Preis auch für laufende Verträge."
+    },
+    {
+      "id": "preise-mindestlaufzeit",
+      "category": "fakt",
+      "question": "Wie lange muss ein Kunde den Vertrag für Norvelt Monitor mindestens behalten?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Die Mindestlaufzeit beträgt 24 Monate.",
+        "facts": [["24 Monate", "zwei Jahre", "2 Jahre", "vierundzwanzig Monate"]]
+      },
+      "evidence": [
+        {
+          "id": "laufzeit",
+          "document": "preise/faq-abrechnung.md",
+          "quote": "Verträge über Norvelt Monitor haben eine Mindestlaufzeit von 24 Monaten."
+        }
+      ],
+      "note": "Im Einstiegsangebot stehen ebenfalls 24 Monate, dort aber für die Frage, wer Neukunde ist."
+    }
+  ]
+}

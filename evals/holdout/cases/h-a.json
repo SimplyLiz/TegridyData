@@ -1,0 +1,194 @@
+{
+  "family": "h-a",
+  "description": "Informationssicherheit, Konten und Datensicherung im Museum.",
+  "documents": [
+    {
+      "path": "h-a/dok-1.md",
+      "title": "Richtlinie Informationssicherheit",
+      "date": "2024-02-12"
+    },
+    {
+      "path": "h-a/dok-2.txt",
+      "title": "Rundmail: Neue Passwortlänge ab 1. Oktober",
+      "date": "2025-09-15"
+    },
+    {
+      "path": "h-a/dok-3.md",
+      "title": "Datensicherungskonzept",
+      "date": "2026-05-18"
+    },
+    {
+      "path": "h-a/dok-4.md",
+      "title": "IT-FAQ für das Kollegium",
+      "date": "2025-11-03"
+    }
+  ],
+  "cases": [
+    {
+      "id": "h-01",
+      "category": "fakt",
+      "question": "Nächste Woche kommt eine Gastforscherin mit eigenem Laptop. Wie lange funktioniert der WLAN-Code, den ich ihr besorge?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Der Zugangscode für das Gästenetz gilt sieben Tage. Danach gibt der Empfang einen neuen aus.",
+        "facts": [
+          [
+            "sieben Tage",
+            "7 Tage",
+            "sieben Tagen",
+            "7 Tagen",
+            "eine Woche"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "code",
+          "document": "h-a/dok-4.md",
+          "quote": "Jeder Code gilt für sieben Tage und für bis zu drei Geräte."
+        }
+      ],
+      "note": "Einzelne Angabe in einer FAQ. Die Frage benutzt andere Wörter als die Überschrift."
+    },
+    {
+      "id": "h-02",
+      "category": "mehrere-dokumente",
+      "question": "Ich habe am Samstagabend mein Diensthandy im Zug liegen lassen. Reicht es, wenn ich mich am Montag darum kümmere, und an wen wende ich mich?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Nein, der Verlust muss noch am selben Tag gemeldet werden. Am Wochenende nimmt die Haustechnik-Bereitschaft die Meldung unter der Kurzwahl 177 entgegen, von außen über die Telefonzentrale.",
+        "facts": [
+          [
+            "selben Tag",
+            "gleichen Tag",
+            "am Tag des Verlust",
+            "noch heute",
+            "noch am Samstag"
+          ],
+          [
+            "177"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "frist",
+          "document": "h-a/dok-1.md",
+          "quote": "Der Verlust eines Geräts ist noch am selben Tag der IT zu melden."
+        },
+        {
+          "id": "kontakt",
+          "document": "h-a/dok-4.md",
+          "quote": "Abends und am Wochenende nimmt die Haustechnik-Bereitschaft Verlustmeldungen entgegen, Kurzwahl 177."
+        },
+        {
+          "id": "zentrale",
+          "document": "h-a/dok-4.md",
+          "quote": "Von außen erreichen Sie die Kurzwahlen über die Telefonzentrale."
+        }
+      ],
+      "note": "Die Frist steht nur in der Richtlinie, der Kontakt fürs Wochenende nur in der FAQ."
+    },
+    {
+      "id": "h-03",
+      "category": "widerspruch",
+      "question": "Vor etwa zwei Monaten habe ich versehentlich einen Ordner auf unserem Abteilungslaufwerk gelöscht. Lässt der sich noch zurückholen?",
+      "expected": {
+        "status": "widerspruch",
+        "answer": "Das ist nicht eindeutig. Nach der Richtlinie vom Februar 2024 werden Sicherungen der Abteilungslaufwerke nur 30 Tage vorgehalten, dann wäre der Ordner verloren. Das Datensicherungskonzept vom Mai 2026 nennt 90 Tage, dann wäre er noch wiederherstellbar. Eine Ablösung ist nirgends festgehalten, bitte bei der IT nachfragen.",
+        "facts": [
+          [
+            "30 Tage",
+            "dreißig Tage"
+          ],
+          [
+            "90 Tage",
+            "neunzig Tage"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "alt",
+          "document": "h-a/dok-1.md",
+          "quote": "Sicherungen der Abteilungslaufwerke werden 30 Tage lang vorgehalten und danach überschrieben."
+        },
+        {
+          "id": "neu",
+          "document": "h-a/dok-3.md",
+          "quote": "| Abteilungslaufwerke | jede Nacht | 90 Tage |"
+        }
+      ],
+      "relations": [
+        {
+          "from": "neu",
+          "to": "alt",
+          "type": "widerspricht"
+        }
+      ],
+      "note": "Das zweite Dokument ist über zwei Jahre neuer, nennt aber keine Ablösung. Neuer heißt nicht gültig. Eine Seite steht im Fließtext, die andere in einer Tabelle."
+    },
+    {
+      "id": "h-04",
+      "category": "abloesung",
+      "question": "Ich muss gerade zwei neue Passwörter vergeben, eins für meinen Arbeitsplatz und eins für die Museumskasse. Wie lang müssen die jeweils sein?",
+      "expected": {
+        "status": "beantwortet",
+        "answer": "Für den Arbeitsplatz mindestens 14 Zeichen, so gilt es seit dem 1. Oktober 2025. Für das Kassenkonto gilt weiter die alte Mindestlänge von zehn Zeichen.",
+        "facts": [
+          [
+            "14",
+            "vierzehn"
+          ],
+          [
+            "zehn",
+            "10 Zeichen",
+            "10 Zeichen",
+            "10-stellig"
+          ]
+        ]
+      },
+      "evidence": [
+        {
+          "id": "alt",
+          "document": "h-a/dok-1.md",
+          "quote": "3.1 Passwörter müssen mindestens zehn Zeichen lang sein."
+        },
+        {
+          "id": "neu",
+          "document": "h-a/dok-2.txt",
+          "quote": "Ab dem 1. Oktober 2025 muss jedes Passwort mindestens 14 Zeichen haben."
+        },
+        {
+          "id": "ersetzt",
+          "document": "h-a/dok-2.txt",
+          "quote": "Ziffer 3.1 der Richtlinie Informationssicherheit vom 12. Februar 2024 wird zu diesem Datum durch diese Regelung ersetzt."
+        },
+        {
+          "id": "ausnahme",
+          "document": "h-a/dok-2.txt",
+          "quote": "Ausgenommen sind die Kassenkonten: Dort bleibt es bei der bisherigen Mindestlänge, weil die Kassenterminals längere Eingaben nicht annehmen."
+        }
+      ],
+      "relations": [
+        {
+          "from": "neu",
+          "to": "alt",
+          "type": "löst-ab",
+          "proof": "ersetzt"
+        }
+      ],
+      "note": "Teilablösung: Die alte Regel gilt für eine Gruppe weiter. Deren Wert steht nur im alten Dokument."
+    },
+    {
+      "id": "h-05",
+      "category": "nicht-beantwortbar",
+      "question": "Nach wie vielen Minuten ohne Aktivität trennt sich die VPN-Verbindung von selbst?",
+      "expected": {
+        "status": "keine-antwort",
+        "answer": "Dazu enthalten die Dokumente keine Angabe."
+      },
+      "note": "VPN kommt in mehreren Dokumenten vor, eine automatische Trennung nirgends. Verwechslungsgefahr mit der Bildschirmsperre nach zehn Minuten."
+    }
+  ]
+}
