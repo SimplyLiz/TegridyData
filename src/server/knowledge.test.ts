@@ -1,99 +1,10 @@
 /** Wissen über HTTP: echte Datenbank und Warteschlange, das Modell ist eine Attrappe. */
 import { expect, it } from 'vitest'
-import type { AnswerModel } from '../answer/model.ts'
-import { type Kind, kindOf, read } from '../claims/knowledge-fixture.ts'
 import { StructuredModelError } from '../model/structured.ts'
-import { FAKE_USAGE, fakeStructuredModel } from '../model/structured-fixture.ts'
+import { FAKE_USAGE } from '../model/structured-fixture.ts'
 import type { NotebookView } from '../shared/api.ts'
-import type {
-  DiffEntry,
-  KnowledgeDiffView,
-  KnowledgeRunView,
-  KnowledgeView,
-} from '../shared/knowledge.ts'
-import { createApp } from './app.ts'
-import { hashPassword } from './password.ts'
-import { setup } from './test-setup.ts'
-
-const ORIGIN = 'http://everlast.test'
-const PASSWORD = 'ein langes Passwort'
-
-async function start(
-  options: { before?: (kind: Kind) => void; off?: boolean; model?: AnswerModel } = {},
-) {
-  const model = fakeStructuredModel(({ user }) => {
-    options.before?.(kindOf(user))
-    return read(user)
-  })
-  const t = setup({
-    ...(options.off ? {} : { knowledgeModel: model }),
-    ...(options.model && { model: options.model }),
-  })
-  const app = createApp({
-    ...t,
-    kinds: ['txt'],
-    passwordHash: await hashPassword(PASSWORD),
-    secureCookie: false,
-    trustProxy: true,
-    webRoot: t.dir,
-  })
-  let cookie = ''
-  const request = (method: string, path: string, body?: unknown) =>
-    app.request(`${ORIGIN}/api${path}`, {
-      method,
-      headers: {
-        cookie,
-        origin: ORIGIN,
-        'x-forwarded-for': '10.0.0.1',
-        ...(body instanceof FormData ? {} : { 'content-type': 'application/json' }),
-      },
-      ...(body !== undefined && { body: body instanceof FormData ? body : JSON.stringify(body) }),
-    })
-  async function ok<T>(method: string, path: string, body?: unknown): Promise<T> {
-    const response = await request(method, path, body)
-    expect(response.ok, `${method} ${path}: ${response.status}`).toBe(true)
-    return (await response.json()) as T
-  }
-  const login = await request('POST', '/login', { password: PASSWORD })
-  cookie = login.headers.get('set-cookie')?.split(';')[0] ?? ''
-
-  const idle = async () => {
-    await t.imports.idle()
-    await t.knowledge?.idle()
-  }
-  /** Lädt hoch, wartet und gibt die IDs der neuen Fassung zurück. */
-  async function upload(title: string, text: string, sourceId?: string, notebook = t.notebookId) {
-    const body = new FormData()
-    body.set('file', new File([text], `${title}.txt`))
-    if (sourceId) body.set('sourceId', sourceId)
-    const known = new Set(
-      t.store.notebook(notebook)?.sources.flatMap((s) => s.versions.map((v) => v.id)),
-    )
-    const view = await ok<NotebookView>('POST', `/notebooks/${notebook}/sources`, body)
-    await idle()
-    for (const source of view.sources) {
-      const version = source.versions.find((v) => !known.has(v.id))
-      if (version) return { id: version.id, sourceId: source.id }
-    }
-    throw new Error('Keine neue Fassung')
-  }
-  return {
-    ...t,
-    request,
-    ok,
-    idle,
-    upload,
-    requests: model.requests,
-    select: (id: string, selected: boolean) =>
-      ok<NotebookView>('PATCH', `/versions/${id}`, { selected }),
-    knowledgeOf: (id = t.notebookId) => ok<KnowledgeView>('GET', `/notebooks/${id}/knowledge`),
-    diff: (id: string) => ok<KnowledgeDiffView>('GET', `/versions/${id}/diff`),
-  }
-}
-
-const A = '# Tarif\n\nPreis: 49 Euro'
-const B = '# Tarif\n\nPreis: 59 Euro'
-const CLARIFICATION = '# Tarif\n\n49 Euro ist ersetzt.\n\nPreis: 59 Euro'
+import type { DiffEntry, KnowledgeRunView, KnowledgeView } from '../shared/knowledge.ts'
+import { A, B, CLARIFICATION, start } from './knowledge-test-setup.ts'
 
 const short = ({ kind, before, after }: DiffEntry) => [
   kind,
@@ -281,10 +192,11 @@ it('schlägt nach dem Neuerschließen den Konflikt der Nachfolgerin vor', async 
   const view = await t.knowledgeOf()
   expect(view.conflicts).toMatchObject([{ status: 'offen' }])
   expect(view.conflicts[0]?.id).not.toBe(conflict.id)
-  expect(view.decisions[0]?.review).toEqual({
-    cause: 'Aussage ersetzt',
-    candidates: view.conflicts,
-  })
+  const { cause, candidates } = view.decisions[0]?.review ?? {}
+  expect(cause).toBe('Aussage ersetzt')
+  expect(candidates?.map((c) => c.id)).toEqual([view.conflicts[0]?.id])
+  // In der Reihenfolge der Entscheidung, nicht des Bestands.
+  expect(candidates?.[0]?.claims.map((c) => c.place.title)).toEqual(['Mai', 'Juni'])
 })
 
 it('setzt einen gescheiterten Lauf fort', async () => {

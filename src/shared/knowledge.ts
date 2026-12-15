@@ -92,7 +92,8 @@ export interface DecisionView {
     /**
      * `neue Relation`: alle Konflikte, in denen die neuen Relationen stehen, auch aufgelöste.
      * `Aussage ersetzt`: offene Konflikte, für die sie gemeint sein könnte. Erst die Bestätigung
-     * des Nutzers überträgt sie.
+     * des Nutzers überträgt sie. Ihre `claims` stehen in der Reihenfolge der Entscheidung: vorn
+     * die Nachfolgerin von `claims[0]`. Leer, wenn kein Gegenstück bekannt ist.
      */
     candidates: ConflictView[]
   } | null

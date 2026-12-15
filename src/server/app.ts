@@ -66,6 +66,31 @@ const loginBody = z.object({ password: z.string().min(1).max(1024) })
 const selectBody = z.object({ selected: z.boolean() })
 const questionBody = z.object({ question: z.string().trim().min(1).max(4000) })
 const suggestionBody = z.object({ accept: z.boolean() })
+const confirmBody = z.object({ knownRelationIds: z.array(z.string()) })
+const decisionBase = confirmBody.extend({
+  reason: z
+    .string()
+    .trim()
+    .max(2000)
+    .nullable()
+    .transform((reason) => reason || null),
+  replaces: z.string().optional(),
+})
+const decisionBody = z
+  .discriminatedUnion('kind', [
+    decisionBase.extend({
+      kind: z.literal('verworfen'),
+      claimIds: z.tuple([z.string(), z.string()]),
+    }),
+    decisionBase.extend({
+      kind: z.literal('vorrang'),
+      preferredId: z.string(),
+      otherId: z.string(),
+    }),
+  ])
+  .refine((d) =>
+    d.kind === 'verworfen' ? d.claimIds[0] !== d.claimIds[1] : d.preferredId !== d.otherId,
+  )
 /** Einzeilig und ohne unsichtbare Steuerzeichen, sonst wären zwei Namen nicht zu unterscheiden. */
 const nameBody = z.object({
   name: z
@@ -356,6 +381,44 @@ export function createApp(deps: AppDeps): Hono<Env> {
     const run = deps.knowledge?.retry(id) ? runView(store, id, available) : null
     if (!run) return fail(c, 409, 'Für diese Fassung gibt es nichts zu wiederholen.')
     return c.json<KnowledgeRunView>(run, 202)
+  })
+
+  /** Gibt das Notebook zurück. Danach ohne await schreiben, sonst gilt die Prüfung nicht mehr. */
+  const requireOpenDecision = (
+    id: string,
+    notebookId = store.claims.notebookOfDecision(id) ?? '',
+  ): string => {
+    const decision = store.claims.decisions(notebookId).find((d) => d.id === id)
+    if (!decision) return refuse(404, 'Diese Entscheidung gibt es nicht.')
+    if (decision.revoked) return refuse(409, 'Diese Entscheidung ist schon widerrufen.')
+    return notebookId
+  }
+  const knowledgeOf = (notebookId: string) =>
+    knowledgeView(store, notebookOr404(notebookId), available)
+
+  app.post('/api/notebooks/:id/decisions', async (c) => {
+    const { replaces = null, ...decision } = await readJson(c, decisionBody)
+    const { id } = notebookOr404(c.req.param('id'))
+    if (replaces !== null) requireOpenDecision(replaces, id)
+    if (store.claims.createDecision(id, decision, replaces) === null) {
+      return fail(c, 404, 'Eine der beiden Aussagen gibt es nicht mehr.')
+    }
+    return c.json<KnowledgeView>(knowledgeOf(id), 201)
+  })
+
+  app.post('/api/decisions/:id/confirm', async (c) => {
+    const { knownRelationIds } = await readJson(c, confirmBody)
+    const id = c.req.param('id')
+    const notebookId = requireOpenDecision(id)
+    store.claims.confirmDecision(id, knownRelationIds)
+    return c.json<KnowledgeView>(knowledgeOf(notebookId))
+  })
+
+  app.delete('/api/decisions/:id', (c) => {
+    const id = c.req.param('id')
+    const notebookId = requireOpenDecision(id)
+    store.claims.revokeDecision(id)
+    return c.json<KnowledgeView>(knowledgeOf(notebookId))
   })
 
   // --- Chats und Fragen ---
