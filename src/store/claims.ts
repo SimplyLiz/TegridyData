@@ -989,6 +989,9 @@ export class ClaimStore {
     const [a, b] =
       decision.kind === 'verworfen' ? decision.claimIds : [decision.preferredId, decision.otherId]
     return transaction(this.#db, () => {
+      // Aussagen abgelöster Läufe stehen noch in der Datenbank, aber nicht mehr im Bestand.
+      const current = new Set(this.claimsOfNotebook(notebookId).map((c) => c.id))
+      if (!current.has(a) || !current.has(b)) return null
       const sideA = this.#claimSide(notebookId, a)
       const sideB = this.#claimSide(notebookId, b)
       if (!sideA || !sideB) return null

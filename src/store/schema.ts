@@ -423,4 +423,8 @@ export const MIGRATIONS: string[] = [
   ) STRICT;
   CREATE INDEX citation_claim_claim ON citation_claim(claim_id);
   `,
+  // Eine Entscheidung bleibt lesbar, auch wenn die Quellen beider Aussagen gelöscht sind.
+  `
+  DROP TRIGGER decision_ohne_seiten;
+  `,
 ]
