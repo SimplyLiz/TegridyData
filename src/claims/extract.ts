@@ -1,6 +1,7 @@
 /** Schritt 5 aus 5.3: Passage → Aussagen mit wörtlichem Beleg. Vertrag: docs/architecture/phase-3.md */
 import { createHash } from 'node:crypto'
 import * as z from 'zod'
+import { locateQuote } from '../answer/quote-tags.ts'
 import type { TextRange } from '../citations/verify.ts'
 import {
   addTokens,
@@ -242,19 +243,30 @@ export async function findConditions(
     })
     result.usage = addTokens(result.usage, usage)
     for (const { kind, quote } of value.conditions) {
-      const at = text.indexOf(quote)
-      if (at === -1) {
+      const { match, start, end, quoted } = locateQuote(text, quote)
+      if (match === 'ungültig') {
         result.discarded.push({ quote, reason: 'nicht gefunden' })
         continue
       }
-      const key = JSON.stringify([kind, quote])
+      const key = JSON.stringify([kind, quoted])
       if (seen.has(key)) continue
       seen.add(key)
-      const start = window.start + at
-      result.conditions.push({ kind, quote, start, end: start + quote.length })
+      result.conditions.push({
+        kind,
+        quote: quoted,
+        start: window.start + start,
+        end: window.start + end,
+      })
     }
   }
   return result
+}
+
+/** Davor oder dahinter noch eine Stelle, die `locateQuote` ebenfalls gelten ließe. */
+function occursAgain(text: string, quote: string, { start, end }: TextRange): boolean {
+  return [text.slice(0, end - 1), text.slice(start + 1)].some(
+    (rest) => locateQuote(rest, quote).match !== 'ungültig',
+  )
 }
 
 /** Aussagen einer Passage. `conditions` stammen aus `findConditions` für dasselbe Dokument. */
@@ -277,12 +289,13 @@ export async function extractClaims(
   const claims: ExtractedClaim[] = []
   const discarded: Discarded[] = []
   for (const { quote, ...fields } of value.claims) {
-    const at = text.indexOf(quote)
-    if (at === -1) discarded.push({ quote, reason: 'nicht gefunden' })
-    else if (text.indexOf(quote, at + 1) !== -1) discarded.push({ quote, reason: 'mehrfach' })
+    const found = locateQuote(text, quote)
+    if (found.match === 'ungültig') discarded.push({ quote, reason: 'nicht gefunden' })
+    else if (occursAgain(text, quote, found)) discarded.push({ quote, reason: 'mehrfach' })
     else {
-      const start = passage.start + at
-      claims.push({ ...fields, start, end: start + quote.length, supported: 'ungeprüft' })
+      const start = passage.start + found.start
+      const end = passage.start + found.end
+      claims.push({ ...fields, start, end, supported: 'ungeprüft' })
     }
   }
   return { claims, discarded, usage }

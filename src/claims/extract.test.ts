@@ -72,6 +72,24 @@ test('verwirft Zitate, die nicht genau einmal in der Passage stehen', async () =
   ])
 })
 
+test('findet Zitate trotz geglätteter Umbrüche, der Beleg bleibt der Wortlaut des Textes', async () => {
+  const text = 'Die Pumpe läuft\n  nur „leise“.\n\nSie läuft nur \t lange. Sie läuft nur lange.'
+  const passage = { start: 0, end: text.length, headings: [] }
+  const model = fakeStructuredModel(() => ({
+    claims: [raw('läuft nur "leise"'), raw('läuft nur lange')],
+  }))
+  const { claims, discarded } = await extractClaims(
+    model,
+    { title: 'Pumpe', date: null, text },
+    passage,
+    [],
+    never,
+  )
+  expect(claims.map((c) => text.slice(c.start, c.end))).toEqual(['läuft\n  nur „leise“'])
+  // Wortgleich nur einmal, mit anderem Leerraum aber zweimal: nicht eindeutig.
+  expect(discarded).toEqual([{ quote: 'läuft nur lange', reason: 'mehrfach' }])
+})
+
 test('gibt Titel, Datum, Überschriften und Bedingungen mit', async () => {
   const model = fakeStructuredModel(() => ({ claims: [] }))
   await extractClaims(model, document, pump, [condition('gelten für Halle 3')], never)
