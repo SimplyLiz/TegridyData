@@ -115,3 +115,26 @@ test('unterscheidet Abbruch von gescheiterter Anfrage', async () => {
   const error = await failure(model.generate(request, AbortSignal.abort()))
   expect(error.failure).toBe('abgebrochen')
 })
+
+const rejected = () =>
+  new Response(
+    JSON.stringify({
+      error: { code: 'structured_output_failed', message: 'model did not return valid JSON' },
+    }),
+    { status: 502 },
+  )
+
+test('nennt dem Modell auch den Fehler, den der Server in seiner Ausgabe fand', async () => {
+  const { model, bodies } = setup(rejected(), completion('{"name":"Anna"}'))
+  const { value, usage } = await model.generate(request, never)
+  expect(value).toEqual({ name: 'Anna' })
+  expect(usage.calls).toBe(2)
+  expect(JSON.stringify(bodies[1])).toContain('model did not return valid JSON')
+})
+
+test('meldet vom Server verworfene Ausgaben als falsche Form, einen anderen 502 nicht', async () => {
+  const twice = await failure(setup(rejected(), rejected()).model.generate(request, never))
+  expect(twice.failure).toBe('form')
+  const gateway = setup(new Response('Bad Gateway', { status: 502 }))
+  expect((await failure(gateway.model.generate(request, never))).failure).toBe('anfrage')
+})
