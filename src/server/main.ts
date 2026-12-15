@@ -5,7 +5,9 @@ import { serve } from '@hono/node-server'
 import { Answers } from '../answer/answers.ts'
 import { passagesOnlyModel } from '../answer/passages-only.ts'
 import { ollamaEmbedder } from '../embeddings/ollama.ts'
+import { docxExtractor } from '../extract/docx.ts'
 import { isolated } from '../extract/isolated.ts'
+import { mdExtractor } from '../extract/md.ts'
 import { pdfExtractor } from '../extract/pdf.ts'
 import { txtExtractor } from '../extract/txt.ts'
 import { ImportQueue } from '../import/queue.ts'
@@ -37,6 +39,8 @@ const files = originalFiles(join(dataDir, 'originals'))
 const embedder = ollamaEmbedder(env.OLLAMA_URL ? { baseUrl: env.OLLAMA_URL } : {})
 const extractors = [
   txtExtractor,
+  mdExtractor,
+  isolated(docxExtractor, new URL('../extract/docx.ts', import.meta.url), 'docxExtractor'),
   isolated(pdfExtractor, new URL('../extract/pdf.ts', import.meta.url), 'pdfExtractor'),
 ]
 const imports = new ImportQueue({ store, files, extractors, embedder, log })
