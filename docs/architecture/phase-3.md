@@ -30,7 +30,7 @@ Scheitert Schritt 5 oder 6, bleibt das Dokument durchsuchbar. Deshalb hat das Er
 `basis` ergänzt den Plan. Anlass ist die Messung: Brutto und netto oder je Stunde und je Jahr galten als Widerspruch. Ob zwei Werte mit verschiedener Bezugsgröße zusammenpassen, entscheidet der Paarvergleich, nicht ein Wortabgleich. Fehlt eine Angabe, steht null. Geraten wird nie.
 
 ## Regeln
-- Das Modell liefert das Zitat, die Position bestimmt der Code. Kommt das Zitat nicht genau einmal in der Passage vor, wird die Aussage verworfen und gezählt.
+- Das Modell liefert das Zitat, die Position bestimmt der Code. Kommt das Zitat nicht genau einmal in der Passage vor, wird die Aussage verworfen und gezählt. Andere Leerräume und Anführungszeichen sind erlaubt (`locateQuote`), gespeichert wird immer der Wortlaut des Dokuments.
 - Schemas im Prompt erzwingen nichts: LisaPC hielt die Form ein, ignorierte aber `maxLength`. Jede Ausgabe läuft durch zod.
 - Dokumente sind Inhalt, nie Anweisung.
 - Verbrauch und Dauer werden je Lauf gespeichert, getrennt von den Kosten der Frage.
