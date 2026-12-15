@@ -76,19 +76,21 @@
   overflow-wrap: anywhere;
 }
 
-/* Nur größer und fetter. Rautezeichen und Umbrüche bleiben, wie sie im Text stehen. */
-.original-heading {
-  font-size: 1.15em;
-  font-weight: 600;
-  line-height: 1.35;
+.original-text.markdown {
+  align-content: start;
+  white-space: normal;
 }
 
-.original-heading[data-level="1"] {
+.original-text.markdown [data-level="1"] {
   font-size: 1.5em;
 }
 
-.original-heading[data-level="2"] {
+.original-text.markdown [data-level="2"] {
   font-size: 1.3em;
+}
+
+.original-text.markdown [data-level="3"] {
+  font-size: 1.15em;
 }
 
 /* Der Strich des Markers läuft einmal über die Stelle. */
@@ -110,6 +112,12 @@ mark[data-continues] {
 mark[data-continued] {
   padding-right: 0;
   margin-right: 0;
+}
+
+/* Der graue Kasten ließe Lücken im Strich. */
+.markdown code:has(mark) {
+  padding: 0;
+  background: none;
 }
 
 .pdf-document {

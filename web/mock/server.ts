@@ -178,6 +178,7 @@ export function createMock() {
         const citation: CitationView = {
           id: randomUUID(),
           title: document.title,
+          kind: document.kind,
           documentTextId: document.id,
           start,
           end: start + quoted.length,
@@ -209,6 +210,30 @@ export function createMock() {
         citations: [],
         invalidCitation: true,
       },
+    ]
+  }
+
+  /** Wie `formulated`, aber mit Auszeichnungen, in denen Belege mitten im Absatz enden. */
+  function formatted(found: AnswerSegment[]): AnswerSegment[] {
+    const cited = found[0]?.citations ?? []
+    const plain = (text: string) => ({ text, citations: [], invalidCitation: false })
+    return [
+      plain('## Kurz gesagt\n\n'),
+      { text: 'Norvelt Monitor kostet **62 € netto**', citations: cited, invalidCitation: false },
+      plain(' je Monat. Das gilt für alle Mitarbeiter*innen und Kolleg*innen im Vertrieb.\n\n'),
+      {
+        text: '| Tarif | Preis |\n|---|--:|\n| Standard | 62 € |\n',
+        citations: cited,
+        invalidCitation: false,
+      },
+      { text: '| Einstieg | 49 € |\n\n', citations: cited, invalidCitation: false },
+      {
+        text: '1. Vertrag prüfen\n   - Laufzeit\n   - Kündigungsfrist\n',
+        citations: cited,
+        invalidCitation: false,
+      },
+      { text: '2. Preis bestätigen\n\n', citations: [], invalidCitation: true },
+      plain('> Die Alarmierung per SMS ist enthalten.\n\nDie Kennung lautet `KZ-12`.'),
     ]
   }
 
@@ -251,7 +276,9 @@ export function createMock() {
         found.length === 0
           ? [{ text: 'Keine passende Stelle gefunden.', citations: [], invalidCitation: false }]
           : asked('sprachmodell')
-            ? formulated(found)
+            ? asked('gestaltet')
+              ? formatted(found)
+              : formulated(found)
             : found
       for (const piece of segments
         .map((s) => s.text)

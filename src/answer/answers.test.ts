@@ -60,7 +60,11 @@ describe('Ablauf', () => {
       revision: t.notebook().revision,
     })
     expect(final.segments).toMatchObject([
-      { text: '30 Tage.', invalidCitation: false, citations: [{ title: 'Ordnung', page: null }] },
+      {
+        text: '30 Tage.',
+        invalidCitation: false,
+        citations: [{ title: 'Ordnung', kind: 'txt', page: null }],
+      },
       { text: 'Ohne Beleg.', invalidCitation: false, citations: [] },
     ])
     const citation = final.segments[0]?.citations[0]

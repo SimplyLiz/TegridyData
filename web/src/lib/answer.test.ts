@@ -5,6 +5,7 @@ import { isStatement, numberCitations } from './answer.ts'
 const cite = (id: string, start: number, documentTextId: string | null = 't'): CitationView => ({
   id,
   title: 'Beschluss',
+  kind: 'txt',
   documentTextId,
   start,
   end: start + 5,

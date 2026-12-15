@@ -6,6 +6,7 @@ const passage = (id: string, vector: number[] | null): SearchablePassage => ({
   id,
   documentTextId: 'd',
   title: 't',
+  kind: 'txt',
   start: 0,
   end: 1,
   page: null,

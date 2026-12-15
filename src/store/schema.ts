@@ -196,4 +196,13 @@ export const MIGRATIONS: string[] = [
   ) STRICT;
   CREATE INDEX usage_event_at ON usage_event(at);
   `,
+  // Der Dateityp sagt, ob `*` und `#` im Wortlaut Auszeichnung sind. Seiten gibt es nur bei PDF.
+  `
+  ALTER TABLE citation ADD COLUMN kind TEXT CHECK (kind IN ('txt', 'md', 'docx', 'pdf'));
+  UPDATE citation SET kind = coalesce(
+    (SELECT v.kind FROM document_text d JOIN source_version v ON v.id = d.version_id
+     WHERE d.id = citation.document_text_id),
+    CASE WHEN page IS NOT NULL THEN 'pdf' END
+  );
+  `,
 ]

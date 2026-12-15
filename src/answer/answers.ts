@@ -229,6 +229,7 @@ export class Answers {
       citations.push({
         id: randomUUID(),
         title: hit.title,
+        kind: hit.kind,
         documentTextId: hit.documentTextId,
         ...range,
         quoted: c.quoted,
