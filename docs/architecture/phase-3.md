@@ -29,6 +29,22 @@ Scheitert Schritt 5 oder 6, bleibt das Dokument durchsuchbar. Deshalb hat das Er
 
 `basis` ergänzt den Plan. Anlass ist die Messung: Brutto und netto oder je Stunde und je Jahr galten als Widerspruch. Ob zwei Werte mit verschiedener Bezugsgröße zusammenpassen, entscheidet der Paarvergleich, nicht ein Wortabgleich. Fehlt eine Angabe, steht null. Geraten wird nie.
 
+## Routen
+Typen: `src/shared/knowledge.ts`.
+
+| Route | Wirkung |
+|---|---|
+| `GET /api/notebooks/:id/knowledge` | `KnowledgeView`. Die Oberfläche fragt erneut, solange ein Lauf `wartet` oder `laeuft` |
+| `GET /api/versions/:id/diff` | `KnowledgeDiffView` |
+| `POST /api/versions/:id/knowledge/retry` | gescheiterten Lauf fortsetzen |
+| `POST /api/notebooks/:id/decisions` | `DecisionRequest`, antwortet mit `KnowledgeView` |
+| `POST /api/decisions/:id/confirm` | `{ knownRelationIds }`: gilt trotz neuer Relation weiter, antwortet mit `KnowledgeView` |
+| `DELETE /api/decisions/:id` | widerrufen, antwortet mit `KnowledgeView` |
+
+`AnswerView.knowledge` trägt die Konflikte einer Antwort und ob sie überholt ist.
+
+**Entscheidungen wandern nicht mit.** Wird eine Aussage neu erschlossen, gilt die frühere Entscheidung nicht automatisch für die neue. Sie erscheint mit alter und neuer Aussage zum Prüfen, der Nutzer bestätigt sie erneut. Eine automatische Zuordnung ist zurückgestellt.
+
 ## Regeln
 - Das Modell liefert das Zitat, die Position bestimmt der Code. Kommt das Zitat nicht genau einmal in der Passage vor, wird die Aussage verworfen und gezählt. Andere Leerräume und Anführungszeichen sind erlaubt (`locateQuote`), gespeichert wird immer der Wortlaut des Dokuments.
 - Schemas im Prompt erzwingen nichts: LisaPC hielt die Form ein, ignorierte aber `maxLength`. Jede Ausgabe läuft durch zod.

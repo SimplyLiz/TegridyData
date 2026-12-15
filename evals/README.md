@@ -28,3 +28,6 @@ Getrennt von den 60 Fällen: Die Paare liegen nicht in `documents/`, kein Fall l
 - `unchanged` nennt Scheinänderungen, die nahe liegen und nicht gemeldet werden dürfen, mit Grund. Auch das Datum der Fassung (`dokumentstand`) ist keine Änderung des Wissens.
 - `scope` steht bei Änderungen, deren Wortlaut gleich bleibt und deren Überschrift den Geltungsbereich ändert.
 - Die Prüfung meldet bei `inhalt` jeden abweichenden oder in einen anderen Abschnitt verschobenen Satz ohne Eintrag, nur mit seiner Nummer.
+
+## Demo-Suite Novara
+Der zusammenhängende Ablauf über elf Dokumente liegt in `demo/novara`, Vorgehen und Stand in `docs/user/novara.md`. Er zählt nicht zu den 60 Fällen: Er ist beim Entwickeln bekannt und zeigt, ob der Ablauf funktioniert, nicht wie gut die App auf unbekannten Dokumenten ist. Auch aus ihm kommt nichts in Prompts.

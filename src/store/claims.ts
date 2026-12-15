@@ -9,6 +9,7 @@ import type {
   StateInput,
   Supported,
 } from '../claims/state.ts'
+import type { KnowledgeStatus, KnowledgeStep } from '../shared/knowledge.ts'
 import { transaction } from './transaction.ts'
 
 export interface StoredClaim extends ExtractedClaim {
@@ -21,9 +22,6 @@ export interface StoredClaim extends ExtractedClaim {
   /** Schritt „abgleichen“ ist für diese Aussage abgeschlossen. */
   reconciled: boolean
 }
-
-export type KnowledgeStep = 'erschliessen' | 'abgleichen'
-export type KnowledgeStatus = 'wartet' | 'laeuft' | 'fertig' | 'fehler'
 
 export interface KnowledgeRun {
   id: string
