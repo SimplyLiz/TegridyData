@@ -453,12 +453,15 @@ export class Store {
   /**
    * Entscheidet den Vorschlag und gibt das Notebook zurück. Annehmen verschiebt alle Fassungen in die
    * ältere Quelle und wählt dort die neueste durchsuchbare der angenommenen aus, auch wenn die ältere
-   * Quelle inzwischen selbst eine spätere Fassung bekommen hat.
+   * Quelle inzwischen selbst eine spätere Fassung bekommen hat. `versionIds` sind die durchsuchbaren
+   * Fassungen, deren Vorgängerin sich damit ändern kann, älteste zuerst.
    */
   resolveSuggestion(
     sourceId: string,
     accept: boolean,
-  ): { ok: true; notebookId: string } | { ok: false; reason: 'quelle_fehlt' | 'kein_vorschlag' } {
+  ):
+    | { ok: true; notebookId: string; versionIds: string[] }
+    | { ok: false; reason: 'quelle_fehlt' | 'kein_vorschlag' } {
     return this.#transaction(() => {
       const source = this.#get(
         'SELECT notebook_id, suggested_id FROM source WHERE id = ?',
@@ -472,7 +475,7 @@ export class Store {
           'UPDATE source SET suggested_id = NULL, suggested_reason = NULL WHERE id = ?',
           sourceId,
         )
-        return { ok: true, notebookId }
+        return { ok: true, notebookId, versionIds: [] }
       }
       const target = source.suggested_id as string
       const accepted = this.#get(
@@ -487,6 +490,14 @@ export class Store {
            JOIN source_version v ON v.id = d.version_id WHERE v.source_id = ?)`,
         sourceId,
       )
+      const changed = this.#all(
+        `SELECT v.id FROM source_version v JOIN import_run r ON r.version_id = v.id
+         WHERE v.source_id IN (?, ?) AND r.published = 1
+           AND v.seq >= (SELECT min(seq) FROM source_version WHERE source_id = ?) ORDER BY v.seq`,
+        target,
+        sourceId,
+        sourceId,
+      )
       this.#run('UPDATE source_version SET source_id = ? WHERE source_id = ?', target, sourceId)
       this.#run('UPDATE source SET suggested_id = ? WHERE suggested_id = ?', target, sourceId)
       this.#run('DELETE FROM source WHERE id = ?', sourceId)
@@ -499,7 +510,7 @@ export class Store {
       }
       this.#indexMissingWords()
       this.#bumpRevision(notebookId)
-      return { ok: true, notebookId }
+      return { ok: true, notebookId, versionIds: changed.map((row) => row.id as string) }
     })
   }
 

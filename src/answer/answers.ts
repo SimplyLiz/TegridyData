@@ -73,6 +73,13 @@ export class Answers {
     await Promise.allSettled(this.#running)
   }
 
+  /** Wartet, bis keine Frage mehr läuft, höchstens bis zum Abbruch. Für Arbeit im Hintergrund. */
+  async quiet(signal: AbortSignal): Promise<void> {
+    while (this.#running.size > 0 && !signal.aborted) {
+      await orAbort(signal, Promise.allSettled(this.#running)).catch(() => {})
+    }
+  }
+
   /** Das letzte Ereignis ist `final`. `client` bricht ab, wenn niemand mehr zuhört. */
   ask(chat: ChatView, question: string, client: AbortSignal, emit: Emit): Promise<void> {
     const work = this.#ask(chat, question, client, emit)
