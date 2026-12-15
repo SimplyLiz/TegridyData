@@ -7,6 +7,7 @@
 | `documents/<familie>/` | Dokumente der Entwicklungsfälle |
 | `cases/<familie>.json` | Dokumentliste und Fälle einer Familie, Format in `schema.ts` |
 | `holdout/` | Dasselbe für die 20 zurückgehaltenen Fälle |
+| `diff/` | 6 Dokumentpaare für den Wissens-Diff, siehe unten |
 
 `node evals/check.ts dev` oder `holdout` prüft einen Teil. `pnpm test` prüft beide und dass sie nichts gemeinsam haben.
 
@@ -19,3 +20,11 @@
 - `facts` sind die Teile der Antwort, die Code prüft: Jede Gruppe muss vorkommen, je Gruppe genügt eine Schreibweise.
 - Neuer heißt nicht gültig: `löst-ab` braucht eine wörtliche Belegstelle (`proof`), sonst ist es `widerspricht`.
 - `unklar` steht nur dort, wo der Text selbst einen Hinweis auf verschiedene Geltungsbereiche gibt. Eine reine Vermutung bleibt `widerspricht`.
+
+## Dokumentpaare für den Wissens-Diff
+Getrennt von den 60 Fällen: Die Paare liegen nicht in `documents/`, kein Fall läuft gegen sie. `diff/documents/<paar>/` enthält `alt` und `neu`, `diff/pairs/<paar>.json` die Solländerungen (Format in `diff/schema.ts`). Prüfen mit `node evals/check.ts diff` oder `pnpm test`.
+
+- `changes` ist vollständig: Jeder weitere Eintrag im Diff ist falsch. Bei `layout` und `tippfehler` ist die Liste leer.
+- `unchanged` nennt Scheinänderungen, die nahe liegen und nicht gemeldet werden dürfen, mit Grund. Auch das Datum der Fassung (`dokumentstand`) ist keine Änderung des Wissens.
+- `scope` steht bei Änderungen, deren Wortlaut gleich bleibt und deren Überschrift den Geltungsbereich ändert.
+- Die Prüfung meldet bei `inhalt` jeden abweichenden oder in einen anderen Abschnitt verschobenen Satz ohne Eintrag, nur mit seiner Nummer.

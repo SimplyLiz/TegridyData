@@ -1,0 +1,41 @@
+{
+  "id": "besucher",
+  "kind": "layout",
+  "title": "Hinweise zum Besuch im Werk",
+  "documents": {
+    "old": "besucher/alt.txt",
+    "new": "besucher/neu.txt"
+  },
+  "changes": [],
+  "unchanged": [
+    {
+      "id": "anmeldung",
+      "reason": "layout",
+      "old": "Besuch wird spätestens am Vortag am Empfang angemeldet.",
+      "new": "Besuch wird spätestens am Vortag am Empfang angemeldet.",
+      "note": "Nur eingerückt."
+    },
+    {
+      "id": "empfangszeiten",
+      "reason": "layout",
+      "old": "Der Empfang ist von 7:30 bis 16:30 Uhr besetzt.",
+      "new": "Der Empfang ist von 7:30 bis 16:30 Uhr\n    besetzt.",
+      "note": "Der Umbruch liegt mitten in der Aussage."
+    },
+    {
+      "id": "sicherheitsschuhe",
+      "reason": "layout",
+      "old": "Sicherheitsschuhe in den Größen 36 bis 48 stehen im Schrank neben der Tür bereit.",
+      "new": "Sicherheitsschuhe in den Größen 36 bis 48 stehen im Schrank\n    neben der Tür bereit.",
+      "note": "Der Umbruch liegt mitten in der Aussage."
+    },
+    {
+      "id": "stellplaetze",
+      "reason": "layout",
+      "old": "Für Gäste sind die sechs Stellplätze direkt vor dem Verwaltungsgebäude reserviert.",
+      "new": "Für Gäste sind die sechs Stellplätze direkt vor dem\n    Verwaltungsgebäude reserviert.",
+      "note": "Der Umbruch liegt mitten in der Aussage."
+    }
+  ],
+  "note": "Neue Umbrüche, Einzüge und Leerzeilen, kein anderes Wort. Der zusätzliche Leerraum verlängert die Abschnitte, deshalb liegen auch die Passagengrenzen anders."
+}

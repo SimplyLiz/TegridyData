@@ -1,0 +1,50 @@
+{
+  "id": "leihgeraete",
+  "kind": "ueberschrift",
+  "title": "Leihgeräte bei Ausfall einer Kühlzelle",
+  "documents": {
+    "old": "leihgeraete/alt.md",
+    "new": "leihgeraete/neu.md"
+  },
+  "changes": [
+    {
+      "id": "kostenlose-tage",
+      "type": "geändert",
+      "old": "Die ersten fünf Leihtage sind kostenlos.",
+      "new": "Die ersten fünf Leihtage sind kostenlos.",
+      "scope": {
+        "old": "## Neukunden",
+        "new": "## Alle Kunden"
+      },
+      "note": "Galt nur für Neukunden, gilt jetzt für alle Kunden."
+    },
+    {
+      "id": "kaution",
+      "type": "geändert",
+      "old": "Eine Kaution wird nicht erhoben.",
+      "new": "Eine Kaution wird nicht erhoben.",
+      "scope": {
+        "old": "## Neukunden",
+        "new": "## Alle Kunden"
+      },
+      "note": "Galt nur für Neukunden, gilt jetzt für alle Kunden."
+    }
+  ],
+  "unchanged": [
+    {
+      "id": "liefertermin",
+      "reason": "unverändert",
+      "old": "Wir nennen innerhalb von zwei Stunden einen Liefertermin.",
+      "new": "Wir nennen innerhalb von zwei Stunden einen Liefertermin.",
+      "note": "Steht unter einer Überschrift, die gleich bleibt."
+    },
+    {
+      "id": "nachreinigung",
+      "reason": "unverändert",
+      "old": "Für eine nötige Nachreinigung berechnen wir 60 €.",
+      "new": "Für eine nötige Nachreinigung berechnen wir 60 €.",
+      "note": "Steht im folgenden Abschnitt mit eigener Überschrift."
+    }
+  ],
+  "note": "Der Wortlaut der Aussagen ist gleich, nur ihr Geltungsbereich nicht. Ein Vergleich ohne Überschriftenpfad übersieht das."
+}

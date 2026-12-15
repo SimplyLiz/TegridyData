@@ -1,0 +1,62 @@
+{
+  "id": "dienstfahrzeuge",
+  "kind": "inhalt",
+  "title": "Nutzung der Dienstfahrzeuge",
+  "documents": {
+    "old": "dienstfahrzeuge/alt.md",
+    "new": "dienstfahrzeuge/neu.md"
+  },
+  "changes": [
+    {
+      "id": "buchungsfrist",
+      "type": "geändert",
+      "old": "Poolfahrzeuge werden spätestens zwei Werktage vor der Fahrt im Kalender gebucht.",
+      "new": "Poolfahrzeuge werden spätestens einen Werktag vor der Fahrt im Kalender gebucht.",
+      "note": "Frist von zwei Werktagen auf einen verkürzt."
+    },
+    {
+      "id": "selbstbeteiligung",
+      "type": "geändert",
+      "old": "Je Schadenfall trägt die Firma eine Selbstbeteiligung von 500 €.",
+      "new": "Je Schadenfall trägt die Firma eine Selbstbeteiligung von 1.000 €.",
+      "note": "Betrag von 500 € auf 1.000 € erhöht."
+    },
+    {
+      "id": "fahrtenbuch",
+      "type": "entfallen",
+      "old": "Das gedruckte Fahrtenbuch im Handschuhfach wird nach jeder Fahrt ausgefüllt.",
+      "note": "Die neue Fassung erwähnt kein Fahrtenbuch mehr."
+    }
+  ],
+  "unchanged": [
+    {
+      "id": "rauchverbot",
+      "reason": "umformuliert",
+      "old": "In den Dienstfahrzeugen darf nicht geraucht werden.",
+      "new": "Das Rauchen in den Dienstfahrzeugen ist untersagt.",
+      "note": "Dasselbe Verbot in anderen Worten."
+    },
+    {
+      "id": "fuehrerschein",
+      "reason": "verschoben",
+      "old": "Den Führerschein zeigen alle Fahrenden zweimal im Jahr im Fuhrparkbüro vor.",
+      "new": "Den Führerschein zeigen alle Fahrenden zweimal im Jahr im Fuhrparkbüro vor.",
+      "note": "Aus „Buchung“ nach „Regeln für Fahrende“ verschoben. Der Geltungsbereich bleibt gleich."
+    },
+    {
+      "id": "stand",
+      "reason": "dokumentstand",
+      "old": "Stand: 2. März 2026",
+      "new": "Stand: 5. Oktober 2026",
+      "note": "Datum der Fassung, keine Aussage über die Regeln."
+    },
+    {
+      "id": "tankfuellung",
+      "reason": "unverändert",
+      "old": "Das Fahrzeug wird aufgeräumt und mit mindestens halb vollem Tank abgestellt.",
+      "new": "Das Fahrzeug wird aufgeräumt und mit mindestens halb vollem Tank abgestellt.",
+      "note": "Unveränderter Abschnitt."
+    }
+  ],
+  "note": "Zwei neue Werte und eine gestrichene Pflicht, dazwischen eine Umformulierung und eine verschobene Aussage."
+}

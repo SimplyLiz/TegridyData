@@ -34,8 +34,7 @@ export function validateSplit(split: Split, targets: Record<Category, number>): 
   }
   for (const [path, content] of split.documents) {
     if (!declared.includes(path)) errors.push(`${path}: in keiner Familie angemeldet`)
-    if (content.includes('\r')) errors.push(`${path}: enthält CR`)
-    if (content !== content.normalize('NFC')) errors.push(`${path}: nicht NFC`)
+    errors.push(...textErrors(content).map((message) => `${path}: ${message}`))
   }
   for (const family of split.families) {
     for (const doc of family.documents) {
@@ -73,12 +72,7 @@ export function validateCase(c: EvalCase, documents: ReadonlyMap<string, string>
       continue
     }
     if (c.deselected.includes(e.document)) errors.push(`Beleg ${e.id}: Dokument ist abgewählt`)
-    const first = content.indexOf(e.quote)
-    if (first === -1) errors.push(`Beleg ${e.id}: Zitat nicht im Dokument`)
-    else if (content.indexOf(e.quote, first + 1) !== -1) {
-      errors.push(`Beleg ${e.id}: Zitat nicht eindeutig`)
-    }
-    if (e.quote !== e.quote.trim()) errors.push(`Beleg ${e.id}: Leerraum am Rand`)
+    errors.push(...quoteErrors(content, e.quote).map((message) => `Beleg ${e.id}: ${message}`))
   }
 
   c.relations.forEach((r, index) => {
@@ -141,6 +135,23 @@ export function validateCase(c: EvalCase, documents: ReadonlyMap<string, string>
       require(forbidden.length > 0, 'braucht forbidden')
       break
   }
+  return errors
+}
+
+export function textErrors(content: string): string[] {
+  const errors: string[] = []
+  if (content.includes('\r')) errors.push('enthält CR')
+  if (content !== content.normalize('NFC')) errors.push('nicht NFC')
+  return errors
+}
+
+/** Ein Zitat steht wörtlich und genau einmal im Dokument. */
+export function quoteErrors(content: string, quote: string): string[] {
+  const errors: string[] = []
+  const first = content.indexOf(quote)
+  if (first === -1) errors.push('Zitat nicht im Dokument')
+  else if (content.indexOf(quote, first + 1) !== -1) errors.push('Zitat nicht eindeutig')
+  if (quote !== quote.trim()) errors.push('Leerraum am Rand')
   return errors
 }
 

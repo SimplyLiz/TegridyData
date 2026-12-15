@@ -1,0 +1,27 @@
+{
+  "id": "messmittel",
+  "kind": "tippfehler",
+  "title": "Ausgabe und Pflege von Messmitteln",
+  "documents": {
+    "old": "messmittel/alt.md",
+    "new": "messmittel/neu.md"
+  },
+  "changes": [],
+  "unchanged": [
+    {
+      "id": "kalibrierung",
+      "reason": "tippfehler",
+      "old": "Thermometer werden alle zwölf Monate kalibriret",
+      "new": "Thermometer werden alle zwölf Monate kalibriert",
+      "note": "Buchstabendreher im Beleg behoben, Frist und Gegenstand bleiben."
+    },
+    {
+      "id": "manometer",
+      "reason": "unverändert",
+      "old": "Manometer gehen alle sechs Monate zur Prüfung an ein externes Labor.",
+      "new": "Manometer gehen alle sechs Monate zur Prüfung an ein externes Labor.",
+      "note": "Steht in derselben Passage wie der Tippfehler und wird deshalb mit ihr neu erschlossen."
+    }
+  ],
+  "note": "Das alte Zitat steht nicht mehr wörtlich in der neuen Fassung. Der Diff bleibt trotzdem leer."
+}
