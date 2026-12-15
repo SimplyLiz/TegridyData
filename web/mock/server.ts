@@ -6,23 +6,57 @@ import type {
   AnswerView,
   CitationView,
   DocumentTextView,
+  FileKind,
   ImportStep,
   NotebookView,
   SourceView,
   VersionView,
 } from '../../src/shared/api.ts'
 import { createAdminMock } from './admin.ts'
-import { extractPdf } from './extract.ts'
+import { extractDocx, extractPdf } from './extract.ts'
 
 /**
  * API-Attrappe im Speicher, nur für Entwicklung und e2e. Passwort: `mock`.
  * Sonderfälle über Wörter in der Frage: !fehler !leer !teilweise !abbruch !sprachmodell !langsam !session.
  * Der Admin-Bereich steht in admin.ts.
+ * Vorschlag „neue Fassung“: Name gleich bis auf Ziffern und „v2“ oder „neu“, sonst viele gleiche Wörter.
  * Eine Datei mit „kaputt“ im Namen scheitert beim Lesen, beim Wiederholen klappt sie.
  */
 const password = process.env.EV_MOCK_PASSWORD ?? 'mock'
 const steps: ImportStep[] = ['registrieren', 'lesen', 'zerlegen', 'indexieren']
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
+
+interface Shelf {
+  notebook: NotebookView
+  answers: AnswerView[]
+}
+
+const newShelf = (name: string): Shelf => ({
+  notebook: { id: randomUUID(), name, revision: 1, sources: [] },
+  answers: [],
+})
+
+const kindOf = (fileName: string): FileKind | null => {
+  const ending = /\.([^.]+)$/.exec(fileName.toLowerCase())?.[1]
+  if (ending === 'markdown') return 'md'
+  return ending === 'pdf' || ending === 'docx' || ending === 'md' || ending === 'txt'
+    ? ending
+    : null
+}
+
+const contentTypes: Record<FileKind, string> = {
+  pdf: 'application/pdf',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  md: 'text/markdown; charset=utf-8',
+  txt: 'text/plain; charset=utf-8',
+}
+
+const plainName = (title: string) =>
+  title
+    .toLowerCase()
+    .replace(/[-_ ]+(v?\d+|neu)\b/g, '')
+    .trim()
+const wordsOf = (text: string) => new Set(text.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? [])
 
 interface Stored {
   bytes: Uint8Array
@@ -31,27 +65,54 @@ interface Stored {
 }
 
 export function createMock() {
-  const notebook: NotebookView = {
-    id: 'nb',
-    name: 'Norvelt Kältetechnik',
-    revision: 1,
-    sources: [],
-  }
+  let shelves = [newShelf('Norvelt Kältetechnik')]
   const files = new Map<string, Stored>()
   const texts = new Map<string, DocumentTextView>()
-  const answers: AnswerView[] = []
   const sessions = new Set<string>()
   const admin = createAdminMock()
 
   const findVersion = (id: string) => {
-    for (const source of notebook.sources) {
-      const version = source.versions.find((v) => v.id === id)
-      if (version) return { source, version }
+    for (const { notebook } of shelves)
+      for (const source of notebook.sources) {
+        const version = source.versions.find((v) => v.id === id)
+        if (version) return { notebook, source, version }
+      }
+    return null
+  }
+
+  const findSource = (id: string) => {
+    for (const shelf of shelves) {
+      const source = shelf.notebook.sources.find((s) => s.id === id)
+      if (source) return { ...shelf, source }
     }
     return null
   }
 
-  async function runImport(source: SourceView, version: VersionView) {
+  function suggest(notebook: NotebookView, source: SourceView): SourceView['suggestion'] {
+    const textOf = ({ versions }: SourceView) => texts.get(versions[0]?.documentTextId ?? '')?.text
+    const own = wordsOf(textOf(source) ?? '')
+    for (const other of notebook.sources.slice(0, notebook.sources.indexOf(source))) {
+      const text = textOf(other)
+      if (text === undefined) continue
+      const suggestion = { sourceId: other.id, title: other.title }
+      if (plainName(other.title) === plainName(source.title))
+        return { ...suggestion, reason: 'name' }
+      const words = wordsOf(text)
+      const shared = [...own].filter((word) => words.has(word)).length
+      if (shared / (own.size + words.size - shared) > 0.7)
+        return { ...suggestion, reason: 'inhalt' }
+    }
+    return null
+  }
+
+  function forget(source: SourceView) {
+    for (const version of source.versions) {
+      files.delete(version.id)
+      texts.delete(version.documentTextId ?? '')
+    }
+  }
+
+  async function runImport(notebook: NotebookView, source: SourceView, version: VersionView) {
     const stored = files.get(version.id)
     if (!stored) return
     const state = version.import
@@ -71,7 +132,14 @@ export function createMock() {
         const read =
           version.kind === 'pdf'
             ? await extractPdf(stored.bytes)
-            : { text: new TextDecoder().decode(stored.bytes), boxes: [], pages: [] }
+            : {
+                text:
+                  version.kind === 'docx'
+                    ? extractDocx(stored.bytes)
+                    : new TextDecoder().decode(stored.bytes),
+                boxes: [],
+                pages: [],
+              }
         const id = randomUUID()
         texts.set(id, {
           id,
@@ -92,10 +160,11 @@ export function createMock() {
     }
     for (const other of source.versions) other.selected = other === version
     Object.assign(state, { status: 'durchsuchbar' })
+    if (source.versions.length === 1) source.suggestion = suggest(notebook, source)
     notebook.revision++
   }
 
-  function search(question: string): AnswerSegment[] {
+  function search(notebook: NotebookView, question: string): AnswerSegment[] {
     const words = question.toLowerCase().match(/[\p{L}\p{N}]{4,}/gu) ?? []
     const hits: { score: number; segment: AnswerSegment }[] = []
     for (const version of notebook.sources.flatMap((source) => source.versions)) {
@@ -143,7 +212,7 @@ export function createMock() {
     ]
   }
 
-  async function ask(question: string, response: ServerResponse) {
+  async function ask({ notebook, answers }: Shelf, question: string, response: ServerResponse) {
     const asked = (word: string) => question.includes(`!${word}`)
     const selected = notebook.sources
       .flatMap((source) => source.versions)
@@ -177,7 +246,7 @@ export function createMock() {
       answer.status = 'fertig'
     } else {
       if (asked('teilweise')) answer.searchStatus = 'teilweise'
-      const found = search(question)
+      const found = search(notebook, question)
       const segments =
         found.length === 0
           ? [{ text: 'Keine passende Stelle gefunden.', citations: [], invalidCitation: false }]
@@ -191,6 +260,12 @@ export function createMock() {
         emit({ type: 'text', text: piece })
         await wait(asked('langsam') ? 200 : 15)
         if (asked('abbruch')) break
+        // Wie der echte Server: Hört niemand mehr zu, endet die Antwort unvollständig.
+        if (response.destroyed) {
+          answer.status = 'unvollstaendig'
+          answer.error = 'Die Verbindung wurde während der Antwort getrennt.'
+          return
+        }
       }
       if (asked('abbruch')) {
         response.destroy()
@@ -219,6 +294,14 @@ export function createMock() {
       response.writeHead(status, { 'Content-Type': 'application/json', ...headers })
       response.end(JSON.stringify(body))
     }
+    const shelf = shelves.find((other) => other.notebook.id === id)
+    const noShelf = () => fail(404, 'Dieses Notebook gibt es nicht.')
+    const validName = async () => {
+      const { name } = (await body.json()) as { name?: unknown }
+      const trimmed = typeof name === 'string' ? name.trim() : ''
+      return trimmed.length >= 1 && trimmed.length <= 100 ? trimmed : null
+    }
+    const badName = () => fail(400, 'Der Name braucht 1 bis 100 Zeichen.')
     const fail = (status: number, error: string) => reply(status, { error })
     const token = /ev_mock=([^;]+)/.exec(request.headers.cookie ?? '')?.[1] ?? ''
     const body = new Request('http://mock', {
@@ -250,37 +333,69 @@ export function createMock() {
         sessions.delete(token)
         return reply(200, { loggedIn: false })
       case 'GET /notebooks':
-        return reply(200, [notebook])
+        return reply(
+          200,
+          shelves.map(({ notebook }) => notebook),
+        )
+      case 'POST /notebooks': {
+        const name = await validName()
+        if (!name) return badName()
+        const created = newShelf(name)
+        shelves.push(created)
+        return reply(201, created.notebook)
+      }
       case 'GET /notebooks/:id':
-        return reply(200, notebook)
+        return shelf ? reply(200, shelf.notebook) : noShelf()
+      case 'PATCH /notebooks/:id': {
+        if (!shelf) return noShelf()
+        const name = await validName()
+        if (!name) return badName()
+        shelf.notebook.name = name
+        return reply(200, shelf.notebook)
+      }
+      case 'DELETE /notebooks/:id': {
+        if (!shelf) return noShelf()
+        if (shelves.length === 1) return fail(409, 'Das letzte Notebook lässt sich nicht löschen.')
+        shelves = shelves.filter((other) => other !== shelf)
+        shelf.notebook.sources.forEach(forget)
+        return reply(
+          200,
+          shelves.map(({ notebook }) => notebook),
+        )
+      }
       case 'GET /notebooks/:id/answers':
-        return reply(200, answers)
+        return shelf ? reply(200, shelf.answers) : noShelf()
       case 'POST /notebooks/:id/questions': {
+        if (!shelf) return noShelf()
         const { question } = (await body.json()) as { question: string }
         if (question.includes('!session')) {
           sessions.delete(token)
           return fail(401, 'Nicht angemeldet.')
         }
-        return ask(question, response)
+        return ask(shelf, question, response)
       }
       case 'POST /notebooks/:id/sources': {
+        if (!shelf) return noShelf()
+        const { notebook } = shelf
         const form = await body.formData()
         const file = form.get('file')
         if (!(file instanceof File)) return fail(400, 'Die Datei fehlt.')
-        const kind = /\.pdf$/i.test(file.name) ? 'pdf' : 'txt'
+        const kind = kindOf(file.name)
+        if (!kind) return fail(415, 'Dieser Dateityp wird nicht unterstützt.')
         const bytes = new Uint8Array(await file.arrayBuffer())
         const hash = createHash('sha256').update(bytes).digest('hex')
-        const same = [...files].find(([, stored]) => stored.hash === hash)
-        const known = same && findVersion(same[0])
-        if (known) return fail(409, `Dieser Inhalt liegt schon als „${known.source.title}“ vor.`)
+        const known = notebook.sources.find((other) =>
+          other.versions.some((version) => files.get(version.id)?.hash === hash),
+        )
+        if (known) return fail(409, `Dieser Inhalt liegt schon als „${known.title}“ vor.`)
         const sourceId = form.get('sourceId')
         let source = notebook.sources.find((s) => s.id === sourceId)
         if (!source) {
           source = {
             id: randomUUID(),
             title: file.name.replace(/\.[^.]+$/, ''),
-            versions: [],
             suggestion: null,
+            versions: [],
           }
           notebook.sources.push(source)
         }
@@ -304,28 +419,28 @@ export function createMock() {
         files.set(version.id, { bytes, hash, failOnce: file.name.includes('kaputt') })
         source.versions.unshift(version)
         notebook.revision++
-        void runImport(source, version)
+        void runImport(notebook, source, version)
         return reply(202, notebook)
       }
       case 'POST /versions/:id/retry': {
         const found = findVersion(id)
         if (!found) return fail(404, 'Fassung nicht gefunden.')
         found.version.import.status = 'wartet'
-        void runImport(found.source, found.version)
-        return reply(202, notebook)
+        void runImport(found.notebook, found.source, found.version)
+        return reply(202, found.notebook)
       }
       case 'PATCH /versions/:id': {
         const found = findVersion(id)
         if (!found) return fail(404, 'Fassung nicht gefunden.')
         found.version.selected = ((await body.json()) as { selected: boolean }).selected
-        notebook.revision++
-        return reply(200, notebook)
+        found.notebook.revision++
+        return reply(200, found.notebook)
       }
       case 'GET /versions/:id/original': {
         const found = findVersion(id)
         const stored = files.get(id)
         if (!found || !stored) return fail(404, 'Original nicht gefunden.')
-        const type = found.version.kind === 'pdf' ? 'application/pdf' : 'text/plain; charset=utf-8'
+        const type = contentTypes[found.version.kind]
         response.writeHead(200, { 'Content-Type': type, 'Content-Length': stored.bytes.length })
         response.end(stored.bytes)
         return
@@ -335,18 +450,33 @@ export function createMock() {
         return text ? reply(200, text) : fail(404, 'Text nicht gefunden.')
       }
       case 'DELETE /sources/:id': {
-        const source = notebook.sources.find((s) => s.id === id)
-        if (!source) return fail(404, 'Quelle nicht gefunden.')
+        const found = findSource(id)
+        if (!found) return fail(404, 'Quelle nicht gefunden.')
+        const { notebook, answers, source } = found
         notebook.sources = notebook.sources.filter((s) => s !== source)
         notebook.revision++
         const gone = new Set(source.versions.map((version) => version.documentTextId))
-        for (const version of source.versions) {
-          files.delete(version.id)
-          texts.delete(version.documentTextId ?? '')
-        }
+        for (const other of notebook.sources)
+          if (other.suggestion?.sourceId === id) other.suggestion = null
+        forget(source)
         for (const answer of answers)
           for (const citation of answer.segments.flatMap((segment) => segment.citations))
             if (gone.has(citation.documentTextId)) citation.documentTextId = null
+        return reply(200, notebook)
+      }
+      case 'POST /sources/:id/suggestion': {
+        const found = findSource(id)
+        if (!found?.source.suggestion) return fail(409, 'Es gibt keinen offenen Vorschlag.')
+        const { notebook, source } = found
+        const { accept } = (await body.json()) as { accept: boolean }
+        const older = notebook.sources.find((s) => s.id === source.suggestion?.sourceId)
+        source.suggestion = null
+        if (accept && older) {
+          for (const version of older.versions) version.selected = false
+          older.versions.unshift(...source.versions)
+          notebook.sources = notebook.sources.filter((s) => s !== source)
+          notebook.revision++
+        }
         return reply(200, notebook)
       }
       default:

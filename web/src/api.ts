@@ -67,6 +67,12 @@ export const api = {
   logout: () => json<SessionView>('/logout', { method: 'POST' }),
   notebooks: () => json<NotebookView[]>('/notebooks'),
   notebook: (notebookId: string) => json<NotebookView>(`/notebooks/${id(notebookId)}`),
+  createNotebook: (name: string) => json<NotebookView>('/notebooks', withBody('POST', { name })),
+  renameNotebook: (notebookId: string, name: string) =>
+    json<NotebookView>(`/notebooks/${id(notebookId)}`, withBody('PATCH', { name })),
+  /** Liefert die übrigen Notebooks. */
+  deleteNotebook: (notebookId: string) =>
+    json<NotebookView[]>(`/notebooks/${id(notebookId)}`, { method: 'DELETE' }),
   upload(notebookId: string, file: File, sourceId?: string) {
     const form = new FormData()
     // Felder vor der Datei, damit ein streamender Server die Quelle schon kennt.
@@ -83,6 +89,8 @@ export const api = {
     json<NotebookView>(`/versions/${id(versionId)}`, withBody('PATCH', { selected })),
   deleteSource: (sourceId: string) =>
     json<NotebookView>(`/sources/${id(sourceId)}`, { method: 'DELETE' }),
+  decideSuggestion: (sourceId: string, accept: boolean) =>
+    json<NotebookView>(`/sources/${id(sourceId)}/suggestion`, withBody('POST', { accept })),
   text: (textId: string, signal: AbortSignal) =>
     json<DocumentTextView>(`/texts/${id(textId)}`, { signal }),
   answers: (notebookId: string) => json<AnswerView[]>(`/notebooks/${id(notebookId)}/answers`),

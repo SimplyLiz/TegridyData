@@ -146,7 +146,7 @@ export function Evidence({ opened, sources, onChange, onClose }: Props) {
       ) : loaded.document.kind === 'pdf' ? (
         <PdfDocument key={loaded.document.id} document={loaded.document} mark={mark} />
       ) : (
-        <TextDocument key={loaded.document.id} text={loaded.document.text} mark={mark} />
+        <TextDocument key={loaded.document.id} document={loaded.document} mark={mark} />
       )}
     </section>
   )

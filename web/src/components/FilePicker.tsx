@@ -1,4 +1,5 @@
 import { type ReactNode, useRef } from 'react'
+import { acceptedFiles } from '../lib/fileKinds.ts'
 
 interface Props {
   multiple?: boolean
@@ -24,7 +25,7 @@ export function FilePicker({ multiple = false, onFiles, children, className, tes
         type="file"
         hidden
         multiple={multiple}
-        accept=".txt,.pdf,text/plain,application/pdf"
+        accept={acceptedFiles}
         data-testid={testId}
         onChange={(event) => {
           const files = [...(event.target.files ?? [])]

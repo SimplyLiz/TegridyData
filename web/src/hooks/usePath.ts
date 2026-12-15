@@ -1,15 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
 
-/** Pfad der Adresszeile. Zwei Ansichten brauchen keinen Router. */
-export function usePath(): [string, (path: string) => void] {
-  const [path, setPath] = useState(location.pathname)
+export type Navigate = (path: string, how?: 'push' | 'replace') => void
+
+export function usePath(): [string, Navigate] {
+  const [path, setPath] = useState(() => location.pathname)
   useEffect(() => {
-    const sync = () => setPath(location.pathname)
-    window.addEventListener('popstate', sync)
-    return () => window.removeEventListener('popstate', sync)
+    const follow = () => setPath(location.pathname)
+    window.addEventListener('popstate', follow)
+    return () => window.removeEventListener('popstate', follow)
   }, [])
-  const navigate = useCallback((next: string) => {
-    history.pushState(null, '', next)
+  const navigate = useCallback<Navigate>((next, how = 'push') => {
+    if (how === 'replace') history.replaceState(null, '', next)
+    else if (next !== location.pathname) history.pushState(null, '', next)
     setPath(next)
   }, [])
   return [path, navigate]

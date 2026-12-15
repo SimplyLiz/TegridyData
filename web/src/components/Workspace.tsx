@@ -1,35 +1,34 @@
 import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, useState } from 'react'
 import type { AnswerView } from '../../../src/shared/api.ts'
-import { api, messageOf } from '../api.ts'
-import { useAnswers } from '../hooks/useAnswers.ts'
+import type { AnswersState } from '../hooks/useAnswers.ts'
 import { useImportNews } from '../hooks/useImportNews.ts'
-import { useNotebook } from '../hooks/useNotebook.ts'
-import { useUploads } from '../hooks/useUploads.ts'
+import type { NotebookState } from '../hooks/useNotebook.ts'
+import type { useUploads } from '../hooks/useUploads.ts'
 import { numberCitations } from '../lib/answer.ts'
 import { Chat } from './Chat.tsx'
 import { Evidence, type Opened } from './Evidence.tsx'
-import { PathLink } from './PathLink.tsx'
 import { Sources } from './Sources.tsx'
 import { Thread } from './Thread.tsx'
 
 type Area = 'quellen' | 'fragen' | 'beleg'
 
 interface Props {
+  state: NotebookState
+  answers: AnswersState
+  uploads: ReturnType<typeof useUploads>
   draft: string
   setDraft: Dispatch<SetStateAction<string>>
-  onOpenAdmin: () => void
-  onLoggedOut: () => void
+  news: string
+  setNews: (news: string) => void
 }
 
-export function Workspace({ draft, setDraft, onOpenAdmin, onLoggedOut }: Props) {
-  const { notebook, error, reload, mutate } = useNotebook()
-  const answers = useAnswers(notebook?.id ?? null)
-  const uploads = useUploads(notebook?.id ?? null, mutate)
+/** Bereiche eines Notebooks. Was nur zur Ansicht gehört, etwa der offene Beleg, lebt hier. */
+export function Workspace(props: Props) {
+  const { state, answers, uploads, draft, setDraft, news, setNews } = props
+  const { notebook, error, reload, mutate } = state
   const [area, setArea] = useState<Area>('fragen')
   const [opened, setOpened] = useState<Opened | null>(null)
   const [dropping, setDropping] = useState(false)
-  const [logoutError, setLogoutError] = useState<string | null>(null)
-  const [news, setNews] = useState('')
   const returnTo = useRef<HTMLElement | null>(null)
   useImportNews(notebook, setNews)
 
@@ -64,36 +63,14 @@ export function Workspace({ draft, setDraft, onOpenAdmin, onLoggedOut }: Props) 
       setDraft((current) => (current.trim() ? `${question}\n\n${current}` : question)),
     )
     setNews(answer ? answerNews(answer) : 'Die Antwort ist nicht angekommen.')
-  }
-
-  const logout = async () => {
-    try {
-      await api.logout()
-      onLoggedOut()
-    } catch (reason) {
-      setLogoutError(messageOf(reason))
-    }
+    // Vielleicht gibt es das Notebook nicht mehr.
+    if (!answer) void reload()
   }
 
   useFileDrop(setDropping, (files) => {
     setArea('quellen')
     void uploads.add(files)
   })
-
-  if (!notebook) {
-    return (
-      <main className="boot" aria-busy={!error}>
-        {error && (
-          <>
-            <p role="alert">{error}</p>
-            <button type="button" className="button" onClick={reload}>
-              Erneut laden
-            </button>
-          </>
-        )}
-      </main>
-    )
-  }
 
   // Ein weiterer Bereich ist ein Eintrag hier, eine Spalte in layout.css und seine Komponente unten.
   const areas: { id: Area; label: string }[] = [
@@ -112,26 +89,13 @@ export function Workspace({ draft, setDraft, onOpenAdmin, onLoggedOut }: Props) 
       data-opened={opened !== null}
       onKeyDown={(event) => event.key === 'Escape' && opened && close()}
     >
-      <header className="topbar">
-        <h1>{notebook.name}</h1>
-        {logoutError && (
-          <p className="error-text" role="alert">
-            {logoutError}
-          </p>
-        )}
-        <PathLink href="/admin" className="topbar-link" onOpen={onOpenAdmin}>
-          Admin
-        </PathLink>
-        <button type="button" className="button quiet" onClick={logout}>
-          Abmelden
-        </button>
-      </header>
       <Sources
         notebook={notebook}
         pollError={error}
         uploads={uploads}
         mutate={mutate}
         onDeleted={() => void answers.reload()}
+        announce={setNews}
         onOpen={(textId, title) => open({ kind: 'document', textId, title })}
         openTextId={opened?.kind === 'document' ? opened.textId : null}
       />
@@ -184,7 +148,10 @@ export function Workspace({ draft, setDraft, onOpenAdmin, onLoggedOut }: Props) 
 function answerNews(answer: AnswerView): string {
   if (answer.searchStatus === 'fehler') return 'Die Suche ist fehlgeschlagen.'
   if (answer.searchStatus === 'leer') return 'Keine durchsuchbare Quelle ausgewählt.'
-  return answer.status === 'fertig' ? 'Die Antwort ist fertig.' : 'Die Antwort ist unvollständig.'
+  const partial = answer.searchStatus === 'teilweise' ? ' Die Suche lief nur zum Teil.' : ''
+  return answer.status === 'fertig'
+    ? `Die Antwort ist fertig.${partial}`
+    : `Die Antwort ist unvollständig.${partial}`
 }
 
 /** Ablegen gilt im ganzen Fenster, sonst öffnet der Browser eine danebengefallene Datei. */

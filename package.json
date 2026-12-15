@@ -19,12 +19,16 @@
     "web:build": "vite build",
     "e2e": "playwright test",
     "versuch:positionen": "node experiments/positions/run.ts",
-    "versuch:embeddings": "node experiments/embeddings/run.ts"
+    "versuch:embeddings": "node experiments/embeddings/run.ts",
+    "versuch:stichworte": "node experiments/keywords/run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
     "@hono/node-server": "^2.1.13",
+    "@xmldom/xmldom": "^0.9.12",
+    "fflate": "^0.8.4",
     "hono": "^5.0.3",
+    "mammoth": "^1.13.1",
     "pdfjs-dist": "^6.5.438",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",

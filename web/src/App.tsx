@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { api, messageOf, setSessionLostHandler } from './api.ts'
 import { Admin } from './components/admin/Admin.tsx'
 import { Login } from './components/Login.tsx'
-import { Workspace } from './components/Workspace.tsx'
-import { useDraft } from './hooks/useDraft.ts'
+import { Notebooks } from './components/Notebooks.tsx'
+import { useDrafts } from './hooks/useDrafts.ts'
 import { usePath } from './hooks/usePath.ts'
 
 type Session = 'prueft' | 'an' | 'aus' | 'abgelaufen' | 'fehler'
@@ -11,14 +11,19 @@ type Session = 'prueft' | 'an' | 'aus' | 'abgelaufen' | 'fehler'
 export function App() {
   const [session, setSession] = useState<Session>('prueft')
   const [error, setError] = useState('')
-  // Liegt über dem Login, damit eine abgelaufene Session den Entwurf nicht mitnimmt.
-  const [draft, setDraft] = useDraft()
-
+  // Liegt über dem Login, damit eine abgelaufene Session die Entwürfe nicht mitnimmt.
+  const drafts = useDrafts()
+  // Die einzige Stelle, die den Pfad hält: Zwei Zustände liefen beim Zurückgehen auseinander.
   const [path, navigate] = usePath()
+  const [beforeAdmin, setBeforeAdmin] = useState('/')
   const admin = /^\/admin\/?$/.test(path)
 
   useEffect(() => {
-    document.title = admin ? 'Admin · Everlast' : 'Everlast'
+    if (!admin) return
+    document.title = 'Admin – Everlast'
+    return () => {
+      document.title = 'Everlast'
+    }
   }, [admin])
 
   const check = useCallback(() => {
@@ -48,15 +53,19 @@ export function App() {
       </main>
     )
   }
-  if (session === 'an' && admin) return <Admin onLeave={() => navigate('/')} />
+  if (session === 'an' && admin) return <Admin onLeave={() => navigate(beforeAdmin)} />
   if (session === 'an') {
     return (
-      <Workspace
-        draft={draft}
-        setDraft={setDraft}
-        onOpenAdmin={() => navigate('/admin')}
+      <Notebooks
+        drafts={drafts}
+        path={path}
+        navigate={navigate}
+        onOpenAdmin={() => {
+          setBeforeAdmin(path)
+          navigate('/admin')
+        }}
         onLoggedOut={() => {
-          setDraft('')
+          drafts.keepOnly([])
           setSession('aus')
         }}
       />
@@ -65,7 +74,7 @@ export function App() {
   return (
     <Login
       expired={session === 'abgelaufen'}
-      hasDraft={draft.trim() !== ''}
+      hasDraft={drafts.any}
       onLoggedIn={() => setSession('an')}
     />
   )

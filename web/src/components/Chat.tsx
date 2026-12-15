@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import type { AnswerView, NotebookView } from '../../../src/shared/api.ts'
 import type { AnswersState } from '../hooks/useAnswers.ts'
+import { supportedKinds } from '../lib/fileKinds.ts'
 import { searchableSelected } from '../lib/format.ts'
 import { Answer } from './Answer.tsx'
 import { Composer } from './Composer.tsx'
@@ -75,7 +76,7 @@ export function Chat(props: Props) {
               <FilePicker multiple className="button primary" onFiles={props.onAddFiles}>
                 Dateien auswählen
               </FilePicker>
-              <p className="muted">TXT und PDF, auch mehrere auf einmal</p>
+              <p className="muted">{supportedKinds}, auch mehrere auf einmal</p>
               <p className="muted only-narrow">{privacyNote}</p>
             </div>
           )}

@@ -76,6 +76,21 @@
   overflow-wrap: anywhere;
 }
 
+/* Nur größer und fetter. Rautezeichen und Umbrüche bleiben, wie sie im Text stehen. */
+.original-heading {
+  font-size: 1.15em;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.original-heading[data-level="1"] {
+  font-size: 1.5em;
+}
+
+.original-heading[data-level="2"] {
+  font-size: 1.3em;
+}
+
 /* Der Strich des Markers läuft einmal über die Stelle. */
 mark {
   padding: 0.08em 0.1em;
@@ -84,6 +99,17 @@ mark {
   color: var(--on-marker);
   scroll-margin: 4rem;
   animation: mark-inline 600ms 120ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+
+/* Mitten in einer Stelle kein Überstand, sonst stehen gelbe Splitter an den Zeilenrändern. */
+mark[data-continues] {
+  padding-left: 0;
+  margin-left: 0;
+}
+
+mark[data-continued] {
+  padding-right: 0;
+  margin-right: 0;
 }
 
 .pdf-document {

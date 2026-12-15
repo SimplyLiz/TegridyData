@@ -201,3 +201,17 @@ test('überholte Antworten und leerer Zeitraum', async ({ page }) => {
   await page.waitForTimeout(300)
   await expect(usage.getByText('Kein Verbrauch in den letzten 7 Tagen.')).toBeVisible()
 })
+
+test('Zurück und Vor wechseln zwischen Notebook und Admin', async ({ page }) => {
+  await page.goto('/')
+  await login(page)
+  await expect(page).toHaveURL(/\/n\//)
+  const notebook = page.url()
+  await page.getByRole('link', { name: 'Admin' }).click()
+  await expect(page).toHaveURL(/\/admin$/)
+  await page.goBack()
+  await expect(page).toHaveURL(notebook)
+  await page.goForward()
+  await expect(page.getByLabel('Admin-Passwort')).toBeVisible()
+  await expect(page).toHaveURL(/\/admin$/)
+})
