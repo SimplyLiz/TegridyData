@@ -16,11 +16,6 @@
   flex: none;
 }
 
-.conflicts-button[data-open="true"] .icon,
-.conflicts-button .count {
-  color: var(--conflict-text);
-}
-
 .chat-note {
   display: flex;
   flex-wrap: wrap;
@@ -354,15 +349,11 @@ button.chip::after {
 
 .source-link {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   gap: 0.5rem;
   max-width: 100%;
   min-height: 1.75rem;
   font-size: var(--text-m);
-}
-
-.source-link .kind-icon {
-  align-self: center;
 }
 
 .source-link-title {
@@ -598,4 +589,43 @@ button.chip::after {
 .send:disabled {
   background: var(--sidebar);
   color: var(--ink-soft);
+}
+
+.conflicts-button[data-open="true"] .icon,
+.conflicts-button .count {
+  color: var(--conflict-text);
+}
+
+/* Schmale Mitte: Name und Wortlaut bekommen eine eigene Zeile, statt auf drei Buchstaben zu schrumpfen. */
+@container mitte (max-width: 28rem) {
+  .citation-list .source-link {
+    flex-wrap: wrap;
+    padding: 0.25rem 0;
+  }
+
+  .citation-list .source-link-title {
+    flex: 1;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .source-link-quote {
+    flex: 0 0 100%;
+  }
+}
+
+@media (min-width: 760px) {
+  @container mitte (max-width: 28rem) {
+    .chat-head {
+      flex-wrap: wrap;
+    }
+
+    .chat-head > .item-menu {
+      flex-basis: 100%;
+    }
+
+    .chat-head > .conflicts-button {
+      margin-left: 0.5rem;
+    }
+  }
 }
