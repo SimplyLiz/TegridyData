@@ -24,20 +24,22 @@ export function Chat(props: Props) {
   const { notebook, state, draft, setDraft, onAsk, onOpenCitation, onShowSources } = props
   const { answers, live } = state
   const scroller = useRef<HTMLDivElement>(null)
-  const atEnd = useRef(true)
+  const following = useRef(true)
   const selected = searchableSelected(notebook)
   const asking = live !== null
 
-  const toEnd = () => {
+  const toLatest = () => {
     const element = scroller.current
-    if (element) element.scrollTop = element.scrollHeight
+    if (element) element.scrollTop = latestTop(element)
   }
 
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Eine neue Frage holt das Ende immer ins Bild.
-  useEffect(toEnd, [asking, answers === null])
-  // biome-ignore lint/correctness/useExhaustiveDependencies: Mitlaufen nur, wenn der Nutzer unten steht.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Eine neue Frage kommt immer ins Bild, ihr Ende nur beim Mitlaufen.
   useEffect(() => {
-    if (atEnd.current) toEnd()
+    if (asking || following.current) toLatest()
+  }, [asking, answers === null])
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Mitlaufen nur, wenn der Nutzer nicht weggescrollt hat.
+  useEffect(() => {
+    if (following.current) toLatest()
   }, [live?.text, answers])
 
   const liveId = live?.answer?.id
@@ -53,8 +55,8 @@ export function Chat(props: Props) {
         className="pane-scroll"
         ref={scroller}
         onScroll={(event) => {
-          const { scrollHeight, scrollTop, clientHeight } = event.currentTarget
-          atEnd.current = scrollHeight - scrollTop - clientHeight < 80
+          const element = event.currentTarget
+          following.current = Math.abs(element.scrollTop - latestTop(element)) < 80
         }}
       >
         <div className="thread">
@@ -141,4 +143,13 @@ export function Chat(props: Props) {
       />
     </section>
   )
+}
+
+/** Ganz unten, aber nie so weit, dass die letzte Frage oben aus dem Bild rutscht. */
+function latestTop(scroller: HTMLElement): number {
+  const end = scroller.scrollHeight - scroller.clientHeight
+  const last = [...scroller.querySelectorAll('.answer')].at(-1)
+  if (!last) return end
+  const offset = last.getBoundingClientRect().top - scroller.getBoundingClientRect().top
+  return Math.max(0, Math.min(end, scroller.scrollTop + offset - 16))
 }
