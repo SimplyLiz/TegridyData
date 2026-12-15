@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import type { AnswerView, CitationView } from '../../../src/shared/api.ts'
-import { isStatement, numberCitations } from './answer.ts'
+import { answerAsText, excerpt, isStatement, numberCitations } from './answer.ts'
 
 const cite = (id: string, start: number, documentTextId: string | null = 't'): CitationView => ({
   id,
@@ -37,4 +37,33 @@ it('nummeriert gleiche Stellen gleich', () => {
 it('hält Satzzeichen nicht für Aussagen', () => {
   expect(isStatement(' – ')).toBe(false)
   expect(isStatement('54 €')).toBe(true)
+})
+
+it('kopiert Nummern, Belege und das Prüfergebnis mit', () => {
+  const answer: AnswerView = {
+    id: 'a',
+    question: '',
+    segments: [
+      { text: '| Standard | 62 € |\n', citations: [cite('a', 0)], invalidCitation: false },
+      { text: '\nGilt ab Mai.', citations: [], invalidCitation: true },
+    ],
+    searchStatus: 'ok',
+    status: 'unvollstaendig',
+    error: null,
+    model: 'x',
+    revision: 1,
+    createdAt: '',
+  }
+  expect(answerAsText(answer)).toBe(
+    '| Standard | 62 € [1] |\n\nGilt ab Mai. [Zitat ungültig]\n\n' +
+      'Diese Antwort ist unvollständig.\n\nBelege:\n[1] Beschluss: „Zitat“',
+  )
+})
+
+it('zeigt den Wortlaut ohne Gliederungszeichen', () => {
+  const quoted = '## § 2 Umfang\n\n| Tarif | Preis |\n|---|--:|\n| Standard | **62 €** |'
+  expect(excerpt({ ...cite('a', 0), kind: 'md', quoted })).toBe(
+    '§ 2 Umfang Tarif Preis Standard 62 €',
+  )
+  expect(excerpt({ ...cite('a', 0), quoted: '# bleibt\nso' })).toBe('# bleibt so')
 })

@@ -7,6 +7,8 @@ const paths = {
   down: 'M4.5 7.5L10 13l5.5-5.5',
   plus: 'M10 4v12M4 10h12',
   minus: 'M4 10h12',
+  check: 'M4 10.5l4 4 8-9',
+  copy: 'M7 7h9v9H7zM13 7V4H4v9h3',
   warn: 'M10 3L2.5 16.5h15zM10 8v4M10 14.3v.01',
   empty: 'M4 4h12v12H4zM7 10h6',
   partial: 'M4 4h12v12H4zM10 4v12M12.5 7h1M12.5 10h1M12.5 13h1',

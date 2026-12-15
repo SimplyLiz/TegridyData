@@ -1,5 +1,13 @@
 import type { AnswerSegment, AnswerView, CitationView } from '../../../src/shared/api.ts'
-import { inProgress, isStatement, numberCitations, VERBATIM_MODEL } from '../lib/answer.ts'
+import {
+  excerpt,
+  inProgress,
+  isStatement,
+  numberCitations,
+  place,
+  VERBATIM_MODEL,
+} from '../lib/answer.ts'
+import { CopyAnswer } from './CopyAnswer.tsx'
 import { Icon } from './Icon.tsx'
 import { Markdown } from './Markdown.tsx'
 
@@ -207,6 +215,7 @@ export function Answer(props: Props) {
               )}
             </p>
           )}
+          {answer.segments.length > 0 && <CopyAnswer answer={answer} />}
         </footer>
       )}
       {props.outdated && !working && (
@@ -240,9 +249,6 @@ interface LinkProps {
   active: boolean
   onOpen: (number: number) => void
 }
-
-const place = (citation: CitationView) =>
-  citation.page === null ? citation.title : `${citation.title}, Seite ${citation.page}`
 
 function Chip({ citation, number, active, onOpen }: LinkProps) {
   const deleted = citation.documentTextId === null
@@ -279,6 +285,8 @@ function SourceLink(props: LinkProps & { secondary?: boolean }) {
       </span>
       <span className="source-link-title">{place(citation)}</span>
       {deleted && <span className="muted">gelöscht</span>}
+      {/* Mehrere Belege aus einem Dokument unterscheidet nur ihr Wortlaut. */}
+      {secondary && <span className="source-link-quote">{excerpt(citation)}</span>}
     </button>
   )
 }

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { AnswerView, NotebookView } from '../../../src/shared/api.ts'
 import type { AnswersState } from '../hooks/useAnswers.ts'
 import { supportedKinds } from '../lib/fileKinds.ts'
@@ -6,6 +6,8 @@ import { searchableSelected } from '../lib/format.ts'
 import { Answer } from './Answer.tsx'
 import { Composer } from './Composer.tsx'
 import { FilePicker } from './FilePicker.tsx'
+import { Icon } from './Icon.tsx'
+import { Markdown } from './Markdown.tsx'
 import { privacyNote } from './Sources.tsx'
 
 interface Props {
@@ -25,6 +27,7 @@ export function Chat(props: Props) {
   const { answers, live } = state
   const scroller = useRef<HTMLDivElement>(null)
   const following = useRef(true)
+  const [above, setAbove] = useState(false)
   const selected = searchableSelected(notebook)
   const asking = live !== null
 
@@ -54,9 +57,13 @@ export function Chat(props: Props) {
       <div
         className="pane-scroll"
         ref={scroller}
+        tabIndex={-1}
         onScroll={(event) => {
           const element = event.currentTarget
-          following.current = Math.abs(element.scrollTop - latestTop(element)) < 80
+          const distance = latestTop(element) - element.scrollTop
+          following.current = Math.abs(distance) < 80
+          // Wer in der letzten Antwort weiterliest, ist schon dort.
+          setAbove(distance > 240)
         }}
       >
         <div className="thread">
@@ -126,13 +133,29 @@ export function Chat(props: Props) {
               {live.text && (
                 <div className="provisional">
                   <p className="provisional-label">Vorläufig, noch ungeprüft</p>
-                  <p className="answer-text">{live.text}</p>
+                  <Markdown className="answer-text" live parts={[{ text: live.text }]} />
                 </div>
               )}
             </article>
           )}
         </div>
       </div>
+      {above && (
+        <div className="to-latest">
+          <button
+            type="button"
+            className="button small"
+            onClick={() => {
+              // Die Schaltfläche verschwindet gleich, der Fokus bleibt im Verlauf.
+              scroller.current?.focus({ preventScroll: true })
+              toLatest()
+            }}
+          >
+            <Icon name="down" />
+            Zur letzten Frage
+          </button>
+        </div>
+      )}
       <Composer
         draft={draft}
         setDraft={setDraft}

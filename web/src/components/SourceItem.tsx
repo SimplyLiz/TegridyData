@@ -3,7 +3,13 @@ import type { ImportView, SourceView, VersionView } from '../../../src/shared/ap
 import { api, messageOf } from '../api.ts'
 import type { NotebookState } from '../hooks/useNotebook.ts'
 import { kindLabel } from '../lib/fileKinds.ts'
-import { formatDateTime, formatPages, importSteps, isImporting } from '../lib/format.ts'
+import {
+  formatDateTime,
+  formatPages,
+  formatRecent,
+  importSteps,
+  isImporting,
+} from '../lib/format.ts'
 import { FilePicker } from './FilePicker.tsx'
 import { Icon } from './Icon.tsx'
 import { Suggestion } from './Suggestion.tsx'
@@ -224,8 +230,8 @@ function VersionRow({ version, label, open, onSelect, onRetry, onOpen }: Version
         >
           {label}
         </button>
-        <p className="version-meta">
-          {kindLabel(version.kind)} vom {formatDateTime(version.createdAt)}
+        <p className="version-meta" title={`Hinzugefügt am ${formatDateTime(version.createdAt)}`}>
+          {kindLabel(version.kind)}, {formatRecent(version.createdAt)}
         </p>
         {version.pagesWithoutText.length > 0 && (
           <p className="unreadable">

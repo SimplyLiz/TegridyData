@@ -44,3 +44,45 @@ export function inProgress(status: AnswerStatus): boolean {
 export function isStatement(text: string): boolean {
   return /[\p{L}\p{N}]/u.test(text)
 }
+
+export const place = (citation: CitationView) =>
+  citation.page === null ? citation.title : `${citation.title}, Seite ${citation.page}`
+
+/** Zitierter Wortlaut in einer Zeile, ohne Zeichen, die nur der Gliederung dienen. */
+export function excerpt({ kind, quoted }: CitationView): string {
+  const plain =
+    kind === 'md' || kind === 'docx'
+      ? quoted
+          .replace(/^\s*\|?[\s:|-]*-{3}[\s:|-]*$/gm, ' ')
+          .replace(/^\s*(?:#{1,6}|>|[-*+])\s+/gm, '')
+          .replace(/\*\*/g, '')
+          .replace(/\s*\|\s*/g, ' ')
+      : quoted
+  return plain.replace(/\s+/g, ' ').trim()
+}
+
+/** Antwort zum Einfügen anderswo. Belege und Prüfergebnis gehen mit, sonst wirkt alles belegt. */
+export function answerAsText(answer: AnswerView): string {
+  const { list, numberOf } = numberCitations(answer)
+  const text = answer.segments
+    .map((segment) => {
+      const numbers = [...new Set(segment.citations.map(numberOf))].map((n) => `[${n}]`)
+      if (segment.invalidCitation) numbers.push('[Zitat ungültig]')
+      if (numbers.length === 0) return segment.text
+      // Vor dem Zeilenende und vor dem letzten Strich einer Tabellenzeile.
+      const end = /(?:\s*\|)?\s*$/.exec(segment.text)?.index ?? segment.text.length
+      return `${segment.text.slice(0, end)} ${numbers.join('')}${segment.text.slice(end)}`
+    })
+    .join(answer.model === VERBATIM_MODEL ? '\n\n' : '')
+    .trim()
+  const sources = list.map(
+    ({ number, citation }) => `[${number}] ${place(citation)}: „${excerpt(citation)}“`,
+  )
+  return [
+    text,
+    answer.status === 'unvollstaendig' && 'Diese Antwort ist unvollständig.',
+    sources.length > 0 && `Belege:\n${sources.join('\n')}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n')
+}

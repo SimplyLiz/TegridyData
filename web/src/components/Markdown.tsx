@@ -112,7 +112,7 @@ class Renderer {
           <>
             {this.styled('*', startOf(node))}
             {this.children(node)}
-            {this.styled('*', endOf(node) - 1)}
+            {this.styled('*', endOf(node) - 1, undefined, undefined, 1)}
           </>
         ) : (
           <em>{this.children(node)}</em>

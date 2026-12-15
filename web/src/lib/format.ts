@@ -5,6 +5,7 @@ const dateFormat = new Intl.DateTimeFormat('de-DE', {
   month: 'short',
   year: 'numeric',
 })
+const dayFormat = new Intl.DateTimeFormat('de-DE', { day: 'numeric', month: 'short' })
 const timeFormat = new Intl.DateTimeFormat('de-DE', { hour: '2-digit', minute: '2-digit' })
 
 export function formatDate(iso: string): string {
@@ -16,6 +17,18 @@ export function formatDateTime(iso: string): string {
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return ''
   return `${dateFormat.format(date)}, ${timeFormat.format(date)} Uhr`
+}
+
+/** Kurz genug für die Quellenliste: „heute, 14:30“, „3. Dez., 14:30“, „3. Dez. 2025“. */
+export function formatRecent(iso: string, now = new Date()): string {
+  const date = new Date(iso)
+  if (Number.isNaN(date.getTime())) return ''
+  const time = timeFormat.format(date)
+  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1)
+  if (date.toDateString() === now.toDateString()) return `heute, ${time}`
+  if (date.toDateString() === yesterday.toDateString()) return `gestern, ${time}`
+  if (date.getFullYear() !== now.getFullYear()) return dateFormat.format(date)
+  return `${dayFormat.format(date)}, ${time}`
 }
 
 export const importSteps: readonly { step: ImportStep; label: string }[] = [
