@@ -13,5 +13,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src", "scripts", "experiments", "evals", "e2e", "*.config.ts"]
+  "include": ["src", "scripts", "experiments", "evals", "e2e", "e2e-live", "*.config.ts"]
 }

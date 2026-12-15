@@ -18,6 +18,7 @@
     "web:dev": "vite",
     "web:build": "vite build",
     "e2e": "playwright test",
+    "novara:live": "node e2e-live/novara.ts",
     "versuch:positionen": "node experiments/positions/run.ts",
     "versuch:embeddings": "node experiments/embeddings/run.ts",
     "versuch:stichworte": "node experiments/keywords/run.ts",

@@ -62,4 +62,30 @@ Before the first run, we sent all eleven files through extraction. Amounts, tabl
 pnpm exec vitest run evals/novara.test.ts   # checks the suite, no model required
 ```
 
-The acceptance run is currently done by hand, following the table above. [Setup](setup.md) explains how to start the app with a language model.
+## Run it live
+
+`pnpm novara:live` plays all eight steps through the real app in a browser: it uploads, selects, asks and reads like a user, and compares the result with the suite. At the end it deselects 08, decides the open conflict by hand, revokes the decision and selects 08 again.
+
+1. Build the web client with `pnpm web:build`. Start the server with a language model ([Setup](setup.md)) and an **empty** `EVERLAST_DATA_DIR`. Without HTTPS it needs `EVERLAST_INSECURE_COOKIE=1`.
+2. Start the run in a second terminal:
+
+   ```sh
+   read -rs E2E_PASSWORD && export E2E_PASSWORD   # the app password, it is never written down
+   E2E_BASE_URL=http://127.0.0.1:4173 pnpm novara:live
+   ```
+
+| Setting | Default | Effect |
+|---|---|---|
+| `NOVARA_OUT` | `/tmp/novara-live/<start time>` | Folder for `report.md`, `raw.jsonl` and the screenshots |
+| `NOVARA_STEP_MINUTES` | `120` | Longest wait for import, extraction and comparison in one step |
+| `NOVARA_ANSWER_MINUTES` | `10` | Longest wait for one answer |
+| `NOVARA_NOTEBOOK` | `Novara` | Name of the notebook the run creates |
+
+- The report is rewritten after every check, so a crash loses nothing. To continue, use the same server and folder: `NOVARA_OUT=<folder> pnpm novara:live --from <step>`. Steps have the names from `suite.json`, the last one is `manual-decision`.
+- If import or extraction of a document fails, the run notes it and presses the retry button once.
+- A deviation is recorded and the run goes on. Exit code `0` means everything matched, `1` deviations, `2` the run was aborted.
+- Every conflict the suite does not expect counts as a deviation, including resolved ones. Whether it is really false is for a person to judge.
+- All questions go into one chat, so later questions are asked with the earlier ones as history.
+- The additional upload order 08, 03, 04 is not part of the run.
+
+To try the run itself without a model, `PORT=4199 node e2e-live/fake-models.ts` imitates the language model (`LISAPC_URL=http://127.0.0.1:4199/v1`) and Ollama (`OLLAMA_URL=http://127.0.0.1:4199`). Most checks then deviate, as they should.
