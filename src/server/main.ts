@@ -9,6 +9,7 @@ import { usageRecorder } from '../admin/usage.ts'
 import { Answers } from '../answer/answers.ts'
 import { openAiCompatibleModel } from '../answer/openai-compatible.ts'
 import { passagesOnlyModel } from '../answer/passages-only.ts'
+import { KnowledgeQueue } from '../claims/queue.ts'
 import { ollamaEmbedder } from '../embeddings/ollama.ts'
 import { OPENAI_MODELS, openAiEmbedder } from '../embeddings/openai.ts'
 import { docxExtractor } from '../extract/docx.ts'
@@ -18,6 +19,7 @@ import { pdfExtractor } from '../extract/pdf.ts'
 import { txtExtractor } from '../extract/txt.ts'
 import { ImportQueue } from '../import/queue.ts'
 import { consoleLog as log } from '../log.ts'
+import { openAiStructuredModel } from '../model/structured.ts'
 import { originalFiles } from '../store/files.ts'
 import { Store } from '../store/store.ts'
 import { createApp } from './app.ts'
@@ -81,26 +83,44 @@ const extractors = [
   isolated(docxExtractor, new URL('../extract/docx.ts', import.meta.url), 'docxExtractor'),
   isolated(pdfExtractor, new URL('../extract/pdf.ts', import.meta.url), 'pdfExtractor'),
 ]
-const imports = new ImportQueue({ store, files, extractors, embedder, log })
 // Nur zum Entwickeln, bis Claude angebunden ist: ein Modell auf LisaPC statt der wörtlichen Passagen.
 const devModel = env.EVERLAST_DEV_MODEL
 if (devModel && !env.LISAPC_API_KEY) {
   exitWith('EVERLAST_DEV_MODEL braucht LISAPC_API_KEY, siehe docs/architecture/phase-2.md')
 }
-const model = devModel
-  ? openAiCompatibleModel({
-      baseUrl: env.LISAPC_URL || 'https://lisa-linux.local:8080/v1',
-      apiKey: env.LISAPC_API_KEY ?? '',
-      model: devModel,
-      recordUsage: usageRecorder(store.admin, log),
-    })
+const endpoint = devModel && {
+  baseUrl: env.LISAPC_URL || 'https://lisa-linux.local:8080/v1',
+  apiKey: env.LISAPC_API_KEY ?? '',
+  model: devModel,
+}
+const model = endpoint
+  ? openAiCompatibleModel({ ...endpoint, recordUsage: usageRecorder(store.admin, log) })
   : passagesOnlyModel
-const answers = new Answers({ store, embedder, model, log })
+const answers = new Answers({ store, embedder, model, log, knowledge: Boolean(endpoint) })
+// Ohne Entwicklungsmodell wird nichts erschlossen; Dokumente, Suche und Antworten gehen trotzdem.
+const knowledge = endpoint
+  ? new KnowledgeQueue({
+      store,
+      model: openAiStructuredModel(endpoint),
+      embeddingModel: embedder.model,
+      waitForQuiet: (signal) => answers.quiet(signal),
+      log,
+    })
+  : null
+const imports = new ImportQueue({
+  store,
+  files,
+  extractors,
+  embedder,
+  log,
+  onSearchable: (versionId) => knowledge?.enqueue(versionId),
+})
 const app = createApp({
   store,
   files,
   imports,
   answers,
+  knowledge,
   kinds: extractors.map((e) => e.kind),
   passwordHash,
   admin: {
@@ -118,6 +138,7 @@ const server = serve({ fetch: app.fetch, port, hostname }, () => {
   files.removeExcept(store.usedHashes())
   answers.recover()
   imports.resume()
+  knowledge?.resume()
   log(
     `Everlast läuft auf http://${hostname}:${port}, Daten in ${dataDir}, Embeddings: ${embedder.model}`,
   )
@@ -131,6 +152,7 @@ async function shutdown(signal: string): Promise<void> {
   log(`${signal}: Server wird beendet`)
   const closed = new Promise<void>((done) => server.close(() => done()))
   imports.stop()
+  knowledge?.stop()
   const timer = setTimeout(() => server.closeAllConnections(), SHUTDOWN_MS)
   await answers.stop()
   await closed

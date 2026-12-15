@@ -12,6 +12,8 @@ import { secureHeaders } from 'hono/secure-headers'
 import { streamSSE } from 'hono/streaming'
 import { z } from 'zod'
 import type { Answers } from '../answer/answers.ts'
+import type { KnowledgeQueue } from '../claims/queue.ts'
+import { knowledgeDiffView, knowledgeView, runView } from '../claims/view.ts'
 import type { ImportQueue } from '../import/queue.ts'
 import type { Log } from '../log.ts'
 import type {
@@ -22,6 +24,7 @@ import type {
   NotebookView,
   SessionView,
 } from '../shared/api.ts'
+import type { KnowledgeDiffView, KnowledgeRunView, KnowledgeView } from '../shared/knowledge.ts'
 import { hashBytes, type OriginalFiles } from '../store/files.ts'
 import type { Store } from '../store/store.ts'
 import { type AdminDeps, adminRoutes } from './admin-routes.ts'
@@ -42,6 +45,8 @@ export interface AppDeps {
   files: OriginalFiles
   imports: ImportQueue
   answers: Answers
+  /** null: Es ist kein Modell zum Erschließen eingerichtet. */
+  knowledge: KnowledgeQueue | null
   /** Dateitypen, für die es einen Extractor gibt. */
   kinds: FileKind[]
   passwordHash: string
@@ -61,6 +66,31 @@ const loginBody = z.object({ password: z.string().min(1).max(1024) })
 const selectBody = z.object({ selected: z.boolean() })
 const questionBody = z.object({ question: z.string().trim().min(1).max(4000) })
 const suggestionBody = z.object({ accept: z.boolean() })
+const confirmBody = z.object({ knownRelationIds: z.array(z.string()) })
+const decisionBase = confirmBody.extend({
+  reason: z
+    .string()
+    .trim()
+    .max(2000)
+    .nullable()
+    .transform((reason) => reason || null),
+  replaces: z.string().optional(),
+})
+const decisionBody = z
+  .discriminatedUnion('kind', [
+    decisionBase.extend({
+      kind: z.literal('verworfen'),
+      claimIds: z.tuple([z.string(), z.string()]),
+    }),
+    decisionBase.extend({
+      kind: z.literal('vorrang'),
+      preferredId: z.string(),
+      otherId: z.string(),
+    }),
+  ])
+  .refine((d) =>
+    d.kind === 'verworfen' ? d.claimIds[0] !== d.claimIds[1] : d.preferredId !== d.otherId,
+  )
 /** Einzeilig und ohne unsichtbare Steuerzeichen, sonst wären zwei Namen nicht zu unterscheiden. */
 const nameBody = z.object({
   name: z
@@ -224,6 +254,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
     const unused = store.deleteNotebook(notebookOr404(c.req.param('id')).id)
     if (!unused) return fail(c, 409, 'Das letzte Notebook lässt sich nicht löschen.')
     for (const hash of unused) deps.files.remove(hash)
+    deps.knowledge?.sourcesChanged()
     return c.json<NotebookView[]>(store.notebooks())
   })
 
@@ -281,13 +312,18 @@ export function createApp(deps: AppDeps): Hono<Env> {
     const deleted = store.deleteSource(c.req.param('id'))
     if (!deleted) return fail(c, 404, 'Diese Quelle gibt es nicht.')
     for (const hash of deleted.unusedHashes) deps.files.remove(hash)
+    deps.knowledge?.sourcesChanged()
     return c.json<NotebookView>(notebookOr404(deleted.notebookId))
   })
 
   app.post('/api/sources/:id/suggestion', async (c) => {
     const { accept } = await readJson(c, suggestionBody)
     const result = store.resolveSuggestion(c.req.param('id'), accept)
-    if (result.ok) return c.json<NotebookView>(notebookOr404(result.notebookId))
+    if (result.ok) {
+      // Mit anderer Vorgängerin stimmen Übernahme und Prüfung des alten Laufs nicht mehr.
+      for (const versionId of result.versionIds) deps.knowledge?.enqueue(versionId, true)
+      return c.json<NotebookView>(notebookOr404(result.notebookId))
+    }
     return result.reason === 'quelle_fehlt'
       ? fail(c, 404, 'Diese Quelle gibt es nicht.')
       : fail(c, 409, 'Für diese Quelle gibt es keinen offenen Vorschlag.')
@@ -328,6 +364,63 @@ export function createApp(deps: AppDeps): Hono<Env> {
     ),
   )
 
+  // --- Wissen ---
+
+  const available = deps.knowledge !== null
+
+  app.get('/api/notebooks/:id/knowledge', (c) =>
+    c.json<KnowledgeView>(knowledgeView(store, notebookOr404(c.req.param('id')), available)),
+  )
+
+  app.get('/api/versions/:id/diff', (c) =>
+    c.json<KnowledgeDiffView>(knowledgeDiffView(store, versionOr404(c.req.param('id')), available)),
+  )
+
+  app.post('/api/versions/:id/knowledge/retry', (c) => {
+    const { id } = versionOr404(c.req.param('id'))
+    const run = deps.knowledge?.retry(id) ? runView(store, id, available) : null
+    if (!run) return fail(c, 409, 'Für diese Fassung gibt es nichts zu wiederholen.')
+    return c.json<KnowledgeRunView>(run, 202)
+  })
+
+  /** Gibt das Notebook zurück. Danach ohne await schreiben, sonst gilt die Prüfung nicht mehr. */
+  const requireOpenDecision = (
+    id: string,
+    notebookId = store.claims.notebookOfDecision(id) ?? '',
+  ): string => {
+    const decision = store.claims.decisions(notebookId).find((d) => d.id === id)
+    if (!decision) return refuse(404, 'Diese Entscheidung gibt es nicht.')
+    if (decision.revoked) return refuse(409, 'Diese Entscheidung ist schon widerrufen.')
+    return notebookId
+  }
+  const knowledgeOf = (notebookId: string) =>
+    knowledgeView(store, notebookOr404(notebookId), available)
+
+  app.post('/api/notebooks/:id/decisions', async (c) => {
+    const { replaces = null, ...decision } = await readJson(c, decisionBody)
+    const { id } = notebookOr404(c.req.param('id'))
+    if (replaces !== null) requireOpenDecision(replaces, id)
+    if (store.claims.createDecision(id, decision, replaces) === null) {
+      return fail(c, 404, 'Eine der beiden Aussagen gibt es nicht mehr.')
+    }
+    return c.json<KnowledgeView>(knowledgeOf(id), 201)
+  })
+
+  app.post('/api/decisions/:id/confirm', async (c) => {
+    const { knownRelationIds } = await readJson(c, confirmBody)
+    const id = c.req.param('id')
+    const notebookId = requireOpenDecision(id)
+    store.claims.confirmDecision(id, knownRelationIds)
+    return c.json<KnowledgeView>(knowledgeOf(notebookId))
+  })
+
+  app.delete('/api/decisions/:id', (c) => {
+    const id = c.req.param('id')
+    const notebookId = requireOpenDecision(id)
+    store.claims.revokeDecision(id)
+    return c.json<KnowledgeView>(knowledgeOf(notebookId))
+  })
+
   // --- Chats und Fragen ---
 
   app.get('/api/notebooks/:id/chats', (c) =>
@@ -352,7 +445,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
   })
 
   app.get('/api/chats/:id/answers', (c) =>
-    c.json<AnswerView[]>(store.answers(chatOr404(c.req.param('id')).id)),
+    c.json<AnswerView[]>(deps.answers.list(chatOr404(c.req.param('id')))),
   )
 
   app.post('/api/chats/:id/questions', async (c) => {

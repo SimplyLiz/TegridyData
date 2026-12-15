@@ -227,6 +227,21 @@ function parseJson(output: string): unknown {
   return JSON.parse(output.slice(output.indexOf('{'), output.lastIndexOf('}') + 1))
 }
 
+/**
+ * PolyStrata prüft die Ausgabe selbst und meldet eine unbrauchbare als HTTP 502 mit eigenem Code.
+ * Das ist falsche Form und keine gescheiterte Anfrage: Wortgleich wiederholt scheitert sie wieder.
+ */
+class RejectedOutput extends Error {}
+
+async function requestError(model: string, response: Response): Promise<Error> {
+  const body = (await response.json().catch(() => null)) as {
+    error?: { code?: unknown; message?: unknown }
+  } | null
+  return body?.error?.code === 'structured_output_failed'
+    ? new RejectedOutput(`vom Server verworfen: ${String(body.error.message ?? '')}`)
+    : new Error(`${model}: HTTP ${response.status}`)
+}
+
 /** Ein zweiter Versuch, danach nicht bewertbar. */
 async function ask<S extends z.ZodType, T>(
   judge: Judge,
@@ -243,7 +258,11 @@ async function ask<S extends z.ZodType, T>(
       const limited = AbortSignal.any([signal, AbortSignal.timeout(JUDGE_MS)])
       output = await judge.complete({ system, user: user + note, form }, limited)
     } catch (error) {
-      failure = { ok: false, reason: describeError(error), retry: true }
+      const rejected = error instanceof RejectedOutput
+      failure = rejected
+        ? { ok: false, reason: `Form falsch: ${error.message.slice(0, 200)}`, retry: false }
+        : { ok: false, reason: describeError(error), retry: true }
+      if (rejected) note = RETRY_NOTE
       continue
     }
     try {
@@ -390,7 +409,7 @@ export function openAiCompatibleJudge(options: {
         }),
         signal,
       })
-      if (!response.ok) throw new Error(`${options.model}: HTTP ${response.status}`)
+      if (!response.ok) throw await requestError(options.model, response)
       const body = (await response.json()) as {
         choices?: { message?: { content?: string | null } }[]
       }

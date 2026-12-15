@@ -24,7 +24,7 @@ import type {
   VersionView,
 } from '../shared/api.ts'
 import { AdminStore } from './admin.ts'
-import { ClaimStore } from './claims.ts'
+import { type AnswerTrace, ClaimStore } from './claims.ts'
 import { MIGRATIONS } from './schema.ts'
 import { transaction } from './transaction.ts'
 
@@ -368,6 +368,17 @@ export class Store {
     }
   }
 
+  /** Die nächstältere Fassung derselben Quelle, die schon durchsuchbar war. */
+  previousVersion(versionId: string): VersionRow | null {
+    const row = this.#get(
+      `SELECT v.id FROM source_version v JOIN import_run r ON r.version_id = v.id
+       JOIN source_version own ON own.source_id = v.source_id
+       WHERE own.id = ? AND v.seq < own.seq AND r.published = 1 ORDER BY v.seq DESC LIMIT 1`,
+      versionId,
+    )
+    return row ? this.version(row.id as string) : null
+  }
+
   setSelected(version: VersionRow, selected: boolean): void {
     this.#transaction(() => {
       const changed = this.#run(
@@ -442,12 +453,15 @@ export class Store {
   /**
    * Entscheidet den Vorschlag und gibt das Notebook zurück. Annehmen verschiebt alle Fassungen in die
    * ältere Quelle und wählt dort die neueste durchsuchbare der angenommenen aus, auch wenn die ältere
-   * Quelle inzwischen selbst eine spätere Fassung bekommen hat.
+   * Quelle inzwischen selbst eine spätere Fassung bekommen hat. `versionIds` sind die durchsuchbaren
+   * Fassungen, deren Vorgängerin sich damit ändern kann, älteste zuerst.
    */
   resolveSuggestion(
     sourceId: string,
     accept: boolean,
-  ): { ok: true; notebookId: string } | { ok: false; reason: 'quelle_fehlt' | 'kein_vorschlag' } {
+  ):
+    | { ok: true; notebookId: string; versionIds: string[] }
+    | { ok: false; reason: 'quelle_fehlt' | 'kein_vorschlag' } {
     return this.#transaction(() => {
       const source = this.#get(
         'SELECT notebook_id, suggested_id FROM source WHERE id = ?',
@@ -461,7 +475,7 @@ export class Store {
           'UPDATE source SET suggested_id = NULL, suggested_reason = NULL WHERE id = ?',
           sourceId,
         )
-        return { ok: true, notebookId }
+        return { ok: true, notebookId, versionIds: [] }
       }
       const target = source.suggested_id as string
       const accepted = this.#get(
@@ -476,6 +490,14 @@ export class Store {
            JOIN source_version v ON v.id = d.version_id WHERE v.source_id = ?)`,
         sourceId,
       )
+      const changed = this.#all(
+        `SELECT v.id FROM source_version v JOIN import_run r ON r.version_id = v.id
+         WHERE v.source_id IN (?, ?) AND r.published = 1
+           AND v.seq >= (SELECT min(seq) FROM source_version WHERE source_id = ?) ORDER BY v.seq`,
+        target,
+        sourceId,
+        sourceId,
+      )
       this.#run('UPDATE source_version SET source_id = ? WHERE source_id = ?', target, sourceId)
       this.#run('UPDATE source SET suggested_id = ? WHERE suggested_id = ?', target, sourceId)
       this.#run('DELETE FROM source WHERE id = ?', sourceId)
@@ -488,7 +510,7 @@ export class Store {
       }
       this.#indexMissingWords()
       this.#bumpRevision(notebookId)
-      return { ok: true, notebookId }
+      return { ok: true, notebookId, versionIds: changed.map((row) => row.id as string) }
     })
   }
 
@@ -516,6 +538,17 @@ export class Store {
       boxes: JSON.parse(row.boxes as string) as TextBox[],
       pages: JSON.parse(row.pages as string) as PageSize[],
     }
+  }
+
+  /** Vektoren je Passage, nach ihrem Beginn. Nur für Passagen, die einen haben. */
+  vectors(documentTextId: string, model: string): Map<number, Float32Array> {
+    return new Map(
+      this.#all(
+        'SELECT start, embedding FROM passage WHERE document_text_id = ? AND model = ?',
+        documentTextId,
+        model,
+      ).map((row) => [row.start as number, toVector(row.embedding as Uint8Array)]),
+    )
   }
 
   /** Seite, auf der eine Textstelle beginnt; null ohne Seiten. */
@@ -936,13 +969,19 @@ export class Store {
   }
 
   /** Speichert das Ergebnis. Zitate auf inzwischen gelöschte Quellen bekommen keine Dokumenttext-ID. */
-  finishAnswer(id: string, segments: AnswerSegment[], error: string | null): AnswerView {
+  finishAnswer(
+    id: string,
+    segments: AnswerSegment[],
+    error: string | null,
+    trace: AnswerTrace = { found: [], cited: [] },
+  ): AnswerView {
     return this.#transaction(() => {
       this.#run(
-        'UPDATE message SET segments = ?, status = ?, error = ? WHERE id = ?',
+        'UPDATE message SET segments = ?, status = ?, error = ?, found = ? WHERE id = ?',
         JSON.stringify(segments.map(({ text, invalidCitation }) => ({ text, invalidCitation }))),
         error === null ? 'fertig' : 'unvollstaendig',
         error,
+        JSON.stringify(trace.found),
         id,
       )
       for (const [s, segment] of segments.entries()) {
@@ -965,6 +1004,16 @@ export class Store {
           )
         }
       }
+      // Inzwischen gelöschte Aussagen fallen heraus.
+      for (const { citationId, claimId, state } of trace.cited) {
+        this.#run(
+          `INSERT INTO citation_claim (citation_id, claim_id, state)
+           SELECT t.id, c.id, ? FROM citation t, claim c WHERE t.id = ? AND c.id = ?`,
+          state,
+          citationId,
+          claimId,
+        )
+      }
       return this.answer(id) as AnswerView
     })
   }
@@ -975,6 +1024,12 @@ export class Store {
 
   answers(chatId: string): AnswerView[] {
     return this.#answers('chat_id = ?', chatId)
+  }
+
+  /** Fassungen, die bei der jeweiligen Frage ausgewählt waren. */
+  answerVersions(chatId: string): Map<string, string[]> {
+    const rows = this.#all('SELECT id, versions FROM message WHERE chat_id = ?', chatId)
+    return new Map(rows.map((r) => [r.id as string, JSON.parse(r.versions as string) as string[]]))
   }
 
   #answers(where: string, param: string): AnswerView[] {

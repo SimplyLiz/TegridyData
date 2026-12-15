@@ -1,5 +1,14 @@
 import type { UsageRecorder } from '../admin/usage.ts'
-import type { AnswerEvent, AnswerModel, AnswerPassage, AnswerRequest, Turn } from './model.ts'
+import {
+  type AnswerEvent,
+  type AnswerModel,
+  type AnswerPassage,
+  type AnswerRequest,
+  allPassages,
+  type ConflictNote,
+  type ConflictSide,
+  type Turn,
+} from './model.ts'
 import { type QuoteMatch, QuoteTagParser } from './quote-tags.ts'
 
 export interface OpenAiCompatibleOptions {
@@ -55,23 +64,66 @@ function rewriteMessages(question: string, history: Turn[]) {
   ]
 }
 
-function passagesText(passages: AnswerPassage[]): string {
+function passagesText(passages: AnswerPassage[], offset = 0): string {
   return passages
     .map(({ title, headings, text }, i) => {
       const source = [title, ...headings].join(' > ')
-      return `### Passage ${i + 1} (${source})\n${text}\n### Ende Passage ${i + 1}`
+      const nr = offset + i + 1
+      return `### Passage ${nr} (${source})\n${text}\n### Ende Passage ${nr}`
     })
     .join('\n\n')
 }
 
-function messages({ question, history, passages }: AnswerRequest) {
+const CONFLICTS_INTRO = `### Bekannte Widersprüche
+Diese Stellen wurden schon miteinander verglichen. Betrifft ein Eintrag die Frage, muss deine Antwort dazu passen. Was du daraus übernimmst, belegst du mit Zitaten aus den genannten Passagen. Andere Einträge lässt du weg.`
+
+const numbers = (passages: number[]) =>
+  `Passage ${passages.map((passage) => passage + 1).join(' und ')}`
+const sideText = ({ quoted, passages }: ConflictSide) =>
+  `„${quoted.replace(/\s+/g, ' ')}“ (${numbers(passages)})`
+
+function noteText({ status, sides, hasPriority, evidence }: ConflictNote): string {
+  const [first, second] = sides
+  const pair = `- ${sideText(first)} und ${sideText(second)}`
+  if (status === 'offen') {
+    return `${pair} widersprechen sich. Keine Stelle klärt, was gilt. Nenne beide Angaben.`
+  }
+  const proof =
+    status === 'entschieden'
+      ? 'Das hat der Nutzer so entschieden, es steht nicht in den Passagen.'
+      : evidence.length > 0
+        ? `Das belegt ${numbers(evidence)}.`
+        : ''
+  if (!hasPriority) return `${pair} widersprechen sich nicht, beide gelten. ${proof}`.trim()
+  const extent =
+    second.state === 'teilweise überholt'
+      ? 'Das gilt nur für einen Teil der Fälle oder des Zeitraums, sonst gilt die zweite Angabe weiter. '
+      : ''
+  return `- ${sideText(first)} hat Vorrang vor ${sideText(second)}. ${extent}${proof}`.trim()
+}
+
+/** Eigener Teil hinter den gefundenen Passagen. Ohne Konflikte leer. */
+function conflictsText({ passages, conflicts }: AnswerRequest): string {
+  if (!conflicts) return ''
+  return [
+    '',
+    ...(conflicts.passages.length > 0 ? [passagesText(conflicts.passages, passages.length)] : []),
+    `${CONFLICTS_INTRO}\n${conflicts.notes.map(noteText).join('\n')}\n### Ende Bekannte Widersprüche`,
+  ].join('\n\n')
+}
+
+function messages(request: AnswerRequest) {
+  const { question, history, passages } = request
   return [
     { role: 'system', content: SYSTEM_PROMPT },
     ...history.flatMap((turn) => [
       { role: 'user', content: turn.question },
       { role: 'assistant', content: turn.answer },
     ]),
-    { role: 'user', content: `${passagesText(passages)}\n\nFrage: ${question}` },
+    {
+      role: 'user',
+      content: `${passagesText(passages)}${conflictsText(request)}\n\nFrage: ${question}`,
+    },
   ]
 }
 
@@ -163,7 +215,7 @@ export function openAiCompatibleModel(options: OpenAiCompatibleOptions): AnswerM
         signal,
       )
       if (!response.body) throw new Error(`${options.model}: Antwort ohne Inhalt`)
-      const parser = new QuoteTagParser(request.passages)
+      const parser = new QuoteTagParser(allPassages(request))
       let finish: string | null = null
       for await (const data of sseData(response.body)) {
         const chunk = JSON.parse(data) as Chunk

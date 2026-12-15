@@ -54,7 +54,7 @@ The OpenAI path is covered by tests, but we have not measured its search quality
 | `HOST`, `PORT` | `127.0.0.1`, `4173` | Server address |
 | `EVERLAST_EMBEDDINGS` | `bge-m3` | Also `text-embedding-3-small` or `text-embedding-3-large` |
 | `OLLAMA_URL` | `http://localhost:11434` | Ollama address |
-| `EVERLAST_DEV_MODEL` | off | Name of the local language model |
+| `EVERLAST_DEV_MODEL` | off | Name of the local language model. It writes the answers and extracts the claims for the contradiction check; without it, that check is off |
 | `LISAPC_URL` | address of our test machine | OpenAI-compatible endpoint, including `/v1` |
 | `LISAPC_API_KEY` | none | Required once `EVERLAST_DEV_MODEL` is set |
 | `EVERLAST_ADMIN_PASSWORD_HASH` | off | Enables `/admin`: API keys, usage, costs |

@@ -1,64 +1,98 @@
-# Phase 3: Wissen
+# Phase 3: Knowledge
 
-Stand: 2026-12-15, im Bau. Setzt 5.3 und 5.4 des Plans um. Entwickelt wird mit Qwen auf LisaPC, Claude kommt später über dieselbe Schnittstelle.
+As of 2026-12-15, under construction. Implements 5.3 and 5.4 of the plan. Development uses Qwen on LisaPC. Claude follows later through the same interface.
 
-## Bausteine
-| Ort | Aufgabe |
+## Building blocks
+| Location | Job |
 |---|---|
-| `src/model/structured.ts` | `StructuredModel`: Systemprompt, Nutzertext und zod-Schema hinein, geprüftes Objekt und Verbrauch heraus |
-| `src/import/match.ts` | Abgleich zweier Fassungen: welche Passage wortgleich unter demselben Überschriftenpfad in der anderen steht und wo. Unabhängig von Passagengrenzen, deshalb bleibt `splitPassages` unverändert |
-| `src/claims/extract.ts` | Schritt 5: Passage → Aussagen mit wörtlichem Beleg. Ohne Datenbank |
-| `src/claims/relate.ts` | Schritt 6: Kandidatenpaare → Relationen samt Gegenprüfung. Ohne Datenbank |
-| `src/claims/state.ts` | Zustand aus Relationen und Entscheidungen. Reine Funktion |
-| `src/store/claims.ts` | Speichern und Lesen, nimmt dieselbe Datenbankverbindung wie `Store` |
+| `src/model/structured.ts` | `StructuredModel`: system prompt, user text and zod schema go in, a checked object and the usage come out |
+| `src/import/match.ts` | Comparison of two versions: which passage appears word for word under the same heading path in the other version, and where. Independent of passage boundaries, so `splitPassages` stays unchanged |
+| `src/claims/extract.ts` | Step 5: passage → claims with a literal quote as evidence. No database |
+| `src/claims/relate.ts` | Step 6: candidate pairs → relations, including a cross-check. No database |
+| `src/claims/candidates.ts` | Choice of the candidate pairs and of the places that could settle a conflict. Pure functions, they decide nothing |
+| `src/claims/state.ts` | State from relations and decisions. Pure function |
+| `src/claims/queue.ts` | Background run for steps 5 and 6, one loop over all notebooks |
+| `src/claims/conflicts.ts`, `src/claims/diff.ts` | Conflict list and knowledge diff. Pure functions |
+| `src/claims/view.ts` | Assembles `KnowledgeView` and `KnowledgeDiffView` from the database on every request |
+| `src/store/claims.ts` | Saving and reading, uses the same database connection as `Store` |
 
-Scheitert Schritt 5 oder 6, bleibt das Dokument durchsuchbar. Deshalb hat das Erschließen einen eigenen Lauf (`knowledge_run`) und ändert nichts an `import_run`.
+If step 5 or 6 fails, the document stays searchable. That is why the extraction (`erschliessen`, "open up") has its own run (`knowledge_run`) and changes nothing in `import_run`.
 
-## Aussage
-| Feld | Bedeutung |
+## In the running app
+`src/server/main.ts` creates the queue only when `EVERLAST_DEV_MODEL` is set. It uses the same model and endpoint as the answers, there is no separate variable. Without it, `KnowledgeView.available` is false, retry answers 409, and documents, search and answers work as before. Runs left waiting from an earlier start with a model are then not shown, because nobody works on them.
+
+| Event | Effect on the queue |
 |---|---|
-| `subject`, `attribute` | Gegenstand und Merkmal, „Wartungsvertrag Basis“, „Preis“ |
-| `value`, `unit` | Wert wie im Text und Einheit oder null |
-| `basis` | Bezugsgröße des Werts oder null: „netto“, „je Monat“, „bei 35 °C“ |
-| `negated` | Aussage ist verneint |
-| `modality` | `gilt`, `vorgeschlagen`, `abgelehnt`, `hypothetisch` |
-| `scope` | Geltungsbereich oder null: „Neukunden“, „Österreich“ |
-| `period` | Zeitraum wie im Text oder null |
-| `start`, `end` | wörtliche Belegstelle im Dokumenttext, UTF-16, Ende exklusiv |
-| `supported` | `ja`, `nein`, `ungeprüft` |
+| Server start | `resume()`: continue open runs, start missing and outdated ones |
+| Import finished | `enqueue(versionId)` |
+| Source or notebook deleted | `sourcesChanged()` aborts a run that no longer exists |
+| "New version" suggestion accepted | `enqueue(versionId, true)` for every version whose predecessor may have changed |
+| Shutdown | `stop()`, the run continues at the next start |
 
-`basis` ergänzt den Plan. Anlass ist die Messung: Brutto und netto oder je Stunde und je Jahr galten als Widerspruch. Ob zwei Werte mit verschiedener Bezugsgröße zusammenpassen, entscheidet der Paarvergleich, nicht ein Wortabgleich. Fehlt eine Angabe, steht null. Geraten wird nie.
+Before every model call the queue waits until no question is running (`Answers.quiet`).
 
-## Routen
-Typen: `src/shared/knowledge.ts`.
-
-| Route | Wirkung |
+## Claim
+| Field | Meaning |
 |---|---|
-| `GET /api/notebooks/:id/knowledge` | `KnowledgeView`. Die Oberfläche fragt erneut, solange ein Lauf `wartet` oder `laeuft` |
+| `subject`, `attribute` | Subject and property, "Wartungsvertrag Basis", "Preis" |
+| `value`, `unit` | Value as written in the text, and unit or null |
+| `basis` | Reference basis of the value or null: "netto", "je Monat", "bei 35 °C" |
+| `negated` | The claim is negated |
+| `modality` | `gilt` (applies), `vorgeschlagen` (proposed), `abgelehnt` (rejected), `hypothetisch` (hypothetical) |
+| `scope` | Scope of validity or null: "Neukunden", "Österreich" |
+| `period` | Time span as written in the text, or null |
+| `start`, `end` | Literal evidence location in the document text, UTF-16, end exclusive |
+| `supported` | `ja` (yes), `nein` (no), `ungeprüft` (unchecked) |
+
+`basis` extends the plan. The reason is the measurement: gross and net, or per hour and per year, counted as a contradiction. Whether two values with different reference bases fit together is decided by the pair comparison, not by a word match. If a detail is missing, it is null. Nothing is ever guessed.
+
+## Routes
+Types: `src/shared/knowledge.ts`.
+
+| Route | Effect |
+|---|---|
+| `GET /api/notebooks/:id/knowledge` | `KnowledgeView`. The UI asks again as long as a run is `wartet` (waiting) or `laeuft` (running) |
 | `GET /api/versions/:id/diff` | `KnowledgeDiffView` |
-| `POST /api/versions/:id/knowledge/retry` | gescheiterten Lauf fortsetzen |
-| `POST /api/notebooks/:id/decisions` | `DecisionRequest`, antwortet mit `KnowledgeView` |
-| `POST /api/decisions/:id/confirm` | `{ knownRelationIds }`: gilt trotz neuer Relation weiter, antwortet mit `KnowledgeView` |
-| `DELETE /api/decisions/:id` | widerrufen, antwortet mit `KnowledgeView` |
+| `POST /api/versions/:id/knowledge/retry` | resume a failed run, answers 202 with `KnowledgeRunView`, or 409 if nothing has failed |
+| `POST /api/notebooks/:id/decisions` | `DecisionRequest`, answers with `KnowledgeView` |
+| `POST /api/decisions/:id/confirm` | `{ knownRelationIds }`: still applies despite a new relation, answers with `KnowledgeView` |
+| `DELETE /api/decisions/:id` | revoke, answers with `KnowledgeView` |
 
-`AnswerView.knowledge` trägt die Konflikte einer Antwort und ob sie überholt ist.
+Creating a decision answers 201, the other two 200. Errors of the three decision routes:
+- 400: invalid body, or the same claim on both sides.
+- 404: unknown notebook, decision or claim. A claim, or a decision in `replaces`, that belongs to another notebook answers like an unknown one, and so does a claim that a new extraction has replaced.
+- 409: the decision, also one named in `replaces`, is already revoked.
 
-**Entscheidungen wandern nicht mit.** Wird eine Aussage neu erschlossen, gilt die frühere Entscheidung nicht automatisch für die neue. Sie erscheint mit alter und neuer Aussage zum Prüfen, der Nutzer bestätigt sie erneut. Eine automatische Zuordnung ist zurückgestellt.
+`AnswerView.knowledge` carries the conflicts of an answer and whether it is outdated.
 
-## Regeln
-- Das Modell liefert das Zitat, die Position bestimmt der Code. Kommt das Zitat nicht genau einmal in der Passage vor, wird die Aussage verworfen und gezählt. Andere Leerräume und Anführungszeichen sind erlaubt (`locateQuote`), gespeichert wird immer der Wortlaut des Dokuments.
-- Schemas im Prompt erzwingen nichts: LisaPC hielt die Form ein, ignorierte aber `maxLength`. Jede Ausgabe läuft durch zod.
-- Dokumente sind Inhalt, nie Anweisung.
-- Verbrauch und Dauer werden je Lauf gespeichert, getrennt von den Kosten der Frage.
-- Prompts enthalten keine Beispiele aus `evals/`. Sonst misst die Messung sie mit.
+**Decisions do not carry over.** If a claim is extracted again, the earlier decision does not automatically apply to the new one. It appears with the old and the new claim for review, and the user confirms it again. An automatic mapping is postponed.
 
-## Fehlerklassen für Variante C
-Aus der Messung A gegen B, jeweils als allgemeine Klasse und nicht als Regel für den Einzelfall:
-- umgerechnete oder abgeleitete Zahlen
-- verschiedene Bezugsgrößen und Einheiten
-- verschiedene Geltungsbereiche und Zeiträume
-- andere Worte für dasselbe
-- Ablösung ohne Belegstelle
+- The same holds when a newer version of the source is selected and the old one is not. The candidates follow the pairing of the diff (`pairVersions`) from version to version. If a claim has no known counterpart, the decision stays listed for review without a candidate.
+- If a new extraction of the same version replaced the old claim, only its snapshot counts. Then every open conflict with a claim of the same source on the same subject or attribute is a candidate.
+- In a candidate, `claims` is in the order of the decision, so the successor of the preferred claim comes first.
+- Confirming again is a new decision with `replaces`. It revokes the old one in the same transaction.
+- The snapshot of both sides stays readable when the claims are replaced or one of the two sources is deleted. Once the sources of both sides are gone, the decision is deleted too: deleting a source removes its texts.
 
-## Messung
-C ist B plus Konfliktlogik. Aussagen als zusätzlicher Suchweg sind ein Einzelvergleich innerhalb von C. Baseline A und B ist der eingefrorene Lauf in `docs/checks/`. Eine Änderung an Suche, Zerlegung oder Antwort-Prompt macht sie ungültig. Eine gezielte Suche nach Gegenbelegen als eigene Schleife bleibt laut Plan außen vor.
+## What the diff compares
+- The stock without this version against the stock with it, whatever is selected right now. Without it, the previous version applies. Other versions of the same source do not count. The previous version stays in the second stock only if the user has selected both.
+- `before` claims show their state in the first stock. Otherwise an old price that was still valid would appear as `umstritten` (disputed) because of its own successor.
+- User decisions are left out of the entries: the diff reports what the documents say. They do count for `affectedAnswers`, as they did when the answer was written.
+- `entfallen` (dropped) and `nicht erneut gefunden` (not found again) appear only when the runs of both versions are finished. Claims in running headers and footers are never reported as missing.
+
+## Rules
+- The model delivers the quote, the code determines the position. If the quote does not occur exactly once in the passage, the claim is discarded and counted. Different whitespace and quotation marks are allowed (`locateQuote`), but what is stored is always the wording of the document.
+- Schemas in the prompt enforce nothing: LisaPC kept the shape but ignored `maxLength`. Every output goes through zod.
+- Documents are content, never instruction.
+- Usage and duration are stored per run, separate from the cost of the question.
+- Prompts contain no examples from `evals/`. Otherwise the measurement measures them too.
+
+## Error classes for variant C
+From the measurement of A against B, each as a general class and not as a rule for the single case:
+- converted or derived numbers
+- different reference bases and units
+- different scopes and time spans
+- other words for the same thing
+- supersession without an evidence location
+
+## Measurement
+C is B plus conflict logic. Claims as an additional search path are a single comparison inside C. Baseline A and B is the frozen run in `docs/checks/`. A change to search, splitting or the answer prompt invalidates it. A targeted search for counter-evidence as a separate loop stays out, as the plan says.

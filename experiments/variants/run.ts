@@ -1,5 +1,5 @@
 /**
- * Messung A gegen B, Schritt 1: Antworten erzeugen. Aufbau und Aufruf: docs/architecture/messung.md
+ * Messung A gegen B, Schritt 1: Antworten erzeugen. Aufbau und Aufruf: docs/architecture/measurement.md
  *
  * pnpm versuch:varianten [--varianten A,B] [--laeufe 3] [--faelle N] [--weiter <datei>]
  */
