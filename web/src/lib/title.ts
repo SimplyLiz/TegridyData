@@ -1,4 +1,5 @@
 import type { SourceView, VersionView } from '../../../src/shared/api.ts'
+import { fileTitle } from '../../../src/shared/title.ts'
 
 /**
  * Der Server kennt als Titel nur den Dateinamen ohne Endung. Laufnummern und Unterstriche aus der
@@ -10,8 +11,7 @@ export function displayTitle(title: string): string {
   return spaced.replace(/^\d{1,3}\s+(?=\S)/, '') || title
 }
 
-/** Dateiname ohne Endung, so wie ihn der Server als Titel der ersten Fassung festhält. */
-export const fileTitle = (fileName: string) => fileName.replace(/(?<=.)\.[^.]+$/, '')
+export { fileTitle }
 
 export const versionTitle = ({ fileName }: Pick<VersionView, 'fileName'>) =>
   displayTitle(fileTitle(fileName))

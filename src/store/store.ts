@@ -26,6 +26,7 @@ import type {
 import { AdminStore } from './admin.ts'
 import { type AnswerTrace, ClaimStore } from './claims.ts'
 import { MIGRATIONS } from './schema.ts'
+import { titleOfVersion, VERSION_TITLE } from './title.ts'
 import { transaction } from './transaction.ts'
 
 export interface VersionRow {
@@ -102,7 +103,7 @@ function toPassage(row: Row): StoredPassage {
   return {
     id: row.id as string,
     documentTextId: row.document_text_id as string,
-    title: row.title as string,
+    title: titleOfVersion(row),
     kind: row.kind as FileKind,
     start: row.start as number,
     end: row.end as number,
@@ -522,7 +523,7 @@ export class Store {
 
   documentText(id: string): DocumentTextView | null {
     const row = this.#get(
-      `SELECT d.*, v.kind, s.title FROM document_text d
+      `SELECT d.*, v.kind, ${VERSION_TITLE} FROM document_text d
        JOIN source_version v ON v.id = d.version_id
        JOIN source s ON s.id = v.source_id
        WHERE d.id = ?`,
@@ -532,7 +533,7 @@ export class Store {
     return {
       id: row.id as string,
       versionId: row.version_id as string,
-      title: row.title as string,
+      title: titleOfVersion(row),
       kind: row.kind as FileKind,
       text: row.text as string,
       boxes: JSON.parse(row.boxes as string) as TextBox[],
@@ -873,7 +874,7 @@ export class Store {
       (r) => r.id as string,
     )
     const rows = this.#all(
-      `SELECT p.id, p.document_text_id, p.start, p."end", p.page, p.headings, s.title, v.kind,
+      `SELECT p.id, p.document_text_id, p.start, p."end", p.page, p.headings, ${VERSION_TITLE}, v.kind,
          CASE WHEN p.model = ? THEN p.embedding END AS embedding
        FROM passage p
        JOIN document_text d ON d.id = p.document_text_id

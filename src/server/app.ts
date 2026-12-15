@@ -25,6 +25,7 @@ import type {
   SessionView,
 } from '../shared/api.ts'
 import type { KnowledgeDiffView, KnowledgeRunView, KnowledgeView } from '../shared/knowledge.ts'
+import { fileTitle } from '../shared/title.ts'
 import { hashBytes, type OriginalFiles } from '../store/files.ts'
 import type { Store } from '../store/store.ts'
 import { type AdminDeps, adminRoutes } from './admin-routes.ts'
@@ -293,7 +294,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
     const result = store.registerVersion({
       notebookId: notebook.id,
       sourceId,
-      title: fileName.replace(/(?<=.)\.[^.]+$/, ''),
+      title: fileTitle(fileName),
       fileName,
       kind,
       hash,

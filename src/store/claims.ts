@@ -13,6 +13,7 @@ import type {
 } from '../claims/state.ts'
 import type { FileKind } from '../shared/api.ts'
 import type { ClaimSnapshot, KnowledgeStatus, KnowledgeStep } from '../shared/knowledge.ts'
+import { titleOfVersion, VERSION_TITLE } from './title.ts'
 import { transaction } from './transaction.ts'
 
 export interface StoredClaim extends ExtractedClaim {
@@ -822,7 +823,7 @@ export class ClaimStore {
 
   documents(notebookId: string): KnowledgeDocument[] {
     return this.#all(
-      `SELECT d.id, d.version_id, d.parser, d.text, s.id AS source_id, s.title, v.kind, v.selected
+      `SELECT d.id, d.version_id, d.parser, d.text, s.id AS source_id, ${VERSION_TITLE}, v.kind, v.selected
        FROM document_text d JOIN source_version v ON v.id = d.version_id
        JOIN source s ON s.id = v.source_id WHERE s.notebook_id = ? ORDER BY v.seq, d.rowid`,
       notebookId,
@@ -830,7 +831,7 @@ export class ClaimStore {
       documentTextId: row.id as string,
       versionId: row.version_id as string,
       sourceId: row.source_id as string,
-      title: row.title as string,
+      title: titleOfVersion(row),
       kind: row.kind as FileKind,
       parser: row.parser as string,
       text: row.text as string,
@@ -950,7 +951,7 @@ export class ClaimStore {
   /** Eine Aussage des Notebooks mit Titel und Wortlaut. */
   #claimSide(notebookId: string, claimId: string): StoredSnapshot | null {
     const row = this.#get(
-      `SELECT c.*, s.id AS source_id, s.title, d.text FROM claim c
+      `SELECT c.*, s.id AS source_id, ${VERSION_TITLE}, d.text FROM claim c
        JOIN knowledge_run k ON k.id = c.run_id
        JOIN document_text d ON d.id = k.document_text_id
        JOIN source_version v ON v.id = d.version_id
@@ -969,7 +970,7 @@ export class ClaimStore {
       basis: row.basis as string | null,
       scope: row.scope as string | null,
       period: row.period as string | null,
-      title: row.title as string,
+      title: titleOfVersion(row),
       quoted: (row.text as string).slice(row.start as number, row.end as number),
       sourceId: row.source_id as string,
     }
