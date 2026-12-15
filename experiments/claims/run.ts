@@ -7,7 +7,6 @@
  * Schreibt jede Passage sofort nach `results/`. `--weiter` wiederholt Gescheitertes und holt
  * Fehlendes nach. Auswerten: pnpm versuch:aussagen:auswerten <datei>
  */
-import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
@@ -17,14 +16,7 @@ import { devSplit, main } from '../variants/cli.ts'
 import { appendLine } from '../variants/format.ts'
 import { lisaPc } from '../variants/lisapc.ts'
 import { inputDocuments, inputHash } from './format.ts'
-import { openRun, runExtraction } from './runner.ts'
-
-function gitSha(): string {
-  const git = (...args: string[]) =>
-    execFileSync('git', args, { cwd: import.meta.dirname, encoding: 'utf8' }).trim()
-  const changed = git('status', '--porcelain', '--untracked-files=no') !== ''
-  return git('rev-parse', 'HEAD') + (changed ? '-geändert' : '')
-}
+import { gitSha, openRun, runExtraction } from './runner.ts'
 
 await main(async (signal) => {
   const { values } = parseArgs({ options: { weiter: { type: 'string' } } })
