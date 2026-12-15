@@ -1,0 +1,132 @@
+import { useCallback, useEffect, useState } from 'react'
+import { api, messageOf } from '../api.ts'
+import type { Drafts } from '../hooks/useDrafts.ts'
+import { useNotebooks } from '../hooks/useNotebooks.ts'
+import { usePath } from '../hooks/usePath.ts'
+import { notebookPath, resolveNotebook } from '../lib/route.ts'
+import { NotebookMenu } from './NotebookMenu.tsx'
+import { Room } from './Room.tsx'
+
+interface Props {
+  drafts: Drafts
+  onLoggedOut: () => void
+}
+
+export function Notebooks({ drafts, onLoggedOut }: Props) {
+  const { notebooks, error, refresh, create, rename, remove } = useNotebooks()
+  const [path, navigate] = usePath()
+  // Notebook, das statt eines unbekannten geöffnet wurde.
+  const [fallback, setFallback] = useState<string | null>(null)
+  const [news, setNews] = useState('')
+  const [logoutError, setLogoutError] = useState<string | null>(null)
+  const { current, missing } = resolveNotebook(path, notebooks ?? [])
+  const currentId = current?.id
+  const name = current?.name
+  const { keepOnly } = drafts
+
+  useEffect(() => {
+    if (!currentId || path === notebookPath(currentId)) return
+    if (missing) setFallback(currentId)
+    navigate(notebookPath(currentId), 'replace')
+  }, [currentId, path, missing, navigate])
+
+  useEffect(() => {
+    document.title = name ? `${name} – Everlast` : 'Everlast'
+    return () => {
+      document.title = 'Everlast'
+    }
+  }, [name])
+
+  useEffect(() => {
+    if (notebooks) keepOnly(notebooks.map((notebook) => notebook.id))
+  }, [notebooks, keepOnly])
+
+  const onGone = useCallback(() => void refresh(), [refresh])
+
+  const show = (id: string, label: string) => {
+    setFallback(null)
+    setNews(`Notebook ${label} ist geöffnet.`)
+    navigate(notebookPath(id))
+  }
+
+  const logout = async () => {
+    try {
+      await api.logout()
+      onLoggedOut()
+    } catch (reason) {
+      setLogoutError(messageOf(reason))
+    }
+  }
+
+  if (!notebooks || !current) {
+    const message = error ?? (notebooks ? 'Es gibt kein Notebook.' : null)
+    return (
+      <main className="boot" aria-busy={!message}>
+        {message && (
+          <>
+            <p role="alert">{message}</p>
+            <button type="button" className="button" onClick={() => void refresh()}>
+              Erneut laden
+            </button>
+          </>
+        )}
+      </main>
+    )
+  }
+
+  return (
+    <div className="shell">
+      <header className="topbar">
+        <NotebookMenu
+          notebooks={notebooks}
+          current={current}
+          onOpened={() => void refresh()}
+          onShow={(notebook) => show(notebook.id, notebook.name)}
+          onCreate={async (label) => {
+            const created = await create(label)
+            show(created.id, created.name)
+          }}
+          onRename={async (label) => {
+            await rename(current.id, label)
+            setNews(`Das Notebook heißt jetzt ${label}.`)
+          }}
+          onDelete={async () => {
+            const [next] = await remove(current.id)
+            setFallback(null)
+            if (!next) return
+            setNews(`${current.name} ist gelöscht. Notebook ${next.name} ist geöffnet.`)
+            navigate(notebookPath(next.id), 'replace')
+          }}
+        />
+        {logoutError && (
+          <p className="error-text" role="alert">
+            {logoutError}
+          </p>
+        )}
+        <button type="button" className="button quiet" onClick={logout}>
+          Abmelden
+        </button>
+      </header>
+      {fallback === current.id && (
+        <div className="shell-note" role="alert">
+          <p>Das gesuchte Notebook gibt es nicht oder nicht mehr. Geöffnet ist „{current.name}“.</p>
+          <button type="button" className="link" onClick={() => setFallback(null)}>
+            Ausblenden
+          </button>
+        </div>
+      )}
+      {notebooks.map((notebook) => (
+        <Room
+          key={notebook.id}
+          initial={notebook}
+          active={notebook.id === current.id}
+          drafts={drafts}
+          onGone={onGone}
+        />
+      ))}
+      <p className="sr-only" role="status">
+        {news}
+      </p>
+    </div>
+  )
+}

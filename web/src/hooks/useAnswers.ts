@@ -27,7 +27,11 @@ export interface AnswersState {
   ask: (question: string, onRejected: () => void) => Promise<AnswerView | null>
 }
 
-export function useAnswers(notebookId: string | null): AnswersState {
+/**
+ * Antworten eines Notebooks. Ein laufender Strom liest auch weiter, wenn das Notebook gerade nicht
+ * zu sehen ist (`active`): Der Server bricht eine Antwort ab, sobald niemand mehr zuhört.
+ */
+export function useAnswers(notebookId: string, active: boolean): AnswersState {
   const [answers, setAnswers] = useState<AnswerView[] | null>(null)
   const [live, setLive] = useState<LiveAnswer | null>(null)
   const [brokenId, setBrokenId] = useState<string | null>(null)
@@ -35,11 +39,17 @@ export function useAnswers(notebookId: string | null): AnswersState {
   const [askError, setAskError] = useState<string | null>(null)
   const [polls, setPolls] = useState(0)
   const busy = useRef(false)
+  const finals = useRef(0)
 
   const load = useCallback(async () => {
-    if (!notebookId) return
     try {
-      const saved = await api.answers(notebookId)
+      let saved: AnswerView[]
+      let before: number
+      // Wurde währenddessen eine Antwort fertig, kennt diese Liste sie erst halb.
+      do {
+        before = finals.current
+        saved = await api.answers(notebookId)
+      } while (before !== finals.current)
       setAnswers((current) => {
         const ids = new Set(saved.map((answer) => answer.id))
         // Nur hier bekannte Antworten behalten, sonst verschwände ein abgerissener Text.
@@ -57,10 +67,10 @@ export function useAnswers(notebookId: string | null): AnswersState {
   }, [load])
 
   useEffect(() => {
-    void reload()
-  }, [reload])
+    if (active) void reload()
+  }, [active, reload])
 
-  const waiting = !live && (answers ?? []).some((answer) => inProgress(answer.status))
+  const waiting = active && !live && (answers ?? []).some((answer) => inProgress(answer.status))
   useEffect(() => {
     if (!waiting || polls >= maxPolls) return
     const timer = setTimeout(() => {
@@ -71,7 +81,7 @@ export function useAnswers(notebookId: string | null): AnswersState {
 
   const ask = useCallback<AnswersState['ask']>(
     async (question, onRejected) => {
-      if (!notebookId || busy.current) return null
+      if (busy.current) return null
       busy.current = true
       setAskError(null)
       setBrokenId(null)
@@ -94,6 +104,7 @@ export function useAnswers(notebookId: string | null): AnswersState {
             if (started) started = { ...started, status: event.status }
           } else {
             result = event.answer
+            finals.current++
             keep(event.answer)
             return
           }

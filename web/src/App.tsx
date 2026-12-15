@@ -1,16 +1,16 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, messageOf, setSessionLostHandler } from './api.ts'
 import { Login } from './components/Login.tsx'
-import { Workspace } from './components/Workspace.tsx'
-import { useDraft } from './hooks/useDraft.ts'
+import { Notebooks } from './components/Notebooks.tsx'
+import { useDrafts } from './hooks/useDrafts.ts'
 
 type Session = 'prueft' | 'an' | 'aus' | 'abgelaufen' | 'fehler'
 
 export function App() {
   const [session, setSession] = useState<Session>('prueft')
   const [error, setError] = useState('')
-  // Liegt über dem Login, damit eine abgelaufene Session den Entwurf nicht mitnimmt.
-  const [draft, setDraft] = useDraft()
+  // Liegt über dem Login, damit eine abgelaufene Session die Entwürfe nicht mitnimmt.
+  const drafts = useDrafts()
 
   const check = useCallback(() => {
     setSession('prueft')
@@ -41,11 +41,10 @@ export function App() {
   }
   if (session === 'an') {
     return (
-      <Workspace
-        draft={draft}
-        setDraft={setDraft}
+      <Notebooks
+        drafts={drafts}
         onLoggedOut={() => {
-          setDraft('')
+          drafts.keepOnly([])
           setSession('aus')
         }}
       />
@@ -54,7 +53,7 @@ export function App() {
   return (
     <Login
       expired={session === 'abgelaufen'}
-      hasDraft={draft.trim() !== ''}
+      hasDraft={drafts.any}
       onLoggedIn={() => setSession('an')}
     />
   )

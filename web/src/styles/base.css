@@ -117,15 +117,17 @@ button:disabled {
   font-weight: 500;
 }
 
-.button:disabled {
+.button:disabled,
+.button[aria-disabled="true"] {
   opacity: 0.55;
+  cursor: default;
 }
 
 .notice .button {
   margin-top: 0.5rem;
 }
 
-.button:hover:not(:disabled) {
+.button:hover:not(:disabled, [aria-disabled="true"]) {
   border-color: var(--ink);
 }
 

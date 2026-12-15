@@ -1,6 +1,7 @@
 import type { NotebookView } from '../../../src/shared/api.ts'
 import type { NotebookState } from '../hooks/useNotebook.ts'
 import type { useUploads } from '../hooks/useUploads.ts'
+import { supportedKinds } from '../lib/fileKinds.ts'
 import { FilePicker } from './FilePicker.tsx'
 import { Icon } from './Icon.tsx'
 import { SourceItem } from './SourceItem.tsx'
@@ -14,12 +15,13 @@ interface Props {
   uploads: ReturnType<typeof useUploads>
   mutate: NotebookState['mutate']
   onDeleted: () => void
+  announce: (text: string) => void
   onOpen: (textId: string, title: string) => void
   openTextId: string | null
 }
 
 export function Sources(props: Props) {
-  const { notebook, pollError, uploads, mutate, onDeleted, onOpen, openTextId } = props
+  const { notebook, pollError, uploads, mutate, onDeleted, announce, onOpen, openTextId } = props
   return (
     <section className="sources" aria-labelledby="sources-title">
       <header className="pane-head">
@@ -80,6 +82,7 @@ export function Sources(props: Props) {
                 mutate={mutate}
                 onNewVersion={(files) => void uploads.add(files, source.id)}
                 onDeleted={onDeleted}
+                announce={announce}
                 onOpen={onOpen}
                 openTextId={openTextId}
               />
@@ -88,7 +91,7 @@ export function Sources(props: Props) {
         ) : (
           uploads.uploads.length === 0 && (
             <p className="muted sources-empty">
-              Noch leer. TXT- und PDF-Dateien lassen sich auch ins Fenster ziehen.
+              Noch leer. {supportedKinds} lassen sich auch ins Fenster ziehen.
             </p>
           )
         )}

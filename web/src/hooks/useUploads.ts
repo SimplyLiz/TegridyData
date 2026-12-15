@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { ApiFailure, api, messageOf } from '../api.ts'
+import { isSupported, supportedKinds } from '../lib/fileKinds.ts'
 import type { NotebookState } from './useNotebook.ts'
 
 export interface Upload {
@@ -13,13 +14,12 @@ export interface Upload {
 
 const finalStatus = new Set([400, 409, 413, 415, 422])
 
-export function useUploads(notebookId: string | null, mutate: NotebookState['mutate']) {
+export function useUploads(notebookId: string, mutate: NotebookState['mutate']) {
   const [uploads, setUploads] = useState<Upload[]>([])
   const nextKey = useRef(0)
 
   const run = useCallback(
     async (upload: Upload) => {
-      if (!notebookId) return
       const patch = (change: Partial<Upload>) =>
         setUploads((all) => all.map((u) => (u.key === upload.key ? { ...u, ...change } : u)))
       patch({ error: null })
@@ -39,12 +39,11 @@ export function useUploads(notebookId: string | null, mutate: NotebookState['mut
   const add = useCallback(
     async (files: readonly File[], sourceId?: string) => {
       const added = files.map((file): Upload => {
-        const supported = /\.(txt|pdf)$/i.test(file.name)
         return {
           key: nextKey.current++,
           file,
           sourceId,
-          error: supported ? null : 'Nur TXT- und PDF-Dateien werden unterstützt.',
+          error: isSupported(file.name) ? null : `Unterstützt werden ${supportedKinds}.`,
           retryable: false,
         }
       })

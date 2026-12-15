@@ -2,10 +2,9 @@ import { useEffect, useRef } from 'react'
 import type { ImportStatus, NotebookView } from '../../../src/shared/api.ts'
 
 /** Sagt nur das Ende eines Imports an, nicht jeden Schritt. */
-export function useImportNews(notebook: NotebookView | null, announce: (text: string) => void) {
+export function useImportNews(notebook: NotebookView, announce: (text: string) => void) {
   const known = useRef<Map<string, ImportStatus> | null>(null)
   useEffect(() => {
-    if (!notebook) return
     const versions = notebook.sources.flatMap((source) => source.versions)
     for (const version of versions) {
       const before = known.current?.get(version.id)

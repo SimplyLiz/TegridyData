@@ -1,13 +1,13 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { NotebookView } from '../../../src/shared/api.ts'
-import { api, messageOf } from '../api.ts'
+import { ApiFailure, api, messageOf } from '../api.ts'
 import { hasRunningImport } from '../lib/format.ts'
 
 const pollMs = 700
 const pollAfterErrorMs = 4000
 
 export interface NotebookState {
-  notebook: NotebookView | null
+  notebook: NotebookView
   /** Laden oder Abfragen ist gescheitert. Der letzte bekannte Stand bleibt sichtbar. */
   error: string | null
   reload: () => Promise<void>
@@ -18,11 +18,19 @@ export interface NotebookState {
   ) => Promise<void>
 }
 
-export function useNotebook(): NotebookState {
-  const [notebook, setNotebook] = useState<NotebookView | null>(null)
+/**
+ * Stand eines Notebooks. `active` ist es, solange es zu sehen ist: Nur dann wird abgefragt, beim
+ * Zurückkehren einmal neu geladen. `onGone` meldet, dass es das Notebook nicht mehr gibt.
+ */
+export function useNotebook(
+  initial: NotebookView,
+  active: boolean,
+  onGone: () => void,
+): NotebookState {
+  const [notebook, setNotebook] = useState(initial)
   const [error, setError] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)
-  const notebookId = useRef<string | null>(null)
+  const notebookId = initial.id
   // Eine Abfrage, die vor einer Änderung begann, darf deren Ergebnis nicht überschreiben.
   const epoch = useRef(0)
   const inFlight = useRef(0)
@@ -30,24 +38,22 @@ export function useNotebook(): NotebookState {
   const reload = useCallback(async () => {
     const startedAt = epoch.current
     try {
-      const known = notebookId.current
-      const next = known ? await api.notebook(known) : (await api.notebooks())[0]
-      if (!next) throw new Error('kein Notebook')
-      notebookId.current = next.id
+      const next = await api.notebook(notebookId)
       if (startedAt === epoch.current && inFlight.current === 0) setNotebook(next)
       setError(null)
     } catch (reason) {
+      if (reason instanceof ApiFailure && reason.status === 404) return onGone()
       setError(messageOf(reason))
     }
     setAttempt((n) => n + 1)
-  }, [])
+  }, [notebookId, onGone])
 
   const mutate = useCallback<NotebookState['mutate']>(
     async (change, preview) => {
       epoch.current++
       inFlight.current++
       const startedAt = epoch.current
-      if (preview) setNotebook((current) => current && preview(current))
+      if (preview) setNotebook(preview)
       let failed = false
       try {
         const next = await change()
@@ -67,10 +73,10 @@ export function useNotebook(): NotebookState {
   )
 
   useEffect(() => {
-    void reload()
-  }, [reload])
+    if (active) void reload()
+  }, [active, reload])
 
-  const importing = notebook !== null && hasRunningImport(notebook)
+  const importing = active && hasRunningImport(notebook)
   // biome-ignore lint/correctness/useExhaustiveDependencies: attempt stößt die nächste Abfrage an.
   useEffect(() => {
     if (!importing) return

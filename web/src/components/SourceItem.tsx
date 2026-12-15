@@ -2,21 +2,26 @@ import { useEffect, useRef, useState } from 'react'
 import type { ImportView, SourceView, VersionView } from '../../../src/shared/api.ts'
 import { api, messageOf } from '../api.ts'
 import type { NotebookState } from '../hooks/useNotebook.ts'
+import { kindLabel } from '../lib/fileKinds.ts'
 import { formatDateTime, formatPages, importSteps, isImporting } from '../lib/format.ts'
 import { FilePicker } from './FilePicker.tsx'
 import { Icon } from './Icon.tsx'
+import { Suggestion } from './Suggestion.tsx'
 
 interface Props {
   source: SourceView
   mutate: NotebookState['mutate']
   onNewVersion: (files: File[]) => void
   onDeleted: () => void
+  announce: (text: string) => void
   onOpen: (textId: string, title: string) => void
   openTextId: string | null
 }
 
+const moreId = (sourceId: string) => `mehr-${sourceId}`
+
 export function SourceItem(props: Props) {
-  const { source, mutate, onNewVersion, onDeleted, onOpen, openTextId } = props
+  const { source, mutate, onNewVersion, onDeleted, announce, onOpen, openTextId } = props
   const [panel, setPanel] = useState<'zu' | 'aktionen' | 'loeschen'>('zu')
   const [showOlder, setShowOlder] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -77,6 +82,7 @@ export function SourceItem(props: Props) {
         {versionRow(newest, source.title)}
         <button
           ref={more}
+          id={moreId(source.id)}
           type="button"
           className="icon-button"
           aria-expanded={panel !== 'zu'}
@@ -145,6 +151,24 @@ export function SourceItem(props: Props) {
           {error}
         </p>
       )}
+      {source.suggestion && (
+        <Suggestion
+          suggestion={source.suggestion}
+          onDecide={async (accept) => {
+            const { suggestion } = source
+            if (!suggestion || !(await attempt(() => api.decideSuggestion(source.id, accept))))
+              return
+            announce(
+              accept
+                ? `Als neue Fassung von ${suggestion.title} übernommen.`
+                : `${source.title} bleibt eine eigene Quelle.`,
+            )
+            // Der Vorschlag ist weg, beim Annehmen auch diese Quelle. Der Fokus braucht einen neuen Ort.
+            const target = moreId(accept ? suggestion.sourceId : source.id)
+            requestAnimationFrame(() => document.getElementById(target)?.focus())
+          }}
+        />
+      )}
       {older.length > 0 && (
         <>
           <button
@@ -201,7 +225,7 @@ function VersionRow({ version, label, open, onSelect, onRetry, onOpen }: Version
           {label}
         </button>
         <p className="version-meta">
-          {version.kind.toUpperCase()} vom {formatDateTime(version.createdAt)}
+          {kindLabel(version.kind)} vom {formatDateTime(version.createdAt)}
         </p>
         {version.pagesWithoutText.length > 0 && (
           <p className="unreadable">

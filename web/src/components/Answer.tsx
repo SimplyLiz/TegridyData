@@ -67,8 +67,12 @@ export function Answer(props: Props) {
         <div className="search-state search-partial">
           <Icon name="partial" />
           <div>
-            <p className="search-title">Nur ein Teil der Quellen wurde durchsucht</p>
-            <p>In den übrigen kann Wichtiges stehen, das hier fehlt.</p>
+            <p className="search-title">Die Suche lief nur zum Teil</p>
+            <p>
+              Einer der beiden Suchwege ist ausgefallen, oder ein Teil der Passagen ist noch nicht
+              für die Suche vorbereitet. Hier kann Wichtiges fehlen.
+            </p>
+            {!working && again}
           </div>
         </div>
       )}
@@ -94,7 +98,11 @@ export function Answer(props: Props) {
         </p>
       )}
       {searched && !working && answer.segments.length === 0 && answer.status === 'fertig' && (
-        <p>In den ausgewählten Quellen wurde nichts Passendes gefunden.</p>
+        <p>
+          {answer.searchStatus === 'teilweise'
+            ? 'In dem Teil, der durchsucht wurde, steht nichts Passendes.'
+            : 'In den ausgewählten Quellen wurde nichts Passendes gefunden.'}
+        </p>
       )}
       {searched && verbatim && answer.segments.length > 0 && (
         <p className="model-note">
@@ -208,7 +216,7 @@ export function Answer(props: Props) {
       {props.outdated && !working && (
         <div className="notice outdated">
           <p>Quellen oder Auswahl haben sich seit dieser Antwort geändert.</p>
-          {answer.searchStatus !== 'fehler' && again}
+          {(answer.searchStatus === 'ok' || answer.searchStatus === 'leer') && again}
         </div>
       )}
     </article>
