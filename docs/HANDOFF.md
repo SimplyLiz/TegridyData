@@ -29,6 +29,8 @@ Fertig auf Branch `phase-2`, ohne externe APIs: DOCX und Markdown, Vorschlag „
 - Die Stichwortsuche ergänzt die Vektorsuche, statt gleichberechtigt gemischt zu werden. Warum: `docs/decisions/0002-stichwortsuche.md`. Mit dem OpenAI-Modell neu messen (`pnpm versuch:stichworte`).
 - Browser-Test gegen den echten Server: leerer `EVERLAST_DATA_DIR`, dann `E2E_BASE_URL` und `E2E_PASSWORD`.
 
+Zum Entwickeln gibt es formulierte Antworten von Qwen auf LisaPC (`docs/architecture/phase-2.md`), kein Teil des Produkts. Umformulieren von Folgefragen und der Messaufbau A gegen B lassen sich damit ohne API-Kosten bauen.
+
 Auf Claude warten: Umformulieren von Folgefragen, formulierte Antworten, Messung A gegen B. Ohne diese drei ist Phase 2 nicht abgabefähig.
 
 ### Bekannte Lücken aus Phase 2

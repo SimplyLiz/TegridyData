@@ -26,6 +26,20 @@ Wird ein Upload ohne `sourceId` zum ersten Mal durchsuchbar, vergleicht der Serv
   - TXT und PDF bleiben reiner Text.
 - Lange Texte parst `parseMarkdown` in Teilen, sonst wächst die Zeit überproportional.
 
+## Entwicklungsmodell auf LisaPC
+Nur zum Entwickeln, bis Claude angebunden ist. Ohne `EVERLAST_DEV_MODEL` bleibt es bei `fundstellen`.
+
+```sh
+security find-certificate -a -c "Madison Heimnetz CA" -p > ~/.config/madison-ca.pem   # einmalig, Node liest den Schlüsselbund hier nicht
+NODE_EXTRA_CA_CERTS=~/.config/madison-ca.pem EVERLAST_DEV_MODEL=qwen4-35b-a3b \
+  keymaster exec LISAPC_API_KEY --reason "Everlast lokal" -- pnpm server
+```
+
+- `src/answer/openai-compatible.ts` spricht die OpenAI-kompatible Schnittstelle, `LISAPC_URL` ändert die Adresse. Der Modellname muss zum geladenen Profil passen.
+- Zitate kommen als `<zitat nr="2">…</zitat>` im Text. `src/answer/quote-tags.ts` sucht sie in den Passagen und gibt immer den Wortlaut der Passage weiter. Toleriert werden nur andere Leerräume und Anführungszeichen. Danach läuft dieselbe Zitatprüfung wie für jedes Modell.
+- LisaPC hat einen Slot: Nutzt ihn eine andere Sitzung, wartet die Antwort.
+- Messung: `docs/checks/2026-12-15-qwen-zitate.md`.
+
 ## HTTP, neu
 | Methode und Pfad | Eingabe | Ergebnis |
 |---|---|---|

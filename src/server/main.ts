@@ -7,6 +7,7 @@ import { parseMasterKey } from '../admin/crypto.ts'
 import { ApiKeys } from '../admin/keys.ts'
 import { usageRecorder } from '../admin/usage.ts'
 import { Answers } from '../answer/answers.ts'
+import { openAiCompatibleModel } from '../answer/openai-compatible.ts'
 import { passagesOnlyModel } from '../answer/passages-only.ts'
 import { ollamaEmbedder } from '../embeddings/ollama.ts'
 import { docxExtractor } from '../extract/docx.ts'
@@ -66,7 +67,20 @@ const extractors = [
   isolated(pdfExtractor, new URL('../extract/pdf.ts', import.meta.url), 'pdfExtractor'),
 ]
 const imports = new ImportQueue({ store, files, extractors, embedder, log })
-const answers = new Answers({ store, embedder, model: passagesOnlyModel, log })
+// Nur zum Entwickeln, bis Claude angebunden ist: ein Modell auf LisaPC statt der wörtlichen Passagen.
+const devModel = env.EVERLAST_DEV_MODEL
+if (devModel && !env.LISAPC_API_KEY) {
+  exitWith('EVERLAST_DEV_MODEL braucht LISAPC_API_KEY, siehe docs/architecture/phase-2.md')
+}
+const model = devModel
+  ? openAiCompatibleModel({
+      baseUrl: env.LISAPC_URL || 'https://lisa-linux.local:8080/v1',
+      apiKey: env.LISAPC_API_KEY ?? '',
+      model: devModel,
+      recordUsage: usageRecorder(store.admin, log),
+    })
+  : passagesOnlyModel
+const answers = new Answers({ store, embedder, model, log })
 const app = createApp({
   store,
   files,

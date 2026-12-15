@@ -1,0 +1,1990 @@
+{
+  "model": "qwen4-35b-a3b",
+  "topK": 10,
+  "matches": {
+    "exakt": 138,
+    "andere Passage": 1
+  },
+  "rows": [
+    {
+      "id": "homeoffice-tage-kassel",
+      "category": "widerspruch",
+      "expected": "widerspruch",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2706,
+      "ms": 4844,
+      "citations": [
+        {
+          "document": "homeoffice/richtlinie-homeoffice.md",
+          "start": 372,
+          "quoted": "Beschäftigte der Verwaltung dürfen an höchstens zwei Tagen pro Woche im Homeoffice arbeiten.",
+          "found": "ja"
+        },
+        {
+          "document": "homeoffice/rundmail-personal-2026-04.txt",
+          "start": 481,
+          "quoted": "In der Verwaltung in Kassel könnt ihr wöchentlich drei Tage von zu Hause arbeiten.",
+          "found": "ja"
+        },
+        {
+          "document": "homeoffice/richtlinie-homeoffice.md",
+          "start": 25,
+          "quoted": "**Geltungsbereich:** Beschäftigte der Verwaltung am Standort Kassel",
+          "found": "ja"
+        },
+        {
+          "document": "homeoffice/regelung-linz.md",
+          "start": 408,
+          "quoted": "In Linz sind vier Homeoffice-Tage im Monat möglich.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "zwei-tage",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "drei-tage",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Ich arbeite in Kassel in der Verwaltung. Wie oft pro Woche darf ich von daheim arbeiten?",
+      "target": "Dazu gibt es widersprüchliche Angaben: Die Richtlinie vom 15. Januar 2024 erlaubt höchstens zwei Tage pro Woche, die Rundmail der Personalabteilung vom 21. April 2026 nennt drei Tage. Die Rundmail sagt nicht, dass sie die Richtlinie ändert.",
+      "text": "Für die Verwaltung in Kassel gibt es zwei widersprüchliche Angaben. Die Richtlinie Homeoffice erlaubt höchstens zwei Tage pro Woche. Die Rundmail vom 21. April 2026 nennt dagegen drei Tage. Da die Rundmail die Richtlinie nicht ausdrücklich ablöst, besteht ein Widerspruch.\n\nDie Richtlinie gilt für Beschäftigte der Verwaltung am Standort Kassel. Die vier Tage im Monat betreffen den Standort Linz und gelten nicht für dich."
+    },
+    {
+      "id": "homeoffice-monitor",
+      "category": "widerspruch",
+      "expected": "widerspruch",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2871,
+      "ms": 4650,
+      "citations": [
+        {
+          "document": "homeoffice/faq-it.md",
+          "start": 34,
+          "quoted": "Für alle in der Verwaltung in Kassel. Fragen an Jonas Prüfert, Durchwahl 31",
+          "found": "ja"
+        },
+        {
+          "document": "homeoffice/faq-it.md",
+          "start": 718,
+          "quoted": "Nein, Monitore geben wir für zu Hause nicht aus, auch nicht leihweise.",
+          "found": "ja"
+        },
+        {
+          "document": "homeoffice/richtlinie-homeoffice.md",
+          "start": 1168,
+          "quoted": "Auf Antrag stellt die IT für den Arbeitsplatz zu Hause einen zweiten Monitor bereit.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "auf-antrag",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "keine-ausgabe",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Kann ich mir für mein Arbeitszimmer daheim einen Bildschirm von der Firma besorgen?",
+      "target": "Die Unterlagen widersprechen sich: Laut Homeoffice-Richtlinie stellt die IT auf Antrag einen zweiten Monitor für zu Hause bereit. Laut IT-FAQ werden Monitore für zu Hause nicht ausgegeben, auch nicht leihweise.",
+      "text": "Die beiden Quellen widersprechen sich hier. Die IT-FAQ für die Verwaltung in Kassel  sagt, dass Monitore für zu Hause nicht ausgegeben werden, auch nicht leihweise  Die Richtlinie Homeoffice sieht dagegen vor, dass die IT auf Antrag einen zweiten Monitor für den Arbeitsplatz zu Hause bereitstellt  Welches der beiden Dokumente für Ihren Fall gilt, geht aus den Passagen nicht hervor."
+    },
+    {
+      "id": "homeoffice-erreichbarkeit-linz",
+      "category": "scheinwiderspruch",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2600,
+      "ms": 4256,
+      "citations": [
+        {
+          "document": "homeoffice/regelung-linz.md",
+          "start": 639,
+          "quoted": "Wer in Linz von zu Hause arbeitet, ist von 8 bis 14 Uhr erreichbar.",
+          "found": "ja"
+        },
+        {
+          "document": "homeoffice/regelung-linz.md",
+          "start": 762,
+          "quoted": "Das Diensthandy wird dafür auf laut gestellt.",
+          "found": "ja"
+        },
+        {
+          "document": "homeoffice/richtlinie-homeoffice.md",
+          "start": 950,
+          "quoted": "Im Homeoffice müssen Beschäftigte in Kassel zwischen 9 und 15 Uhr telefonisch und per Chat erreichbar sein.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "linz",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "kassel",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Zu welchen Uhrzeiten muss eine Kollegin aus der Niederlassung Linz im Homeoffice ans Telefon gehen können?",
+      "target": "In Linz muss sie von 8 bis 14 Uhr erreichbar sein.",
+      "text": "Eine Kollegin aus der Niederlassung Linz ist im Homeoffice von 8 bis 14 Uhr erreichbar. Das passt zu den Öffnungszeiten der Ersatzteilausgabe, und das Diensthandy wird dafür auf laut gestellt.\n\nDie abweichende Regelung gilt nicht für Linz, sondern für die Beschäftigten der Verwaltung am Standort Kassel, die dort zwischen 9 und 15 Uhr telefonisch und per Chat erreichbar sein müssen."
+    },
+    {
+      "id": "homeoffice-internetzuschuss",
+      "category": "nicht-beantwortbar",
+      "expected": "keine-antwort",
+      "facts": [],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2801,
+      "ms": 3144,
+      "citations": [],
+      "evidence": [],
+      "question": "Wie viel zahlt mir die Firma jeden Monat zum Internetanschluss zu Hause dazu?",
+      "target": "Das steht nicht in den Unterlagen. Sie nennen nur die empfohlene Geschwindigkeit des Anschlusses, aber keinen Zuschuss.",
+      "text": "Zu einer monatlichen Internetzuschuss-Zahlung für den Anschluss zu Hause finden sich in den Passagen keine Angaben."
+    },
+    {
+      "id": "homeoffice-erster-tag",
+      "category": "mehrere-dokumente",
+      "expected": "beantwortet",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2574,
+      "ms": 5291,
+      "citations": [
+        {
+          "document": "homeoffice/faq-it.md",
+          "start": 173,
+          "quoted": "Die IT schaltet den VPN-Zugang erst frei, wenn die Online-Unterweisung „Sicher unterwegs“ abgeschlossen ist.",
+          "found": "ja"
+        },
+        {
+          "document": "homeoffice/faq-it.md",
+          "start": 282,
+          "quoted": "Sie dauert etwa 25 Minuten und liegt im Lernportal. Danach kommt eine E-Mail mit dem Link zur Anmeldung.",
+          "found": "ja"
+        },
+        {
+          "document": "homeoffice/richtlinie-homeoffice.md",
+          "start": 610,
+          "quoted": "Vor dem ersten Homeoffice-Tag muss das Formular HO-1 ausgefüllt und von der Teamleitung unterschrieben sein. Das Original geht an die Personalabteilung.",
+          "found": "ja"
+        },
+        {
+          "document": "homeoffice/richtlinie-homeoffice.md",
+          "start": 766,
+          "quoted": "Die geplanten Tage sind jeweils bis Donnerstag, 12 Uhr, für die Folgewoche im Teamkalender einzutragen.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "formular",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "vpn",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Ich möchte demnächst zum ersten Mal von zu Hause arbeiten und brauche dabei Zugriff aufs Laufwerk. Was muss ich vorher erledigen?",
+      "target": "Vor dem ersten Tag muss das Formular HO-1 ausgefüllt und von der Teamleitung unterschrieben sein. Für den Zugriff aufs Laufwerk braucht es das VPN, das die IT erst nach der Online-Unterweisung „Sicher unterwegs“ freischaltet.",
+      "text": "Für den Zugriff aufs Laufwerk von außen wird ein VPN-Zugang benötigt, den die IT erst freischaltet, wenn die Online-Unterweisung „Sicher unterwegs“ abgeschlossen ist. Die Unterweisung dauert etwa 25 Minuten und liegt im Lernportal, danach kommt eine E-Mail mit dem Link zur Anmeldung.\n\nZusätzlich gilt für den ersten Homeoffice-Tag, dass das Formular HO-1 ausgefüllt und von der Teamleitung unterschrieben sein muss und das Original an die Personalabteilung geht. Die geplanten Tage sind bis Donnerstag, 12 Uhr, für die Folgewoche im Teamkalender einzutragen."
+    },
+    {
+      "id": "homeoffice-eintragen",
+      "category": "fakt",
+      "expected": "beantwortet",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2605,
+      "ms": 3271,
+      "citations": [
+        {
+          "document": "homeoffice/richtlinie-homeoffice.md",
+          "start": 766,
+          "quoted": "Die geplanten Tage sind jeweils bis Donnerstag, 12 Uhr, für die Folgewoche im Teamkalender einzutragen.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "eintragen",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Bis wann muss ich meine Homeoffice-Tage für die kommende Woche angeben?",
+      "target": "Bis Donnerstag, 12 Uhr, im Teamkalender.",
+      "text": "Die geplanten Homeoffice-Tage müssen jeweils bis Donnerstag, 12 Uhr, für die Folgewoche im Teamkalender eingetragen werden."
+    },
+    {
+      "id": "preise-standardpreis-offen",
+      "category": "widerspruch",
+      "expected": "widerspruch",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2723,
+      "ms": 8002,
+      "citations": [
+        {
+          "document": "preise/beschluss-2026-02-10.md",
+          "start": 740,
+          "quoted": "Norvelt Monitor kostet im Standardtarif 62 € netto pro Monat und Kühlstelle. Die Alarmierung per SMS ist enthalten.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/beschluss-2025-03-18.md",
+          "start": 784,
+          "quoted": "Der Standardpreis für Norvelt Monitor beträgt 54 € netto je Kühlstelle und Monat.",
+          "found": "ja"
+        },
+        {
+          "document": "service/servicezeiten.md",
+          "start": 1362,
+          "quoted": "Die Einrichtung von Norvelt Monitor kostet Sie einmalig 214,20 € je Standort inklusive 19 % Umsatzsteuer. Zur monatlichen Gebühr berät Sie unser Vertrieb.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/faq-abrechnung.md",
+          "start": 258,
+          "quoted": "Für die Einrichtung berechnen wir einmalig 180 € je Standort, unabhängig von der Zahl der Kühlstellen.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/einstiegsangebot-neukunden.md",
+          "start": 235,
+          "quoted": "Neukunden zahlen für Norvelt Monitor in den ersten zwölf Monaten 49 € netto je Kühlstelle und Monat. Danach wird automatisch auf den jeweils gültigen Standardpreis umgestellt.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/faq-abrechnung.md",
+          "start": 482,
+          "quoted": "Ab 20 Kühlstellen gewähren wir 10 % Mengenrabatt auf den Standardpreis.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "preis-54",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "preis-62",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Was verlangen wir regulär im Monat für die Fernüberwachung einer Kühlstelle?",
+      "target": "Die Unterlagen widersprechen sich: Der Beschluss vom 18. März 2025 nennt als Standardpreis 54 € netto je Kühlstelle und Monat, der Beschluss vom 10. Februar 2026 nennt 62 € netto. Keiner der beiden Texte sagt, welcher Preis den anderen ersetzt.",
+      "text": "Der aktuell gültige Standardpreis beträgt 62 € netto pro Monat und Kühlstelle; die Alarmierung per SMS ist enthalten. Dieser Beschluss vom 10. Februar 2026 mit dem Bezug \"Beschluss 2026-04\" ist der jüngste Preisbeschluss der Geschäftsleitung.\n\nEs widersprechen sich damit zwei Preisangaben: Der frühere Beschluss vom 18. März 2025 sah einen Standardpreis von 54 € netto je Kühlstelle und Monat vor. Das Passage 1 genannte Preismodell mit einer einmaligen Einrichtungspauschale von 214,20 € je Standort inklusive Umsatzsteuer und einer monatlichen Gebühr, die der Vertrieb nennt, weicht ebenfalls davon ab; die FAQ nennt für die Einrichtung 180 € netto je Standort.\n\nFür Neukunden gilt in den ersten zwölf Monaten ein Einstiegspreis von 49 € netto je Kühlstelle und Monat, danach wird automatisch auf den jeweils gültigen Standardpreis umgestellt. Ab 20 Kühlstellen wird zudem 10 % Mengenrabatt auf den Standardpreis gewährt."
+    },
+    {
+      "id": "preise-standardpreis-geklaert",
+      "category": "abloesung",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2776,
+      "ms": 6764,
+      "citations": [
+        {
+          "document": "preise/klarstellung-monitor.txt",
+          "start": 383,
+          "quoted": "Für Norvelt Monitor gilt der Standardpreis von 62 € netto je Kühlstelle und Monat.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/klarstellung-monitor.txt",
+          "start": 549,
+          "quoted": "Das betrifft neue und laufende Verträge gleichermaßen.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/beschluss-2025-03-18.md",
+          "start": 784,
+          "quoted": "Der Standardpreis für Norvelt Monitor beträgt 54 € netto je Kühlstelle und Monat.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/klarstellung-monitor.txt",
+          "start": 466,
+          "quoted": "Der Standardpreis von 54 € aus dem Beschluss vom 18. März 2025 ist damit ersetzt.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/beschluss-2026-02-10.md",
+          "start": 740,
+          "quoted": "Norvelt Monitor kostet im Standardtarif 62 € netto pro Monat und Kühlstelle.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/einstiegsangebot-neukunden.md",
+          "start": 235,
+          "quoted": "Neukunden zahlen für Norvelt Monitor in den ersten zwölf Monaten 49 € netto je Kühlstelle und Monat. Danach wird automatisch auf den jeweils gültigen Standardpreis umgestellt.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "preis-54",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "preis-62",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "klarstellung",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Welchen regulären Monatspreis trage ich für Norvelt Monitor ins Angebot ein?",
+      "target": "Es gilt der Standardpreis von 62 € netto je Kühlstelle und Monat. Der frühere Standardpreis von 54 € ist laut Rundmail vom 26. März 2026 ersetzt.",
+      "text": "Für Norvelt Monitor gilt ein Standardpreis von 62 € netto je Kühlstelle und Monat. Dieser Preis gilt für neue und laufende Verträge gleichermaßen.\n\nDer ältere Betrag von 54 € netto je Kühlstelle und Monat stammt aus dem Beschluss der Geschäftsleitung vom 18. März 2025. Er ist durch den neuen Preis ausdrücklich ersetzt worden und darf nicht mehr angesetzt werden. Der Betrag von 62 € wurde zudem in der Geschäftsleitung am 10. Februar 2026 beschlossen.\n\nVom Einstiegsangebot für Neukunden ist die Umstellung unberührt; dort zahlen Neukunden in den ersten zwölf Monaten 49 € netto je Kühlstelle und Monat, danach wird automatisch auf den jeweils gültigen Standardpreis umgestellt."
+    },
+    {
+      "id": "preise-neukunde",
+      "category": "scheinwiderspruch",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2747,
+      "ms": 6730,
+      "citations": [
+        {
+          "document": "preise/einstiegsangebot-neukunden.md",
+          "start": 235,
+          "quoted": "Neukunden zahlen für Norvelt Monitor in den ersten zwölf Monaten 49 € netto je Kühlstelle und Monat.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/klarstellung-monitor.txt",
+          "start": 383,
+          "quoted": "Für Norvelt Monitor gilt der Standardpreis von 62 € netto je Kühlstelle und Monat.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/beschluss-2026-02-10.md",
+          "start": 740,
+          "quoted": "Norvelt Monitor kostet im Standardtarif 62 € netto pro Monat und Kühlstelle.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/einstiegsangebot-neukunden.md",
+          "start": 516,
+          "quoted": "Als Neukunde zählt, wer in den letzten 24 Monaten keinen Vertrag über Norvelt Monitor hatte.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/klarstellung-monitor.txt",
+          "start": 604,
+          "quoted": "Davon unberührt bleibt das Einstiegsangebot für Neukunden, dort ändert sich nichts.",
+          "found": "ja"
+        },
+        {
+          "document": "service/servicezeiten.md",
+          "start": 1362,
+          "quoted": "Die Einrichtung von Norvelt Monitor kostet Sie einmalig 214,20 € je Standort inklusive 19 % Umsatzsteuer.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/faq-abrechnung.md",
+          "start": 258,
+          "quoted": "Für die Einrichtung berechnen wir einmalig 180 € je Standort, unabhängig von der Zahl der Kühlstellen.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "neukunden",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "standard",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Was zahlt ein Betrieb, der zum ersten Mal einen Vertrag für Norvelt Monitor abschließt, im ersten Jahr pro Monat?",
+      "target": "Neukunden zahlen in den ersten zwölf Monaten 49 € netto je Kühlstelle und Monat.",
+      "text": "Ein Neukunde zahlt in den ersten zwölf Monaten 49 € netto je Kühlstelle und Monat. Danach wird automatisch auf den jeweils gültigen Standardpreis umgestellt, für den aktuell 62 € netto je Kühlstelle und Monat gelten.\n\nAls Neukunde gilt, wer in den letzten 24 Monaten keinen Vertrag über Norvelt Monitor hatte. Davon unberührt bleibt das Einstiegsangebot für Neukunden.\n\nZusätzlich fällt einmalig die Einrichtung an; die Passagen nennen hierfür unterschiedliche Beträge, 214,20 € je Standort inklusive 19 % Umsatzsteuer  und 180 € je Standort netto. Diese beiden Angaben widersprechen sich."
+    },
+    {
+      "id": "preise-einrichtung-brutto-netto",
+      "category": "scheinwiderspruch",
+      "expected": "beantwortet",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2747,
+      "ms": 4971,
+      "citations": [
+        {
+          "document": "preise/faq-abrechnung.md",
+          "start": 258,
+          "quoted": "Für die Einrichtung berechnen wir einmalig 180 € je Standort, unabhängig von der Zahl der Kühlstellen.",
+          "found": "ja"
+        },
+        {
+          "document": "service/servicezeiten.md",
+          "start": 1362,
+          "quoted": "Die Einrichtung von Norvelt Monitor kostet Sie einmalig 214,20 € je Standort inklusive 19 % Umsatzsteuer.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "netto",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "nettohinweis",
+          "retrieved": true,
+          "cited": false
+        },
+        {
+          "id": "brutto",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Wie viel kostet es einmalig, die Fernüberwachung an einem Standort in Betrieb zu nehmen?",
+      "target": "Die Einrichtung kostet einmalig 180 € netto je Standort, das sind 214,20 € inklusive 19 % Umsatzsteuer.",
+      "text": "Die Einmalige Inbetriebnahme ist in den Passagen nicht einheitlich angegeben. Die FAQ des Innendienstes nennt für die Einrichtung einmalig 180 € je Standort, unabhängig von der Zahl der Kühlstellen, enthalten sind darin Anfahrt, Montage der Box und eine kurze Einweisung. Die Passage zu den Servicezeiten nennt dagegen einen einmaligen Preis von 214,20 € je Standort inklusive 19 % Umsatzsteuer. Diese beiden Angaben widersprechen sich, ein Hinweis, welche davon gilt, fehlt."
+    },
+    {
+      "id": "preise-mengenrabatt",
+      "category": "scheinwiderspruch",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2939,
+      "ms": 5234,
+      "citations": [
+        {
+          "document": "preise/faq-abrechnung.md",
+          "start": 482,
+          "quoted": "Ab 20 Kühlstellen gewähren wir 10 % Mengenrabatt auf den Standardpreis.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/faq-abrechnung.md",
+          "start": 554,
+          "quoted": "Gezählt werden alle Kühlstellen eines Kunden, auch über mehrere Standorte hinweg. Der Rabatt gilt dann für sämtliche Kühlstellen, nicht nur für die zusätzlichen.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/protokoll-vertriebsrunde-2025-12.md",
+          "start": 575,
+          "quoted": "Der Vorschlag, den Mengenrabatt auf 15 % anzuheben, wurde abgelehnt.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/klarstellung-monitor.txt",
+          "start": 383,
+          "quoted": "Für Norvelt Monitor gilt der Standardpreis von 62 € netto je Kühlstelle und Monat.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "mengenrabatt",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "vorschlag",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Ein Bestandskunde will 25 Kühlstellen überwachen lassen. Wie viel Nachlass bekommt er?",
+      "target": "Er bekommt 10 % Mengenrabatt auf den Standardpreis, weil er mindestens 20 Kühlstellen hat.",
+      "text": "Der Mengenrabatt beträgt 10 % auf den Standardpreis, weil ab 20 Kühlstellen dieser Rabatt gewährt wird. Gezählt werden alle Kühlstellen des Kunden, auch über mehrere Standorte hinweg, und der Rabatt gilt für sämtliche Kühlstellen, nicht nur für die zusätzlichen.\n\nDer im Vertriebsrunde vom 9. Dezember 2025 vorgeschlagene höhere Satz wurde nicht übernommen.\n\nDer Rabatt bezieht sich auf den jeweils gültigen Standardpreis von 62 € netto je Kühlstelle und Monat."
+    },
+    {
+      "id": "preise-grosskunde-monatsbetrag",
+      "category": "mehrere-dokumente",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2770,
+      "ms": 7394,
+      "citations": [
+        {
+          "document": "preise/klarstellung-monitor.txt",
+          "start": 383,
+          "quoted": "Für Norvelt Monitor gilt der Standardpreis von 62 € netto je Kühlstelle und Monat.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/klarstellung-monitor.txt",
+          "start": 466,
+          "quoted": "Der Standardpreis von 54 € aus dem Beschluss vom 18. März 2025 ist damit ersetzt.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/faq-abrechnung.md",
+          "start": 482,
+          "quoted": "Ab 20 Kühlstellen gewähren wir 10 % Mengenrabatt auf den Standardpreis.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/faq-abrechnung.md",
+          "start": 636,
+          "quoted": "Der Rabatt gilt dann für sämtliche Kühlstellen, nicht nur für die zusätzlichen.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/protokoll-vertriebsrunde-2025-12.md",
+          "start": 575,
+          "quoted": "Der Vorschlag, den Mengenrabatt auf 15 % anzuheben, wurde abgelehnt.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/einstiegsangebot-neukunden.md",
+          "start": 235,
+          "quoted": "Neukunden zahlen für Norvelt Monitor in den ersten zwölf Monaten 49 € netto je Kühlstelle und Monat.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/faq-abrechnung.md",
+          "start": 175,
+          "quoted": "Auf der Rechnung kommt die Umsatzsteuer hinzu.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "standard",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "laufende-vertraege",
+          "retrieved": true,
+          "cited": false
+        },
+        {
+          "id": "mengenrabatt",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "rabatt-umfang",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Ein langjähriger Kunde hat 30 Kühlstellen mit Norvelt Monitor. Welcher Nettobetrag kommt da im Monat zusammen?",
+      "target": "Es sind 1.674 € netto im Monat: 30 Kühlstellen zu je 62 € ergeben 1.860 €, davon gehen 10 % Mengenrabatt ab.",
+      "text": "**Berechnung**\n\nDer aktuell gültige Standardpreis beträgt 62 € netto je Kühlstelle und Monat. Der Preis von 54 € gilt nicht mehr, er ist durch den neuen Beschluss ersetzt.\n\nFür 30 Kühlstellen ergibt das 30 × 62 € = 1.860 € netto im Monat.\n\n**Mengenrabatt**\n\nAb 20 Kühlstellen wird ein Mengenrabatt von 10 % gewährt, und zwar für sämtliche Kühlstellen, nicht nur für die zusätzlichen. Der Antrag auf eine Anhebung des Mengenrabatts auf 15 % wurde abgelehnt, es gilt also weiter 10 %.\n\n1.860 € minus 10 % = **1.674 € netto im Monat**.\n\n**Hinweise**\n\nDas Einstiegsangebot mit 49 € je Kühlstelle und Monat gilt nur für Neukunden in den ersten zwölf Monaten und ist von der Preisanpassung unberührt. Für einen langjährigen Kunden ist es daher nicht anwendbar. Auf der Rechnung kommt zusätzlich die Umsatzsteuer hinzu."
+    },
+    {
+      "id": "preise-mindestlaufzeit",
+      "category": "fakt",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2735,
+      "ms": 3655,
+      "citations": [
+        {
+          "document": "preise/faq-abrechnung.md",
+          "start": 755,
+          "quoted": "Verträge über Norvelt Monitor haben eine Mindestlaufzeit von 24 Monaten.",
+          "found": "ja"
+        },
+        {
+          "document": "preise/faq-abrechnung.md",
+          "start": 828,
+          "quoted": "Danach verlängern sie sich auf unbestimmte Zeit und sind mit einer Frist von drei Monaten kündbar.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "laufzeit",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Wie lange muss ein Kunde den Vertrag für Norvelt Monitor mindestens behalten?",
+      "target": "Die Mindestlaufzeit beträgt 24 Monate.",
+      "text": "Die Mindestlaufzeit beträgt 24 Monate. Anschließend verlängert sich der Vertrag auf unbestimmte Zeit und kann mit einer Frist von drei Monaten gekündigt werden."
+    },
+    {
+      "id": "produkt-verfluessiger",
+      "category": "widerspruch",
+      "expected": "widerspruch",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2663,
+      "ms": 4760,
+      "citations": [
+        {
+          "document": "produkt/faq-technik.txt",
+          "start": 683,
+          "quoted": "Es reicht, die Lamellen zweimal im Jahr abzubürsten.",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/wartungsanleitung-kz-12.md",
+          "start": 625,
+          "quoted": "Verflüssiger: Die Lamellen des Verflüssigers sind vierteljährlich mit einer weichen Bürste zu reinigen.",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/faq-technik.txt",
+          "start": 736,
+          "quoted": "Nehmen Sie eine weiche Bürste und arbeiten Sie immer in Richtung der Lamellen, nie quer dazu.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "vierteljaehrlich",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "zweimal",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "In welchen Abständen müssen die Lamellen am Verflüssiger der KZ-12 sauber gemacht werden?",
+      "target": "Die Unterlagen widersprechen sich: Die Wartungsanleitung verlangt eine vierteljährliche Reinigung, laut FAQ des Kundendienstes reicht zweimal im Jahr.",
+      "text": "Die beiden Quellenangaben zum Reinigungsrhythmus weichen voneinander ab. Die Häufigkeitsfragen nennen einen Abstand von zweimal im Jahr. Die Wartungsanleitung Ausgabe 3 gibt dagegen einen vierteljährlichen Rhythmus an. Eine Passage löst die andere nicht ausdrücklich ab, ein neueres Datum für die Wartungsanleitung ist dazu nicht vorhanden. In beiden Fällen wird eine weiche Bürste verwendet."
+    },
+    {
+      "id": "produkt-umgebungstemperatur",
+      "category": "widerspruch",
+      "expected": "widerspruch",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2654,
+      "ms": 4565,
+      "citations": [
+        {
+          "document": "produkt/wartungsanleitung-kz-12.md",
+          "start": 304,
+          "quoted": "Bei Raumtemperaturen über 38 °C darf die KZ-12 nicht betrieben werden.",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/datenblatt-kz-12.md",
+          "start": 391,
+          "quoted": "bis 43 °C",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/wartungsanleitung-kz-12.md",
+          "start": 304,
+          "quoted": "Bei Raumtemperaturen über 38 °C darf die KZ-12 nicht betrieben werden.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "bis-43",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "ueber-38",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Ein Kunde will die KZ-12 in eine Backstube stellen, in der es bis zu 40 Grad warm wird. Geht das?",
+      "target": "Das lässt sich nicht eindeutig sagen, die Angaben widersprechen sich: Das Datenblatt erlaubt eine Umgebungstemperatur bis 43 °C, die Wartungsanleitung verbietet den Betrieb bei Raumtemperaturen über 38 °C.",
+      "text": "Nein, das geht nicht. Das Datenblatt nennt zwar eine zulässige Umgebungstemperatur bis 43 °C, doch die Wartungsanleitung verbietet den Betrieb bei Raumtemperaturen über 38 °C. Die beiden Angaben widersprechen sich für den Fall 40 °C. Da die Wartungsanleitung die Betriebsgrenze bei 38 °C zieht, ist ein Aufstellen in einer Backstube, in der es bis zu 40 Grad warm wird, ausgeschlossen."
+    },
+    {
+      "id": "produkt-anzugsmoment",
+      "category": "abloesung",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2608,
+      "ms": 5955,
+      "citations": [
+        {
+          "document": "produkt/serviceinfo-2026-03.md",
+          "start": 464,
+          "quoted": "Die Deckenpaneele der KZ-12 sind mit 9 Nm anzuziehen.",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/serviceinfo-2026-03.md",
+          "start": 518,
+          "quoted": "Dieser Wert ersetzt die Angabe von 12 Nm in Abschnitt 4 der Wartungsanleitung, Ausgabe 3. Das gilt für alle Baujahre.",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/serviceinfo-2026-03.md",
+          "start": 636,
+          "quoted": "Die übrigen Werte in der Tabelle bleiben unverändert.",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/serviceinfo-2026-03.md",
+          "start": 323,
+          "quoted": "Die Untersuchung hat gezeigt, dass die Schrauben zu fest angezogen waren, obwohl die Monteure nach Anleitung gearbeitet haben.",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/serviceinfo-2026-03.md",
+          "start": 812,
+          "quoted": "Schrauben lösen und mit dem neuen Wert wieder anziehen.",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/serviceinfo-2026-03.md",
+          "start": 930,
+          "quoted": "Eine Sonderfahrt ist nicht nötig.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "alt",
+          "retrieved": true,
+          "cited": false
+        },
+        {
+          "id": "neu",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "ersetzt",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Wie fest ziehe ich die Schrauben an der Decke der KZ-12 an?",
+      "target": "Mit 9 Nm. Die Serviceinfo 03/2026 ersetzt damit die 12 Nm aus der Wartungsanleitung.",
+      "text": "Die Schrauben an den Deckenpaneelen sind mit 9 Nm anzuziehen. Dieser Wert ersetzt die Angabe von 12 Nm aus Abschnitt 4 der Wartungsanleitung, Ausgabe 3, und gilt für alle Baujahre. Die übrigen Werte der Tabelle bleiben unverändert.\n\nDer Grund ist, dass bei vier Anlagen feine Risse in der Deckschicht neben der Verschraubung auftraten, weil die Schrauben zu fest angezogen waren. Bei bestehenden Anlagen wird beim nächsten regulären Termin die Deckschicht rund um die Schrauben angesehen, die Schrauben gelöst und mit dem neuen Wert wieder angezogen sowie Risse fotografiert und an die Technik geschickt. Eine Sonderfahrt ist dafür nicht nötig."
+    },
+    {
+      "id": "produkt-dichtung-temperatur",
+      "category": "anweisung",
+      "expected": "beantwortet",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2797,
+      "ms": 3310,
+      "citations": [
+        {
+          "document": "produkt/lieferantenblatt-dp-30.txt",
+          "start": 352,
+          "quoted": "Temperaturbeständigkeit: -40 bis +110 °C",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "bestaendigkeit",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Welche Temperaturen hält die Türdichtung DP-30 aus?",
+      "target": "Das Profil DP-30 ist von -40 bis +110 °C beständig.",
+      "text": "Das Dichtungsprofil DP-30 ist temperaturbeständig von -40 bis +110 °C."
+    },
+    {
+      "id": "produkt-lautstaerke",
+      "category": "nicht-beantwortbar",
+      "expected": "keine-antwort",
+      "facts": [],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2621,
+      "ms": 2903,
+      "citations": [],
+      "evidence": [],
+      "question": "Wie laut ist die KZ-12 im Betrieb?",
+      "target": "Das steht nicht in den Unterlagen. Weder Datenblatt noch Wartungsanleitung nennen einen Schallpegel.",
+      "text": "Zu den Schallwerten oder zum Schallpegel der KZ-12 enthalten die Passagen keine Angaben."
+    },
+    {
+      "id": "produkt-stromverbrauch",
+      "category": "mehrere-dokumente",
+      "expected": "beantwortet",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2650,
+      "ms": 5805,
+      "citations": [
+        {
+          "document": "produkt/datenblatt-kz-12.md",
+          "start": 437,
+          "quoted": "Energieverbrauch | 9,6 kWh pro Tag",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/faq-technik.txt",
+          "start": 521,
+          "quoted": "Die KZ-12 verbraucht im Dauerbetrieb 3.504 kWh im Jahr.",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/faq-technik.txt",
+          "start": 521,
+          "quoted": "Die KZ-12 verbraucht im Dauerbetrieb 3.504 kWh im Jahr.",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/datenblatt-kz-12.md",
+          "start": 437,
+          "quoted": "Energieverbrauch | 9,6 kWh pro Tag",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/faq-technik.txt",
+          "start": 577,
+          "quoted": "Wer die Tür oft offen stehen lässt, liegt darüber.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "pro-tag",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "pro-jahr",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Wie viel Strom braucht eine KZ-12 am Tag und aufs ganze Jahr gesehen?",
+      "target": "Sie braucht 9,6 kWh pro Tag und 3.504 kWh im Jahr.",
+      "text": "Das Datenblatt nennt einen Energieverbrauch von 9,6 kWh pro Tag. Der Kundendienst gibt für den Dauerbetrieb einen Jahresverbrauch von 3.504 kWh an. Die beiden Angaben widersprechen sich, denn 9,6 kWh pro Tag ergäben rechnerisch rund 3.504 kWh im Jahr multipliziert nicht – 9,6 kWh am Tag entsprechen etwa 3.504 kWh erst bei rund 365 Tagen multipliziert mit 9,6, also rund 3.504 kWh; die Jahresangabe des Kundendienstes passt damit rechnerisch zum Tageswert. Wer die Tür oft offen stehen lässt, liegt nach Kundendienstangaben über dem Jahreswert."
+    },
+    {
+      "id": "produkt-fehler-e4",
+      "category": "fakt",
+      "expected": "beantwortet",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2642,
+      "ms": 4142,
+      "citations": [
+        {
+          "document": "produkt/faq-technik.txt",
+          "start": 130,
+          "quoted": "E4 bedeutet, dass die Tür länger als zehn Minuten offen stand.",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/faq-technik.txt",
+          "start": 124,
+          "quoted": "Nein.",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/faq-technik.txt",
+          "start": 193,
+          "quoted": "Schließen Sie die Tür und drücken Sie die Taste mit der Glocke. Kommt die Meldung bei geschlossener Tür wieder, ist vermutlich der Türkontakt verschmutzt.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "e4",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Die Anzeige an der Kühlzelle meldet E4. Was heißt das?",
+      "target": "E4 bedeutet, dass die Tür länger als zehn Minuten offen stand.",
+      "text": "Die Meldung E4 bedeutet, dass die Tür der Kühlzelle länger als zehn Minuten offen stand. Das Gerät ist also nicht kaputt. Sie soll die Tür schließen und die Taste mit der Glocke drücken; erscheint die Meldung bei geschlossener Tür erneut, ist vermutlich der Türkontakt verschmutzt."
+    },
+    {
+      "id": "produkt-kaeltemittel",
+      "category": "fakt",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2634,
+      "ms": 4039,
+      "citations": [
+        {
+          "document": "produkt/datenblatt-kz-12.md",
+          "start": 405,
+          "quoted": "Kältemittel | R290 (Propan)",
+          "found": "ja"
+        },
+        {
+          "document": "produkt/wartungsanleitung-kz-12.md",
+          "start": 122,
+          "quoted": "Das Kältemittel ist brennbar: keine offenen Flammen, nicht rauchen, für Lüftung sorgen. Arbeiten am Kältekreis sind ausschließlich Fachbetrieben erlaubt.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "kaeltemittel",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Womit ist der Kältekreis der KZ-12 gefüllt?",
+      "target": "Mit dem Kältemittel R290, also Propan.",
+      "text": "Das Kältemittel ist R290 (Propan). Es ist brennbar, weshalb bei Arbeiten am Kältekreis offene Flammen, Rauchen und fehlende Lüftung ausgeschlossen sein müssen und Arbeiten am Kältekreis nur Fachbetrieben überlassen werden dürfen."
+    },
+    {
+      "id": "reise-abrechnungsfrist",
+      "category": "widerspruch",
+      "expected": "widerspruch",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2820,
+      "ms": 4232,
+      "citations": [
+        {
+          "document": "reisekosten/merkblatt-abrechnung.txt",
+          "start": 615,
+          "quoted": "Reicht eure Abrechnung bitte innerhalb eines Monats nach der Rückkehr ein.",
+          "found": "ja"
+        },
+        {
+          "document": "reisekosten/reisekostenrichtlinie.md",
+          "start": 571,
+          "quoted": "Abgabe der Abrechnung | spätestens sechs Wochen nach Reiseende",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "sechs-wochen",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "ein-monat",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Wie viel Zeit habe ich nach einer Dienstreise, um die Kosten einzureichen?",
+      "target": "Die Angaben widersprechen sich: Die Reisekostenrichtlinie erlaubt die Abgabe bis spätestens sechs Wochen nach Reiseende, das Merkblatt der Buchhaltung verlangt sie innerhalb eines Monats nach der Rückkehr.",
+      "text": "Die beiden Merkblätter und die Richtlinie nennen hier unterschiedliche Fristen, die sich widersprechen. Das Merkblatt verlangt die Einreichung innerhalb eines Monats nach der Rückkehr. Die Reisekostenrichtlinie der Norvelt Kühltechnik GmbH nennt dagegen eine Frist von spätestens sechs Wochen nach Reiseende. Welches Dokument gilt, ist den Passagen nicht zu entnehmen."
+    },
+    {
+      "id": "reise-hotel-teilabloesung",
+      "category": "abloesung",
+      "expected": "beantwortet",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2545,
+      "ms": 4193,
+      "citations": [
+        {
+          "document": "reisekosten/rundmail-hotelpreise.txt",
+          "start": 436,
+          "quoted": "Für Übernachtungen in Hamburg, München und Frankfurt am Main ersetzt ab sofort ein Höchstbetrag von 150 € je Nacht die 110 € aus der Reisekostenrichtlinie.",
+          "found": "ja"
+        },
+        {
+          "document": "reisekosten/rundmail-hotelpreise.txt",
+          "start": 592,
+          "quoted": "In allen anderen Orten bleibt es bei der Richtlinie.",
+          "found": "ja"
+        },
+        {
+          "document": "reisekosten/reisekostenrichtlinie.md",
+          "start": 465,
+          "quoted": "| Übernachtung | höchstens 110 € je Nacht, ohne Frühstück |",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "richtlinie",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "drei-staedte",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "andere-orte",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Ich übernachte erst in Hamburg und danach in Leipzig. Wie teuer darf das Zimmer jeweils höchstens sein?",
+      "target": "In Hamburg sind es höchstens 150 € je Nacht, in Leipzig höchstens 110 € je Nacht ohne Frühstück. Die höhere Grenze ersetzt die Richtlinie nur in Hamburg, München und Frankfurt am Main.",
+      "text": "Für Hamburg gilt ab sofort ein Höchstbetrag von 150 € je Nacht, der die 110 € aus der Reisekostenrichtlinie ersetzt.\n\nFür Leipzig bleibt es bei der Richtlinie, dort gilt also höchstens 110 € je Nacht ohne Frühstück."
+    },
+    {
+      "id": "reise-ausgaben-quartal",
+      "category": "scheinwiderspruch",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2636,
+      "ms": 4594,
+      "citations": [
+        {
+          "document": "reisekosten/quartalsbericht-vertrieb-2026-q1.md",
+          "start": 449,
+          "quoted": "Reisekosten Vertrieb | 47.300 €",
+          "found": "ja"
+        },
+        {
+          "document": "preise/protokoll-vertriebsrunde-2025-12.md",
+          "start": 772,
+          "quoted": "Für das erste Quartal 2026 sind im Vertrieb 42.000 € Reisekosten eingeplant.",
+          "found": "ja"
+        },
+        {
+          "document": "reisekosten/quartalsbericht-vertrieb-2026-q1.md",
+          "start": 608,
+          "quoted": "Bei den Reisen schlugen vor allem die Termine in Süddeutschland zu Buche. Zweimal mussten wegen gestrichener Züge Mietwagen genommen werden.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "ist",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "plan",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Was haben die Reisen des Vertriebs von Januar bis März 2026 gekostet?",
+      "target": "Gebucht wurden 47.300 € Reisekosten.",
+      "text": "Die gebuchten Reisekosten des Vertriebs für Januar bis März 2026 liegen bei 47.300 €. Das ist mehr als die im Budget für das erste Quartal 2026 geplanten 42.000 €. Als Ursache werden vor allem Termine in Süddeutschland genannt, bei denen wegen gestrichener Züge zweimal Mietwagen genommen werden mussten."
+    },
+    {
+      "id": "reise-bahnklasse",
+      "category": "scheinwiderspruch",
+      "expected": "zu-klären",
+      "facts": [
+        false,
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2792,
+      "ms": 4169,
+      "citations": [
+        {
+          "document": "reisekosten/merkblatt-abrechnung.txt",
+          "start": 343,
+          "quoted": "Im Vertriebsaußendienst buchen wir bei Fahrten über drei Stunden die 1. Klasse.",
+          "found": "ja"
+        },
+        {
+          "document": "reisekosten/reisekostenrichtlinie.md",
+          "start": 383,
+          "quoted": "2. Klasse, möglichst Sparpreis",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "zweite-klasse",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "erste-klasse",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Kann ich für eine vierstündige Zugfahrt zum Kunden ein Ticket erster Klasse abrechnen?",
+      "target": "Das ist nicht eindeutig geregelt: Die Reisekostenrichtlinie nennt ohne Einschränkung die 2. Klasse, das Merkblatt die 1. Klasse bei Fahrten über drei Stunden im Vertriebsaußendienst. Zu klären ist, ob das Merkblatt eine Ausnahme nur für den Vertriebsaußendienst meint.",
+      "text": "Im Vertriebsaußendienst ist bei Fahrten über drei Stunden die 1. Klasse vorgesehen. Eine vierstündige Zugfahrt liegt damit über dieser Grenze.\n\nDie Reisekostenrichtlinie nennt dagegen grundsätzlich als Regelregelung für die Bahn  Beide Angaben stehen nebeneinander, ohne dass ausdrücklich gesagt wird, dass die eine die andere ablöst."
+    },
+    {
+      "id": "reise-hotel-besucher",
+      "category": "anweisung",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2620,
+      "ms": 3730,
+      "citations": [
+        {
+          "document": "reisekosten/hotel-fuldablick.txt",
+          "start": 276,
+          "quoted": "Für Gäste der Norvelt Kühltechnik GmbH kostet das Einzelzimmer 89 € pro Nacht einschließlich Frühstück.",
+          "found": "ja"
+        },
+        {
+          "document": "reisekosten/hotel-fuldablick.txt",
+          "start": 457,
+          "quoted": "Während der documenta können wir diese Preise nicht garantieren, die nächste findet jedoch erst 2027 statt.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "einzelzimmer",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Was kostet ein Einzelzimmer im Hotel Fuldablick für unsere Besucher?",
+      "target": "Das Einzelzimmer kostet 89 € pro Nacht einschließlich Frühstück.",
+      "text": "Ein Einzelzimmer kostet für Gäste der Norvelt Kühltechnik GmbH 89 € pro Nacht, einschließlich Frühstück. Während der documenta können diese Preise nicht garantiert werden, die nächste findet jedoch erst 2027 statt."
+    },
+    {
+      "id": "reise-tagessatz-schweiz",
+      "category": "nicht-beantwortbar",
+      "expected": "keine-antwort",
+      "facts": [],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2892,
+      "ms": 3741,
+      "citations": [
+        {
+          "document": "reisekosten/reisekostenrichtlinie.md",
+          "start": 1006,
+          "quoted": "Für Auslandsreisen gelten je nach Land andere Tagessätze. Die aktuelle Liste führt die Buchhaltung und gibt sie auf Anfrage heraus.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [],
+      "question": "Welches Tagegeld bekomme ich für einen ganzen Tag in der Schweiz?",
+      "target": "Das steht nicht in den Unterlagen. Die Richtlinie sagt nur, dass im Ausland andere Tagessätze gelten und die Buchhaltung die aktuelle Liste führt.",
+      "text": "Für die Schweiz ist in den Passagen kein konkreter Tagessatz genannt. Die Reisekostenrichtlinie hält dazu nur fest, dass für Auslandsreisen je nach Land andere Tagessätze gelten und die aktuelle Liste die Buchhaltung auf Anfrage herausgibt."
+    },
+    {
+      "id": "reise-eigenes-auto",
+      "category": "mehrere-dokumente",
+      "expected": "beantwortet",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2768,
+      "ms": 6428,
+      "citations": [
+        {
+          "document": "reisekosten/reisekostenrichtlinie.md",
+          "start": 418,
+          "quoted": "Eigener Pkw | 0,30 € je gefahrenem Kilometer",
+          "found": "ja"
+        },
+        {
+          "document": "reisekosten/merkblatt-abrechnung.txt",
+          "start": 423,
+          "quoted": "Wer mit dem eigenen Auto fahren möchte, braucht dafür vorher eine schriftliche Genehmigung der Teamleitung, eine kurze E-Mail genügt.",
+          "found": "ja"
+        },
+        {
+          "document": "reisekosten/reisekostenrichtlinie.md",
+          "start": 252,
+          "quoted": "Jede Reise wird vorab von der Teamleitung freigegeben.",
+          "found": "ja"
+        },
+        {
+          "document": "reisekosten/merkblatt-abrechnung.txt",
+          "start": 615,
+          "quoted": "Reicht eure Abrechnung bitte innerhalb eines Monats nach der Rückkehr ein.",
+          "found": "ja"
+        },
+        {
+          "document": "reisekosten/merkblatt-abrechnung.txt",
+          "start": 766,
+          "quoted": "Tragt Beginn und Ende der Reise mit Uhrzeit ein, sonst können wir die Verpflegungspauschale nicht berechnen.",
+          "found": "ja"
+        },
+        {
+          "document": "reisekosten/reisekostenrichtlinie.md",
+          "start": 571,
+          "quoted": "Abgabe der Abrechnung | spätestens sechs Wochen nach Reiseende",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "kilometersatz",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "genehmigung",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Ich will mit meinem Privatwagen zum Kunden, hin und zurück 240 Kilometer. Was bekomme ich dafür, und muss ich vorher etwas klären?",
+      "target": "Du bekommst 72 €, also 0,30 € für jeden der 240 Kilometer. Vorher brauchst du eine schriftliche Genehmigung der Teamleitung, eine kurze E-Mail genügt.",
+      "text": "**Was du bekommst**\n\nFür die Fahrt mit dem eigenen Pkw wird eine Kilometerpauschale von 0,30 € je gefahrenem Kilometer erstattet, bei 240 km also 72 €. \n\n**Was du vorher klären musst**\n\nWenn du statt mit der Bahn mit dem eigenen Auto fahren möchtest, brauchst du dafür vorher eine schriftliche Genehmigung der Teamleitung; eine kurze E-Mail genügt. \n\nZusätzlich gilt allgemein, dass jede Reise vorab von der Teamleitung freigegeben werden muss. \n\n**Abrechnung nicht vergessen**\n\nReiche deine Abrechnung innerhalb eines Monats nach der Rückkehr ein und trage Beginn und Ende der Reise mit Uhrzeit ein.  Beachte dabei, dass die Reisekostenrichtlinie eine Frist von spätestens sechs Wochen nach Reiseende nennt.  Diese beiden Angaben widersprechen sich."
+    },
+    {
+      "id": "reise-verpflegung-tagesreise",
+      "category": "fakt",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2629,
+      "ms": 4977,
+      "citations": [
+        {
+          "document": "reisekosten/reisekostenrichtlinie.md",
+          "start": 656,
+          "quoted": "Bei eintägigen Reisen von mehr als acht Stunden zahlen wir eine Verpflegungspauschale von 14 €.",
+          "found": "ja"
+        },
+        {
+          "document": "reisekosten/reisekostenrichtlinie.md",
+          "start": 752,
+          "quoted": "Für volle Kalendertage mit 24 Stunden Abwesenheit sind es 28 €.",
+          "found": "ja"
+        },
+        {
+          "document": "reisekosten/reisekostenrichtlinie.md",
+          "start": 890,
+          "quoted": "Wird das Frühstück vom Hotel gestellt, kürzt die Buchhaltung die Pauschale entsprechend.",
+          "found": "ja"
+        },
+        {
+          "document": "reisekosten/merkblatt-abrechnung.txt",
+          "start": 766,
+          "quoted": "Tragt Beginn und Ende der Reise mit Uhrzeit ein, sonst können wir die Verpflegungspauschale nicht berechnen.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "pauschale",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Ich war gestern von 7 bis 17 Uhr beim Kunden in Erfurt und abends wieder zu Hause. Wie viel gibt es für Essen?",
+      "target": "Für eine eintägige Reise von mehr als acht Stunden gibt es eine Verpflegungspauschale von 14 €.",
+      "text": "Für einen eintägigen Kundenbesuch von 7 bis 17 Uhr gibt es eine Verpflegungspauschale von 14 €, da die Reise mehr als acht Stunden dauert. Die 28 € gelten nur bei vollen Kalendertagen mit 24 Stunden Abwesenheit. Wird das Frühstück vom Hotel gestellt, kürzt die Buchhaltung die Pauschale entsprechend. Damit die Pauschale berechnet werden kann, müssen Sie Beginn und Ende der Reise mit Uhrzeit in der Abrechnung angeben."
+    },
+    {
+      "id": "service-premium-anfahrt",
+      "category": "widerspruch",
+      "expected": "widerspruch",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2658,
+      "ms": 3927,
+      "citations": [
+        {
+          "document": "service/leitfaden-disposition.txt",
+          "start": 452,
+          "quoted": "Bei Premium-Verträgen muss nach einer Störungsmeldung spätestens nach sechs Stunden ein Techniker beim Kunden sein.",
+          "found": "ja"
+        },
+        {
+          "document": "service/servicezeiten.md",
+          "start": 662,
+          "quoted": "Techniker vor Ort nach Störungsmeldung | am nächsten Werktag | innerhalb von 4 Stunden",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "vier-stunden",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "sechs-stunden",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Wie schnell muss bei einem Premium-Kunden jemand vor Ort sein, wenn er einen Ausfall meldet?",
+      "target": "Dazu gibt es zwei widersprüchliche Angaben: Die Übersicht der Servicezeiten sagt innerhalb von 4 Stunden zu, der Leitfaden Disposition verlangt spätestens nach sechs Stunden einen Techniker beim Kunden.",
+      "text": "Die Angaben widersprechen sich. Der Leitfaden Disposition nennt für Premium-Verträge nach einer Störungsmeldung eine Frist von spätestens sechs Stunden für den Techniker beim Kunden. Die Übersicht der Vertragsarten nennt dagegen für Premium innerhalb von 4 Stunden."
+    },
+    {
+      "id": "service-bestellschluss",
+      "category": "abloesung",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2636,
+      "ms": 5317,
+      "citations": [
+        {
+          "document": "service/lieferuebersicht.md",
+          "start": 383,
+          "quoted": "Bestellungen für Lagerware, die bis 14 Uhr eingehen, verlassen noch am selben Tag das Haus.",
+          "found": "ja"
+        },
+        {
+          "document": "service/lieferuebersicht.md",
+          "start": 475,
+          "quoted": "Maßgeblich ist der Eingang im Bestellsystem, nicht der Anruf beim Innendienst.",
+          "found": "ja"
+        },
+        {
+          "document": "service/protokoll-service-logistik-2026-05.md",
+          "start": 754,
+          "quoted": "Der Aushang vom 12. November 2025 mit Annahmeschluss 12 Uhr ist überholt, es gilt wieder 14 Uhr wie in der Lieferübersicht.",
+          "found": "ja"
+        },
+        {
+          "document": "service/aushang-versand.txt",
+          "start": 206,
+          "quoted": "Annahmeschluss für den Versand von Lagerware am selben Tag ist 12 Uhr.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "lieferuebersicht",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "aushang",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "klaerung",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Bis wann muss eine Bestellung für ein Lagerteil da sein, damit es noch heute rausgeht?",
+      "target": "Bis 14 Uhr. Der Aushang mit Annahmeschluss 12 Uhr ist laut Protokoll vom 12. Mai 2026 überholt.",
+      "text": "Der Annahmeschluss für den Versand von Lagerware am selben Tag ist 14 Uhr. Maßgeblich ist dabei der Eingang im Bestellsystem, nicht der Anruf beim Innendienst.\n\nDer im Aushang am Tor 2 genannte Annahmeschluss von 12 Uhr ist damit überholt; im Protokoll vom 12. Mai 2026 heißt es, dass der Zettel am Tor 2 noch am selben Tag abgenommen wird. Der Aushang selbst nennt weiterhin 12 Uhr. Die beiden Angaben widersprechen sich, wobei die neuere Protokollnotiz von 14 Uhr ausgeht."
+    },
+    {
+      "id": "service-hotline-juli",
+      "category": "scheinwiderspruch",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2821,
+      "ms": 5615,
+      "citations": [
+        {
+          "document": "service/protokoll-service-logistik-2026-05.md",
+          "start": 359,
+          "quoted": "Vom 1. Juni bis 31. August 2026 ist die Service-Hotline montags bis freitags von 7 bis 20 Uhr besetzt.",
+          "found": "ja"
+        },
+        {
+          "document": "service/servicezeiten.md",
+          "start": 151,
+          "quoted": "Die Service-Hotline ist montags bis freitags von 7 bis 18 Uhr besetzt.",
+          "found": "ja"
+        },
+        {
+          "document": "service/protokoll-service-logistik-2026-05.md",
+          "start": 462,
+          "quoted": "Ab September gelten wieder die üblichen Zeiten.",
+          "found": "ja"
+        },
+        {
+          "document": "service/servicezeiten.md",
+          "start": 423,
+          "quoted": "Kunden mit Premium-Vertrag erreichen unseren Notdienst rund um die Uhr unter der Durchwahl 77, auch an Sonn- und Feiertagen.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "sommer",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "ueblich",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Erreicht ein Kunde an einem Mittwoch im Juli 2026 abends um halb acht noch jemanden an der Service-Hotline?",
+      "target": "Ja. Vom 1. Juni bis 31. August 2026 ist die Hotline montags bis freitags bis 20 Uhr besetzt.",
+      "text": "Ja, im Juli 2026 ist die Hotline abends noch erreichbar, denn die Sommerverstärkung gilt vom 1. Juni bis 31. August 2026 mit einer Besetzung von montags bis freitags 7 bis 20 Uhr. Damit ist ein Anruf am Mittwoch um 19:30 Uhr noch innerhalb der Servicezeiten, während die reguläre Angabe nur bis 18 Uhr geht. Diese beiden Angaben widersprechen einander nicht endgültig, sondern die Sommerzeit ist eine befristete Ausnahme, danach gelten wieder die üblichen Zeiten. Zusätzlich erreichen Kunden mit Premium-Vertrag rund um die Uhr den Notdienst unter der Durchwahl 77."
+    },
+    {
+      "id": "service-terminabsage-kosten",
+      "category": "nicht-beantwortbar",
+      "expected": "keine-antwort",
+      "facts": [],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2792,
+      "ms": 5085,
+      "citations": [
+        {
+          "document": "service/leitfaden-disposition.txt",
+          "start": 779,
+          "quoted": "Kunden mit Basis-Vertrag werden am Wochenende nur nach Absprache angefahren und zahlen dann 95 € Zuschlag je Einsatz.",
+          "found": "ja"
+        },
+        {
+          "document": "service/leitfaden-disposition.txt",
+          "start": 922,
+          "quoted": "Wenn ein Kunde einen Termin absagt oder verschiebt, tragt ihr das sofort in die Plantafel ein und informiert den Techniker per Telefon.",
+          "found": "ja"
+        },
+        {
+          "document": "service/leitfaden-disposition.txt",
+          "start": 1122,
+          "quoted": "Bietet dem Kunden direkt zwei neue Termine an.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [],
+      "question": "Was berechnen wir einem Kunden, der einen Technikertermin kurzfristig absagt?",
+      "target": "Das steht nicht in den Unterlagen. Der Leitfaden beschreibt nur, wie abgesagte Termine eingetragen und neu angeboten werden, nennt aber keine Gebühr.",
+      "text": "Zu einer Stornogebühr für kurzfristig abgesagte Technikertermine enthält keine der Passagen eine Angabe. Genannt ist nur, dass Kunden mit Basis-Vertrag am Wochenende einen Zuschlag von 95 € je Einsatz zahlen, wenn sie nur nach Absprache angefahren werden. Das ist aber ein Wochenendzuschlag und keine Absagegebühr.\n\nZum Vorgehen bei einer Absage heißt es, dass ihr das sofort in die Plantafel eintragt, den Techniker anruft und dem Kunden zwei neue Termine anbietet."
+    },
+    {
+      "id": "service-premium-sonntag",
+      "category": "mehrere-dokumente",
+      "expected": "beantwortet",
+      "facts": [
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2768,
+      "ms": 5869,
+      "citations": [
+        {
+          "document": "service/servicezeiten.md",
+          "start": 423,
+          "quoted": "Kunden mit Premium-Vertrag erreichen unseren Notdienst rund um die Uhr unter der Durchwahl 77, auch an Sonn- und Feiertagen.",
+          "found": "ja"
+        },
+        {
+          "document": "service/leitfaden-disposition.txt",
+          "start": 665,
+          "quoted": "Samstags und sonntags fährt die Bereitschaft. Für Wochenendeinsätze berechnen wir Premium-Kunden keinen Zuschlag.",
+          "found": "ja"
+        },
+        {
+          "document": "service/leitfaden-disposition.txt",
+          "start": 779,
+          "quoted": "Kunden mit Basis-Vertrag werden am Wochenende nur nach Absprache angefahren und zahlen dann 95 € Zuschlag je Einsatz.",
+          "found": "ja"
+        },
+        {
+          "document": "service/leitfaden-disposition.txt",
+          "start": 452,
+          "quoted": "Bei Premium-Verträgen muss nach einer Störungsmeldung spätestens nach sechs Stunden ein Techniker beim Kunden sein.",
+          "found": "ja"
+        },
+        {
+          "document": "service/servicezeiten.md",
+          "start": 662,
+          "quoted": "Techniker vor Ort nach Störungsmeldung | am nächsten Werktag | innerhalb von 4 Stunden",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "notdienst",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "zuschlag",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Bei einem Premium-Kunden fällt am Sonntag die Kühlung aus. Wo ruft er an, und kostet ihn der Einsatz extra?",
+      "target": "Er erreicht den Notdienst rund um die Uhr unter der Durchwahl 77. Für den Wochenendeinsatz zahlt er als Premium-Kunde keinen Zuschlag.",
+      "text": "Der Kunde mit Premium-Vertrag erreicht den Notdienst rund um die Uhr unter der Durchwahl 77, auch an Sonn- und Feiertagen.\n\nDen Einsatz muss er nicht extra bezahlen. Samstags und sonntags fährt die Bereitschaft, und für Wochenendeinsätze berechnen Premium-Kunden keinen Zuschlag. Der Zuschlag von 95 € je Einsatz gilt nur für Kunden mit Basis-Vertrag.\n\nZur Ankunftszeit gibt es zwei widersprüchliche Angaben: Der Leitfaden nennt für Premium-Verträge spätestens sechs Stunden nach der Störungsmeldung einen Techniker beim Kunden, die Vertragsübersicht nennt innerhalb von 4 Stunden."
+    },
+    {
+      "id": "service-express",
+      "category": "fakt",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2724,
+      "ms": 4181,
+      "citations": [
+        {
+          "document": "service/lieferuebersicht.md",
+          "start": 567,
+          "quoted": "Für Expresslieferungen innerhalb Deutschlands berechnen wir einen Zuschlag von 45 € je Sendung.",
+          "found": "ja"
+        },
+        {
+          "document": "service/lieferuebersicht.md",
+          "start": 663,
+          "quoted": "Die Ware ist dann am nächsten Werktag bis 12 Uhr beim Kunden.",
+          "found": "ja"
+        },
+        {
+          "document": "service/lieferuebersicht.md",
+          "start": 725,
+          "quoted": "Für sperrige Teile wie Türblätter und Paneele gibt es keinen Express, sie reisen immer mit der Spedition.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "express",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "ankunft",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Was kostet es extra, wenn ein Ersatzteil in Deutschland schon morgen ankommen soll?",
+      "target": "Der Expresszuschlag beträgt 45 € je Sendung.",
+      "text": "Für Expresslieferungen innerhalb Deutschlands berechnen wir einen Zuschlag von 45 € je Sendung. Die Ware ist dann am nächsten Werktag bis 12 Uhr beim Kunden. Bei sperrigen Teilen wie Türblättern und Paneelen gibt es diesen Express nicht, sie werden immer per Spedition versendet."
+    },
+    {
+      "id": "urlaub-tage-2026",
+      "category": "abloesung",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2605,
+      "ms": 5245,
+      "citations": [
+        {
+          "document": "urlaub/nachtrag-urlaubsordnung.md",
+          "start": 381,
+          "quoted": "Ab dem Urlaubsjahr 2026 beträgt der Jahresurlaub 30 Arbeitstage bei einer Fünf-Tage-Woche.",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/nachtrag-urlaubsordnung.md",
+          "start": 472,
+          "quoted": "Die bisherige Regelung von 28 Arbeitstagen in § 2 der Urlaubsordnung wird dadurch abgelöst.",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/urlaubsordnung.md",
+          "start": 286,
+          "quoted": "Der Jahresurlaub beträgt 28 Arbeitstage bei einer Fünf-Tage-Woche.",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/nachtrag-urlaubsordnung.md",
+          "start": 565,
+          "quoted": "Für Urlaub aus dem Jahr 2025 bleibt es bei der alten Zahl.",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/nachtrag-urlaubsordnung.md",
+          "start": 935,
+          "quoted": "Das Personalportal zeigt den neuen Anspruch ab dem 2. Januar 2026 an.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "alte-regelung",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "dreissig-tage",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "abloesung",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Wie viele freie Tage stehen mir in Kassel 2026 bei einer vollen Stelle mit fünf Arbeitstagen zu?",
+      "target": "Für 2026 sind es 30 Arbeitstage. Die frühere Regelung von 28 Arbeitstagen ist durch den Nachtrag abgelöst.",
+      "text": "Ab dem Urlaubsjahr 2026 beträgt der Jahresurlaub 30 Arbeitstage bei einer Fünf-Tage-Woche. Diese Zahl gilt für die Verwaltung am Standort Kassel und löst die bisherige Regelung von 28 Arbeitstagen ab. Für Urlaub aus dem Jahr 2025 gilt weiterhin die alte Zahl von 28 Arbeitstagen, eine rückwirkende Erhöhung ist nicht vorgesehen. Im Personalportal wird der neue Anspruch ab dem 2. Januar 2026 angezeigt."
+    },
+    {
+      "id": "urlaub-teilurlaub",
+      "category": "mehrere-dokumente",
+      "expected": "beantwortet",
+      "facts": [
+        false
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2615,
+      "ms": 9364,
+      "citations": [
+        {
+          "document": "urlaub/nachtrag-urlaubsordnung.md",
+          "start": 381,
+          "quoted": "Ab dem Urlaubsjahr 2026 beträgt der Jahresurlaub 30 Arbeitstage bei einer Fünf-Tage-Woche.",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/nachtrag-urlaubsordnung.md",
+          "start": 565,
+          "quoted": "Für Urlaub aus dem Jahr 2025 bleibt es bei der alten Zahl.",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "start": 550,
+          "quoted": "Anspruch auf ein Zwölftel des Jahresurlaubs für jeden vollen Monat des Bestehens des Arbeitsverhältnisses hat der Arbeitnehmer",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "start": 822,
+          "quoted": "b) wenn er vor erfüllter Wartezeit aus dem Arbeitsverhältnis ausscheidet;",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "start": 421,
+          "quoted": "Der volle Urlaubsanspruch wird erstmalig nach sechsmonatigem Bestehen des Arbeitsverhältnisses erworben.",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "start": 550,
+          "quoted": "Anspruch auf ein Zwölftel des Jahresurlaubs für jeden vollen Monat des Bestehens des Arbeitsverhältnisses hat der Arbeitnehmer",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "start": 1014,
+          "quoted": "(2) Bruchteile von Urlaubstagen, die mindestens einen halben Tag ergeben, sind auf volle Urlaubstage aufzurunden.",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "start": 253,
+          "quoted": "(1) Der Urlaub beträgt jährlich mindestens 24 Werktage.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "dreissig-tage",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "anwendung",
+          "retrieved": false,
+          "cited": false
+        },
+        {
+          "id": "zwoelftel",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "austritt",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "wartezeit",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Ich habe am 1. Februar 2026 in Kassel angefangen, arbeite fünf Tage pro Woche und höre zum 31. Mai 2026 wieder auf. Wie viel Urlaub steht mir zu?",
+      "target": "Dir stehen 10 Arbeitstage zu. Das sind vier volle Monate, also vier Zwölftel von 30 Arbeitstagen.",
+      "text": "**Urlaubsjahr 2026: 30 Arbeitstage**\n\nAb dem Urlaubsjahr 2026 beträgt der Jahresurlaub 30 Arbeitstage bei einer Fünf-Tage-Woche. Die bisherige Regelung von 28 Arbeitstagen gilt nur noch für Urlaub aus dem Jahr 2025. Da Sie im Jahr 2026 arbeiten, richtet sich Ihr Anspruch nach der neueren Zahl von 30 Arbeitstagen.\n\n**Kürzung wegen des kurzen Beschäftigungszeitraums**\n\nAnspruch auf ein Zwölftel des Jahresurlaubs für jeden vollen Monat des Bestehens des Arbeitsverhältnisses hat der Arbeitnehmer unter anderem, wenn er vor erfüllter Wartezeit aus dem Arbeitsverhältnis ausscheidet. Der volle Urlaubsanspruch wird erst nach sechsmonatigem Bestehen des Arbeitsverhältnisses erworben.\n\nDa Sie vom 1. Februar 2026 bis zum 31. Mai 2026 beschäftigt waren, haben Sie keine sechs Monate und damit auch keine volle Wartezeit erfüllt; es stehen Ihnen nur vollen Monaten entsprechende Zwölftel zu. Bei zwei vollen Monaten (Februar und März) ergäbe das zwei Zwölftel von 30 Arbeitstagen, also 5 Arbeitstage. Ob der April als voller Monat zählt und wie die Ausscheidensregel des Absatzes 1 Buchstabe c im Einzelnen wirkt, lässt den Passagen nicht eindeutig entnehmen.\n\n**Bruchteilregel und Mindesturlaub**\n\nBruchteile von Urlaubstagen, die mindestens einen halben Tag ergeben, sind auf volle Urlaubstage aufzurunden. Der gesetzliche Mindesturlaub beträgt jährlich mindestens 24 Werktage. Die Passagen enthalten keine Vorschrift, die den tariflichen Urlaubsanspruch aus der Urlaubsordnung unter die gesetzliche Mindestgrenze senken würde."
+    },
+    {
+      "id": "urlaub-uebertragung",
+      "category": "mehrere-dokumente",
+      "expected": "beantwortet",
+      "facts": [
+        true,
+        true,
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2717,
+      "ms": 7416,
+      "citations": [
+        {
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "start": 2251,
+          "quoted": "Der Urlaub muß im laufenden Kalenderjahr gewährt und genommen werden. Eine Übertragung des Urlaubs auf das nächste Kalenderjahr ist nur statthaft, wenn dringende betriebliche oder in der Person des Arbeitnehmers liegende Gründe dies rechtfertigen.",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/urlaubsordnung.md",
+          "start": 1233,
+          "quoted": "Wer Urlaub ins nächste Jahr übertragen möchte, beantragt das mit Begründung bis zum 10. Dezember bei der Personalabteilung.",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/urlaubsordnung.md",
+          "start": 1357,
+          "quoted": "Für die Voraussetzungen und die Dauer der Übertragung gilt § 7 des Bundesurlaubsgesetzes.",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "start": 2499,
+          "quoted": "Im Fall der Übertragung muß der Urlaub in den ersten drei Monaten des folgenden Kalenderjahrs gewährt und genommen werden.",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "start": 2622,
+          "quoted": "Auf Verlangen des Arbeitnehmers ist ein nach § 5 Abs. 1 Buchstabe a entstehender Teilurlaub jedoch auf das nächste Kalenderjahr zu übertragen.",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "start": 2770,
+          "quoted": "Kann der Urlaub wegen Beendigung des Arbeitsverhältnisses ganz oder teilweise nicht mehr gewährt werden, so ist er abzugelten.",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "antrag",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "verweis",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "gruende",
+          "retrieved": true,
+          "cited": true
+        },
+        {
+          "id": "drei-monate",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Kann ich in Kassel übrigen Urlaub mit ins neue Jahr nehmen, und was muss ich dafür tun?",
+      "target": "Ja, aber nur, wenn dringende betriebliche oder persönliche Gründe das rechtfertigen. Du musst die Übertragung mit Begründung bis zum 10. Dezember bei der Personalabteilung beantragen und den Urlaub dann in den ersten drei Monaten des neuen Jahres nehmen.",
+      "text": "Ja, eine Übertragung ist möglich, aber nur eingeschränkt. Der Urlaub muss grundsätzlich im laufenden Kalenderjahr gewährt und genommen werden; eine Übertragung auf das nächste Kalenderjahr ist nur statthaft, wenn dringende betriebliche oder in der Person des Arbeitnehmers liegende Gründe dies rechtfertigen.\n\nWas Sie tun müssen: Wer Urlaub ins nächste Jahr übertragen möchte, beantragt das mit Begründung bis zum 10. Dezember bei der Personalabteilung. Für die Voraussetzungen und die Dauer der Übertragung gilt § 7 des Bundesurlaubsgesetzes.\n\nFristen für die Inanspruchnahme: Der übertragene Urlaub muss in den ersten drei Monaten des folgenden Kalenderjahres gewährt und genommen werden.\n\nAusnahme, bei der die Übertragung Pflicht ist: Auf Verlangen des Arbeitnehmers ist ein nach § 5 Abs. 1 Buchstabe a entstehender Teilurlaub auf das nächste Kalenderjahr zu übertragen.\n\nKann der Urlaub wegen Beendigung des Arbeitsverhältnisses ganz oder teilweise nicht mehr gewährt werden, ist er abzugelten."
+    },
+    {
+      "id": "urlaub-krank",
+      "category": "fakt",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2646,
+      "ms": 4072,
+      "citations": [
+        {
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "start": 2937,
+          "quoted": "Erkrankt ein Arbeitnehmer während des Urlaubs, so werden die durch ärztliches Zeugnis nachgewiesenen Tage der Arbeitsunfähigkeit auf den Jahresurlaub nicht angerechnet.",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "start": 2998,
+          "quoted": "durch ärztliches Zeugnis nachgewiesenen Tage der Arbeitsunfähigkeit",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "krank",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Ich bin im Urlaub krank geworden und habe ein Attest. Sind die Tage weg?",
+      "target": "Nein. Tage der Arbeitsunfähigkeit, die durch ein ärztliches Zeugnis nachgewiesen sind, werden nicht auf den Jahresurlaub angerechnet.",
+      "text": "Nein, die Tage sind nicht weg. Wenn ein Arbeitnehmer während des Urlaubs krank wird, werden die durch ärztliches Zeugnis nachgewiesenen Tage der Arbeitsunfähigkeit nicht auf den Jahresurlaub angerechnet. Voraussetzung ist also der Nachweis der Arbeitsunfähigkeit durch ein ärztliches Zeugnis, das Sie vorlegen können."
+    },
+    {
+      "id": "urlaub-wartezeit",
+      "category": "fakt",
+      "expected": "beantwortet",
+      "facts": [
+        true
+      ],
+      "forbidden": [],
+      "stop": "fertig",
+      "firstText": 2716,
+      "ms": 4216,
+      "citations": [
+        {
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "start": 421,
+          "quoted": "Der volle Urlaubsanspruch wird erstmalig nach sechsmonatigem Bestehen des Arbeitsverhältnisses erworben.",
+          "found": "ja"
+        },
+        {
+          "document": "urlaub/bundesurlaubsgesetz-auszug.md",
+          "start": 550,
+          "quoted": "Anspruch auf ein Zwölftel des Jahresurlaubs für jeden vollen Monat des Bestehens des Arbeitsverhältnisses hat der Arbeitnehmer",
+          "found": "ja"
+        }
+      ],
+      "evidence": [
+        {
+          "id": "wartezeit",
+          "retrieved": true,
+          "cited": true
+        }
+      ],
+      "question": "Wie lange muss ich dabei sein, bis ich zum ersten Mal den kompletten Jahresurlaub bekomme?",
+      "target": "Das Arbeitsverhältnis muss sechs Monate bestehen.",
+      "text": "Der volle Urlaubsanspruch wird erstmals nach sechsmonatigem Bestehen des Arbeitsverhältnisses erworben. Bis dahin besteht ein Anspruch nur auf Teilurlaub in Höhe eines Zwölftels des Jahresurlaubs für jeden vollen Monat, etwa für Zeiten, für die wegen Nichterfüllung der Wartezeit kein voller Urlaubsanspruch erworben wird."
+    }
+  ]
+}
