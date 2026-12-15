@@ -1,3 +1,6 @@
+import type { FileKind } from '../shared/api.ts'
+import { codeBlockScanner } from '../shared/fence.ts'
+
 export interface Passage {
   /** Halboffener Bereich [start, end) in UTF-16-Einheiten des unveränderten Texts. */
   start: number
@@ -24,7 +27,8 @@ interface Unit {
 const HEADING = /^(#{1,6})[ \t]+(.*?)[ \t#]*$/
 
 /** Zerlegt in Absätze (Leerzeile trennt); eine Überschriftenzeile beginnt immer eine neue Einheit. */
-function units(text: string): Unit[] {
+function units(text: string, kind?: FileKind): Unit[] {
+  const inCode = kind === 'md' ? codeBlockScanner() : () => false
   const result: Unit[] = []
   let current: Unit | null = null
   let pos = 0
@@ -33,12 +37,13 @@ function units(text: string): Unit[] {
     const lineEnd = nl === -1 ? text.length : nl
     const line = text.slice(pos, lineEnd)
     const trimmed = line.trim()
+    const code = inCode(line)
     if (trimmed === '') {
       current = null
     } else {
       const start = pos + (line.length - line.trimStart().length)
       const end = pos + line.trimEnd().length
-      const match = HEADING.exec(trimmed)
+      const match = code ? null : HEADING.exec(trimmed)
       if (match || !current) {
         current = {
           start,
@@ -86,14 +91,15 @@ function limitUnit(text: string, unit: Unit): Unit[] {
  * Passagen: Überschriften beginnen immer eine neue Passage, Absätze werden bis höchstens
  * 800 Zeichen zusammengefasst. Ein längerer Absatz oder eine Tabelle bleibt ganz,
  * bis 2400 Zeichen überschritten sind.
+ * In Markdown ist `# …` innerhalb eines Codeblocks keine Überschrift.
  * Jedes Nicht-Leerzeichen liegt in genau einer Passage.
  */
-export function splitPassages(text: string): Passage[] {
+export function splitPassages(text: string, kind?: FileKind): Passage[] {
   const passages: Passage[] = []
   const path: { level: number; text: string }[] = []
   let open: Passage | null = null
 
-  for (const unit of units(text).flatMap((u) => limitUnit(text, u))) {
+  for (const unit of units(text, kind).flatMap((u) => limitUnit(text, u))) {
     if (unit.heading) {
       while (path.length > 0 && (path.at(-1)?.level ?? 0) >= unit.heading.level) path.pop()
       path.push(unit.heading)

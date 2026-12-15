@@ -147,7 +147,7 @@ export class ImportQueue {
   #split(version: VersionRow): void {
     const document = this.#store.textOfVersion(version.id)
     if (!document) throw new Error('Kein Dokumenttext')
-    const passages = splitPassages(document.text).map((p) => ({
+    const passages = splitPassages(document.text, version.kind).map((p) => ({
       ...p,
       page: pageOf(document.boxes, p.start),
       hash: passageHash(document.text.slice(p.start, p.end), p.headings),

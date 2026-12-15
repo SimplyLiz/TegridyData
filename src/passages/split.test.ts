@@ -94,6 +94,17 @@ describe('splitPassages', () => {
     )
   })
 
+  it('hält Kommentare in Markdown-Codeblöcken nicht für Überschriften', () => {
+    const text =
+      '# Betrieb\n\n```sh\n# Server stoppen\n\n# Server starten\n```\n\n## Urlaub\n\n```a``` b\n\n# Ende'
+    expect(splitPassages(text, 'md').map((p) => p.headings)).toEqual([
+      ['Betrieb'],
+      ['Betrieb', 'Urlaub'],
+      ['Ende'],
+    ])
+    expect(splitPassages(text, 'txt')).toHaveLength(5)
+  })
+
   it('hält die Größe ein, außer bei einzelnen langen Absätzen', () => {
     const text = Array.from({ length: 20 }, (_, i) => `Absatz ${i} ${'w'.repeat(100)}`).join('\n\n')
     for (const s of slices(text)) expect(s.length).toBeLessThanOrEqual(MAX_PASSAGE_CHARS)

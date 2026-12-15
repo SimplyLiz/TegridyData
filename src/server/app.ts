@@ -246,6 +246,8 @@ export function createApp(deps: AppDeps): Hono<Env> {
     }
 
     // Ab hier bis zum Eintrag ohne await, sonst könnte ein Löschen die Datei dazwischen entfernen.
+    // Während der Übertragung kann das Notebook selbst gelöscht worden sein.
+    notebookOr404(notebook.id)
     const hash = hashBytes(bytes)
     deps.files.write(hash, bytes)
     const result = store.registerVersion({

@@ -119,7 +119,7 @@ export class Store {
     )
     this.#migrate()
     this.#db.exec('PRAGMA foreign_keys = ON')
-    this.#indexMissingWords()
+    this.#transaction(() => this.#indexMissingWords())
     if (!this.#get('SELECT 1 FROM notebook')) {
       this.#run('INSERT INTO notebook (id, name) VALUES (?, ?)', randomUUID(), 'Mein Notebook')
     }
@@ -429,7 +429,8 @@ export class Store {
 
   /**
    * Entscheidet den Vorschlag und gibt das Notebook zurück. Annehmen verschiebt alle Fassungen in die
-   * ältere Quelle und wählt dort nur die neueste durchsuchbare aus.
+   * ältere Quelle und wählt dort die neueste durchsuchbare der angenommenen aus, auch wenn die ältere
+   * Quelle inzwischen selbst eine spätere Fassung bekommen hat.
    */
   resolveSuggestion(
     sourceId: string,
@@ -451,16 +452,29 @@ export class Store {
         return { ok: true, notebookId }
       }
       const target = source.suggested_id as string
+      const accepted = this.#get(
+        `SELECT v.id FROM source_version v JOIN import_run r ON r.version_id = v.id
+         WHERE v.source_id = ? AND r.published = 1 ORDER BY v.seq DESC LIMIT 1`,
+        sourceId,
+      )
+      // Der Titel steht im Stichwortindex, und der ändert sich mit der Quelle.
+      this.#run(
+        `DELETE FROM passage_words WHERE rowid IN (
+           SELECT p.seq FROM passage p JOIN document_text d ON d.id = p.document_text_id
+           JOIN source_version v ON v.id = d.version_id WHERE v.source_id = ?)`,
+        sourceId,
+      )
       this.#run('UPDATE source_version SET source_id = ? WHERE source_id = ?', target, sourceId)
       this.#run('UPDATE source SET suggested_id = ? WHERE suggested_id = ?', target, sourceId)
       this.#run('DELETE FROM source WHERE id = ?', sourceId)
-      this.#run(
-        `UPDATE source_version SET selected = (seq = (
-           SELECT max(v.seq) FROM source_version v JOIN import_run r ON r.version_id = v.id
-           WHERE v.source_id = ?1 AND r.published = 1))
-         WHERE source_id = ?1`,
-        target,
-      )
+      if (accepted) {
+        this.#run(
+          'UPDATE source_version SET selected = (id = ?) WHERE source_id = ?',
+          accepted.id as string,
+          target,
+        )
+      }
+      this.#indexMissingWords()
       this.#bumpRevision(notebookId)
       return { ok: true, notebookId }
     })
@@ -659,31 +673,29 @@ export class Store {
     )
   }
 
-  /** Passagen aus der Zeit vor dem Stichwortindex. */
+  /** Passagen aus der Zeit vor dem Stichwortindex oder nach einem Wechsel der Quelle. */
   #indexMissingWords(): void {
-    this.#transaction(() => {
-      const rows = this.#all(
-        `SELECT p.seq, p.document_text_id, p.start, p."end", p.headings, s.title FROM passage p
-         JOIN document_text d ON d.id = p.document_text_id
-         JOIN source_version v ON v.id = d.version_id
-         JOIN source s ON s.id = v.source_id
-         WHERE p.seq NOT IN (SELECT rowid FROM passage_words) ORDER BY p.document_text_id`,
-      )
-      let document = { id: '', text: '' }
-      for (const row of rows) {
-        const id = row.document_text_id as string
-        if (document.id !== id) {
-          const text = this.#get('SELECT text FROM document_text WHERE id = ?', id)?.text as string
-          document = { id, text }
-        }
-        this.#indexWords(
-          row.seq as number,
-          row.title as string,
-          JSON.parse(row.headings as string),
-          document.text.slice(row.start as number, row.end as number),
-        )
+    const rows = this.#all(
+      `SELECT p.seq, p.document_text_id, p.start, p."end", p.headings, s.title FROM passage p
+       JOIN document_text d ON d.id = p.document_text_id
+       JOIN source_version v ON v.id = d.version_id
+       JOIN source s ON s.id = v.source_id
+       WHERE p.seq NOT IN (SELECT rowid FROM passage_words) ORDER BY p.document_text_id`,
+    )
+    let document = { id: '', text: '' }
+    for (const row of rows) {
+      const id = row.document_text_id as string
+      if (document.id !== id) {
+        const text = this.#get('SELECT text FROM document_text WHERE id = ?', id)?.text as string
+        document = { id, text }
       }
-    })
+      this.#indexWords(
+        row.seq as number,
+        row.title as string,
+        JSON.parse(row.headings as string),
+        document.text.slice(row.start as number, row.end as number),
+      )
+    }
   }
 
   /** IDs der ausgewählten Passagen mit mindestens einem Stichwort der Frage, beste zuerst. */

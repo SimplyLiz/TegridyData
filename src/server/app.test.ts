@@ -308,6 +308,42 @@ describe('Quellen', () => {
     expect(readdirSync(join(t.dir, 'originals'))).toEqual([])
   })
 
+  it('404 ohne Dateirest, wenn das Notebook während der Übertragung gelöscht wird', async () => {
+    const t = await start()
+    const { id } = t.store.createNotebook('Kurz')
+    const part = '--x\r\nContent-Disposition: form-data; name="file"; filename="a.txt"\r\n\r\nHallo'
+    let reads = 0
+    const body = new ReadableStream(
+      {
+        pull(controller) {
+          reads++
+          if (reads === 1) return controller.enqueue(new TextEncoder().encode(part))
+          // Erst hier, also nach dem Anfang der Datei: Die erste Prüfung des Notebooks ist vorbei.
+          expect(t.store.deleteNotebook(id)).toEqual([])
+          controller.enqueue(new TextEncoder().encode('\r\n--x--\r\n'))
+          controller.close()
+        },
+      },
+      { highWaterMark: 0 },
+    )
+    const response = await t.app.request(
+      new Request(`${ORIGIN}/api/notebooks/${id}/sources`, {
+        method: 'POST',
+        body,
+        duplex: 'half',
+        headers: {
+          cookie: t.cookie(),
+          origin: ORIGIN,
+          // Wie im Browser. Ohne Länge liest Hono erst alles, dann prüft die Route.
+          'content-length': '500',
+          'content-type': 'multipart/form-data; boundary=x',
+        },
+      } as RequestInit),
+    )
+    await expectError(response, 404)
+    expect(readdirSync(join(t.dir, 'originals'))).toEqual([])
+  })
+
   it('413 bei zu großen Dateien, auch ohne Längenangabe', async () => {
     const t = await start()
     await expectError(await t.upload(new Uint8Array(MAX_FILE_BYTES + 1).fill(97)), 413)

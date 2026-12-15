@@ -38,6 +38,33 @@ it('schlägt eine neue Fassung vor und übernimmt sie in die ältere Quelle', as
   expect(t.notebook().revision).toBe(revision + 1)
 })
 
+it('wählt beim Annehmen die angenommene Fassung, auch wenn die ältere Quelle eine spätere hat', async () => {
+  const t = setup()
+  const old = await t.importText('Preise.txt', ALT)
+  const accepted = await t.importText('Preise v2.txt', NEU)
+  const [first, second] = sources(t)
+  const later = await t.importText('Anderes.txt', 'Etwas ganz anderes.', first?.id)
+  t.store.resolveSuggestion(second?.id as string, true)
+  expect([old, accepted, later].map((id) => t.versionView(id).selected)).toEqual([
+    false,
+    true,
+    false,
+  ])
+})
+
+it('findet eine übernommene Fassung unter dem Titel der älteren Quelle', async () => {
+  const t = setup()
+  await t.importText('Tarifblatt.txt', ALT)
+  const next = await t.importText('Konditionen.txt', NEU)
+  const { id } = t.notebook()
+  expect(t.store.keywordHits(id, 'Konditionen')).toHaveLength(1)
+  t.store.resolveSuggestion(sources(t)[1]?.id as string, true)
+  expect(t.store.keywordHits(id, 'Konditionen')).toEqual([])
+  expect(t.store.keywordHits(id, 'Tarifblatt')).toEqual([
+    expect.stringContaining(t.store.textOfVersion(next)?.id as string),
+  ])
+})
+
 it('vergisst einen abgelehnten Vorschlag und lässt beide Quellen bestehen', async () => {
   const t = setup()
   await t.importText('Preise.txt', ALT)

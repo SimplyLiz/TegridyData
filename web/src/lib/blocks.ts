@@ -1,4 +1,5 @@
 import type { FileKind } from '../../../src/shared/api.ts'
+import { codeBlockScanner } from '../../../src/shared/fence.ts'
 import { splitAtMark } from './highlight.ts'
 
 export interface Run {
@@ -16,7 +17,6 @@ export interface Block {
 }
 
 const heading = /^ {0,3}(#{1,6})(?:[ \t]|\r?$)/
-const fence = /^ {0,3}(`{3,}|~{3,})/
 
 export function splitBlocks(
   text: string,
@@ -40,20 +40,14 @@ export function splitBlocks(
     if (end > bodyStart) blocks.push({ start: bodyStart, level: null, runs: runs(bodyStart, end) })
   }
   if (kind === 'md' || kind === 'docx') {
-    let openFence: string | null = null
+    // Nur Markdown kennt Codeblöcke, dort ist `# …` ein Kommentar.
+    const inCode = kind === 'md' ? codeBlockScanner() : () => false
     for (let start = 0; start < text.length; ) {
       const newline = text.indexOf('\n', start)
       const end = newline < 0 ? text.length : newline
       const line = text.slice(start, end)
-      // Nur Markdown kennt Codeblöcke, dort ist `# …` ein Kommentar.
-      const ticks = kind === 'md' ? fence.exec(line)?.[1] : undefined
-      const level = openFence ? undefined : heading.exec(line)?.[1]?.length
-      if (openFence) {
-        const closes = ticks?.startsWith(openFence) && line.trim() === ticks
-        if (closes) openFence = null
-      } else if (ticks) {
-        openFence = ticks
-      } else if (level) {
+      const level = inCode(line) ? undefined : heading.exec(line)?.[1]?.length
+      if (level) {
         close(start)
         blocks.push({ start, level, runs: runs(start, end) })
         // Der Umbruch gehört zum Folgenden, damit er nicht in Überschriftgröße steht.
