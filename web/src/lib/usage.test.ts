@@ -5,8 +5,10 @@ import {
   chartData,
   colorCount,
   dayForKey,
+  formatCostSum,
   formatDay,
   formatDayShort,
+  formatUsd,
   labeledDays,
   niceTicks,
 } from './usage.ts'
@@ -84,4 +86,16 @@ it('bewegt die Auswahl mit den Pfeiltasten innerhalb der Tage', () => {
   expect(dayForKey('PageDown', 20, 30)).toBe(13)
   expect(dayForKey('Home', 4, 7)).toBe(0)
   expect(dayForKey('Tab', 4, 7)).toBeNull()
+})
+
+it('zeigt kleine Beträge nie als 0 und Summen mit fehlendem Preis als Untergrenze', () => {
+  expect([0, 0.0004, 0.01, 1234.5].map(formatUsd)).toEqual([
+    '0,00 $',
+    'unter 0,01 $',
+    '0,01 $',
+    '1.234,50 $',
+  ])
+  expect(formatCostSum({ costUsd: 2, incomplete: false })).toBe('2,00 $')
+  expect(formatCostSum({ costUsd: 2, incomplete: true })).toBe('mindestens 2,00 $')
+  expect(formatCostSum({ costUsd: 0, incomplete: true })).toBe('unbekannt')
 })

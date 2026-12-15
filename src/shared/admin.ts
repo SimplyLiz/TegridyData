@@ -45,6 +45,21 @@ export interface UsageGroup extends TokenCounts {
   provider: string
   model: string
   purpose: UsagePurpose
+  /** US-Dollar, lokal 0. null: Für das Modell ist kein Preis hinterlegt. */
+  costUsd: number | null
+}
+
+export interface CostSum {
+  /** US-Dollar, Summe der Modelle mit Preis. */
+  costUsd: number
+  /** true: Mindestens ein Modell ohne Preis fehlt in `costUsd`. */
+  incomplete: boolean
+}
+
+export interface UsageProvider extends TokenCounts, CostSum {
+  provider: string
+  /** Eigene Hardware, kostet nichts. */
+  local: boolean
 }
 
 export interface UsageDay {
@@ -55,7 +70,9 @@ export interface UsageDay {
 
 export interface UsageView {
   days: UsageDays
-  total: TokenCounts
+  total: TokenCounts & CostSum
+  /** Absteigend nach Kosten, dann nach Tokens. */
+  providers: UsageProvider[]
   /** Absteigend nach Tokens. */
   groups: UsageGroup[]
   /** Lückenlos, ältester Tag zuerst, der letzte ist heute. */

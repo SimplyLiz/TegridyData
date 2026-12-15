@@ -7,15 +7,17 @@ Stand: 2026-12-15. Ergänzt `phase-1.md`. Typen: `src/shared/admin.ts`. Oberflä
 - **Schlüssel** liegen als AES-256-GCM in SQLite, die Zeilen-ID samt Anbieter geht als AAD ein. Der Hauptschlüssel `EVERLAST_MASTER_KEY` (32 Byte, Base64) steht nur in der Umgebung. Verloren heißt: Schlüssel neu eintragen.
 - **Nicht lesbar, nicht änderbar:** Kein Endpunkt gibt den Klartext aus, nur die letzten vier Zeichen. Es gibt kein Ändern, ein Trigger verbietet UPDATE. Ersetzen heißt löschen und neu anlegen.
 - **Tokens** zeichnen die Adapter auf (`UsageRecorder`), je Aufruf eine Zeile mit der Zahl des Anbieters, nie geschätzt. Scheitert das Aufzeichnen, läuft die Anfrage weiter und es steht im Log. Frage- und Dokumenttexte werden nicht gespeichert.
-- **Kosten** fehlen bewusst: Heute läuft nur lokales bge-m3. Die Tokenarten sind getrennt gespeichert, Kosten lassen sich also nachträglich berechnen.
+- **Kosten** rechnet der Server beim Anzeigen aus Tokens und `src/admin/prices.ts`, in US-Dollar. Ollama läuft lokal und kostet 0. Ein Modell ohne Preis heißt „unbekannt“, nie 0. Nach einer Preisänderung gilt der neue Preis auch für alte Tage. Quellen: [Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/overview), OpenAI abgeleitet wie in `docs/decisions/0001-embeddings.md`.
+- **Ein Nutzer:** Der Verbrauch gilt für die ganze Installation, es gibt keine Konten.
 
 ## Starten
-Beide Variablen sind freiwillig. Ist eine gesetzt, aber ungültig, startet der Server nicht.
+Alle Variablen sind freiwillig. Ist eine gesetzt, aber ungültig, startet der Server nicht.
 
 | Variable | Wirkung |
 |---|---|
 | `EVERLAST_ADMIN_PASSWORD_HASH` | schaltet `/admin` ein. Ein neuer Hash beendet alle Admin-Sessions |
 | `EVERLAST_MASTER_KEY` | verschlüsselt die API-Schlüssel. Fehlt er, lassen sich keine speichern |
+| `EVERLAST_EMBEDDINGS` | `bge-m3` (Standard, über Ollama), `text-embedding-3-small` oder `text-embedding-3-large`. OpenAI braucht `EVERLAST_MASTER_KEY` und den Schlüssel aus `/admin`. Ein Wechsel bettet beim Start alle Quellen neu ein. Den Schlüssel deshalb vorher hinterlegen, sonst scheitern diese Importe und müssen einzeln wiederholt werden |
 
 Einmalig in die `.env` schreiben (steht in `.gitignore`), ohne dass Werte im Terminal erscheinen:
 

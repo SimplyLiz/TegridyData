@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { withCosts } from '../../src/admin/usage.ts'
 import type {
   AdminSessionView,
   ApiKeysView,
@@ -120,7 +121,7 @@ export function createAdminMock() {
   }
 }
 
-/** Mit mehreren Modellen, damit das gestapelte Diagramm etwas zu zeigen hat. Der echte Server kennt nur bge-m3. */
+/** Mit mehreren Modellen, damit das gestapelte Diagramm etwas zu zeigen hat. Der echte Server zeichnet noch kein Claude auf. */
 const sources: {
   provider: string
   model: string
@@ -134,7 +135,7 @@ const sources: {
   calls: number
 }[] = [
   {
-    provider: 'lokal',
+    provider: 'ollama',
     model: 'bge-m3',
     purpose: 'import',
     from: 89,
@@ -144,7 +145,7 @@ const sources: {
     calls: 14,
   },
   {
-    provider: 'lokal',
+    provider: 'ollama',
     model: 'bge-m3',
     purpose: 'suche',
     from: 89,
@@ -155,7 +156,7 @@ const sources: {
   },
   {
     provider: 'anthropic',
-    model: 'claude-mock-gross',
+    model: 'claude-opus-5-5',
     purpose: 'antwort',
     from: 40,
     to: 0,
@@ -215,7 +216,7 @@ function usage(days: UsageDays): UsageView {
       }
       add(total, counts)
       const key = `${model} ${purpose}`
-      const group = groups.get(key) ?? { provider, model, purpose, ...none() }
+      const group = groups.get(key) ?? { provider, model, purpose, ...none(), costUsd: null }
       add(group, counts)
       groups.set(key, group)
       const known = models.find((entry) => entry.model === model)
@@ -224,10 +225,5 @@ function usage(days: UsageDays): UsageView {
     }
     perDay.push({ day, models })
   }
-  return {
-    days,
-    total,
-    groups: [...groups.values()].sort((a, b) => tokensOf(b) - tokensOf(a)),
-    perDay,
-  }
+  return { days, perDay, ...withCosts([...groups.values()], total) }
 }

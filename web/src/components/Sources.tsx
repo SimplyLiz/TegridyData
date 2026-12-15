@@ -8,7 +8,7 @@ import { SelectAll } from './SelectAll.tsx'
 import { SourceItem } from './SourceItem.tsx'
 
 export const privacyNote =
-  'Derzeit wird alles lokal verarbeitet. In der fertigen Fassung gehen Dokumentinhalte an Anthropic und OpenAI.'
+  'Je nach Einstellung des Servers gehen Dokumentinhalte und Fragen an OpenAI. In der fertigen Fassung gehen sie auch an Anthropic.'
 
 interface Props {
   notebook: NotebookView

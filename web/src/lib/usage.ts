@@ -1,4 +1,4 @@
-import type { UsageDay, UsagePurpose } from '../../../src/shared/admin.ts'
+import type { CostSum, UsageDay, UsagePurpose } from '../../../src/shared/admin.ts'
 
 /** So viele Modelle bekommen eine eigene Farbe (admin.css), der Rest wird „Andere“. */
 export const colorCount = 5
@@ -15,6 +15,24 @@ const compactFormat = new Intl.NumberFormat('de-DE', {
   maximumFractionDigits: 1,
 })
 export const formatNumber = (value: number): string => numberFormat.format(value)
+const usdFormat = new Intl.NumberFormat('de-DE', {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+})
+/** Kleine Beträge nie als 0,00: Null heißt wirklich kostenlos. */
+export const formatUsd = (value: number): string =>
+  value > 0 && value < 0.01 ? 'unter 0,01 $' : `${usdFormat.format(value)} $`
+/** Fehlt ein Preis, ist die Summe nur eine Untergrenze. */
+export const formatCostSum = ({ costUsd, incomplete }: CostSum): string =>
+  !incomplete ? formatUsd(costUsd) : costUsd > 0 ? `mindestens ${formatUsd(costUsd)}` : 'unbekannt'
+
+const providerNames: Record<string, string> = {
+  ollama: 'Ollama',
+  openai: 'OpenAI',
+  anthropic: 'Anthropic',
+}
+export const providerName = (provider: string): string => providerNames[provider] ?? provider
+
 /** Für die Achse: ab einer Million gekürzt. */
 export const formatCompact = (value: number): string =>
   value < 1_000_000 ? numberFormat.format(value) : compactFormat.format(value)
