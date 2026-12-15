@@ -3,13 +3,22 @@ import type { Passage } from '../passages/split.ts'
 export interface SplitText {
   text: string
   /** Aus `splitPassages`, deckt also jedes Nicht-Leerzeichen ab. */
-  passages: Passage[]
+  passages: readonly Passage[]
+  /** Laufende Kopf- und Fußzeilen aus `runningLines`, aufsteigend. Sie zählen beim Vergleich nicht. */
+  ignored?: readonly TextRange[]
 }
 
 /** Halboffener Bereich im Text der anderen Fassung. */
 export interface TextRange {
   start: number
   end: number
+}
+
+/** Fundstelle einer Passage in der anderen Fassung. */
+export interface PassageMatch {
+  range: TextRange
+  /** Überträgt einen Bereich der Fundstelle in den aktuellen Text. null: nicht genau zu bestimmen. */
+  locate(range: TextRange): TextRange | null
 }
 
 interface Word extends TextRange {
@@ -20,16 +29,19 @@ interface Word extends TextRange {
 }
 
 /** Wörter samt Überschriftenpfad. `spans` nennt je Passage ihr erstes und letztes Wort. */
-function readWords({ text, passages }: SplitText) {
+function readWords({ text, passages, ignored = [] }: SplitText) {
   const words: Word[] = []
   const spans = passages.map(() => ({ first: -1, last: -1 }))
   const paths = passages.map((p) =>
     JSON.stringify(p.headings.map((h) => h.normalize('NFC').replace(/\s+/g, ' ').trim())),
   )
   let index = 0
+  let line = 0
   for (const match of text.matchAll(/\S+/g)) {
     const start = match.index
     const end = start + match[0].length
+    while ((ignored[line]?.end ?? Infinity) <= start) line++
+    if ((ignored[line]?.start ?? Infinity) <= start) continue
     while ((passages[index]?.end ?? Infinity) <= start) index++
     const path = paths[index] ?? ''
     const previous = words.at(-1)
@@ -50,16 +62,26 @@ function readWords({ text, passages }: SplitText) {
 const same = (a: Word | undefined, b: Word | undefined) =>
   a?.text === b?.text && a?.path === b?.path
 
+/** Position in `from` als Position in `to`, derselbe Text in anderer Unicode-Form. */
+function sameOffset(from: string, to: string, offset: number): number | null {
+  if (from === to || offset === 0) return offset
+  if (offset === from.length) return to.length
+  const prefix = from.slice(0, offset).normalize('NFC')
+  for (let i = 1; i < to.length; i++) if (to.slice(0, i).normalize('NFC') === prefix) return i
+  return null
+}
+
 /**
  * Sucht jede Passage von `current` in `other`, unabhängig von deren Passagengrenzen: dieselben
  * Wörter in derselben Reihenfolge unter demselben Überschriftenpfad. Leerraum, Umbrüche und
- * Unicode-Form zählen wie bei `passageHash` nicht. `null` heißt geändert oder neu.
+ * Unicode-Form zählen wie bei `passageHash` nicht, laufende Kopf- und Fußzeilen auch nicht.
+ * `null` heißt geändert oder neu.
  *
  * Fehlt direkt neben der Fundstelle etwas im selben Absatz, gilt die Passage als geändert:
  * Ein gestrichenes „Nur für Neukunden:“ ändert auch den Satz dahinter. Ganz gestrichene Absätze
  * zeigt der Aufruf in Gegenrichtung, dort sind sie `null`.
  */
-export function matchPassages(current: SplitText, other: SplitText): (TextRange | null)[] {
+export function alignPassages(current: SplitText, other: SplitText): (PassageMatch | null)[] {
   const { words, spans } = readWords(current)
   const { words: pool } = readWords(other)
   const positions = new Map<string, number[]>()
@@ -74,15 +96,45 @@ export function matchPassages(current: SplitText, other: SplitText): (TextRange 
     same(words[i + neighbor], pool[j + neighbor]) ||
     ((words[i]?.opens ?? true) && (pool[j]?.opens ?? true))
 
+  /** Position im Wort `j` der anderen Fassung → Position im Wort `i` der aktuellen. */
+  const move = (position: number, j: number, i: number): number | null => {
+    const [from, to] = [pool[j], words[i]]
+    if (!from || !to) return null
+    const offset = sameOffset(
+      other.text.slice(from.start, from.end),
+      current.text.slice(to.start, to.end),
+      position - from.start,
+    )
+    return offset === null ? null : to.start + offset
+  }
+
   return spans.map(({ first, last }) => {
+    // Besteht nur aus Kopf- und Fußzeilen.
+    if (first === -1) return { range: { start: 0, end: 0 }, locate: () => null }
     const length = last - first + 1
     for (const at of positions.get(words[first]?.text ?? '') ?? []) {
       let n = 0
       while (n < length && pool[at + n] && same(words[first + n], pool[at + n])) n++
       if (n < length) continue
       if (!cleanEdge(first, at, -1) || !cleanEdge(last + 1, at + length, 0)) continue
-      return { start: pool[at]?.start ?? 0, end: pool[at + length - 1]?.end ?? 0 }
+      const found = pool.slice(at, at + length)
+      return {
+        range: { start: found[0]?.start ?? 0, end: found.at(-1)?.end ?? 0 },
+        locate(range) {
+          const from = found.findIndex((w) => w.start <= range.start && range.start < w.end)
+          const to = found.findIndex((w) => w.start < range.end && range.end <= w.end)
+          if (from === -1 || to === -1) return null
+          const start = move(range.start, at + from, first + from)
+          const end = move(range.end, at + to, first + to)
+          return start === null || end === null ? null : { start, end }
+        },
+      }
     }
     return null
   })
+}
+
+/** Nur die Fundstellen aus `alignPassages`. */
+export function matchPassages(current: SplitText, other: SplitText): (TextRange | null)[] {
+  return alignPassages(current, other).map((match) => match?.range ?? null)
 }
