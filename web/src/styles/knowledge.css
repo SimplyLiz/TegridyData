@@ -443,8 +443,14 @@
   background: var(--paper);
 }
 
+/* Hier steht nur die Stelle selbst, ihre Druckzeilen wären bloß Flattersatz. */
 .compare .original-quote {
   margin: 0.25rem 0;
+  white-space: normal;
+}
+
+.compare + .decision-form {
+  margin-top: 1rem;
 }
 
 /* Wie viel geprüft ist. Neutral, damit „ungeprüft“ weder nach Konflikt noch nach Entwarnung aussieht. */

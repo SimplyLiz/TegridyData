@@ -55,8 +55,7 @@ function route(): string {
   if (!visible(from, start) || !visible(to, end)) return ''
   const gutter = Math.round(pane.getBoundingClientRect().left)
   const y1 = Math.round(start.bottom) + 1.5
-  const y2 =
-    end === second ? Math.round(end.top + end.height / 2) + 0.5 : Math.round(end.bottom) + 0.5
+  const y2 = Math.round(second ? end.top + end.height / 2 : end.bottom) + 0.5
   if (gutter <= start.right || end.left <= gutter) return ''
   return `M${start.left} ${y1}H${gutter + 0.5}V${y2}H${Math.round(end.left) - 4}`
 }

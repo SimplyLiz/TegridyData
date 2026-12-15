@@ -311,6 +311,20 @@
   }
 }
 
+/* Auf dem Telefon genügt das Zeichen, der Platz gehört dem Namen des Notebooks. */
+@media (max-width: 479.98px) {
+  .topbar {
+    gap: 0.75rem;
+  }
+
+  .topbar .brand {
+    gap: 0;
+    padding-right: 0;
+    border-right: 0;
+    font-size: 0;
+  }
+}
+
 /*
  * Drei Spalten, deren äußere sich ziehen und einklappen lassen. Eine gezogene Breite gilt nur,
  * soweit der Mitte genug zum Lesen bleibt. Wo der Platz nicht für alle reicht, verdrängt der
