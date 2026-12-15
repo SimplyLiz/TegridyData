@@ -1,8 +1,10 @@
 /** Gemeinsamer Aufbau für Tests: Datenbank im Speicher, Originale im Temp-Ordner, kein Netz. */
+import type { KeyObject } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { onTestFinished } from 'vitest'
+import { ApiKeys } from '../admin/keys.ts'
 import { Answers } from '../answer/answers.ts'
 import type { AnswerEvent, AnswerModel } from '../answer/model.ts'
 import { passagesOnlyModel } from '../answer/passages-only.ts'
@@ -62,6 +64,10 @@ export function setup(
     extractors?: Extractor[]
     dir?: string
     dbPath?: string
+    adminPasswordHash?: string
+    masterKey?: KeyObject
+    /** Für den Schlüsseltest. Ohne Angabe scheitert er, statt ins Netz zu gehen. */
+    fetch?: typeof fetch
   } = {},
 ) {
   const dir = options.dir ?? mkdtempSync(join(tmpdir(), 'everlast-'))
@@ -83,6 +89,14 @@ export function setup(
   const extractors = options.extractors ?? [txtExtractor]
   const imports = new ImportQueue({ store, files, extractors, embedder, log })
   const answers = new Answers({ store, embedder, model: options.model ?? passagesOnlyModel, log })
+  const admin = {
+    passwordHash: options.adminPasswordHash ?? null,
+    keys: new ApiKeys({
+      store: store.admin,
+      masterKey: options.masterKey ?? null,
+      fetch: options.fetch ?? (() => Promise.reject(new Error('kein Netz im Test'))),
+    }),
+  }
   const notebookId = store.notebooks()[0]?.id as string
 
   /** Registriert eine Textdatei, ohne den Import zu starten. Gibt die Fassungs-ID zurück. */
@@ -127,6 +141,7 @@ export function setup(
     extractors,
     imports,
     answers,
+    admin,
     notebookId,
     logs,
     log,

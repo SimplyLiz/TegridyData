@@ -1,7 +1,11 @@
+import type { KeyObject } from 'node:crypto'
 import { mkdirSync } from 'node:fs'
 import type { Server } from 'node:http'
 import { join, resolve } from 'node:path'
 import { serve } from '@hono/node-server'
+import { parseMasterKey } from '../admin/crypto.ts'
+import { ApiKeys } from '../admin/keys.ts'
+import { usageRecorder } from '../admin/usage.ts'
 import { Answers } from '../answer/answers.ts'
 import { passagesOnlyModel } from '../answer/passages-only.ts'
 import { ollamaEmbedder } from '../embeddings/ollama.ts'
@@ -13,6 +17,7 @@ import { consoleLog as log } from '../log.ts'
 import { originalFiles } from '../store/files.ts'
 import { Store } from '../store/store.ts'
 import { createApp } from './app.ts'
+import { passwordCheck } from './password.ts'
 
 const SHUTDOWN_MS = 5000
 
@@ -26,6 +31,20 @@ const passwordHash = env.EVERLAST_PASSWORD_HASH
 if (!passwordHash) {
   exitWith('EVERLAST_PASSWORD_HASH fehlt. Hash erzeugen mit: pnpm passwort')
 }
+const adminPasswordHash = env.EVERLAST_ADMIN_PASSWORD_HASH || null
+if (adminPasswordHash) {
+  try {
+    passwordCheck(adminPasswordHash)
+  } catch (error) {
+    exitWith(`EVERLAST_ADMIN_PASSWORD_HASH: ${(error as Error).message}`)
+  }
+}
+let masterKey: KeyObject | null = null
+try {
+  if (env.EVERLAST_MASTER_KEY) masterKey = parseMasterKey(env.EVERLAST_MASTER_KEY)
+} catch (error) {
+  exitWith((error as Error).message)
+}
 const port = Number(env.PORT || 4173)
 if (!Number.isInteger(port) || port < 1 || port > 65535) exitWith(`PORT ist ungültig: ${env.PORT}`)
 const hostname = env.HOST || '127.0.0.1'
@@ -34,7 +53,10 @@ const dataDir = resolve(env.EVERLAST_DATA_DIR || 'data')
 mkdirSync(dataDir, { recursive: true, mode: 0o700 })
 const store = new Store(join(dataDir, 'everlast.db'))
 const files = originalFiles(join(dataDir, 'originals'))
-const embedder = ollamaEmbedder(env.OLLAMA_URL ? { baseUrl: env.OLLAMA_URL } : {})
+const embedder = ollamaEmbedder({
+  ...(env.OLLAMA_URL && { baseUrl: env.OLLAMA_URL }),
+  recordUsage: usageRecorder(store.admin, log),
+})
 const extractors = [
   txtExtractor,
   isolated(pdfExtractor, new URL('../extract/pdf.ts', import.meta.url), 'pdfExtractor'),
@@ -48,6 +70,10 @@ const app = createApp({
   answers,
   kinds: extractors.map((e) => e.kind),
   passwordHash,
+  admin: {
+    passwordHash: adminPasswordHash,
+    keys: new ApiKeys({ store: store.admin, masterKey }),
+  },
   secureCookie: env.EVERLAST_INSECURE_COOKIE !== '1',
   trustProxy: env.EVERLAST_TRUST_PROXY === '1',
   webRoot: resolve(import.meta.dirname, '../../web/dist'),

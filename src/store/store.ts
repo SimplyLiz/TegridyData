@@ -19,6 +19,7 @@ import type {
   VersionSuggestion,
   VersionView,
 } from '../shared/api.ts'
+import { AdminStore } from './admin.ts'
 import { MIGRATIONS } from './schema.ts'
 
 export interface VersionRow {
@@ -105,9 +106,12 @@ function toPassage(row: Row): StoredPassage {
 /** Alle SQL-Anweisungen. Synchron und in einem Prozess, jede Methode liest also einen festen Stand. */
 export class Store {
   readonly #db: DatabaseSync
+  /** Eigene Datei, gleiche Verbindung. */
+  readonly admin: AdminStore
 
   constructor(path: string) {
     this.#db = new DatabaseSync(path)
+    this.admin = new AdminStore(this.#db)
     this.#db.exec(
       'PRAGMA journal_mode = WAL; PRAGMA foreign_keys = OFF; PRAGMA busy_timeout = 5000;',
     )

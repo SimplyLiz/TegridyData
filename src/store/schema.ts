@@ -132,4 +132,37 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE source ADD COLUMN suggested_id TEXT REFERENCES source(id) ON DELETE SET NULL;
   ALTER TABLE source ADD COLUMN suggested_reason TEXT CHECK (suggested_reason IN ('name', 'inhalt'));
   `,
+  `
+  CREATE TABLE api_key (
+    id TEXT PRIMARY KEY,
+    provider TEXT NOT NULL UNIQUE CHECK (provider IN ('anthropic', 'openai')),
+    -- AES-256-GCM: IV, Tag, Chiffrat. Gebunden an id und provider.
+    payload BLOB NOT NULL,
+    last4 TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  ) STRICT;
+  CREATE TRIGGER api_key_unveraenderlich BEFORE UPDATE ON api_key
+  BEGIN SELECT RAISE(ABORT, 'api_key ist unveränderlich'); END;
+
+  -- Hängt an der normalen Session: Deren Abmelden beendet auch diese.
+  CREATE TABLE admin_session (
+    token_hash TEXT PRIMARY KEY,
+    session_hash TEXT NOT NULL UNIQUE REFERENCES session(token_hash) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+  ) STRICT;
+
+  CREATE TABLE usage_event (
+    seq INTEGER PRIMARY KEY,
+    -- Millisekunden seit 1970
+    at INTEGER NOT NULL,
+    purpose TEXT NOT NULL CHECK (purpose IN ('import', 'suche', 'antwort')),
+    provider TEXT NOT NULL,
+    model TEXT NOT NULL,
+    input_tokens INTEGER NOT NULL CHECK (input_tokens >= 0),
+    output_tokens INTEGER NOT NULL CHECK (output_tokens >= 0),
+    cache_read_tokens INTEGER NOT NULL CHECK (cache_read_tokens >= 0),
+    cache_write_tokens INTEGER NOT NULL CHECK (cache_write_tokens >= 0)
+  ) STRICT;
+  CREATE INDEX usage_event_at ON usage_event(at);
+  `,
 ]

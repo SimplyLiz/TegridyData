@@ -14,16 +14,12 @@ import { z } from 'zod'
 import type { Answers } from '../answer/answers.ts'
 import type { ImportQueue } from '../import/queue.ts'
 import type { Log } from '../log.ts'
-import type {
-  ApiError,
-  DocumentTextView,
-  FileKind,
-  NotebookView,
-  SessionView,
-} from '../shared/api.ts'
+import type { DocumentTextView, FileKind, NotebookView, SessionView } from '../shared/api.ts'
 import { hashBytes, type OriginalFiles } from '../store/files.ts'
 import type { Store } from '../store/store.ts'
+import { type AdminDeps, adminRoutes } from './admin-routes.ts'
 import { detectKind } from './file-kind.ts'
+import { type ErrorCode, fail, readJson, refuse } from './http.ts'
 import { LoginLimit } from './login-limit.ts'
 import { passwordCheck } from './password.ts'
 
@@ -42,6 +38,7 @@ export interface AppDeps {
   /** Dateitypen, für die es einen Extractor gibt. */
   kinds: FileKind[]
   passwordHash: string
+  admin: AdminDeps
   /** false nur für http ohne TLS, siehe EVERLAST_INSECURE_COOKIE. */
   secureCookie: boolean
   /** true nur hinter einem eigenen Reverse Proxy: Dann zählt der letzte Eintrag in X-Forwarded-For. */
@@ -52,7 +49,6 @@ export interface AppDeps {
 }
 
 type Env = { Bindings: HttpBindings }
-type ErrorCode = 400 | 401 | 403 | 404 | 409 | 413 | 415 | 429 | 500
 
 const loginBody = z.object({ password: z.string().min(1).max(1024) })
 const selectBody = z.object({ selected: z.boolean() })
@@ -70,24 +66,6 @@ const notebookBody = z.object({
     )
     .pipe(z.string().min(1).max(100)),
 })
-
-function fail(c: Context, status: ErrorCode, error: string) {
-  return c.json<ApiError>({ error }, status)
-}
-
-/** Abbruch aus einer Hilfsfunktion; `onError` macht daraus JSON. */
-function refuse(status: ErrorCode, message: string): never {
-  throw new HTTPException(status, { message })
-}
-
-async function readJson<T>(c: Context, schema: z.ZodType<T>): Promise<T> {
-  if (!/^application\/json\b/i.test(c.req.header('content-type') ?? '')) {
-    refuse(415, 'Erwartet wird application/json.')
-  }
-  const parsed = schema.safeParse(await c.req.json().catch(() => undefined))
-  if (!parsed.success) refuse(400, 'Die Anfrage ist ungültig.')
-  return parsed.data
-}
 
 const MIME_TYPES: Record<FileKind, string> = {
   txt: 'text/plain; charset=utf-8',
@@ -365,6 +343,17 @@ export function createApp(deps: AppDeps): Hono<Env> {
       }
     })
   })
+
+  app.route(
+    '/api/admin',
+    adminRoutes({
+      ...deps.admin,
+      store: store.admin,
+      secureCookie: deps.secureCookie,
+      sessionHash: (c) => tokenHash(getCookie(c, COOKIE) ?? ''),
+      clientAddress,
+    }),
+  )
 
   app.all('/api/*', (c) => fail(c, 404, 'Diesen Pfad gibt es nicht.'))
 
