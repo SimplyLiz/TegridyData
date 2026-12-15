@@ -3,7 +3,13 @@ import { isExactQuote } from '../citations/verify.ts'
 import type { Embedder } from '../embeddings/embedder.ts'
 import type { Log } from '../log.ts'
 import { type SearchResult, search } from '../search/search.ts'
-import type { AnswerSegment, AnswerStreamEvent, AnswerView, CitationView } from '../shared/api.ts'
+import type {
+  AnswerSegment,
+  AnswerStreamEvent,
+  AnswerView,
+  ChatView,
+  CitationView,
+} from '../shared/api.ts'
 import type { Snapshot, Store, StoredPassage } from '../store/store.ts'
 import type { AnswerEvent, AnswerModel, Turn } from './model.ts'
 
@@ -68,16 +74,18 @@ export class Answers {
   }
 
   /** Das letzte Ereignis ist `final`. `client` bricht ab, wenn niemand mehr zuhört. */
-  ask(notebookId: string, question: string, client: AbortSignal, emit: Emit): Promise<void> {
-    const work = this.#ask(notebookId, question, client, emit)
+  ask(chat: ChatView, question: string, client: AbortSignal, emit: Emit): Promise<void> {
+    const work = this.#ask(chat, question, client, emit)
     this.#running.add(work)
     return work.finally(() => this.#running.delete(work))
   }
 
-  async #ask(notebookId: string, question: string, client: AbortSignal, emit: Emit): Promise<void> {
+  async #ask(chat: ChatView, question: string, client: AbortSignal, emit: Emit): Promise<void> {
+    const { notebookId } = chat
+    this.#store.nameChatAfter(chat.id, question)
     const signal = AbortSignal.any([client, this.#shutdown.signal])
     const history = this.#store
-      .answers(notebookId)
+      .answers(chat.id)
       .filter((a) => a.status === 'fertig')
       .slice(-HISTORY)
       .map((a) => ({ question: a.question, answer: a.segments.map((s) => s.text).join('\n\n') }))
@@ -106,7 +114,7 @@ export class Answers {
       // Nur der Abbruch landet hier; er wird unten als Grund gespeichert.
     }
 
-    const answer = this.#store.createAnswer(notebookId, {
+    const answer = this.#store.createAnswer(chat.id, {
       question,
       searchStatus: found.status,
       model: this.#model.name,

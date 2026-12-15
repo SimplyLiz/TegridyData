@@ -1,31 +1,34 @@
 import { type SetStateAction, useCallback, useEffect, useState } from 'react'
 
-const key = 'entwuerfe'
+const key = 'entwuerfe-chats'
 
-type ByNotebook = Readonly<Record<string, string>>
+/** Schlüssel ist `draftKey`. */
+type ByChat = Readonly<Record<string, string>>
+
+export const draftKey = (notebookId: string, chatId: string) => `${notebookId}/${chatId}`
 
 export interface Drafts {
-  byNotebook: ByNotebook
+  byChat: ByChat
   any: boolean
-  set: (notebookId: string, change: SetStateAction<string>) => void
+  set: (key: string, change: SetStateAction<string>) => void
   /** Entwürfe gelöschter Notebooks gehen mit. */
   keepOnly: (notebookIds: readonly string[]) => void
 }
 
-/** Entwürfe im Fragefeld, je Notebook. Überstehen Login und Neuladen, nicht das Schließen des Tabs. */
+/** Entwürfe im Fragefeld, je Chat. Überstehen Login und Neuladen, nicht das Schließen des Tabs. */
 export function useDrafts(): Drafts {
-  const [byNotebook, setByNotebook] = useState(read)
+  const [byChat, setByChat] = useState(read)
   useEffect(() => {
     try {
-      sessionStorage.setItem(key, JSON.stringify(byNotebook))
+      sessionStorage.setItem(key, JSON.stringify(byChat))
     } catch {
       // Ohne Speicher bleiben die Entwürfe im Zustand der App.
     }
-  }, [byNotebook])
+  }, [byChat])
 
   const set = useCallback<Drafts['set']>(
     (id, change) =>
-      setByNotebook((all) => ({
+      setByChat((all) => ({
         ...all,
         [id]: typeof change === 'function' ? change(all[id] ?? '') : change,
       })),
@@ -33,16 +36,18 @@ export function useDrafts(): Drafts {
   )
   const keepOnly = useCallback<Drafts['keepOnly']>(
     (ids) =>
-      setByNotebook((all) =>
-        Object.fromEntries(Object.entries(all).filter(([id]) => ids.includes(id))),
+      setByChat((all) =>
+        Object.fromEntries(
+          Object.entries(all).filter(([key]) => ids.includes(key.split('/')[0] ?? '')),
+        ),
       ),
     [],
   )
-  const any = Object.values(byNotebook).some((draft) => draft.trim() !== '')
-  return { byNotebook, any, set, keepOnly }
+  const any = Object.values(byChat).some((draft) => draft.trim() !== '')
+  return { byChat, any, set, keepOnly }
 }
 
-function read(): ByNotebook {
+function read(): ByChat {
   try {
     const saved: unknown = JSON.parse(sessionStorage.getItem(key) ?? '{}')
     if (typeof saved !== 'object' || saved === null) return {}

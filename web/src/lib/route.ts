@@ -1,11 +1,25 @@
-/** Das offene Notebook steht in der Adresse: `/n/<id>`. */
+/** Notebook und Chat stehen in der Adresse: `/n/<id>/c/<id>`. */
 export function notebookPath(id: string): string {
   return `/n/${encodeURIComponent(id)}`
 }
 
+export function chatPath(notebookId: string, chatId: string): string {
+  return `${notebookPath(notebookId)}/c/${encodeURIComponent(chatId)}`
+}
+
+const pattern = /^\/n\/([^/]+)(?:\/c\/([^/]+))?\/?$/
+
 /** null heißt: Die Adresse nennt kein Notebook. */
 export function notebookIdOf(path: string): string | null {
-  const raw = /^\/n\/([^/]+)\/?$/.exec(path)?.[1]
+  return decoded(pattern.exec(path)?.[1])
+}
+
+/** null heißt: Die Adresse nennt keinen Chat. */
+export function chatIdOf(path: string): string | null {
+  return decoded(pattern.exec(path)?.[2])
+}
+
+function decoded(raw: string | undefined): string | null {
   if (!raw) return null
   try {
     return decodeURIComponent(raw)

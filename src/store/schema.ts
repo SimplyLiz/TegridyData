@@ -205,4 +205,43 @@ export const MIGRATIONS: string[] = [
     CASE WHEN page IS NOT NULL THEN 'pdf' END
   );
   `,
+  // Ein Notebook hat mindestens einen Chat. Der bisherige Verlauf wird zum ersten.
+  // Ohne Namen heißt: Hier wurde noch nichts gefragt.
+  `
+  CREATE TABLE chat (
+    seq INTEGER PRIMARY KEY,
+    id TEXT NOT NULL UNIQUE,
+    notebook_id TEXT NOT NULL REFERENCES notebook(id) ON DELETE CASCADE,
+    name TEXT
+  ) STRICT;
+  CREATE INDEX chat_notebook ON chat(notebook_id);
+  INSERT INTO chat (id, notebook_id, name)
+    SELECT lower(hex(randomblob(16))), n.id,
+      (SELECT trim(substr(replace(replace(m.question, char(13), ' '), char(10), ' '), 1, 100))
+       FROM message m WHERE m.notebook_id = n.id ORDER BY m.seq LIMIT 1)
+    FROM notebook n ORDER BY n.rowid;
+
+  CREATE TABLE message_neu (
+    seq INTEGER PRIMARY KEY,
+    id TEXT NOT NULL UNIQUE,
+    chat_id TEXT NOT NULL REFERENCES chat(id) ON DELETE CASCADE,
+    question TEXT NOT NULL,
+    segments TEXT NOT NULL DEFAULT '[]',
+    search_status TEXT NOT NULL CHECK (search_status IN ('ok', 'teilweise', 'leer', 'fehler')),
+    status TEXT NOT NULL
+      CHECK (status IN ('wird_erzeugt', 'wird_geprueft', 'fertig', 'unvollstaendig')),
+    error TEXT,
+    model TEXT NOT NULL,
+    revision INTEGER NOT NULL,
+    versions TEXT NOT NULL,
+    created_at TEXT NOT NULL
+  ) STRICT;
+  INSERT INTO message_neu
+    SELECT m.seq, m.id, c.id, m.question, m.segments, m.search_status, m.status, m.error, m.model,
+      m.revision, m.versions, m.created_at
+    FROM message m JOIN chat c ON c.notebook_id = m.notebook_id;
+  DROP TABLE message;
+  ALTER TABLE message_neu RENAME TO message;
+  CREATE INDEX message_chat ON message(chat_id);
+  `,
 ]

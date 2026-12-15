@@ -12,6 +12,7 @@ import type { Embedder } from '../embeddings/embedder.ts'
 import type { Extractor } from '../extract/extract.ts'
 import { txtExtractor } from '../extract/txt.ts'
 import { ImportQueue } from '../import/queue.ts'
+import type { ChatView } from '../shared/api.ts'
 import { hashBytes, originalFiles } from '../store/files.ts'
 import { Store } from '../store/store.ts'
 
@@ -98,6 +99,7 @@ export function setup(
     }),
   }
   const notebookId = store.notebooks()[0]?.id as string
+  const chat = store.chats(notebookId)[0] as ChatView
 
   /** Registriert eine Textdatei, ohne den Import zu starten. Gibt die Fassungs-ID zurück. */
   function register(fileName: string, text: string, sourceId: string | null = null): string {
@@ -143,6 +145,7 @@ export function setup(
     answers,
     admin,
     notebookId,
+    chat,
     logs,
     log,
     register,

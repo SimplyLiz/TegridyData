@@ -1,4 +1,12 @@
-import { type Dispatch, type SetStateAction, useCallback, useEffect, useRef, useState } from 'react'
+import {
+  type Dispatch,
+  type ReactNode,
+  type SetStateAction,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from 'react'
 import type { AnswerView } from '../../../src/shared/api.ts'
 import type { AnswersState } from '../hooks/useAnswers.ts'
 import { useImportNews } from '../hooks/useImportNews.ts'
@@ -15,6 +23,9 @@ type Area = 'quellen' | 'fragen' | 'beleg'
 interface Props {
   state: NotebookState
   answers: AnswersState
+  chatId: string
+  /** Auswahl des Chats, bleibt beim Wechseln stehen. */
+  chatHead: ReactNode
   uploads: ReturnType<typeof useUploads>
   draft: string
   setDraft: Dispatch<SetStateAction<string>>
@@ -24,7 +35,7 @@ interface Props {
 
 /** Bereiche eines Notebooks. Was nur zur Ansicht gehört, etwa der offene Beleg, lebt hier. */
 export function Workspace(props: Props) {
-  const { state, answers, uploads, draft, setDraft, news, setNews } = props
+  const { state, answers, chatId, chatHead, uploads, draft, setDraft, news, setNews } = props
   const { notebook, error, reload, mutate } = state
   const [area, setArea] = useState<Area>('fragen')
   const [opened, setOpened] = useState<Opened | null>(null)
@@ -53,6 +64,13 @@ export function Workspace(props: Props) {
     const target = returnTo.current
     requestAnimationFrame(() => target?.isConnected && target.focus())
   }, [])
+
+  // Ein Beleg gehört zu einer Antwort des Chats, ein Original zum Notebook.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Nur der Wechsel zählt.
+  useEffect(() => {
+    setOpened((current) => (current?.kind === 'citation' ? null : current))
+    setArea('fragen')
+  }, [chatId])
 
   const ask = async (question: string) => {
     setArea('fragen')
@@ -99,24 +117,31 @@ export function Workspace(props: Props) {
         onOpen={(textId, title) => open({ kind: 'document', textId, title })}
         openTextId={opened?.kind === 'document' ? opened.textId : null}
       />
-      <Chat
-        notebook={notebook}
-        state={answers}
-        draft={draft}
-        setDraft={setDraft}
-        onAsk={ask}
-        onOpenCitation={openCitation}
-        onShowSources={() => setArea('quellen')}
-        onAddFiles={(files) => {
-          setArea('quellen')
-          void uploads.add(files)
-        }}
-        active={
-          opened?.kind === 'citation'
-            ? { answerId: opened.answerId, number: opened.list[opened.index]?.number ?? 0 }
-            : null
-        }
-      />
+      <section className="chat" aria-labelledby="chat-title">
+        <h2 id="chat-title" className="sr-only">
+          Fragen und Antworten
+        </h2>
+        {chatHead}
+        <Chat
+          key={chatId}
+          notebook={notebook}
+          state={answers}
+          draft={draft}
+          setDraft={setDraft}
+          onAsk={ask}
+          onOpenCitation={openCitation}
+          onShowSources={() => setArea('quellen')}
+          onAddFiles={(files) => {
+            setArea('quellen')
+            void uploads.add(files)
+          }}
+          active={
+            opened?.kind === 'citation'
+              ? { answerId: opened.answerId, number: opened.list[opened.index]?.number ?? 0 }
+              : null
+          }
+        />
+      </section>
       {opened && (
         <Evidence opened={opened} sources={notebook.sources} onChange={setOpened} onClose={close} />
       )}

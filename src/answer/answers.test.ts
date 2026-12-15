@@ -25,14 +25,14 @@ async function ask(
   onEvent: (event: AnswerStreamEvent) => void = () => {},
 ): Promise<{ events: AnswerStreamEvent[]; final: AnswerView }> {
   const events: AnswerStreamEvent[] = []
-  await t.answers.ask(t.notebookId, question, signal, async (event) => {
+  await t.answers.ask(t.chat, question, signal, async (event) => {
     events.push(event)
     onEvent(event)
   })
   const last = events.at(-1)
   if (last?.type !== 'final') throw new Error('Kein final am Ende')
   // Was beim Nutzer ankommt, steht genauso in der Datenbank.
-  expect(t.store.answers(t.notebookId).at(-1)).toEqual(last.answer)
+  expect(t.store.answers(t.chat.id).at(-1)).toEqual(last.answer)
   return { events, final: last.answer }
 }
 
@@ -295,7 +295,7 @@ describe('Abbruch', () => {
     const asking = ask(t)
     await reached.promise
     await t.answers.stop()
-    expect(t.store.answers(t.notebookId)[0]).toMatchObject({
+    expect(t.store.answers(t.chat.id)[0]).toMatchObject({
       status: 'unvollstaendig',
       error: 'Der Server wurde während der Antwort beendet.',
     })
@@ -306,7 +306,7 @@ describe('Abbruch', () => {
     const t = setup()
     await t.importText('a.txt', TEXT)
     const { final } = await ask(t)
-    const hanging = t.store.createAnswer(t.notebookId, {
+    const hanging = t.store.createAnswer(t.chat.id, {
       question: 'q',
       searchStatus: 'ok',
       model: 'test',
@@ -345,7 +345,7 @@ describe('fester Stand und Löschen', () => {
     await t.importText('a.txt', TEXT)
     const { final } = await ask(t)
     t.store.deleteSource(t.notebook().sources[0]?.id as string)
-    const [after] = t.store.answers(t.notebookId)
+    const [after] = t.store.answers(t.chat.id)
     expect(after).toEqual({
       ...final,
       segments: final.segments.map((s) => ({

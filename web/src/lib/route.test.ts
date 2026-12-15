@@ -1,6 +1,6 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import { notebookIdOf, notebookPath, resolveNotebook } from './route.ts'
+import { chatIdOf, chatPath, notebookIdOf, notebookPath, resolveNotebook } from './route.ts'
 
 describe('Adresse', () => {
   it('führt für jede ID zurück zur ID', () => {
@@ -9,6 +9,17 @@ describe('Adresse', () => {
         expect(notebookIdOf(notebookPath(id))).toBe(id)
       }),
     )
+  })
+
+  it('führt mit Chat zurück zu beiden IDs', () => {
+    const id = fc.string({ minLength: 1, unit: 'grapheme' })
+    fc.assert(
+      fc.property(id, id, (notebook, chat) => {
+        const path = chatPath(notebook, chat)
+        expect([notebookIdOf(path), chatIdOf(path)]).toEqual([notebook, chat])
+      }),
+    )
+    for (const path of ['/n/1', '/n/1/c', '/n/1/c/']) expect(chatIdOf(path)).toBeNull()
   })
 
   it('nennt sonst kein Notebook', () => {

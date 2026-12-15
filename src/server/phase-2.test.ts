@@ -126,7 +126,7 @@ it('übersteht, dass das Notebook während einer Frage gelöscht wird', async ()
   await t.importText('a.txt', ALT)
   t.store.createNotebook('Zweites')
   hold = true
-  const asked = t.answers.ask(t.notebookId, 'Preis?', new AbortController().signal, async () => {})
+  const asked = t.answers.ask(t.chat, 'Preis?', new AbortController().signal, async () => {})
   await reached.promise
   t.store.deleteNotebook(t.notebookId)
   gate.resolve()
@@ -164,6 +164,13 @@ it('hebt eine Datenbank aus Phase 1 an, ohne Fassungen, Texte oder Zitate zu ver
   })
   expect(store.snapshot('n', 'x').passages).toHaveLength(1)
   expect(store.keywordHits('n', 'Gruß')).toEqual(['d#000000'])
+  // Der alte Verlauf ist der erste Chat.
+  const [chat] = store.chats('n')
+  expect(chat?.name).toBe('Frage')
+  expect(store.answers(chat?.id ?? '')[0]).toMatchObject({
+    id: 'm',
+    segments: [],
+  })
   // Fremdschlüssel gelten wieder und zeigen auf die neue Tabelle.
   store.deleteSource('s')
   expect(store.documentText('d')).toBeNull()

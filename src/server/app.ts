@@ -14,7 +14,14 @@ import { z } from 'zod'
 import type { Answers } from '../answer/answers.ts'
 import type { ImportQueue } from '../import/queue.ts'
 import type { Log } from '../log.ts'
-import type { DocumentTextView, FileKind, NotebookView, SessionView } from '../shared/api.ts'
+import type {
+  AnswerView,
+  ChatView,
+  DocumentTextView,
+  FileKind,
+  NotebookView,
+  SessionView,
+} from '../shared/api.ts'
 import { hashBytes, type OriginalFiles } from '../store/files.ts'
 import type { Store } from '../store/store.ts'
 import { type AdminDeps, adminRoutes } from './admin-routes.ts'
@@ -55,7 +62,7 @@ const selectBody = z.object({ selected: z.boolean() })
 const questionBody = z.object({ question: z.string().trim().min(1).max(4000) })
 const suggestionBody = z.object({ accept: z.boolean() })
 /** Einzeilig und ohne unsichtbare Steuerzeichen, sonst wären zwei Namen nicht zu unterscheiden. */
-const notebookBody = z.object({
+const nameBody = z.object({
   name: z
     .string()
     .transform((name) =>
@@ -107,6 +114,8 @@ export function createApp(deps: AppDeps): Hono<Env> {
   }
   const notebookOr404 = (id: string): NotebookView =>
     store.notebook(id) ?? refuse(404, 'Dieses Notebook gibt es nicht.')
+  const chatOr404 = (id: string): ChatView =>
+    store.chat(id) ?? refuse(404, 'Diesen Chat gibt es nicht.')
   const versionOr404 = (id: string) =>
     store.version(id) ?? refuse(404, 'Diese Fassung gibt es nicht.')
 
@@ -200,12 +209,12 @@ export function createApp(deps: AppDeps): Hono<Env> {
   app.get('/api/notebooks', (c) => c.json<NotebookView[]>(store.notebooks()))
 
   app.post('/api/notebooks', async (c) => {
-    const { name } = await readJson(c, notebookBody)
+    const { name } = await readJson(c, nameBody)
     return c.json<NotebookView>(store.createNotebook(name), 201)
   })
 
   app.patch('/api/notebooks/:id', async (c) => {
-    const { name } = await readJson(c, notebookBody)
+    const { name } = await readJson(c, nameBody)
     const { id } = notebookOr404(c.req.param('id'))
     store.renameNotebook(id, name)
     return c.json<NotebookView>(notebookOr404(id))
@@ -319,15 +328,36 @@ export function createApp(deps: AppDeps): Hono<Env> {
     ),
   )
 
-  // --- Fragen ---
+  // --- Chats und Fragen ---
 
-  app.get('/api/notebooks/:id/answers', (c) =>
-    c.json(store.answers(notebookOr404(c.req.param('id')).id)),
+  app.get('/api/notebooks/:id/chats', (c) =>
+    c.json<ChatView[]>(store.chats(notebookOr404(c.req.param('id')).id)),
   )
 
-  app.post('/api/notebooks/:id/questions', async (c) => {
+  app.post('/api/notebooks/:id/chats', (c) =>
+    c.json<ChatView>(store.createChat(notebookOr404(c.req.param('id')).id), 201),
+  )
+
+  app.patch('/api/chats/:id', async (c) => {
+    const { name } = await readJson(c, nameBody)
+    const { id } = chatOr404(c.req.param('id'))
+    store.renameChat(id, name)
+    return c.json<ChatView>(chatOr404(id))
+  })
+
+  app.delete('/api/chats/:id', (c) => {
+    const chat = chatOr404(c.req.param('id'))
+    store.deleteChat(chat)
+    return c.json<ChatView[]>(store.chats(chat.notebookId))
+  })
+
+  app.get('/api/chats/:id/answers', (c) =>
+    c.json<AnswerView[]>(store.answers(chatOr404(c.req.param('id')).id)),
+  )
+
+  app.post('/api/chats/:id/questions', async (c) => {
     const { question } = await readJson(c, questionBody)
-    const notebook = notebookOr404(c.req.param('id'))
+    const chat = chatOr404(c.req.param('id'))
     const client = new AbortController()
     const request = c.req.raw.signal
     if (request.aborted) client.abort()
@@ -337,7 +367,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
     return streamSSE(c, async (stream) => {
       stream.onAbort(() => client.abort())
       try {
-        await deps.answers.ask(notebook.id, question, client.signal, (event) =>
+        await deps.answers.ask(chat, question, client.signal, (event) =>
           stream.writeSSE({ event: event.type, data: JSON.stringify(event) }),
         )
       } catch (error) {

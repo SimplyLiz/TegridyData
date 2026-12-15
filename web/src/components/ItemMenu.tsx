@@ -1,24 +1,39 @@
 import { type FormEvent, type MouseEvent, useEffect, useId, useRef, useState } from 'react'
-import type { NotebookView } from '../../../src/shared/api.ts'
 import { messageOf } from '../api.ts'
-import { notebookPath } from '../lib/route.ts'
 import { Icon } from './Icon.tsx'
 
 type View = 'zu' | 'liste' | 'neu' | 'umbenennen' | 'loeschen'
 
+interface Item {
+  id: string
+  name: string
+  href: string
+  /** Steht klein hinter dem Namen. */
+  note?: string | undefined
+}
+
 interface Props {
-  notebooks: NotebookView[]
-  current: NotebookView
+  /** „Notebook“ oder „Chat“ */
+  kind: string
+  /** Der Schalter ist die Überschrift der Seite. */
+  heading?: boolean
+  listLabel: string
+  items: Item[]
+  current: { id: string; name: string }
+  deleteWarning: string
+  /** Gesetzt: Der letzte Eintrag bleibt, und das ist der Grund dafür. */
+  keepLast?: string
   onOpened: () => void
-  onShow: (notebook: NotebookView) => void
-  onCreate: (name: string) => Promise<void>
+  onShow: (item: Item) => void
+  /** Fehlt, wenn das Anlegen woanders steht. */
+  onCreate?: (name: string) => Promise<void>
   onRename: (name: string) => Promise<void>
   onDelete: () => Promise<void>
 }
 
-/** Name des offenen Notebooks. Dahinter: wechseln, anlegen, umbenennen, löschen. */
-export function NotebookMenu(props: Props) {
-  const { notebooks, current } = props
+/** Name des offenen Notebooks oder Chats. Dahinter: wechseln, anlegen, umbenennen, löschen. */
+export function ItemMenu(props: Props) {
+  const { kind, items, current, onCreate, keepLast } = props
   const [view, setView] = useState<View>('zu')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
@@ -26,7 +41,7 @@ export function NotebookMenu(props: Props) {
   const toggle = useRef<HTMLButtonElement>(null)
   const keep = useRef<HTMLButtonElement>(null)
   const panelId = useId()
-  const onlyOne = notebooks.length === 1
+  const onlyOne = keepLast !== undefined && items.length === 1
 
   const go = (next: View) => {
     setError(null)
@@ -71,18 +86,36 @@ export function NotebookMenu(props: Props) {
     }
   }
 
-  const follow = (event: MouseEvent, notebook: NotebookView) => {
+  const follow = (event: MouseEvent, item: Item) => {
     // Neuer Tab und neues Fenster bleiben Sache des Browsers.
     if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
     event.preventDefault()
     close()
-    if (notebook.id !== current.id) props.onShow(notebook)
+    if (item.id !== current.id) props.onShow(item)
   }
+
+  const button = (
+    <button
+      ref={toggle}
+      type="button"
+      className="item-toggle"
+      aria-expanded={opened}
+      aria-controls={panelId}
+      onClick={() => {
+        if (!opened) props.onOpened()
+        go(opened ? 'zu' : 'liste')
+      }}
+    >
+      <span className="sr-only">{kind}: </span>
+      <span className="item-name">{current.name}</span>
+      <Icon name="down" />
+    </button>
+  )
 
   return (
     // biome-ignore lint/a11y/noStaticElementInteractions: Escape und Wegtabben sind nur Abkürzungen fürs Schließen.
     <div
-      className="notebook-menu"
+      className="item-menu"
       ref={root}
       onKeyDown={(event) => {
         if (event.key !== 'Escape' || !opened) return
@@ -95,46 +128,33 @@ export function NotebookMenu(props: Props) {
         if (next && !event.currentTarget.contains(next)) setView('zu')
       }}
     >
-      <h1>
-        <button
-          ref={toggle}
-          type="button"
-          className="notebook-toggle"
-          aria-expanded={opened}
-          aria-controls={panelId}
-          onClick={() => {
-            if (!opened) props.onOpened()
-            go(opened ? 'zu' : 'liste')
-          }}
-        >
-          <span className="sr-only">Notebook: </span>
-          <span className="notebook-name">{current.name}</span>
-          <Icon name="down" />
-        </button>
-      </h1>
-      <div id={panelId} className="notebook-panel" hidden={!opened}>
+      {props.heading ? <h1>{button}</h1> : button}
+      <div id={panelId} className="item-panel" hidden={!opened}>
         {view === 'liste' && (
           <>
-            <nav aria-label="Notebooks">
-              <ul className="notebook-list">
-                {notebooks.map((notebook) => (
-                  <li key={notebook.id}>
+            <nav aria-label={props.listLabel}>
+              <ul className="item-list">
+                {items.map((item) => (
+                  <li key={item.id}>
                     <a
-                      href={notebookPath(notebook.id)}
-                      aria-current={notebook.id === current.id ? 'page' : undefined}
-                      onClick={(event) => follow(event, notebook)}
+                      href={item.href}
+                      aria-current={item.id === current.id ? 'page' : undefined}
+                      onClick={(event) => follow(event, item)}
                     >
-                      {notebook.name}
+                      {item.name}
+                      {item.note && <span className="item-note"> {item.note}</span>}
                     </a>
                   </li>
                 ))}
               </ul>
             </nav>
-            <div className="notebook-actions">
-              <button type="button" className="button small" onClick={() => go('neu')}>
-                <Icon name="plus" />
-                Neues Notebook
-              </button>
+            <div className="item-actions">
+              {onCreate && (
+                <button type="button" className="button small" onClick={() => go('neu')}>
+                  <Icon name="plus" />
+                  Neues {kind}
+                </button>
+              )}
               <button type="button" className="button small" onClick={() => go('umbenennen')}>
                 Umbenennen
               </button>
@@ -151,20 +171,20 @@ export function NotebookMenu(props: Props) {
             </div>
             {onlyOne && (
               <p id={`${panelId}-grund`} className="muted">
-                Das letzte Notebook lässt sich nicht löschen.
+                {keepLast}
               </p>
             )}
           </>
         )}
-        {view === 'neu' && (
+        {view === 'neu' && onCreate && (
           <NameForm
             key="neu"
-            label="Name des neuen Notebooks"
+            label={`Name des neuen ${kind}s`}
             initial=""
             action="Anlegen"
             busy={busy}
             error={error}
-            onSubmit={(name) => void attempt(() => props.onCreate(name))}
+            onSubmit={(name) => void attempt(() => onCreate(name))}
             onCancel={close}
           />
         )}
@@ -183,8 +203,8 @@ export function NotebookMenu(props: Props) {
         {view === 'loeschen' && (
           <div className="confirm">
             <p>
-              „{current.name}“ löschen? Alle Quellen und Antworten darin werden mitgelöscht. Das
-              lässt sich nicht rückgängig machen.
+              „{current.name}“ löschen? {props.deleteWarning} Das lässt sich nicht rückgängig
+              machen.
             </p>
             {error && (
               <p className="error-text" role="alert">

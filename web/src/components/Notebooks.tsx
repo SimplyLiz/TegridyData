@@ -3,8 +3,8 @@ import { api, messageOf } from '../api.ts'
 import type { Drafts } from '../hooks/useDrafts.ts'
 import { useNotebooks } from '../hooks/useNotebooks.ts'
 import type { Navigate } from '../hooks/usePath.ts'
-import { notebookPath, resolveNotebook } from '../lib/route.ts'
-import { NotebookMenu } from './NotebookMenu.tsx'
+import { notebookIdOf, notebookPath, resolveNotebook } from '../lib/route.ts'
+import { ItemMenu } from './ItemMenu.tsx'
 import { PathLink } from './PathLink.tsx'
 import { Room } from './Room.tsx'
 
@@ -28,7 +28,7 @@ export function Notebooks({ drafts, path, navigate, onOpenAdmin, onLoggedOut }: 
   const { keepOnly } = drafts
 
   useEffect(() => {
-    if (!currentId || path === notebookPath(currentId)) return
+    if (!currentId || notebookIdOf(path) === currentId) return
     if (missing) setFallback(currentId)
     navigate(notebookPath(currentId), 'replace')
   }, [currentId, path, missing, navigate])
@@ -80,10 +80,15 @@ export function Notebooks({ drafts, path, navigate, onOpenAdmin, onLoggedOut }: 
   return (
     <div className="shell">
       <header className="topbar">
-        <NotebookMenu
-          notebooks={notebooks}
+        <ItemMenu
+          heading
+          kind="Notebook"
+          items={notebooks.map(({ id, name }) => ({ id, name, href: notebookPath(id) }))}
           current={current}
           onOpened={() => void refresh()}
+          listLabel="Notebooks"
+          deleteWarning="Alle Quellen und Antworten darin werden mitgelöscht."
+          keepLast="Das letzte Notebook lässt sich nicht löschen."
           onShow={(notebook) => show(notebook.id, notebook.name)}
           onCreate={async (label) => {
             const created = await create(label)
@@ -126,6 +131,8 @@ export function Notebooks({ drafts, path, navigate, onOpenAdmin, onLoggedOut }: 
           key={notebook.id}
           initial={notebook}
           active={notebook.id === current.id}
+          path={path}
+          navigate={navigate}
           drafts={drafts}
           onGone={onGone}
         />
