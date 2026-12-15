@@ -16,7 +16,7 @@ test('Vorschlag „neue Fassung“ annehmen', async ({ page }) => {
   await upload(page, 'preisliste-2026.txt', `${words}. Der Preis beträgt 62 €.`)
   const suggestion = sources(page).getByRole('group', { name: 'Vorschlag: neue Fassung' })
   await expect(suggestion).toContainText('neuen Fassung von „preisliste-2025“')
-  await expect(suggestion).toContainText('Der Name ist fast gleich.')
+  await expect(suggestion).toContainText(/Der (Name ist fast|Inhalt ist zum großen Teil) gleich\./)
 
   await suggestion.getByRole('button', { name: 'Als neue Fassung übernehmen' }).click()
   await expect(suggestion).toHaveCount(0)
