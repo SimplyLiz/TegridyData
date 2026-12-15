@@ -5,10 +5,11 @@ import type { Log } from '../log.ts'
 import { type SearchResult, search } from '../search/search.ts'
 import type { AnswerSegment, AnswerStreamEvent, AnswerView, CitationView } from '../shared/api.ts'
 import type { Snapshot, Store, StoredPassage } from '../store/store.ts'
-import type { AnswerEvent, AnswerModel } from './model.ts'
+import type { AnswerEvent, AnswerModel, Turn } from './model.ts'
 
 export const TOP_K = 10
 const HISTORY = 10
+const REWRITE_MS = 10_000
 
 type RawCitation = Extract<AnswerEvent, { type: 'citation' }>
 type StopReason = Extract<AnswerEvent, { type: 'stop' }>['reason']
@@ -75,13 +76,15 @@ export class Answers {
 
   async #ask(notebookId: string, question: string, client: AbortSignal, emit: Emit): Promise<void> {
     const signal = AbortSignal.any([client, this.#shutdown.signal])
-    // Alles Weitere beruht auf diesem Stand, auch wenn sich das Notebook währenddessen ändert.
-    const snapshot = this.#store.snapshot(notebookId, this.#embedder.model)
     const history = this.#store
       .answers(notebookId)
       .filter((a) => a.status === 'fertig')
       .slice(-HISTORY)
       .map((a) => ({ question: a.question, answer: a.segments.map((s) => s.text).join('\n\n') }))
+    const searchQuestion = await this.#searchQuestion(question, history, signal)
+    // Alles Weitere beruht auf diesem Stand, auch wenn sich das Notebook währenddessen ändert.
+    // Zwischen hier und der Suche darf kein await stehen.
+    const snapshot = this.#store.snapshot(notebookId, this.#embedder.model)
 
     let found: SearchResult = { status: 'fehler', hits: [] }
     try {
@@ -95,7 +98,7 @@ export class Answers {
             log: this.#log,
           },
           snapshot.passages,
-          question,
+          searchQuestion,
           TOP_K,
         ),
       )
@@ -148,6 +151,18 @@ export class Answers {
       error = 'Mindestens ein Zitat hat die Prüfung nicht bestanden und wird nicht angezeigt.'
     }
     await finish(segments, error)
+  }
+
+  /** Nur für die Suche. Scheitert das Umformulieren, wird mit der Frage selbst gesucht. */
+  async #searchQuestion(question: string, history: Turn[], signal: AbortSignal): Promise<string> {
+    if (history.length === 0 || !this.#model.searchQuestion || signal.aborted) return question
+    const limited = AbortSignal.any([signal, AbortSignal.timeout(REWRITE_MS)])
+    try {
+      return await orAbort(limited, this.#model.searchQuestion(question, history, limited))
+    } catch (cause) {
+      if (!signal.aborted) this.#log('Folgefrage nicht umformuliert', cause)
+      return question
+    }
   }
 
   #abortReason(): string {

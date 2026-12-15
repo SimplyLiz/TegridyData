@@ -5,9 +5,14 @@ export interface AnswerPassage {
   text: string
 }
 
+export interface Turn {
+  question: string
+  answer: string
+}
+
 export interface AnswerRequest {
   question: string
-  history: { question: string; answer: string }[]
+  history: Turn[]
   passages: AnswerPassage[]
 }
 
@@ -22,4 +27,6 @@ export type AnswerEvent =
 export interface AnswerModel {
   readonly name: string
   answer(request: AnswerRequest, signal: AbortSignal): AsyncIterable<AnswerEvent>
+  /** Macht aus einer Folgefrage eine Suchfrage, die ohne Verlauf verständlich ist. */
+  searchQuestion?(question: string, history: Turn[], signal: AbortSignal): Promise<string>
 }

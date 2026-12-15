@@ -40,6 +40,14 @@ NODE_EXTRA_CA_CERTS=~/.config/madison-ca.pem EVERLAST_DEV_MODEL=qwen4-35b-a3b \
 - LisaPC hat einen Slot: Nutzt ihn eine andere Sitzung, wartet die Antwort.
 - Messung: `docs/checks/2026-12-15-qwen-zitate.md`.
 
+## Folgefragen
+- Gibt es fertige Antworten im Notebook, macht `AnswerModel.searchQuestion` aus der neuen Frage eine, die ohne Verlauf verständlich ist. Nur die Suche benutzt sie. Gespeichert, angezeigt und beantwortet wird die Frage des Nutzers.
+- Das geschieht vor dem Snapshot, damit Vektor- und Stichwortsuche auf demselben Stand laufen.
+- Scheitert es oder dauert es länger als 10 Sekunden, sucht die App mit der Frage selbst und schreibt das ins Log. Der Nutzer sieht davon nichts.
+- `fundstellen` formuliert nicht um. Claude braucht eine eigene Umsetzung.
+- Die Tokens zählen zum Zweck `suche`.
+- Messung: `docs/checks/2026-12-15-folgefragen.md`.
+
 ## HTTP, neu
 | Methode und Pfad | Eingabe | Ergebnis |
 |---|---|---|

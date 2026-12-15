@@ -77,4 +77,45 @@ describe('openAiCompatibleModel', () => {
     await expect(setup([], 503).collect()).rejects.toThrow(/^test: HTTP 503$/)
     await expect(setup(['data: {"error":{"message":"x"}}']).collect()).rejects.toThrow(/Fehler im/)
   })
+
+  describe('searchQuestion', () => {
+    const rewrite = (content: string, finish_reason = 'stop') => {
+      const fetch = vi.fn(async (_url: unknown, _init?: RequestInit) =>
+        Response.json({
+          choices: [{ message: { content }, finish_reason }],
+          usage: { prompt_tokens: 5, completion_tokens: 2 },
+        }),
+      )
+      const recordUsage = vi.fn()
+      const model = openAiCompatibleModel({
+        baseUrl: 'https://modell.test/v1',
+        apiKey: 'geheim',
+        model: 'test',
+        fetch: fetch as unknown as typeof globalThis.fetch,
+        recordUsage,
+      })
+      const history = [1, 2, 3, 4].map((n) => ({ question: `F${n}`, answer: 'x'.repeat(2000) }))
+      const result = model.searchQuestion?.('Und in Linz?', history, new AbortController().signal)
+      return { fetch, recordUsage, result }
+    }
+
+    it('schickt die letzten drei Runden gekürzt und zählt die Tokens zur Suche', async () => {
+      const { fetch, recordUsage, result } = rewrite(' Wie viel Urlaub gibt es in Linz?\n')
+      expect(await result).toBe('Wie viel Urlaub gibt es in Linz?')
+      const body = JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))
+      const content = body.messages[1].content as string
+      expect(content).not.toContain('F1')
+      expect(content).toContain('F2')
+      expect(content).toMatch(/Letzte Frage: Und in Linz\?$/)
+      expect(content.length).toBeLessThan(2000)
+      expect(recordUsage).toHaveBeenCalledWith(
+        expect.objectContaining({ purpose: 'suche', inputTokens: 5, outputTokens: 2 }),
+      )
+    })
+
+    it('wirft bei leerer, abgeschnittener oder überlanger Ausgabe', async () => {
+      for (const { result } of [rewrite(' '), rewrite('Wie', 'length'), rewrite('x'.repeat(501))])
+        await expect(result).rejects.toThrow('keine brauchbare Suchfrage')
+    })
+  })
 })

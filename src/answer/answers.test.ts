@@ -1,7 +1,7 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { fakeEmbedder, scriptedModel, setup } from '../server/test-setup.ts'
 import type { AnswerStreamEvent, AnswerView } from '../shared/api.ts'
-import type { AnswerEvent } from './model.ts'
+import type { AnswerEvent, AnswerModel } from './model.ts'
 
 const TEXT = '# Urlaub\n\nEs gibt 30 Tage 👍 Urlaub.\n\n# Reise\n\nBahn fährt zweite Klasse.'
 const text = (t: string): AnswerEvent => ({ type: 'text', text: t })
@@ -378,5 +378,74 @@ describe('fester Stand und Löschen', () => {
     })
     await t.importText('a.txt', 'egal')
     expect((await ask(t)).final.segments[0]?.citations[0]?.page).toBe(2)
+  })
+})
+
+describe('Folgefragen', () => {
+  const done = [text('Ja.'), end, stop('fertig')]
+  function withRewrite(searchQuestion: NonNullable<AnswerModel['searchQuestion']>) {
+    const embedder = fakeEmbedder()
+    const searched: string[] = []
+    const model = { ...scriptedModel(done), searchQuestion: vi.fn(searchQuestion) }
+    const t = setup({
+      model,
+      embedder: {
+        ...embedder,
+        embed: (texts, role) => {
+          if (role === 'frage') searched.push(...texts)
+          return embedder.embed(texts, role)
+        },
+      },
+    })
+    return { t, model, searched }
+  }
+
+  it('sucht mit der umformulierten Frage, gespeichert und beantwortet wird die eigene', async () => {
+    const { t, model, searched } = withRewrite(async () => 'Wie reist man mit der Bahn?')
+    await t.importText('a.txt', TEXT)
+    await ask(t, 'Urlaub Tage')
+    expect(model.searchQuestion).not.toHaveBeenCalled()
+    const { final } = await ask(t, 'Und mit der Bahn?')
+    expect(model.searchQuestion.mock.calls[0]?.slice(0, 2)).toEqual([
+      'Und mit der Bahn?',
+      [{ question: 'Urlaub Tage', answer: 'Ja.' }],
+    ])
+    expect(searched).toEqual(['Urlaub Tage', 'Wie reist man mit der Bahn?'])
+    expect(final.question).toBe('Und mit der Bahn?')
+    expect(model.requests[1]?.question).toBe('Und mit der Bahn?')
+  })
+
+  it('sucht mit der Frage selbst, wenn das Umformulieren scheitert', async () => {
+    const { t, searched } = withRewrite(() => Promise.reject(new Error('weg')))
+    await t.importText('a.txt', TEXT)
+    await ask(t, 'Eins')
+    const { final } = await ask(t, 'Zwei')
+    expect(searched).toEqual(['Eins', 'Zwei'])
+    expect(final.error).toBeNull()
+    expect(t.logs.join()).toContain('Folgefrage nicht umformuliert')
+  })
+
+  it('wartet nach einem Abbruch nicht auf das Umformulieren', async () => {
+    const controller = new AbortController()
+    const { t } = withRewrite(() => {
+      setTimeout(() => controller.abort())
+      return new Promise(() => {})
+    })
+    await t.importText('a.txt', TEXT)
+    await ask(t, 'Eins')
+    const { final } = await ask(t, 'Zwei', controller.signal)
+    expect(final.error).toBe('Die Verbindung wurde während der Antwort getrennt.')
+  })
+
+  it('sucht auf dem Stand nach dem Umformulieren', async () => {
+    const { t, model } = withRewrite(async (question) => {
+      await t.importText('b.txt', 'Neu dazugekommen.')
+      return question
+    })
+    await t.importText('a.txt', TEXT)
+    await ask(t, 'Eins')
+    const { final } = await ask(t, 'Zwei')
+    expect(final.revision).toBe(t.notebook().revision)
+    expect(model.requests[1]?.passages.map((p) => p.title)).toContain('b')
   })
 })
