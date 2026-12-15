@@ -1,6 +1,6 @@
 # Handoff: Baustart
 
-Stand: 2026-12-15 · Nächster Schritt: Phase 0, OpenAI-Teil von Schritt 4 und echter Lauf von Schritt 2 (beide warten auf Lisa)
+Stand: 2026-12-15 · Nächster Schritt: Phase 2 ohne externe APIs. Claude und OpenAI kommen auf Wunsch von Lisa später, OpenAI ganz zum Schluss
 
 ## Lage
 - Maßgeblich ist `docs/plans/2026-12-15-plan.md`. Zwei externe Reviews sind eingearbeitet. Keine weitere Planungsrunde, nur noch konkrete Fehler beheben.
@@ -9,6 +9,8 @@ Stand: 2026-12-15 · Nächster Schritt: Phase 0, OpenAI-Teil von Schritt 4 und e
 - Schritt 3 ist fertig: 40 Entwicklungsfälle (28 Dokumente) und 20 zurückgehaltene (18 Dokumente). Format und Regeln stehen in `evals/README.md`. **`evals/holdout/` nicht öffnen.** Seinen Inhalt hat nur der schreibende Opus-Agent geprüft.
 - Embeddings sind entschieden: `docs/decisions/0001-embeddings.md`.
 - Schritt 4 ist für bge-m3 gemessen (`pnpm versuch:embeddings`, Ergebnis im selben Dokument). Für OpenAI fehlt nur ein weiterer `Embedder` neben `src/embeddings/ollama.ts`. Der Zerleger `src/passages/split.ts` ist für Phase 1 wiederverwendbar.
+- **Phase 1 läuft lokal**, ohne Claude, OpenAI und Deployment. Aufbau und HTTP-Vertrag: `docs/architecture/phase-1.md`. Das Antwortmodell ist `fundstellen` (wörtliche Passagen). Anbindung später: ein `AnswerModel` und ein `Embedder`, beide in `src/server/main.ts` eingesetzt.
+- Starten: `pnpm passwort` gibt den Hash aus, dann `pnpm web:build` und `EVERLAST_PASSWORD_HASH='…' EVERLAST_INSECURE_COOKIE=1 pnpm server`. Ollama mit bge-m3 muss laufen. Tests: `pnpm check`, dazu `pnpm e2e` (gegen den Mock, mit `E2E_BASE_URL` und `E2E_PASSWORD` gegen einen Server).
 - Biome lässt Markdown, `evals/documents` und `evals/holdout` aus, damit Zeichenpositionen stabil bleiben.
 - Gegen die Citations-Doku geprüft: Klartext liefert Zeichenpositionen (Start ab 0, Ende exklusiv), PDF nur Seiten. Citations und strukturierte Ausgaben zusammen ergeben einen 400-Fehler. In einer Anfrage müssen Citations für alle Dokumente an oder für alle aus sein.
 - Nicht dokumentiert und deshalb zu testen: die Zähleinheit der Positionen (UTF-16 oder Codepoints) und die Satzzerlegung bei Tabellen.
@@ -19,7 +21,20 @@ Stand: 2026-12-15 · Nächster Schritt: Phase 0, OpenAI-Teil von Schritt 4 und e
 3. Testdokumente der fiktiven Firma und die 60 Fälle mit Sollantworten und Belegstellen, getrennt nach Dokumentfamilien. Die 20 zurückgehaltenen Fälle liegen in einem eigenen Ordner und werden beim Entwickeln nicht geöffnet.
 4. **Versuch 2, Embeddings:** `text-embedding-3-small` gegen `text-embedding-3-large`, bge-m3 auf dem Mac als Vergleich, gemessen am Recall auf den Entwicklungsfällen. Bis zur Freigabe des OpenAI-Schlüssels nur bge-m3.
 
-Fertig, wenn beide Versuche entschieden und dokumentiert sind. Danach Phase 1.
+Fertig, wenn beide Versuche entschieden und dokumentiert sind. Phase 1 wurde vorgezogen, die Versuche bleiben offen.
+
+## Phase 2, ohne externe APIs baubar
+1. DOCX und Markdown, Vorschlag „neue Fassung“ bei ähnlichem Namen oder Inhalt
+2. Hybrid-Suche: FTS5 neben Vektoren, Reciprocal Rank Fusion, Wortstamm- gegen Trigramm-Tokenizer auf den Entwicklungsfällen messen. Danach gibt es `teilweise` auch bei Ausfall eines Suchwegs
+3. Mehrere Notebooks in der Oberfläche
+
+Auf Claude warten: Umformulieren von Folgefragen, formulierte Antworten, Messung A gegen B.
+
+## Bekannte Lücken aus Phase 1
+- Senkrechter Text im PDF: Die anteilige Markierung rechnet waagerecht. PDF-Text ist nicht mit der Maus auswählbar.
+- Mehrzeilige Tabellenzellen können in der Extraktion zeilenweise gemischt werden.
+- Nur in Chromium geprüft, nicht in Safari oder Firefox. Die verdeckte Passworteingabe im Terminal ist ungetestet.
+- Hinter dem Reverse Proxy `EVERLAST_TRUST_PROXY=1` setzen, sonst teilen sich alle das Login-Limit.
 
 ## Leicht zu übersehen
 - Die Zustandsfunktion ist ein reines Modul ohne Datenbank und ohne Modellaufruf. Die Szenarientabelle in 5.3 ist ihre Testliste.

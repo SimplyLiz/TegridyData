@@ -106,7 +106,7 @@ describe('Fehler und Wiederaufnahme', () => {
     const id = await t.importText('a.txt', long(40))
     expect(t.versionView(id)).toMatchObject({
       selected: false,
-      import: { status: 'fehler', step: 'indexieren', done: 32, total: 40 },
+      import: { status: 'fehler', step: 'indexieren', done: 32, total: 40, retryable: true },
     })
     expect(t.versionView(id).import.error).not.toMatch(/ECONN|10\.0/)
     expect(t.logs.join()).toMatch(/ECONNREFUSED/)
@@ -138,7 +138,11 @@ describe('Fehler und Wiederaufnahme', () => {
     const next = t.register('b.txt', 'Text')
     t.imports.wake(t.notebookId)
     await t.imports.idle()
-    expect(t.versionView(empty).import).toMatchObject({ status: 'fehler', step: 'lesen' })
+    expect(t.versionView(empty).import).toMatchObject({
+      status: 'fehler',
+      step: 'lesen',
+      retryable: false,
+    })
     expect(t.versionView(next).import.status).toBe('durchsuchbar')
   })
 

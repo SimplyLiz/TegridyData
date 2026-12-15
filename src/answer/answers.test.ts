@@ -102,7 +102,8 @@ describe('Ablauf', () => {
     expect(final).toMatchObject({ status: 'fertig', model: 'fundstellen' })
     expect(final.segments).toHaveLength(3)
     expect(final.segments[0]?.text).toContain('30 Tage')
-    for (const s of final.segments) expect(s.citations.map((c) => c.quoted)).toEqual([s.text])
+    for (const s of final.segments)
+      expect(s.citations.map((c) => c.quoted)).toEqual([s.text.trimEnd()])
   })
 })
 

@@ -49,6 +49,7 @@ export const MIGRATIONS: string[] = [
     done INTEGER NOT NULL DEFAULT 0,
     total INTEGER NOT NULL DEFAULT 0,
     error TEXT,
+    retryable INTEGER NOT NULL DEFAULT 0 CHECK (retryable IN (0, 1)),
     parser TEXT,
     model TEXT,
     -- 1, sobald die Fassung einmal durchsuchbar war. Nur der erste Abschluss ändert die Auswahl.

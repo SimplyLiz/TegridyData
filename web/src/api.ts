@@ -1,0 +1,126 @@
+import type {
+  AnswerStreamEvent,
+  AnswerView,
+  ApiError,
+  DocumentTextView,
+  NotebookView,
+  SessionView,
+} from '../../src/shared/api.ts'
+import { SseParser } from './lib/sse.ts'
+
+/** status 0: Der Server war nicht erreichbar oder die Verbindung riss ab. */
+export class ApiFailure extends Error {
+  override name = 'ApiFailure'
+  readonly status: number
+  constructor(status: number, message: string) {
+    super(message)
+    this.status = status
+  }
+}
+
+export function messageOf(error: unknown): string {
+  return error instanceof ApiFailure ? error.message : 'Unerwarteter Fehler in der Oberfläche.'
+}
+
+let onSessionLost: () => void = () => {}
+export function setSessionLostHandler(handler: () => void): void {
+  onSessionLost = handler
+}
+
+async function send(path: string, init: RequestInit = {}): Promise<Response> {
+  let response: Response
+  try {
+    response = await fetch(`/api${path}`, { credentials: 'same-origin', ...init })
+  } catch {
+    throw new ApiFailure(0, 'Der Server ist nicht erreichbar.')
+  }
+  if (response.ok) return response
+  // Ein 401 beim Login heißt „falsches Passwort“, überall sonst „Session abgelaufen“.
+  if (response.status === 401 && path !== '/login') onSessionLost()
+  const body = (await response.json().catch(() => null)) as Partial<ApiError> | null
+  throw new ApiFailure(
+    response.status,
+    body?.error || `Der Server meldet einen Fehler (${response.status}).`,
+  )
+}
+
+async function json<T>(path: string, init?: RequestInit): Promise<T> {
+  const response = await send(path, init)
+  try {
+    return (await response.json()) as T
+  } catch {
+    throw new ApiFailure(0, 'Die Antwort des Servers war unvollständig.')
+  }
+}
+
+const withBody = (method: string, body: unknown): RequestInit => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body),
+})
+
+const id = encodeURIComponent
+
+export const api = {
+  session: () => json<SessionView>('/session'),
+  login: (password: string) => json<SessionView>('/login', withBody('POST', { password })),
+  logout: () => json<SessionView>('/logout', { method: 'POST' }),
+  notebooks: () => json<NotebookView[]>('/notebooks'),
+  notebook: (notebookId: string) => json<NotebookView>(`/notebooks/${id(notebookId)}`),
+  upload(notebookId: string, file: File, sourceId?: string) {
+    const form = new FormData()
+    // Felder vor der Datei, damit ein streamender Server die Quelle schon kennt.
+    if (sourceId) form.append('sourceId', sourceId)
+    form.append('file', file)
+    return json<NotebookView>(`/notebooks/${id(notebookId)}/sources`, {
+      method: 'POST',
+      body: form,
+    })
+  },
+  retry: (versionId: string) =>
+    json<NotebookView>(`/versions/${id(versionId)}/retry`, { method: 'POST' }),
+  select: (versionId: string, selected: boolean) =>
+    json<NotebookView>(`/versions/${id(versionId)}`, withBody('PATCH', { selected })),
+  deleteSource: (sourceId: string) =>
+    json<NotebookView>(`/sources/${id(sourceId)}`, { method: 'DELETE' }),
+  text: (textId: string, signal: AbortSignal) =>
+    json<DocumentTextView>(`/texts/${id(textId)}`, { signal }),
+  answers: (notebookId: string) => json<AnswerView[]>(`/notebooks/${id(notebookId)}/answers`),
+  originalUrl: (versionId: string) => `/api/versions/${id(versionId)}/original`,
+
+  /** Wirft `ApiFailure`, wenn der Strom ohne `final` endet. */
+  async ask(
+    notebookId: string,
+    question: string,
+    onEvent: (event: AnswerStreamEvent) => void,
+  ): Promise<void> {
+    const response = await send(
+      `/notebooks/${id(notebookId)}/questions`,
+      withBody('POST', { question }),
+    )
+    const broken = () =>
+      new ApiFailure(0, 'Die Verbindung ist abgebrochen, bevor die Antwort fertig war.')
+    if (!response.body) throw broken()
+    const reader = response.body.getReader()
+    const parser = new SseParser()
+    while (true) {
+      const { done, value } = await reader.read().catch(() => {
+        throw broken()
+      })
+      if (done) throw broken()
+      for (const message of parser.push(value)) {
+        let event: AnswerStreamEvent
+        try {
+          event = JSON.parse(message.data) as AnswerStreamEvent
+        } catch {
+          throw broken()
+        }
+        onEvent(event)
+        if (event.type === 'final') {
+          void reader.cancel().catch(() => {})
+          return
+        }
+      }
+    }
+  },
+}

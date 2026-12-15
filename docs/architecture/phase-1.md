@@ -23,6 +23,8 @@ Stand: 2026-12-15. Ergänzt Abschnitt 4 des Plans um das, was der Code festlegt.
 - **Antworten ohne Claude:** Bis zur Freigabe läuft das Modell `fundstellen`. Es gibt die besten Passagen wörtlich mit Zitat aus und formuliert nichts. Die Oberfläche kennzeichnet das.
 - **Embeddings:** lokal bge-m3. Ein Vektor gilt nur zusammen mit seinem Modellnamen, die Suche vergleicht nie über Modelle hinweg.
 - **Auswahl:** Eine neue Fassung wird nach Schritt 4 in einer Transaktion ausgewählt, die vorige derselben Quelle abgewählt. Wer danach von Hand wählt, darf mehrere Fassungen wählen.
+- **PDFs werden in einem eigenen Thread gelesen** (`src/extract/isolated.ts`), begrenzt auf 60 s und 512 MB. Fremde Dateien blockieren den Server nicht.
+- **Passagen** haben höchstens 2400 Zeichen. Absätze bis dahin bleiben ganz.
 - **Revision** steigt bei jeder Änderung an Quellen oder Auswahl.
 
 ## HTTP

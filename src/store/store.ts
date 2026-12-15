@@ -183,7 +183,7 @@ export class Store {
       })
     }
     const versions = this.#all(
-      `SELECT v.*, r.step, r.status, r.done, r.total, r.error,
+      `SELECT v.*, r.step, r.status, r.done, r.total, r.error, r.retryable,
          d.id AS document_text_id, d.pages_without_text
        FROM source_version v
        JOIN source s ON s.id = v.source_id
@@ -208,6 +208,7 @@ export class Store {
           done: row.done as number,
           total: row.total as number,
           error: row.error as string | null,
+          retryable: row.retryable === 1,
         },
       }
       sources.get(row.source_id as string)?.versions.push(view)
@@ -412,11 +413,12 @@ export class Store {
     )
   }
 
-  failImport(versionId: string, error: string): boolean {
+  failImport(versionId: string, error: string, retryable: boolean): boolean {
     return (
       this.#run(
-        `UPDATE import_run SET status = 'fehler', error = ? WHERE version_id = ?`,
+        `UPDATE import_run SET status = 'fehler', error = ?, retryable = ? WHERE version_id = ?`,
         error,
+        retryable ? 1 : 0,
         versionId,
       ) > 0
     )
@@ -426,7 +428,7 @@ export class Store {
   retryImport(versionId: string): boolean {
     return (
       this.#run(
-        `UPDATE import_run SET status = 'wartet', error = NULL
+        `UPDATE import_run SET status = 'wartet', error = NULL, retryable = 0
          WHERE version_id = ? AND status = 'fehler'`,
         versionId,
       ) > 0

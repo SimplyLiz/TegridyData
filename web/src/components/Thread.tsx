@@ -1,0 +1,51 @@
+import { useEffect, useRef } from 'react'
+
+/**
+ * Faden vom angeklickten Beleg zur markierten Stelle. Er läuft unter der Textzeile bis in die
+ * Lücke zwischen den Spalten und dort auf die Höhe der Markierung. Nur Schmuck für breite Fenster.
+ */
+export function Thread() {
+  const path = useRef<SVGPathElement>(null)
+
+  useEffect(() => {
+    let frame = 0
+    let last = ''
+    const draw = () => {
+      frame = requestAnimationFrame(draw)
+      const next = route()
+      if (next === last) return
+      last = next
+      path.current?.setAttribute('d', next)
+    }
+    // Scrollen, Umbruch, Zoom und Nachladen verschieben beide Enden. Messen ist hier einfacher als lauschen.
+    draw()
+    return () => cancelAnimationFrame(frame)
+  }, [])
+
+  return (
+    <svg className="thread-line" aria-hidden="true">
+      <path ref={path} />
+    </svg>
+  )
+}
+
+function route(): string {
+  const from = document.querySelector('.chat [data-thread-start]')
+  const to = document.querySelector('.evidence [data-thread-end]')
+  const pane = document.querySelector('.evidence')
+  if (!from || !to || !pane) return ''
+  const start = from.getBoundingClientRect()
+  const end = to.getClientRects()[0]
+  if (!end || start.width === 0 || end.width === 0) return ''
+  if (!visible(from, start) || !visible(to, end)) return ''
+  const gutter = Math.round(pane.getBoundingClientRect().left)
+  const y1 = Math.round(start.bottom) + 1.5
+  const y2 = Math.round(end.top + end.height / 2) + 0.5
+  if (gutter <= start.right || end.left <= gutter) return ''
+  return `M${start.left} ${y1}H${gutter + 0.5}V${y2}H${Math.round(end.left)}`
+}
+
+function visible(element: Element, rect: DOMRect): boolean {
+  const clip = element.closest('.pane-scroll')?.getBoundingClientRect()
+  return !clip || (rect.bottom > clip.top && rect.top + rect.height / 2 < clip.bottom)
+}

@@ -438,7 +438,7 @@ describe('Fragen per SSE', () => {
       await t.request('POST', `${path}/questions`, { json: { question: ' Urlaub? ' } }),
     )
     expect(list.map((e) => e.type)).toEqual(['start', 'text', 'status', 'final'])
-    expect(list[1]).toEqual({ type: 'text', text: 'Urlaub:\r\n30 Tage.' })
+    expect(list[1]).toEqual({ type: 'text', text: 'Urlaub:\r\n30 Tage.\n\n' })
     expect(list[3]).toMatchObject({ answer: { status: 'fertig', question: 'Urlaub?' } })
     const final = list[3]?.type === 'final' ? list[3].answer : null
     expect(await (await t.request('GET', `${path}/answers`)).json()).toEqual([final])

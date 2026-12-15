@@ -1,0 +1,230 @@
+.boot,
+.login {
+  min-height: 100dvh;
+  display: grid;
+  place-content: center;
+  justify-items: start;
+  gap: 1rem;
+  padding: 1.5rem;
+}
+
+.login form {
+  display: grid;
+  gap: 1rem;
+  width: min(34rem, calc(100vw - 3rem));
+}
+
+.login h1 {
+  margin-bottom: 1.5rem;
+  font: 500 clamp(1.875rem, 7vw, 2.75rem) / 1.35 var(--original);
+  text-wrap: wrap;
+}
+
+.login-mark {
+  padding: 0.02em 0.15em 0.06em;
+  margin-left: -0.15em;
+  background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 0 / 100% 100%;
+  color: var(--on-marker);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: mark-inline 700ms 150ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+
+.login label {
+  margin-bottom: -0.625rem;
+  font-weight: 500;
+}
+
+.login-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.login input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.5rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--paper);
+  /* Unter 16 px zoomt iOS beim Fokus. */
+  font-size: 1rem;
+}
+
+@keyframes mark-inline {
+  from {
+    background-size: 0 100%;
+    color: var(--ink);
+  }
+}
+
+.workspace {
+  display: grid;
+  height: 100dvh;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  grid-template-areas: "top" "main" "areas";
+}
+
+.topbar {
+  grid-area: top;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.25rem 0.5rem 0.25rem 1rem;
+}
+
+.topbar h1 {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sources,
+.chat,
+.evidence {
+  grid-area: main;
+  display: none;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+}
+
+[data-area="quellen"] > .sources,
+[data-area="fragen"] > .chat,
+[data-area="beleg"] > .evidence {
+  display: flex;
+}
+
+.pane-head {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3.25rem;
+  padding: 0.375rem 0.5rem 0.375rem 1rem;
+}
+
+.pane-head h2 {
+  flex: 1;
+}
+
+.pane-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.areas {
+  grid-area: areas;
+  display: flex;
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px solid var(--line);
+}
+
+.areas button {
+  flex: 1;
+  min-height: 3rem;
+  box-shadow: inset 0 3px transparent;
+  color: var(--ink-soft);
+  font-weight: 500;
+  text-align: center;
+}
+
+.areas button:focus-visible {
+  outline-offset: -3px;
+}
+
+.areas [aria-current] {
+  box-shadow: inset 0 3px var(--accent);
+  color: var(--ink);
+}
+
+.thread-line {
+  display: none;
+}
+
+.drop-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 2rem;
+  border: 3px dashed var(--accent);
+  background: color-mix(in srgb, var(--desk) 92%, transparent);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* Zwei Spalten: Der Beleg verdrängt die Quellen, nicht die Antwort. */
+@media (min-width: 760px) {
+  .workspace {
+    grid-template: auto minmax(0, 1fr) / 17rem minmax(0, 1fr);
+    grid-template-areas: "top top" "quellen fragen";
+  }
+
+  .workspace[data-opened="true"] {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+    grid-template-areas: "top top" "fragen beleg";
+  }
+
+  .workspace > .sources {
+    grid-area: quellen;
+    display: flex;
+  }
+
+  .workspace > .chat {
+    grid-area: fragen;
+    display: flex;
+  }
+
+  .workspace > .evidence {
+    grid-area: beleg;
+    display: flex;
+  }
+
+  .workspace[data-opened="true"] > .sources,
+  .areas,
+  .only-narrow {
+    display: none;
+  }
+}
+
+@media (min-width: 1120px) {
+  .workspace {
+    grid-template-columns: 18.5rem minmax(0, 1fr);
+  }
+
+  .workspace[data-opened="true"] {
+    grid-template-columns: 18.5rem minmax(0, 1fr) minmax(0, 1.15fr);
+    grid-template-areas: "top top top" "quellen fragen beleg";
+  }
+
+  .workspace[data-opened="true"] > .sources {
+    display: flex;
+  }
+}
+
+@media (min-width: 760px) {
+  .thread-line {
+    position: fixed;
+    inset: 0;
+    z-index: 5;
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .thread-line path {
+    fill: none;
+    stroke: light-dark(#c79a00, var(--marker));
+    stroke-width: 2;
+    stroke-linejoin: round;
+  }
+}

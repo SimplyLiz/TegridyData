@@ -1,0 +1,99 @@
+import type { NotebookView } from '../../../src/shared/api.ts'
+import type { NotebookState } from '../hooks/useNotebook.ts'
+import type { useUploads } from '../hooks/useUploads.ts'
+import { FilePicker } from './FilePicker.tsx'
+import { Icon } from './Icon.tsx'
+import { SourceItem } from './SourceItem.tsx'
+
+export const privacyNote =
+  'Derzeit wird alles lokal verarbeitet. In der fertigen Fassung gehen Dokumentinhalte an Anthropic und OpenAI.'
+
+interface Props {
+  notebook: NotebookView
+  pollError: string | null
+  uploads: ReturnType<typeof useUploads>
+  mutate: NotebookState['mutate']
+  onDeleted: () => void
+  onOpen: (textId: string, title: string) => void
+  openTextId: string | null
+}
+
+export function Sources(props: Props) {
+  const { notebook, pollError, uploads, mutate, onDeleted, onOpen, openTextId } = props
+  return (
+    <section className="sources" aria-labelledby="sources-title">
+      <header className="pane-head">
+        <h2 id="sources-title">Quellen</h2>
+        <FilePicker multiple onFiles={(files) => void uploads.add(files)} testId="upload">
+          <Icon name="plus" />
+          Hinzufügen
+        </FilePicker>
+      </header>
+      <div className="pane-scroll">
+        {uploads.uploads.length > 0 && (
+          <ul className="uploads">
+            {uploads.uploads.map((upload) => (
+              <li key={upload.key} data-failed={upload.error !== null}>
+                <span className="file-name">{upload.file.name}</span>
+                {upload.error ? (
+                  <>
+                    <p className="error-text" role="alert">
+                      {upload.error}
+                    </p>
+                    <div className="row-actions">
+                      {upload.retryable && (
+                        <button
+                          type="button"
+                          className="button small"
+                          onClick={() => void uploads.retry(upload)}
+                        >
+                          Erneut versuchen
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        className="button small quiet"
+                        onClick={() => uploads.dismiss(upload.key)}
+                      >
+                        Ausblenden
+                      </button>
+                    </div>
+                  </>
+                ) : (
+                  <p className="muted">Wird hochgeladen …</p>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {pollError && (
+          <p className="error-text poll-error" role="alert">
+            {pollError} Gezeigt wird der letzte bekannte Stand.
+          </p>
+        )}
+        {notebook.sources.length > 0 ? (
+          <ul className="source-list">
+            {notebook.sources.map((source) => (
+              <SourceItem
+                key={source.id}
+                source={source}
+                mutate={mutate}
+                onNewVersion={(files) => void uploads.add(files, source.id)}
+                onDeleted={onDeleted}
+                onOpen={onOpen}
+                openTextId={openTextId}
+              />
+            ))}
+          </ul>
+        ) : (
+          uploads.uploads.length === 0 && (
+            <p className="muted sources-empty">
+              Noch leer. TXT- und PDF-Dateien lassen sich auch ins Fenster ziehen.
+            </p>
+          )
+        )}
+      </div>
+      <p className="privacy">{privacyNote}</p>
+    </section>
+  )
+}

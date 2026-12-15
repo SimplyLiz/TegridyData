@@ -7,7 +7,8 @@ export const passagesOnlyModel: AnswerModel = {
   name: 'fundstellen',
   async *answer({ passages }) {
     for (const [i, { text }] of passages.slice(0, SHOWN).entries()) {
-      yield { type: 'text', text }
+      // Die Leerzeile trennt die Fundstellen im laufenden Strom; zum Zitat gehört sie nicht.
+      yield { type: 'text', text: `${text}\n\n` }
       yield { type: 'citation', passage: i, start: 0, end: text.length, quoted: text }
       yield { type: 'segment_end' }
     }

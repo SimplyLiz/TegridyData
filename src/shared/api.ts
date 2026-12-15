@@ -14,6 +14,8 @@ export interface ImportView {
   total: number
   /** Für Menschen lesbar, ohne Interna. */
   error: string | null
+  /** false, wenn die Datei selbst das Problem ist: Wiederholen ergäbe denselben Fehler. */
+  retryable: boolean
 }
 
 export interface VersionView {

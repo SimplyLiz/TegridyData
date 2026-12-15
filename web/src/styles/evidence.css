@@ -1,0 +1,135 @@
+.evidence {
+  position: relative;
+  background: var(--desk-deep);
+}
+
+.evidence-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.evidence-heading h2 {
+  overflow: hidden;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.evidence-heading .version-meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stepper {
+  display: flex;
+}
+
+.evidence .icon-button:hover:not(:disabled) {
+  background: var(--desk);
+}
+
+.evidence-note {
+  display: grid;
+  justify-items: start;
+  gap: 0.375rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper);
+  font-size: var(--text-s);
+}
+
+.evidence blockquote {
+  font: 400 1.0625rem / 1.6 var(--original);
+  font-variant-numeric: lining-nums;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.deleted {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 1rem;
+  padding: 1.5rem 1rem;
+}
+
+.deleted-quote {
+  max-width: 38rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--paper);
+}
+
+.text-document {
+  padding: 0 0.75rem 1rem;
+}
+
+.original-text {
+  max-width: 44rem;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 5vw, 3rem) clamp(1.125rem, 6vw, 3.25rem);
+  background: var(--paper);
+  font: 400 1.0625rem / 1.65 var(--original);
+  font-variant-numeric: lining-nums;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Der Strich des Markers läuft einmal über die Stelle. */
+mark {
+  padding: 0.08em 0.1em;
+  margin: 0 -0.1em;
+  background: linear-gradient(var(--marker), var(--marker)) no-repeat 0 0 / 100% 100%;
+  color: var(--on-marker);
+  scroll-margin: 4rem;
+  animation: mark-inline 600ms 120ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+
+.pdf-document {
+  padding: 0 0.75rem 1rem;
+}
+
+.pdf-page {
+  position: relative;
+  margin: 0 auto 0.75rem;
+  background: #ffffff;
+}
+
+.pdf-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.pdf-mark {
+  position: absolute;
+  background: #ffd23f;
+  mix-blend-mode: multiply;
+  scroll-margin: 4rem;
+  box-shadow: 0 0 0 1.5px #ffd23f;
+  transform-origin: left;
+  animation: mark-box 350ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+
+@keyframes mark-box {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+.pdf-failed {
+  padding: 1rem;
+  color: #a3271b;
+}
+
+.zoom {
+  position: absolute;
+  right: 1.25rem;
+  bottom: 1rem;
+  display: flex;
+  border: 1px solid var(--line-strong);
+  border-radius: 4px;
+  background: var(--paper);
+}

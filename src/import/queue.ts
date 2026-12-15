@@ -117,6 +117,7 @@ export class ImportQueue {
         this.#store.failImport(
           versionId,
           error instanceof ExtractError ? error.message : STEP_ERRORS[step],
+          !(error instanceof ExtractError),
         )
         return
       }
