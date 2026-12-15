@@ -8,7 +8,7 @@ Stand: 2026-12-15 · Nächster Schritt: Claude anbinden, sobald Lisa den Schlüs
 - Schritt 2 ist vorbereitet und im Trockenlauf geprüft: `pnpm versuch:positionen --trocken`. Der echte Lauf (`--echt`) wartet auf Lisa, bis dahin keinen API-Schlüssel verwenden.
 - Schritt 3 ist fertig: 40 Entwicklungsfälle (28 Dokumente) und 20 zurückgehaltene (18 Dokumente). Format und Regeln stehen in `evals/README.md`. **`evals/holdout/` nicht öffnen.** Seinen Inhalt hat nur der schreibende Opus-Agent geprüft.
 - Embeddings sind entschieden: `docs/decisions/0001-embeddings.md`.
-- Schritt 4 ist für bge-m3 gemessen (`pnpm versuch:embeddings`, Ergebnis im selben Dokument). Für OpenAI fehlt nur ein weiterer `Embedder` neben `src/embeddings/ollama.ts`. Der Zerleger `src/passages/split.ts` ist für Phase 1 wiederverwendbar.
+- Schritt 4 ist für bge-m3 gemessen (`pnpm versuch:embeddings`, Ergebnis im selben Dokument). Der `Embedder` für OpenAI steht (`src/embeddings/openai.ts`), gemessen ist er nicht. Der Zerleger `src/passages/split.ts` ist für Phase 1 wiederverwendbar.
 - **Phase 1 läuft lokal**, ohne Claude, OpenAI und Deployment. Aufbau und HTTP-Vertrag: `docs/architecture/phase-1.md`. Das Antwortmodell ist `fundstellen` (wörtliche Passagen). Anbindung später: ein `AnswerModel` und ein `Embedder`, beide in `src/server/main.ts` eingesetzt.
 - Starten: `pnpm passwort` gibt den Hash aus, dann `pnpm web:build` und `EVERLAST_PASSWORD_HASH='…' EVERLAST_INSECURE_COOKIE=1 pnpm server`. Ollama mit bge-m3 muss laufen. Tests: `pnpm check`, dazu `pnpm e2e` (gegen den Mock, mit `E2E_BASE_URL` und `E2E_PASSWORD` gegen einen Server).
 - Biome lässt Markdown, `evals/documents` und `evals/holdout` aus, damit Zeichenpositionen stabil bleiben.
@@ -32,6 +32,15 @@ Fertig auf Branch `phase-2`, ohne externe APIs: DOCX und Markdown, Vorschlag „
 Zum Entwickeln gibt es formulierte Antworten von Qwen auf LisaPC (`docs/architecture/phase-2.md`), kein Teil des Produkts. Das Umformulieren von Folgefragen läuft damit (`docs/checks/2026-12-15-folgefragen.md`). Der Messaufbau A gegen B steht und lief einmal mit Qwen (`docs/architecture/messung.md`, `docs/checks/2026-12-15-a-gegen-b.md`).
 
 Auf Claude warten: Umformulieren von Folgefragen (Schnittstelle steht), formulierte Antworten, Messung A gegen B (Aufbau steht, Zahlen fehlen). Ohne diese drei ist Phase 2 nicht abgabefähig.
+
+### Messung A gegen B
+Ein Lauf mit Qwen über die 40 Entwicklungsfälle: B (Suche der App) braucht 18 % der Eingabetokens von A (alle Dokumente) und fast halb so viel Zeit. Ein Qualitätsvorteil ist damit nicht belegt. Zahlen, Einzelfälle und Schwächen des Richters: `docs/checks/2026-12-15-a-gegen-b.md`.
+
+Für die Abgabe fehlen:
+- Claude als Antwortmodell und ein Richter, der nicht dasselbe Modell ist. `experiments/variants/lisapc.ts` verdrahtet bisher nur LisaPC.
+- Drei Läufe je Fall, die Stichprobe von Hand, der einmalige Lauf mit den zurückgehaltenen Fällen. `run.ts` lädt bisher nur die Entwicklungsfälle.
+- Der Einzelvergleich ohne Stichwortsuche (`--varianten B,B-ohne-stichworte`), gebaut, aber nie gelaufen.
+- Kosten in Geld und die Importkosten. Gemessen werden bisher nur Tokens und Dauer je Frage.
 
 ### Bekannte Lücken aus Phase 2
 - Nummern aus DOCX: „1.“ bis „4.1.6“ stimmen in drei echten Verträgen mit Word überein (`docs/checks/2026-12-15-echte-vertraege.md`). „a)“ stimmt in fremden Dateien, automatisches „§ 1“ ist nur an selbst gebauten geprüft (`docs/checks/2026-12-15-word-nummern.md`). Ist eine Nummer nicht sicher bestimmbar, steht „- “ statt einer geratenen. Vor `docx-2` importierte Dateien behalten ihre alten Nummern. Dieselbe Datei erneut hochladen lehnt die App ab, die Quelle muss vorher gelöscht werden.
