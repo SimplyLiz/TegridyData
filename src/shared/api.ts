@@ -1,4 +1,5 @@
-/** Vertrag zwischen Server und Oberfläche. Nur Typen, keine Abhängigkeiten. */
+/** Vertrag zwischen Server und Oberfläche. Nur Typen. */
+import type { AnswerKnowledge } from './knowledge.ts'
 
 export type FileKind = 'txt' | 'md' | 'docx' | 'pdf'
 
@@ -128,6 +129,8 @@ export interface AnswerView {
   /** Revision des Notebooks, auf der die Antwort beruht. */
   revision: number
   createdAt: string
+  /** Fehlt, solange der Server die Wissensfunktionen nicht liefert. */
+  knowledge?: AnswerKnowledge
 }
 
 /** SSE: `event` ist `type`, `data` das ganze Objekt als JSON. Letztes Ereignis ist immer `final`. */
