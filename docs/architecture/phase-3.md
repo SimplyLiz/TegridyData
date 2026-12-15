@@ -11,9 +11,25 @@ As of 2026-12-15, under construction. Implements 5.3 and 5.4 of the plan. Develo
 | `src/claims/relate.ts` | Step 6: candidate pairs → relations, including a cross-check. No database |
 | `src/claims/candidates.ts` | Choice of the candidate pairs and of the places that could settle a conflict. Pure functions, they decide nothing |
 | `src/claims/state.ts` | State from relations and decisions. Pure function |
+| `src/claims/queue.ts` | Background run for steps 5 and 6, one loop over all notebooks |
+| `src/claims/conflicts.ts`, `src/claims/diff.ts` | Conflict list and knowledge diff. Pure functions |
+| `src/claims/view.ts` | Assembles `KnowledgeView` and `KnowledgeDiffView` from the database on every request |
 | `src/store/claims.ts` | Saving and reading, uses the same database connection as `Store` |
 
 If step 5 or 6 fails, the document stays searchable. That is why the extraction (`erschliessen`, "open up") has its own run (`knowledge_run`) and changes nothing in `import_run`.
+
+## In the running app
+`src/server/main.ts` creates the queue only when `EVERLAST_DEV_MODEL` is set. It uses the same model and endpoint as the answers, there is no separate variable. Without it, `KnowledgeView.available` is false, retry answers 409, and documents, search and answers work as before. Runs left waiting from an earlier start with a model are then not shown, because nobody works on them.
+
+| Event | Effect on the queue |
+|---|---|
+| Server start | `resume()`: continue open runs, start missing and outdated ones |
+| Import finished | `enqueue(versionId)` |
+| Source or notebook deleted | `sourcesChanged()` aborts a run that no longer exists |
+| "New version" suggestion accepted | `enqueue(versionId, true)` for every version whose predecessor may have changed |
+| Shutdown | `stop()`, the run continues at the next start |
+
+Before every model call the queue waits until no question is running (`Answers.quiet`).
 
 ## Claim
 | Field | Meaning |
@@ -37,14 +53,22 @@ Types: `src/shared/knowledge.ts`.
 |---|---|
 | `GET /api/notebooks/:id/knowledge` | `KnowledgeView`. The UI asks again as long as a run is `wartet` (waiting) or `laeuft` (running) |
 | `GET /api/versions/:id/diff` | `KnowledgeDiffView` |
-| `POST /api/versions/:id/knowledge/retry` | resume a failed run |
+| `POST /api/versions/:id/knowledge/retry` | resume a failed run, answers 202 with `KnowledgeRunView`, or 409 if nothing has failed |
 | `POST /api/notebooks/:id/decisions` | `DecisionRequest`, answers with `KnowledgeView` |
 | `POST /api/decisions/:id/confirm` | `{ knownRelationIds }`: still applies despite a new relation, answers with `KnowledgeView` |
 | `DELETE /api/decisions/:id` | revoke, answers with `KnowledgeView` |
 
+The three decision routes are not built yet. `KnowledgeView.decisions` already shows what is stored.
+
 `AnswerView.knowledge` carries the conflicts of an answer and whether it is outdated.
 
 **Decisions do not carry over.** If a claim is extracted again, the earlier decision does not automatically apply to the new one. It appears with the old and the new claim for review, and the user confirms it again. An automatic mapping is postponed.
+
+## What the diff compares
+- The stock without this version against the stock with it, whatever is selected right now. Without it, the previous version applies. Other versions of the same source do not count. The previous version stays in the second stock only if the user has selected both.
+- `before` claims show their state in the first stock. Otherwise an old price that was still valid would appear as `umstritten` (disputed) because of its own successor.
+- User decisions are left out of the entries: the diff reports what the documents say. They do count for `affectedAnswers`, as they did when the answer was written.
+- `entfallen` (dropped) and `nicht erneut gefunden` (not found again) appear only when the runs of both versions are finished. Claims in running headers and footers are never reported as missing.
 
 ## Rules
 - The model delivers the quote, the code determines the position. If the quote does not occur exactly once in the passage, the claim is discarded and counted. Different whitespace and quotation marks are allowed (`locateQuote`), but what is stored is always the wording of the document.
