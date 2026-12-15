@@ -9,6 +9,7 @@ Stand: 2026-12-15, im Bau. Setzt 5.3 und 5.4 des Plans um. Entwickelt wird mit Q
 | `src/import/match.ts` | Abgleich zweier Fassungen: welche Passage wortgleich unter demselben Überschriftenpfad in der anderen steht und wo. Unabhängig von Passagengrenzen, deshalb bleibt `splitPassages` unverändert |
 | `src/claims/extract.ts` | Schritt 5: Passage → Aussagen mit wörtlichem Beleg. Ohne Datenbank |
 | `src/claims/relate.ts` | Schritt 6: Kandidatenpaare → Relationen samt Gegenprüfung. Ohne Datenbank |
+| `src/claims/candidates.ts` | Auswahl der Kandidatenpaare und der Stellen, die einen Konflikt klären könnten. Reine Funktionen, entscheiden nichts |
 | `src/claims/state.ts` | Zustand aus Relationen und Entscheidungen. Reine Funktion |
 | `src/store/claims.ts` | Speichern und Lesen, nimmt dieselbe Datenbankverbindung wie `Store` |
 
