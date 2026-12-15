@@ -1,6 +1,6 @@
 # Handoff: Baustart
 
-Stand: 2026-12-15 · Nächster Schritt: Phase 2 ohne externe APIs. Claude und OpenAI kommen auf Wunsch von Lisa später, OpenAI ganz zum Schluss
+Stand: 2026-12-15 · Nächster Schritt: Claude anbinden, sobald Lisa den Schlüssel freigibt. Claude und OpenAI kommen auf Wunsch von Lisa später, OpenAI ganz zum Schluss
 
 ## Lage
 - Maßgeblich ist `docs/plans/2026-12-15-plan.md`. Zwei externe Reviews sind eingearbeitet. Keine weitere Planungsrunde, nur noch konkrete Fehler beheben.
@@ -23,12 +23,19 @@ Stand: 2026-12-15 · Nächster Schritt: Phase 2 ohne externe APIs. Claude und Op
 
 Fertig, wenn beide Versuche entschieden und dokumentiert sind. Phase 1 wurde vorgezogen, die Versuche bleiben offen.
 
-## Phase 2, ohne externe APIs baubar
-1. DOCX und Markdown, Vorschlag „neue Fassung“ bei ähnlichem Namen oder Inhalt
-2. Hybrid-Suche: FTS5 neben Vektoren, Reciprocal Rank Fusion, Wortstamm- gegen Trigramm-Tokenizer auf den Entwicklungsfällen messen. Danach gibt es `teilweise` auch bei Ausfall eines Suchwegs
-3. Mehrere Notebooks in der Oberfläche
+## Phase 2
+Fertig auf Branch `phase-2`, ohne externe APIs: DOCX und Markdown, Vorschlag „neue Fassung“, Stichwortsuche, mehrere Notebooks. Aufbau und neue Routen: `docs/architecture/phase-2.md`.
 
-Auf Claude warten: Umformulieren von Folgefragen, formulierte Antworten, Messung A gegen B.
+- Die Stichwortsuche ergänzt die Vektorsuche, statt gleichberechtigt gemischt zu werden. Warum: `docs/decisions/0002-stichwortsuche.md`. Mit dem OpenAI-Modell neu messen (`pnpm versuch:stichworte`).
+- Browser-Test gegen den echten Server: leerer `EVERLAST_DATA_DIR`, dann `E2E_BASE_URL` und `E2E_PASSWORD`.
+
+Auf Claude warten: Umformulieren von Folgefragen, formulierte Antworten, Messung A gegen B. Ohne diese drei ist Phase 2 nicht abgabefähig.
+
+### Bekannte Lücken aus Phase 2
+- Die Nummern aus DOCX („§ 1“, „a)“) sind nur an selbst erzeugten Dateien geprüft, nicht gegen Word. Ist eine Nummer nicht sicher bestimmbar, steht „- “ statt einer geratenen.
+- Nicht eingelesen werden Kopf- und Fußzeilen, Kommentare, Formeln und Textfelder ohne Ersatztext.
+- Nach dem Annehmen einer neuen Fassung bleiben deren Passagen unter dem alten Titel eingebettet, bis neu eingebettet wird.
+- Neu laden oder Tab schließen bricht eine laufende Antwort ab. Ein Wechsel des Notebooks nicht.
 
 ## Bekannte Lücken aus Phase 1
 - Senkrechter Text im PDF: Die anteilige Markierung rechnet waagerecht. PDF-Text ist nicht mit der Maus auswählbar.
