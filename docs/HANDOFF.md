@@ -32,8 +32,11 @@ Fertig auf Branch `phase-2`, ohne externe APIs: DOCX und Markdown, Vorschlag „
 Auf Claude warten: Umformulieren von Folgefragen, formulierte Antworten, Messung A gegen B. Ohne diese drei ist Phase 2 nicht abgabefähig.
 
 ### Bekannte Lücken aus Phase 2
-- Die Nummern aus DOCX („§ 1“, „a)“) sind nur an selbst erzeugten Dateien geprüft, nicht gegen Word. Ist eine Nummer nicht sicher bestimmbar, steht „- “ statt einer geratenen.
+- Nummern aus DOCX: „1.“ bis „4.1.6“ stimmen in drei echten Verträgen mit Word überein (`docs/checks/2026-12-15-echte-vertraege.md`). „§ 1“ und „a)“ sind nur an selbst erzeugten Dateien geprüft. Ist eine Nummer nicht sicher bestimmbar, steht „- “ statt einer geratenen.
 - Nicht eingelesen werden Kopf- und Fußzeilen, Kommentare, Formeln und Textfelder ohne Ersatztext. Verborgener Text fehlt absichtlich; ist er nur über eine Formatvorlage verborgen, wird er mitgelesen.
+- Fragen nach einer Nummer sind unzuverlässig: „Was steht in § 7 des IT-KV?“ bringt § 7 nicht zum Antwortmodell. Ursache und Vorschlag stehen im selben Bericht.
+- Verschiedene Verträge nach demselben Muster werden als neue Fassung vorgeschlagen.
+- Die DOCX-Ansicht zeigt die Markdown-Zeichen vor Überschriften („## 3.4“).
 - Nach dem Annehmen einer neuen Fassung bleiben deren Vektoren unter dem alten Titel berechnet, bis neu eingebettet wird. Der Stichwortindex nutzt sofort den neuen.
 - Neu laden oder Tab schließen bricht eine laufende Antwort ab. Ein Wechsel des Notebooks nicht.
 

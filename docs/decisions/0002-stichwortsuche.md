@@ -81,6 +81,14 @@ Teilenummern, Paragrafen, Namen und Komposita kommen in den Entwicklungsfällen 
 - Die Vektorsuche findet auch hier alles unter den ersten drei. Die Mischung hilft bei zwei Namen und schadet bei einem Kompositum.
 - „Yildiz“ für „Yıldız“ fand die Stichwortsuche erst nach einer Korrektur, die auf diese Probe zurückgeht. Das Ergebnis ist deshalb kein unabhängiger Beleg.
 
+## Nachtrag: echte Verträge
+Am selben Tag an vier echten Verträgen geprüft (226 Passagen, `docs/checks/2026-12-15-echte-vertraege.md`):
+- Die Ergänzung hat in einem Fall geholfen: „Nummer 4.1.3“ liegt bei den Vektoren auf Rang 43, bei den Stichwörtern auf Rang 2 und kommt so auf Platz 11 zum Modell.
+- Bei „§ 7“ reicht sie nicht: Vektor Rang 118, Stichwort Rang 7, also nicht unter den 3 Zusatztreffern.
+- Anders als bei den drei Paragrafen-Proben oben findet die Vektorsuche diese Nummern nicht unter den ersten 10.
+
+Die Entscheidung bleibt. Offen ist, ob Treffer mit der genauen Kennung unter den Stichworttreffern nach vorn sollen.
+
 ## Grenzen
 - Die Vektorsuche findet bei k = 10 schon 75 von 76 Belegstellen. Diese Fälle können kaum zeigen, dass die Stichwortsuche hilft, nur dass sie schadet.
 - Die Fragen sind meist bewusst anders formuliert als die Dokumente. Wer wörtlich sucht, wird von der Stichwortsuche besser bedient als hier gemessen.
