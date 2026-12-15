@@ -87,7 +87,7 @@ Am selben Tag an vier echten Verträgen geprüft (226 Passagen, `docs/checks/202
 - Bei „§ 7“ reicht sie nicht: Vektor Rang 118, Stichwort Rang 7, also nicht unter den 3 Zusatztreffern.
 - Anders als bei den drei Paragrafen-Proben oben findet die Vektorsuche diese Nummern nicht unter den ersten 10.
 
-Die Entscheidung bleibt. Offen ist, ob Treffer mit der genauen Kennung unter den Stichworttreffern nach vorn sollen.
+Die Entscheidung bleibt. Nachgezogen: Nennt die Frage eine Abschnittsnummer, stehen Passagen, in denen dieser Abschnitt beginnt, unter den Stichworttreffern vorn. § 7 kommt damit auf Stichwortrang 1 und auf Platz 11 zum Modell. Auf den Entwicklungsfällen und Proben ändert das keine Zahl (`pnpm versuch:stichworte`, Zeile „Nummer vorn“).
 
 ## Grenzen
 - Die Vektorsuche findet bei k = 10 schon 75 von 76 Belegstellen. Diese Fälle können kaum zeigen, dass die Stichwortsuche hilft, nur dass sie schadet.

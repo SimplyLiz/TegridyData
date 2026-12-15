@@ -1,6 +1,7 @@
 import { DatabaseSync } from 'node:sqlite'
 import type { Split } from '../../evals/load.ts'
 import { indexText, isStopWord, matchQuery, stem, TOKENIZE } from '../../src/search/keywords.ts'
+import { numberedFirst } from '../../src/search/section-numbers.ts'
 import {
   type IndexedPassage,
   measureRanking,
@@ -15,6 +16,8 @@ export interface KeywordVariant {
   tokenize: string
   index: (text: string) => string
   query: (question: string) => string | null
+  /** Abschnittsnummern aus der Frage nach vorn, wie in der App. */
+  numbered?: boolean
 }
 
 const or = (terms: string[]) =>
@@ -54,6 +57,13 @@ export const KEYWORD_VARIANTS: KeywordVariant[] = [
   },
   { name: 'Stamm mit Kennungen', tokenize: TOKENIZE, index: indexText, query: matchQuery },
   {
+    name: 'Stamm mit Kennungen, Nummer vorn',
+    tokenize: TOKENIZE,
+    index: indexText,
+    query: matchQuery,
+    numbered: true,
+  },
+  {
     name: 'Trigramm, ganze Wörter',
     tokenize: TRIGRAM,
     index: same,
@@ -88,7 +98,9 @@ export function keywordOrder(split: Split, all: IndexedPassage[], variant: Keywo
       .flatMap((f) => f.cases)
       .map((c) => {
         const query = variant.query(c.question)
-        return query === null ? [] : select.all(query).map((row) => Number(row.n) - 1)
+        const hits = query === null ? [] : select.all(query).map((row) => Number(row.n) - 1)
+        if (!variant.numbered) return hits
+        return numberedFirst(c.question, hits, (i) => all[i] as IndexedPassage)
       })
     return (ci, active) => {
       const allowed = new Set(active)

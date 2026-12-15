@@ -4,6 +4,7 @@ import type { ExtractedText } from '../extract/extract.ts'
 import type { Candidate, Similar } from '../import/similar.ts'
 import { searchInput } from '../passages/input.ts'
 import { indexText, matchQuery } from '../search/keywords.ts'
+import { numberedFirst } from '../search/section-numbers.ts'
 import type {
   AnswerSegment,
   AnswerStatus,
@@ -704,8 +705,8 @@ export class Store {
   keywordHits(notebookId: string, question: string): string[] {
     const match = matchQuery(question)
     if (match === null) return []
-    return this.#all(
-      `SELECT p.id FROM passage_words w
+    const rows = this.#all(
+      `SELECT p.id, p.document_text_id, p.start, p."end", p.headings FROM passage_words w
        JOIN passage p ON p.seq = w.rowid
        JOIN document_text d ON d.id = p.document_text_id
        JOIN source_version v ON v.id = d.version_id
@@ -714,7 +715,19 @@ export class Store {
        ORDER BY bm25(passage_words), p.id`,
       match,
       notebookId,
-    ).map((row) => row.id as string)
+    )
+    const texts = new Map<string, string>()
+    const textOf = (id: string) => {
+      const known = texts.get(id)
+      if (known !== undefined) return known
+      const text = this.#get('SELECT text FROM document_text WHERE id = ?', id)?.text as string
+      texts.set(id, text)
+      return text
+    }
+    return numberedFirst(question, rows, (row) => ({
+      headings: JSON.parse(row.headings as string),
+      text: textOf(row.document_text_id as string).slice(row.start as number, row.end as number),
+    })).map((row) => row.id as string)
   }
 
   /** Nächste Passagen der Fassung ohne Vektor dieses Modells, mit Text. */

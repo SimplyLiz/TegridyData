@@ -2,7 +2,7 @@
 
 Stand: 2026-12-15 · Code: `b3063f7` · bge-m3, Antwortmodell `fundstellen`
 
-**Ergebnis:** Alle 92 Listenabsätze aus drei Word-Verträgen stimmen mit Word überein. Fragen nach einer bestimmten Nummer beantwortet die Suche nicht zuverlässig: § 7 des IT-KV erreicht das Antwortmodell nicht.
+**Ergebnis:** Alle 92 Listenabsätze aus drei Word-Verträgen stimmen mit Word überein. Bei Fragen nach einer bestimmten Nummer erreichte § 7 des IT-KV das Antwortmodell nicht. Das ist behoben, bei langen Abschnitten kommt aber oft nur der Anfang an.
 
 ## Dokumente
 Nicht im Repo, weil es fremde Texte sind.
@@ -43,7 +43,20 @@ Rang der gesuchten Passage unter 226. Das Modell bekommt 10 Vektortreffer und bi
 
 **Warum § 7 fehlt:** „steht“ ist kein Stoppwort und kommt in nur 6 der 226 Passagen vor. Bei bm25 wiegt es deshalb ähnlich schwer wie „§ 7“ (4 Passagen). Auf den Rängen 2 bis 6 liegen fünf Passagen mit „steht“, aber ohne „§ 7“. Auf Rang 1 liegt eine Passage, die § 7 einer anderen Vorschrift nennt.
 
-**Vorschlag, nicht umgesetzt:** Passagen mit der genauen Kennung aus der Frage bei den Stichworttreffern nach vorn ziehen. Verweise und Inhaltsverzeichnisse enthalten die Kennung auch, eine Überschrift mit ihr sollte deshalb vorgehen. Danach mit `pnpm versuch:stichworte` nachmessen. „steht“ als Stoppwort behebt nur diese eine Formulierung.
+**Vorschlag, inzwischen umgesetzt (siehe Nachtrag):** Passagen mit der genauen Kennung aus der Frage bei den Stichworttreffern nach vorn ziehen. Verweise und Inhaltsverzeichnisse enthalten die Kennung auch, eine Überschrift mit ihr sollte deshalb vorgehen. Danach mit `pnpm versuch:stichworte` nachmessen. „steht“ als Stoppwort behebt nur diese eine Formulierung.
+
+### Nachtrag: Abschnittsnummern gehen vor
+Seit `src/search/section-numbers.ts` stehen bei Fragen nach „§ 7“, „4.1.3“ oder „Punkt 13“ unter den Stichworttreffern zuerst die Passagen, in denen der Abschnitt beginnt. Danach kommen Passagen mit der Nummer im Überschriftenpfad, dann Erwähnungen und Inhaltsverzeichnisse. Gemessen an derselben Datenbank:
+
+| Frage | Stichwort vorher | nachher | Platz beim Modell |
+|---|---|---|---|
+| Was steht in § 7 des IT-KV? | 7 | 1 | 11 (vorher: fehlt) |
+| Was steht in Nummer 4.1.3 des EVB-IT-Vertrags? | 2 | 1 | 11 |
+| Was regelt Nummer 13.2 im EVB-IT-Dienstvertrag? | 1 | 1 | 9 |
+| Was steht in Punkt 13 des Arbeitsvertrags? | 1 | 1 | 1 |
+| Was regelt § 5 / § 8 / § 9 / § 12 / § 15 im IT-KV? (neu) | 1 / 3 / 2 / 1 / 12 | je 1 | 11 / 11 / 11 / 1 / 11 |
+
+**Noch offen:** Das Modell bekommt oft nur den Anfang des Abschnitts. Im PDF gibt es keinen Überschriftenpfad, deshalb gehören die folgenden Passagen für die Suche nicht erkennbar dazu. In der Trefferpassage stehen von § 7 599 von 1.042 Zeichen, von § 5 132 von 6.544, von § 8 290 von 5.530 und von § 9 61 von 5.797.
 
 ## Weitere Beobachtungen
 - **Falscher Vorschlag „neue Fassung“:** Der Arbeitervertrag wird als neue Fassung des Angestelltenvertrags vorgeschlagen. Beide folgen demselben Muster, sind aber verschiedene Verträge.
