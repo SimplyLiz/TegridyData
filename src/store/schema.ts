@@ -244,4 +244,131 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE message_neu RENAME TO message;
   CREATE INDEX message_chat ON message(chat_id);
   `,
+  // Wissen hängt am unveränderlichen Dokumenttext und nie an `passage`: Deren Zeilen werden beim
+  // Zerlegen ersetzt, und dieselbe ID steht danach vielleicht für eine andere Stelle.
+  `
+  CREATE TABLE knowledge_run (
+    seq INTEGER PRIMARY KEY,
+    id TEXT NOT NULL UNIQUE,
+    document_text_id TEXT NOT NULL REFERENCES document_text(id) ON DELETE CASCADE,
+    step TEXT NOT NULL DEFAULT 'erschliessen' CHECK (step IN ('erschliessen', 'abgleichen')),
+    status TEXT NOT NULL DEFAULT 'wartet'
+      CHECK (status IN ('wartet', 'laeuft', 'fertig', 'fehler')),
+    -- Passagen beim Erschließen, Aussagen beim Abgleichen
+    done INTEGER NOT NULL DEFAULT 0,
+    total INTEGER NOT NULL DEFAULT 0,
+    error TEXT,
+    retryable INTEGER NOT NULL DEFAULT 0 CHECK (retryable IN (0, 1)),
+    model TEXT NOT NULL,
+    prompt TEXT NOT NULL,
+    input_tokens INTEGER NOT NULL DEFAULT 0 CHECK (input_tokens >= 0),
+    output_tokens INTEGER NOT NULL DEFAULT 0 CHECK (output_tokens >= 0),
+    duration_ms INTEGER NOT NULL DEFAULT 0 CHECK (duration_ms >= 0),
+    CHECK ((status = 'fehler') = (error IS NOT NULL))
+  ) STRICT;
+  CREATE INDEX knowledge_run_document_text ON knowledge_run(document_text_id);
+
+  -- Eine Zeile je erschlossener Passage, auch wenn sie keine Aussage enthält.
+  CREATE TABLE knowledge_passage (
+    run_id TEXT NOT NULL REFERENCES knowledge_run(id) ON DELETE CASCADE,
+    start INTEGER NOT NULL,
+    "end" INTEGER NOT NULL,
+    hash TEXT NOT NULL,
+    -- Aussagen, deren Zitat nicht genau einmal in der Passage vorkam
+    rejected INTEGER NOT NULL CHECK (rejected >= 0),
+    PRIMARY KEY (run_id, start)
+  ) STRICT;
+
+  CREATE TABLE claim (
+    seq INTEGER PRIMARY KEY,
+    id TEXT NOT NULL UNIQUE,
+    run_id TEXT NOT NULL,
+    passage_start INTEGER NOT NULL,
+    subject TEXT NOT NULL,
+    attribute TEXT NOT NULL,
+    value TEXT NOT NULL,
+    unit TEXT,
+    basis TEXT,
+    negated INTEGER NOT NULL CHECK (negated IN (0, 1)),
+    modality TEXT NOT NULL
+      CHECK (modality IN ('gilt', 'vorgeschlagen', 'abgelehnt', 'hypothetisch')),
+    scope TEXT,
+    period TEXT,
+    start INTEGER NOT NULL,
+    "end" INTEGER NOT NULL,
+    supported TEXT NOT NULL CHECK (supported IN ('ja', 'nein', 'ungeprüft')),
+    reconciled INTEGER NOT NULL DEFAULT 0 CHECK (reconciled IN (0, 1)),
+    CHECK (start >= passage_start AND "end" > start),
+    FOREIGN KEY (run_id, passage_start) REFERENCES knowledge_passage(run_id, start)
+      ON DELETE CASCADE
+  ) STRICT;
+  CREATE INDEX claim_passage ON claim(run_id, passage_start);
+
+  CREATE TABLE relation (
+    seq INTEGER PRIMARY KEY,
+    id TEXT NOT NULL UNIQUE,
+    -- NULL heißt: Das Dokument, bei dessen Abgleich sie entstand, ist gelöscht. Sie kann zwei
+    -- Aussagen aus anderen Dokumenten verbinden und bleibt dann bestehen.
+    run_id TEXT REFERENCES knowledge_run(id) ON DELETE SET NULL,
+    -- Bei „löst ab“ ist a die ablösende Aussage.
+    a_id TEXT NOT NULL REFERENCES claim(id) ON DELETE CASCADE,
+    b_id TEXT NOT NULL REFERENCES claim(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (
+      kind IN ('gleich', 'vereinbar', 'widerspricht', 'löst ab', 'unklar', 'ohne Bezug')),
+    extent TEXT CHECK (extent IN ('ganz', 'teilweise')),
+    question TEXT,
+    CHECK (a_id <> b_id),
+    CHECK ((kind = 'löst ab') = (extent IS NOT NULL))
+  ) STRICT;
+  CREATE INDEX relation_run ON relation(run_id);
+  CREATE INDEX relation_a ON relation(a_id);
+  CREATE INDEX relation_b ON relation(b_id);
+
+  CREATE TABLE relation_evidence (
+    seq INTEGER PRIMARY KEY,
+    relation_id TEXT NOT NULL REFERENCES relation(id) ON DELETE CASCADE,
+    -- NULL heißt: Quelle gelöscht. Die Zeile bleibt, sonst sähe eine Relation mit mehreren
+    -- Belegen nach dem Löschen eines davon vollständig belegt aus.
+    document_text_id TEXT REFERENCES document_text(id) ON DELETE SET NULL,
+    start INTEGER NOT NULL,
+    "end" INTEGER NOT NULL,
+    CHECK (start >= 0 AND "end" > start)
+  ) STRICT;
+  CREATE INDEX relation_evidence_relation ON relation_evidence(relation_id);
+  CREATE INDEX relation_evidence_document_text ON relation_evidence(document_text_id);
+
+  CREATE TABLE decision (
+    seq INTEGER PRIMARY KEY,
+    id TEXT NOT NULL UNIQUE,
+    notebook_id TEXT NOT NULL REFERENCES notebook(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('verworfen', 'vorrang')),
+    -- Bei „vorrang“ ist a die bevorzugte Aussage. NULL heißt: Quelle gelöscht. Titel und Wortlaut
+    -- bleiben, damit der Nutzer seine Entscheidung noch versteht.
+    a_id TEXT REFERENCES claim(id) ON DELETE SET NULL,
+    a_title TEXT NOT NULL,
+    a_quoted TEXT NOT NULL,
+    b_id TEXT REFERENCES claim(id) ON DELETE SET NULL,
+    b_title TEXT NOT NULL,
+    b_quoted TEXT NOT NULL,
+    reason TEXT,
+    created_at TEXT NOT NULL,
+    revoked_at TEXT,
+    CHECK (a_id <> b_id)
+  ) STRICT;
+  CREATE INDEX decision_notebook ON decision(notebook_id);
+  CREATE INDEX decision_a ON decision(a_id);
+  CREATE INDEX decision_b ON decision(b_id);
+  -- Sind beide Seiten gelöscht, gibt es nichts mehr zu entscheiden.
+  CREATE TRIGGER decision_ohne_seiten AFTER UPDATE ON decision
+  WHEN new.a_id IS NULL AND new.b_id IS NULL
+  BEGIN DELETE FROM decision WHERE seq = new.seq; END;
+
+  -- Was der Nutzer beim Entscheiden oder bei einer späteren Bestätigung kannte.
+  CREATE TABLE decision_known (
+    decision_id TEXT NOT NULL REFERENCES decision(id) ON DELETE CASCADE,
+    relation_id TEXT NOT NULL REFERENCES relation(id) ON DELETE CASCADE,
+    PRIMARY KEY (decision_id, relation_id)
+  ) STRICT;
+  CREATE INDEX decision_known_relation ON decision_known(relation_id);
+  `,
 ]
