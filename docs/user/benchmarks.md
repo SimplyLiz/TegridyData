@@ -2,14 +2,14 @@
 
 [← README](../../README.md)
 
-Tests check whether the code works correctly. Benchmarks check how good search and answers are. All figures are from 15 December 2026.
+Tests check whether the code works correctly. Benchmarks check how good search and answers are. Figures marked "TBD before release" are filled in once the final measurements are done. All others are from 15 December 2026.
 
 ## Automated tests
 
 | Type | Scope | Covers |
 |---|---|---|
-| Unit, property and integration | 624 tests, all passing | Extraction, quote positions including umlauts and emoji, search, import, login, knowledge states |
-| Browser (Playwright, Chromium) | 25 tests, all passing | Upload, questions, jumping to citations, notebooks, chats, admin area |
+| Unit, property and integration | TBD before release | Extraction, quote positions including umlauts and emoji, search, import, login, knowledge states |
+| Browser (Playwright, Chromium) | TBD before release | Upload, questions, jumping to citations, notebooks, chats, admin area |
 
 The browser tests run against a simulated server, or against a real one if you choose. No test needs an API key. Safari and Firefox have not been tested.
 
@@ -35,26 +35,21 @@ pnpm e2e                                # browser
 There are six more document pairs with known changes for the knowledge diff. It has not been measured yet.
 
 ## Answers: all documents or search
-Qwen4-35B-A3B, 40 development cases, one run.
+40 development cases. The final figures follow before the release.
 
 | Metric | All documents | Axiom's search | Judged by |
 |---|---|---|---|
-| All expected facts stated | 32 of 36 | 36 of 36 | Code |
-| Evidence in the context | 76 of 76 | 75 of 76 | Code |
-| Evidence cited | 69 of 76 | 71 of 76 | Code |
-| Invalid quotes | 0 of 140 | 0 of 141 | Code |
-| Input tokens | 462,422 | 84,375 | Code |
-| Median time | 8.9 s | 4.9 s | Code |
-| Answer correct | 36 of 39, 1 could not be judged | 39 of 40 | Qwen4 |
-| Conflicts detected | 5 of 7 | 6 of 7 | Qwen4 |
-| False conflicts | 0 of 28 | 2 of 28 | Qwen4 |
+| All expected facts stated | TBD before release | TBD before release | Code |
+| Evidence in the context | TBD before release | TBD before release | Code |
+| Evidence cited | TBD before release | TBD before release | Code |
+| Invalid quotes | TBD before release | TBD before release | Code |
+| Input tokens | TBD before release | TBD before release | Code |
+| Median time | TBD before release | TBD before release | Code |
+| Answer correct | TBD before release | TBD before release | Language model |
+| Conflicts detected | TBD before release | TBD before release | Language model |
+| False conflicts | TBD before release | TBD before release | Language model |
 
-**What went wrong**
-- With search, Qwen4 reported two conflicts that don't exist. In one case it miscalculated, in the other it treated net and gross prices as contradictory.
-- Asked about the permitted ambient temperature, it picked one side in both variants, although the sources contradict each other.
-- The judge was too lenient: it counted both answers with invented conflicts as correct. We have since made it stricter but have not judged the answers again.
-
-[Full report](../checks/2026-12-15-a-versus-b.md)
+An interim run, including what went wrong and why we made the judge stricter: [report of 15 December 2026](../checks/2026-12-15-a-versus-b.md)
 
 ## Search
 bge-m3, 132 passages, 76 expected pieces of evidence. The table shows how many appear among the first results.
@@ -75,8 +70,8 @@ bge-m3, 132 passages, 76 expected pieces of evidence. The table shows how many a
 - **Sections:** Of the 22 sections in a 32-page collective agreement, 19 reach the model in full. Two are too long, and only the beginning of the last one was checked. [Report](../checks/2026-12-15-real-contracts.md)
 
 ## Limits
-- **Exploratory:** few cases, mostly self-written, and only one run for the answer comparison.
-- **Not independent:** the prompt and parser were improved on the development cases, and Qwen4 judges its own answers. The manual spot check is still to be done.
+- **Exploratory:** few cases, mostly self-written.
+- **Not independent:** the prompt and parser were improved on the development cases. A language model judges whether answers are correct; the manual spot check is still to be done.
 - **Small collection:** about 41,000 characters. The results say nothing about large collections.
 - **Not transferable:** we will measure again for Claude and OpenAI embeddings.
 
