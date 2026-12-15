@@ -34,7 +34,7 @@ Zum Entwickeln gibt es formulierte Antworten von Qwen auf LisaPC (`docs/architec
 Auf Claude warten: Umformulieren von Folgefragen (Schnittstelle steht), formulierte Antworten, Messung A gegen B. Ohne diese drei ist Phase 2 nicht abgabefähig.
 
 ### Bekannte Lücken aus Phase 2
-- Nummern aus DOCX: „1.“ bis „4.1.6“ stimmen in drei echten Verträgen mit Word überein (`docs/checks/2026-12-15-echte-vertraege.md`). „a)“ stimmt in fremden Dateien, automatisches „§ 1“ ist nur an selbst gebauten geprüft (`docs/checks/2026-12-15-word-nummern.md`). Ist eine Nummer nicht sicher bestimmbar, steht „- “ statt einer geratenen. Vor `docx-2` importierte Dateien behalten ihre alten Nummern, bis sie neu hochgeladen werden.
+- Nummern aus DOCX: „1.“ bis „4.1.6“ stimmen in drei echten Verträgen mit Word überein (`docs/checks/2026-12-15-echte-vertraege.md`). „a)“ stimmt in fremden Dateien, automatisches „§ 1“ ist nur an selbst gebauten geprüft (`docs/checks/2026-12-15-word-nummern.md`). Ist eine Nummer nicht sicher bestimmbar, steht „- “ statt einer geratenen. Vor `docx-2` importierte Dateien behalten ihre alten Nummern. Dieselbe Datei erneut hochladen lehnt die App ab, die Quelle muss vorher gelöscht werden.
 - Nicht eingelesen werden Kopf- und Fußzeilen, Kommentare, Formeln und Textfelder ohne Ersatztext. Verborgener Text fehlt absichtlich; ist er nur über eine Formatvorlage verborgen, wird er mitgelesen.
 - Fragen nach einer Nummer („Was steht in § 7?“) bringen den ganzen Abschnitt ans Modell, aber höchstens 12 Passagen. Längere Paragrafen sind abgeschnitten, ohne dass das Modell es erfährt (IT-KV § 4 und § 15).
 - Verschiedene Verträge nach demselben Muster werden als neue Fassung vorgeschlagen.
