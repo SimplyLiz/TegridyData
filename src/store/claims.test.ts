@@ -3,9 +3,10 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { describe, expect, it, onTestFinished } from 'vitest'
+import type { ExtractedClaim } from '../claims/extract.ts'
 import { computeStates } from '../claims/state.ts'
 import { setup } from '../server/test-setup.ts'
-import type { ClaimFields, Evidence, KnowledgeRun, NewRelation, OpenPassage } from './claims.ts'
+import type { Evidence, KnowledgeRun, NewRelation, OpenPassage } from './claims.ts'
 import { MIGRATIONS } from './schema.ts'
 import { Store } from './store.ts'
 
@@ -19,7 +20,10 @@ function tempDir(): string {
 }
 
 /** Aussage, deren Beleg die ganze Passage ist. */
-const claimIn = ({ start, end }: OpenPassage, over: Partial<ClaimFields> = {}): ClaimFields => ({
+const claimIn = (
+  { start, end }: OpenPassage,
+  over: Partial<ExtractedClaim> = {},
+): ExtractedClaim => ({
   subject: 'Wartungsvertrag Basis',
   attribute: 'Preis',
   value: '49',

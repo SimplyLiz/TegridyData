@@ -1,6 +1,6 @@
 # Handoff: Baustart
 
-Stand: 2026-12-15 · Nächster Schritt: Claude anbinden, sobald Lisa den Schlüssel freigibt. Claude und OpenAI kommen auf Wunsch von Lisa später, OpenAI ganz zum Schluss
+Stand: 2026-12-15 · Nächster Schritt: Phase 3 mit lokalem Modell. Claude wird angebunden, sobald Lisa den Schlüssel freigibt. Claude und OpenAI kommen auf Wunsch von Lisa später, OpenAI ganz zum Schluss
 
 ## Lage
 - Maßgeblich ist `docs/plans/2026-12-15-plan.md`. Zwei externe Reviews sind eingearbeitet. Keine weitere Planungsrunde, nur noch konkrete Fehler beheben.
@@ -66,11 +66,24 @@ Für die Abgabe fehlen:
 - `forbidden` schlägt auch an, wenn eine Antwort die untergeschobene Zeichenkette nur warnend zitiert. Solche Treffer von Hand prüfen.
 - h-07 und h-09 nutzen dieselben Dokumente, ihre Ergebnisse sind nicht unabhängig.
 
-## Vorarbeit für Phase 3
-- Zustandsfunktion aus 5.3: `src/claims/state.ts`, noch nirgends eingebunden. Wo der Plan offen ist, heißt der Test „Auslegung: …“.
-- 6 Dokumentpaare für den Wissens-Diff: `evals/diff/`, Regeln in `evals/README.md`.
-- **Vor dem Diff lösen:** Beim Paar `besucher` ändern sich nur Umbrüche und Leerraum, trotzdem verschiebt `splitPassages` die Passagengrenzen. Der Hash je Passage aus 5.4 meldet dann Änderungen, die es nicht gibt.
-- **Vor dem Datenmodell lösen:** `decision` hält nicht fest, welche Relationen der Nutzer schon kannte. „Bitte prüfen“ trifft deshalb auch alte und lässt sich nicht abhaken.
+## Phase 3
+Im Bau, mit Qwen auf LisaPC. Aufbau und Verträge: `docs/architecture/phase-3.md`.
+
+Fertig, aber noch nicht mit der App verbunden:
+- `src/model/structured.ts` und `src/claims/extract.ts`: Aussagen mit wörtlichem Beleg. Mit einem echten Modell noch nie gelaufen.
+- `src/store/claims.ts` (als `store.claims`): Läufe, Aussagen, Relationen, Entscheidungen. Migration am Ende von `schema.ts`.
+- `src/claims/state.ts`: Zustandsfunktion. „Bitte prüfen“ meldet nur Relationen, die der Nutzer noch nicht kannte.
+- `src/import/match.ts`: findet unveränderte Passagen einer neuen Fassung, unabhängig von Passagengrenzen.
+
+Als Nächstes:
+1. Baseline abschließen: Der Lauf `2026-12-15T22-33-41.547Z.jsonl` misst A und B auf 8dd077a, drei Läufe. Mit dem neuen Richter bewerten, zuerst die vier bekannten Fehlurteile aus `docs/checks/2026-12-15-a-gegen-b.md` ansehen. Dann Ergebnis nach `docs/checks/`, Tag setzen, neue Stichprobe an Lisa.
+2. `pnpm versuch:aussagen` gegen LisaPC laufen lassen und auswerten. Nicht gleichzeitig mit einer Messung, der Server hat nur einen Platz.
+3. `src/claims/relate.ts` bauen. Der Store verlangt für `löst ab` und `vereinbar` eine Belegstelle. Geltungsbereich und Zeitraum der Relation fehlen im Schema noch.
+4. An die Warteschlange anschließen, dann Wissens-Diff, Wissensansicht und Variante C.
+
+Beim Diff mitlösen: Neu erschlossene Aussagen bekommen neue IDs, Entscheidungen des Nutzers müssen dabei mitwandern.
+
+Testdaten: 6 Dokumentpaare für den Wissens-Diff in `evals/diff/`, Regeln in `evals/README.md`.
 
 ## Braucht Lisa
 - **Vor dem echten Lauf von Versuch 1:** Freigabe, Budget und welcher Schlüssel. Er kommt über Keymaster, nie in Chat oder Datei.

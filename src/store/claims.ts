@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import type { DatabaseSync, SQLInputValue } from 'node:sqlite'
+import type { ExtractedClaim } from '../claims/extract.ts'
 import type {
   Decision,
   Modality,
@@ -10,24 +11,7 @@ import type {
 } from '../claims/state.ts'
 import { transaction } from './transaction.ts'
 
-/** Felder einer Aussage nach docs/architecture/phase-3.md. */
-export interface ClaimFields {
-  subject: string
-  attribute: string
-  value: string
-  unit: string | null
-  basis: string | null
-  negated: boolean
-  modality: Modality
-  scope: string | null
-  period: string | null
-  /** Wörtliche Belegstelle [start, end) im Dokumenttext, in UTF-16-Einheiten. */
-  start: number
-  end: number
-  supported: Supported
-}
-
-export interface StoredClaim extends ClaimFields {
+export interface StoredClaim extends ExtractedClaim {
   id: string
   runId: string
   documentTextId: string
@@ -462,7 +446,7 @@ export class ClaimStore {
   saveClaims(
     runId: string,
     passage: Pick<OpenPassage, 'start' | 'end' | 'hash'>,
-    result: { claims: readonly ClaimFields[]; rejected: number; usage: RunUsage },
+    result: { claims: readonly ExtractedClaim[]; rejected: number; usage: RunUsage },
   ): boolean {
     return transaction(this.#db, () => {
       const run = this.#running(runId)
