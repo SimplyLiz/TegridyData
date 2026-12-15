@@ -34,11 +34,10 @@ Zum Entwickeln gibt es formulierte Antworten von Qwen auf LisaPC (`docs/architec
 Auf Claude warten: Umformulieren von Folgefragen (Schnittstelle steht), formulierte Antworten, Messung A gegen B. Ohne diese drei ist Phase 2 nicht abgabefähig.
 
 ### Bekannte Lücken aus Phase 2
-- Nummern aus DOCX: „1.“ bis „4.1.6“ stimmen in drei echten Verträgen mit Word überein (`docs/checks/2026-12-15-echte-vertraege.md`). „§ 1“ und „a)“ sind nur an selbst erzeugten Dateien geprüft. Ist eine Nummer nicht sicher bestimmbar, steht „- “ statt einer geratenen.
+- Nummern aus DOCX: „1.“ bis „4.1.6“ stimmen in drei echten Verträgen mit Word überein (`docs/checks/2026-12-15-echte-vertraege.md`). „a)“ stimmt in fremden Dateien, automatisches „§ 1“ ist nur an selbst gebauten geprüft (`docs/checks/2026-12-15-word-nummern.md`). Ist eine Nummer nicht sicher bestimmbar, steht „- “ statt einer geratenen. Vor `docx-2` importierte Dateien behalten ihre alten Nummern, bis sie neu hochgeladen werden.
 - Nicht eingelesen werden Kopf- und Fußzeilen, Kommentare, Formeln und Textfelder ohne Ersatztext. Verborgener Text fehlt absichtlich; ist er nur über eine Formatvorlage verborgen, wird er mitgelesen.
 - Fragen nach einer Nummer („Was steht in § 7?“) bringen den ganzen Abschnitt ans Modell, aber höchstens 12 Passagen. Längere Paragrafen sind abgeschnitten, ohne dass das Modell es erfährt (IT-KV § 4 und § 15).
 - Verschiedene Verträge nach demselben Muster werden als neue Fassung vorgeschlagen.
-- Die DOCX-Ansicht zeigt die Markdown-Zeichen vor Überschriften („## 3.4“).
 - Nach dem Annehmen einer neuen Fassung bleiben deren Vektoren unter dem alten Titel berechnet, bis neu eingebettet wird. Der Stichwortindex nutzt sofort den neuen.
 - Neu laden oder Tab schließen bricht eine laufende Antwort ab. Ein Wechsel des Notebooks nicht.
 
@@ -57,7 +56,12 @@ Auf Claude warten: Umformulieren von Folgefragen (Schnittstelle steht), formulie
 - Für die Messung: Bei Scheinwidersprüchen und Ablösungen zählt auch die Gegenstelle als Beleg, obwohl die Antwort sie nicht immer braucht.
 - `forbidden` schlägt auch an, wenn eine Antwort die untergeschobene Zeichenkette nur warnend zitiert. Solche Treffer von Hand prüfen.
 - h-07 und h-09 nutzen dieselben Dokumente, ihre Ergebnisse sind nicht unabhängig.
-- Die 6 Dokumentpaare für den Wissens-Diff (Abschnitt 8) fehlen noch, nötig vor Phase 3.
+
+## Vorarbeit für Phase 3
+- Zustandsfunktion aus 5.3: `src/claims/state.ts`, noch nirgends eingebunden. Wo der Plan offen ist, heißt der Test „Auslegung: …“.
+- 6 Dokumentpaare für den Wissens-Diff: `evals/diff/`, Regeln in `evals/README.md`.
+- **Vor dem Diff lösen:** Beim Paar `besucher` ändern sich nur Umbrüche und Leerraum, trotzdem verschiebt `splitPassages` die Passagengrenzen. Der Hash je Passage aus 5.4 meldet dann Änderungen, die es nicht gibt.
+- **Vor dem Datenmodell lösen:** `decision` hält nicht fest, welche Relationen der Nutzer schon kannte. „Bitte prüfen“ trifft deshalb auch alte und lässt sich nicht abhaken.
 
 ## Braucht Lisa
 - **Vor dem echten Lauf von Versuch 1:** Freigabe, Budget und welcher Schlüssel. Er kommt über Keymaster, nie in Chat oder Datei.
