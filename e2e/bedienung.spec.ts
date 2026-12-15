@@ -22,7 +22,7 @@ test('Sammelauswahl, Belegliste, Kopieren und Sprung zur letzten Frage', async (
   await sources(page).getByRole('checkbox', { name: 'nachtrag durchsuchen' }).check()
   await expect(all).toBeChecked({ indeterminate: true })
   await all.click()
-  await expect(page.getByText('3 Quellen ausgewählt')).toBeVisible()
+  await expect(page.getByText('3 von 3 Quellen')).toBeVisible()
 
   const answer = await ask(page, 'Urlaub !sprachmodell')
   await expect(answer.getByRole('list', { name: 'Belege' })).toContainText('28 Arbeitstage')
