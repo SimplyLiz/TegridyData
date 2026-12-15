@@ -1,5 +1,7 @@
+import { createHash } from 'node:crypto'
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
+import { loadSplit } from '../../evals/load.ts'
 import { MAX_PASSAGE_CHARS, MAX_UNIT_CHARS, splitPassages } from './split.ts'
 
 const slices = (text: string) => splitPassages(text).map((p) => text.slice(p.start, p.end))
@@ -108,5 +110,17 @@ describe('splitPassages', () => {
   it('hält die Größe ein, außer bei einzelnen langen Absätzen', () => {
     const text = Array.from({ length: 20 }, (_, i) => `Absatz ${i} ${'w'.repeat(100)}`).join('\n\n')
     for (const s of slices(text)) expect(s.length).toBeLessThanOrEqual(MAX_PASSAGE_CHARS)
+  })
+
+  it('lässt die Passagen der Entwicklungsdokumente, wie die Vergleichsmessung sie einfriert', () => {
+    const documents = [...loadSplit('dev').documents].sort(([a], [b]) => (a < b ? -1 : 1))
+    const all = documents.map(([path, text]) => [
+      path,
+      splitPassages(text, path.endsWith('.md') ? 'md' : 'txt'),
+    ])
+    // Neuer Wert heißt: Die Messung ist ungültig und muss neu laufen.
+    expect(createHash('sha256').update(JSON.stringify(all)).digest('hex')).toBe(
+      'db94d58919991cd5b306499c2f20642e04421d6e1c36cf2226354bc1c47842cb',
+    )
   })
 })
