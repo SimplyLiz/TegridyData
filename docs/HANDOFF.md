@@ -29,9 +29,9 @@ Fertig auf Branch `phase-2`, ohne externe APIs: DOCX und Markdown, Vorschlag „
 - Die Stichwortsuche ergänzt die Vektorsuche, statt gleichberechtigt gemischt zu werden. Warum: `docs/decisions/0002-stichwortsuche.md`. Mit dem OpenAI-Modell neu messen (`pnpm versuch:stichworte`).
 - Browser-Test gegen den echten Server: leerer `EVERLAST_DATA_DIR`, dann `E2E_BASE_URL` und `E2E_PASSWORD`.
 
-Zum Entwickeln gibt es formulierte Antworten von Qwen auf LisaPC (`docs/architecture/phase-2.md`), kein Teil des Produkts. Umformulieren von Folgefragen und der Messaufbau A gegen B lassen sich damit ohne API-Kosten bauen.
+Zum Entwickeln gibt es formulierte Antworten von Qwen auf LisaPC (`docs/architecture/phase-2.md`), kein Teil des Produkts. Das Umformulieren von Folgefragen läuft damit (`docs/checks/2026-12-15-folgefragen.md`). Der Messaufbau A gegen B lässt sich ebenso ohne API-Kosten bauen.
 
-Auf Claude warten: Umformulieren von Folgefragen, formulierte Antworten, Messung A gegen B. Ohne diese drei ist Phase 2 nicht abgabefähig.
+Auf Claude warten: Umformulieren von Folgefragen (Schnittstelle steht), formulierte Antworten, Messung A gegen B. Ohne diese drei ist Phase 2 nicht abgabefähig.
 
 ### Bekannte Lücken aus Phase 2
 - Nummern aus DOCX: „1.“ bis „4.1.6“ stimmen in drei echten Verträgen mit Word überein (`docs/checks/2026-12-15-echte-vertraege.md`). „§ 1“ und „a)“ sind nur an selbst erzeugten Dateien geprüft. Ist eine Nummer nicht sicher bestimmbar, steht „- “ statt einer geratenen.
