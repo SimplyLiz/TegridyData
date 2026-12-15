@@ -172,13 +172,55 @@ describe('Nummern aus den Vorlagen', () => {
     ).toBe('# 1 A\n\n## 1.1 B\n\n# 2 C\n\n## 2.1 D\n\n## 2.2 E')
   })
 
-  it('lässt die Nummer weg, wenn eine Ebene übersprungen ist, und zählt danach richtig', async () => {
+  // Erwartete Nummern hat Word 16 angezeigt, siehe docs/checks/2026-12-15-word-nummern.md.
+  it('zählt eine übersprungene Ebene mit ihrem Startwert mit', async () => {
     expect(
       await textOf(
         heading(1, 'A') + heading(3, 'B') + heading(2, 'C') + heading(3, 'D'),
         numberedHeadings,
       ),
-    ).toBe('# 1 A\n\n### B\n\n## 1.1 C\n\n### 1.1.1 D')
+    ).toBe('# 1 A\n\n### 1.1.1 B\n\n## 1.2 C\n\n### 1.2.1 D')
+
+    const files = numbering([
+      [
+        { format: 'decimal', text: '§ %1', start: 2 },
+        { format: 'decimal', text: '(%2)' },
+        { format: 'lowerLetter', text: '%3)' },
+      ],
+    ])
+    expect(
+      await textOf(item(1, 'a', 2) + item(1, 'b', 1) + item(1, 'c') + item(1, 'd', 1), { files }),
+    ).toBe('    a) a\n  (2) b\n§ 3 c\n  (1) d')
+  })
+
+  it('legt sich nicht fest, wenn eine neu gestartete Liste eine Ebene überspringt', async () => {
+    const restart = (id: number, template: number, starts: number[]) =>
+      `<w:num w:numId="${id}"><w:abstractNumId w:val="${template}"/>${starts.map((start, i) => `<w:lvlOverride w:ilvl="${i}"><w:startOverride w:val="${start}"/></w:lvlOverride>`).join('')}</w:num>`
+    const template = [
+      { format: 'decimal', text: '%1', start: 2 },
+      { format: 'decimal', text: '%1.%2', start: 4 },
+    ]
+    const files = numbering(
+      [template, template, template],
+      restart(4, 1, [2, 4]) + restart(5, 2, [7, 4]) + restart(6, 3, [7, 9]),
+    )
+    const body = (list: number) =>
+      item(list, 'a', 1) + item(list, 'b', 1) + item(list, 'c') + item(list, 'd', 1)
+    // Gleicher Startwert in Vorlage und Liste: Nur der nächste Absatz der Ebene bleibt offen.
+    expect(await textOf(body(4), { files })).toBe('  2.4 a\n  2.5 b\n- c\n  - d')
+    expect(await textOf(body(5), { files })).toBe('  - a\n  - b\n- c\n  - d')
+    expect(await textOf(item(3, 'x') + body(6), { files })).toBe('2 x\n  - a\n  - b\n- c\n  - d')
+
+    // Hat der Neustart einmal gegriffen, gilt sein Startwert auch beim nächsten Sprung.
+    const deep = [...template, { format: 'decimal', text: '%1.%2.%3' }]
+    const override =
+      '<w:num w:numId="2"><w:abstractNumId w:val="1"/><w:lvlOverride w:ilvl="1"><w:startOverride w:val="9"/></w:lvlOverride></w:num>'
+    expect(
+      await textOf(
+        item(2, 'a') + item(2, 'b', 1) + item(2, 'c') + item(2, 'd', 2) + item(2, 'e', 1),
+        { files: numbering([deep], override) },
+      ),
+    ).toBe('2 a\n  2.9 b\n3 c\n    3.9.1 d\n  3.10 e')
   })
 
   it('achtet auf abgeschaltete Nummerierung und zählt leere Absätze mit', async () => {

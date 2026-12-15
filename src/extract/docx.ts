@@ -12,7 +12,7 @@ const MAX_COLUMNS = 63
 
 const OLE_SIGNATURE = [0xd0, 0xcf, 0x11, 0xe0]
 
-export const docxExtractor: Extractor = { kind: 'docx', parser: 'docx-1', extract }
+export const docxExtractor: Extractor = { kind: 'docx', parser: 'docx-2', extract }
 
 async function extract(bytes: Uint8Array): Promise<ExtractedText> {
   const parts = openZip(bytes)
