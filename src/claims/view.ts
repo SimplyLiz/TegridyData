@@ -24,7 +24,7 @@ import type {
 } from '../store/claims.ts'
 import type { Store, VersionRow } from '../store/store.ts'
 import { type Conflict, conflictId, findConflicts } from './conflicts.ts'
-import { knowledgeDiff, pairVersions, sameTopic } from './diff.ts'
+import { knowledgeDiff, pairVersions, sameTopic, type VersionPairs } from './diff.ts'
 import { computeStates, type StateInput, type StateResult } from './state.ts'
 
 const isPending = ({ status }: KnowledgeRun) => status === 'wartet' || status === 'laeuft'
@@ -49,6 +49,8 @@ interface Knowledge {
   input: StateInput
   claims: Map<string, StoredClaim>
   relations: Map<string, StoredRelation>
+  /** Fassung → Quelle. */
+  sources: Map<string, string>
   place(evidence: Evidence): PlaceView | null
 }
 
@@ -66,6 +68,7 @@ function readKnowledge(store: Store, notebookId: string): Knowledge {
     input: db.stateInput(notebookId),
     claims: new Map(db.claimsOfNotebook(notebookId).map((c) => [c.id, c])),
     relations: new Map(db.relationsOfNotebook(notebookId).map((r) => [r.id, r])),
+    sources: new Map([...documents.values()].map((d) => [d.versionId, d.sourceId])),
     place({ documentTextId, start, end }) {
       const document = documents.get(documentTextId)
       if (!document) return null
@@ -132,29 +135,113 @@ function toConflictView(
   }
 }
 
-/** Steht die Aussage heute an der Stelle der festgehaltenen? Nur ein Vorschlag an den Nutzer. */
-const couldBe = (view: ClaimView, side: StoredSnapshot) =>
-  view.id === side.id || (view.place.sourceId === side.sourceId && sameTopic(view, side))
+/** Nachfolgerinnen einer Aussage. null: Ihre Fassung gilt noch, oder keine neuere ist ausgewählt. */
+type Successors = (claim: StoredClaim) => ReadonlySet<string> | null
+
+/**
+ * Folgt der Zuordnung des Diffs von Fassung zu Fassung. Kennt sie kein Gegenstück, bleibt die Menge
+ * leer: Geraten wird nicht.
+ */
+function successorsIn(store: Store, { input, claims, relations, sources }: Knowledge): Successors {
+  const { activeVersionIds } = input
+  const usable = Map.groupBy(
+    [...claims.values()].filter((c) => c.supported !== 'nein'),
+    (c) => c.versionId,
+  )
+  const known = new Map<string, VersionPairs>()
+  const pairsOf = (versionId: string, previousId: string) => {
+    const key = `${versionId} ${previousId}`
+    const pairs =
+      known.get(key) ??
+      pairVersions(
+        (usable.get(versionId) ?? []).filter((c) => c.reconciled),
+        usable.get(previousId) ?? [],
+        [...relations.values()],
+      )
+    known.set(key, pairs)
+    return pairs
+  }
+  /** Alle Fassungen nach `from` bis `to`, älteste zuerst. null: `to` ist nicht neuer. */
+  const versionsBetween = (from: string, to: string): string[] | null => {
+    const path: string[] = []
+    for (let id: string | undefined = to; id !== undefined; id = store.previousVersion(id)?.id) {
+      if (id === from) return path
+      path.unshift(id)
+    }
+    return null
+  }
+  return (claim) => {
+    if (activeVersionIds.has(claim.versionId)) return null
+    const sourceId = sources.get(claim.versionId)
+    const paths = [...activeVersionIds]
+      .filter((id) => sources.get(id) === sourceId)
+      .flatMap((id) => {
+        const path = versionsBetween(claim.versionId, id)
+        return path ? [path] : []
+      })
+    if (paths.length === 0) return null
+    const result = new Set<string>()
+    for (const path of paths) {
+      let previousId = claim.versionId
+      let ids = new Set([claim.id])
+      for (const versionId of path) {
+        const { same, changed } = pairsOf(versionId, previousId)
+        const pairs = [...[...same].flatMap(([id, olds]) => olds.map((o) => [id, o])), ...changed]
+        ids = new Set(pairs.flatMap(([id, old]) => (id && old && ids.has(old) ? [id] : [])))
+        previousId = versionId
+      }
+      for (const id of ids) result.add(id)
+    }
+    return result
+  }
+}
+
+/** Was heute für eine Seite der Entscheidung steht. Nur ein Vorschlag an den Nutzer. */
+function counterpart(
+  knowledge: Knowledge,
+  successors: Successors,
+  side: StoredSnapshot,
+): { replaced: boolean; matches(view: ClaimView): boolean } {
+  const claim = knowledge.claims.get(side.id)
+  // Neu erschlossen oder gelöscht: Von der Aussage ist nur der Schnappschuss übrig.
+  if (!claim) {
+    return {
+      replaced: true,
+      matches: (view) => view.place.sourceId === side.sourceId && sameTopic(view, side),
+    }
+  }
+  const ids = successors(claim)
+  return ids
+    ? { replaced: true, matches: (view) => ids.has(view.id) }
+    : { replaced: false, matches: (view) => view.id === side.id }
+}
 
 function toDecisionView(
   knowledge: Knowledge,
   states: StateResult,
   conflicts: readonly ConflictView[],
+  successors: Successors,
   { id, kind, sides, reason, createdAt, revoked }: StoredDecision,
 ): DecisionView {
   const [first, second] = sides
   const snapshot = ({ sourceId: _, ...rest }: StoredSnapshot) => rest
   const review = (): DecisionView['review'] => {
-    const found = states.reviews.get(id)
-    if (revoked || !found) return null
-    if (!sides.every((side) => knowledge.claims.has(side.id))) {
-      const candidates = conflicts.filter(
-        ({ status, claims: [a, b] }) =>
-          (status === 'offen' || status === 'zu klären') &&
-          ((couldBe(a, first) && couldBe(b, second)) || (couldBe(a, second) && couldBe(b, first))),
-      )
+    if (revoked) return null
+    const x = counterpart(knowledge, successors, first)
+    const y = counterpart(knowledge, successors, second)
+    if (x.replaced || y.replaced) {
+      const candidates = conflicts.flatMap((conflict): ConflictView[] => {
+        const { status, claims } = conflict
+        const [a, b] = claims
+        if (status !== 'offen' && status !== 'zu klären') return []
+        if (x.matches(a) && y.matches(b)) return [conflict]
+        // In der Reihenfolge der Entscheidung, sonst wüsste niemand, welche Seite Vorrang hatte.
+        return x.matches(b) && y.matches(a) ? [{ ...conflict, claims: [b, a] }] : []
+      })
       return { cause: 'Aussage ersetzt', candidates }
     }
+    const found = states.reviews.get(id)
+    if (!found) return null
     const news = new Set(found.relationIds)
     const own = conflictId(first.id, second.id)
     const candidates = conflicts.filter(
@@ -185,6 +272,7 @@ export function knowledgeView(
   const knowledge = readKnowledge(store, notebookId)
   const states = computeStates(knowledge.input)
   const claimView = claimViews(knowledge, states)
+  const successors = successorsIn(store, knowledge)
   const conflicts = findConflicts(knowledge.input, states).map((conflict) =>
     toConflictView(knowledge, conflict, claimView),
   )
@@ -195,7 +283,7 @@ export function knowledgeView(
     conflicts,
     decisions: store.claims
       .decisions(notebookId)
-      .map((decision) => toDecisionView(knowledge, states, conflicts, decision)),
+      .map((decision) => toDecisionView(knowledge, states, conflicts, successors, decision)),
     available,
   }
 }

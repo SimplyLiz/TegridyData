@@ -58,11 +58,20 @@ Types: `src/shared/knowledge.ts`.
 | `POST /api/decisions/:id/confirm` | `{ knownRelationIds }`: still applies despite a new relation, answers with `KnowledgeView` |
 | `DELETE /api/decisions/:id` | revoke, answers with `KnowledgeView` |
 
-The three decision routes are not built yet. `KnowledgeView.decisions` already shows what is stored.
+Creating a decision answers 201, the other two 200. Errors of the three decision routes:
+- 400: invalid body, or the same claim on both sides.
+- 404: unknown notebook, decision or claim. A claim, or a decision in `replaces`, that belongs to another notebook answers like an unknown one, and so does a claim that a new extraction has replaced.
+- 409: the decision, also one named in `replaces`, is already revoked.
 
 `AnswerView.knowledge` carries the conflicts of an answer and whether it is outdated.
 
 **Decisions do not carry over.** If a claim is extracted again, the earlier decision does not automatically apply to the new one. It appears with the old and the new claim for review, and the user confirms it again. An automatic mapping is postponed.
+
+- The same holds when a newer version of the source is selected and the old one is not. The candidates follow the pairing of the diff (`pairVersions`) from version to version. If a claim has no known counterpart, the decision stays listed for review without a candidate.
+- If a new extraction of the same version replaced the old claim, only its snapshot counts. Then every open conflict with a claim of the same source on the same subject or attribute is a candidate.
+- In a candidate, `claims` is in the order of the decision, so the successor of the preferred claim comes first.
+- Confirming again is a new decision with `replaces`. It revokes the old one in the same transaction.
+- The snapshot of both sides stays readable when the claims or their sources are deleted, even both. Only deleting the notebook removes it.
 
 ## What the diff compares
 - The stock without this version against the stock with it, whatever is selected right now. Without it, the previous version applies. Other versions of the same source do not count. The previous version stays in the second stock only if the user has selected both.
