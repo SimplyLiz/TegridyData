@@ -102,6 +102,7 @@ Then open <http://127.0.0.1:4173>. You will find sample documents in `evals/docu
 | [How it works](docs/user/how-it-works.md) | From document to cited answer |
 | [Architecture](docs/user/architecture.md) | Modules, data storage, decisions, security |
 | [Tests and benchmarks](docs/user/benchmarks.md) | What is tested, results, limits, how to reproduce |
+| [Development journal](docs/journal.md) | How the project developed, with decisions, wrong turns and interim results |
 | [Novara acceptance suite](docs/user/novara.md) | The complete workflow on eleven documents, expected results, how we test |
 | [Research question](docs/user/research.md) | What we want to study after the prototype |
 
