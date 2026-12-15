@@ -118,11 +118,14 @@ export function findConflicts(input: StateInput, result: StateResult): Conflict[
     }
     const compatible = relations.filter((r) => r.kind === 'vereinbar' && isProven(r))
     const own = ids.map((id) => claims.get(id)?.versionId)
+    // Was nur vorgeschlagen oder abgelehnt ist, widerspricht nicht: Da gab es nichts aufzulösen.
     const clarified =
-      relations.some((r) => r.kind !== 'vereinbar') ||
-      compatible.some((r) => r.evidenceVersionIds.some((id) => !own.includes(id)))
+      relations.some((r) => r.kind === 'unklar') ||
+      (ids.every((id) => claims.get(id)?.modality === 'gilt') &&
+        (relations.some((r) => r.kind !== 'vereinbar') ||
+          compatible.some((r) => r.evidenceVersionIds.some((id) => !own.includes(id)))))
     if (compatible.length === 0 || !clarified) return null
-    return { ...open, status: 'aufgelöst', resolvedBy: compatible.map((r) => r.id) }
+    return { ...open, status: 'aufgelöst', resolvedBy: compatible.map((r) => r.id).sort() }
   }
 
   return [...pairs]
