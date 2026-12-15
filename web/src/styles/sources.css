@@ -85,7 +85,7 @@
 }
 
 .version-title[aria-current] {
-  color: var(--accent);
+  color: var(--accent-text);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 0.2em;
@@ -98,8 +98,8 @@
 
 .unreadable {
   padding-left: 0.5rem;
-  border-left: 3px solid var(--partial);
-  color: var(--partial);
+  border-left: 3px solid var(--conflict-text);
+  color: var(--conflict-text);
   font-size: var(--text-s);
 }
 

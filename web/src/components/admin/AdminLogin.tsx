@@ -2,6 +2,7 @@ import { type FormEvent, useRef, useState } from 'react'
 import type { AdminSessionView } from '../../../../src/shared/admin.ts'
 import { adminApi } from '../../adminApi.ts'
 import { messageOf } from '../../api.ts'
+import { appName } from '../../lib/app.ts'
 
 interface Props {
   reason: 'aus' | 'abgelaufen' | 'abgemeldet'
@@ -45,7 +46,7 @@ export function AdminLogin({ reason, onSession }: Props) {
       <div className="field">
         <label htmlFor="admin-password">Admin-Passwort</label>
         <p id="admin-password-hint" className="muted">
-          Nicht das Passwort, mit dem du dich bei Everlast anmeldest.
+          Nicht das Passwort, mit dem du dich bei {appName} anmeldest.
         </p>
         <div className="field-row">
           <input

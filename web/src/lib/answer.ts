@@ -1,4 +1,5 @@
 import type { AnswerStatus, AnswerView, CitationView } from '../../../src/shared/api.ts'
+import { displayTitle } from './title.ts'
 
 /** Name des Antwortmodells, das nur wörtliche Treffer liefert. */
 export const VERBATIM_MODEL = 'fundstellen'
@@ -45,8 +46,8 @@ export function isStatement(text: string): boolean {
   return /[\p{L}\p{N}]/u.test(text)
 }
 
-export const place = (citation: CitationView) =>
-  citation.page === null ? citation.title : `${citation.title}, Seite ${citation.page}`
+export const place = ({ title, page }: CitationView) =>
+  page === null ? displayTitle(title) : `${displayTitle(title)}, Seite ${page}`
 
 /** Zitierter Wortlaut in einer Zeile, ohne Zeichen, die nur der Gliederung dienen. */
 export function excerpt({ kind, quoted }: CitationView): string {

@@ -3,7 +3,9 @@ import { api, messageOf } from '../api.ts'
 import type { Drafts } from '../hooks/useDrafts.ts'
 import { useNotebooks } from '../hooks/useNotebooks.ts'
 import type { Navigate } from '../hooks/usePath.ts'
+import { appName } from '../lib/app.ts'
 import { notebookIdOf, notebookPath, resolveNotebook } from '../lib/route.ts'
+import { Icon } from './Icon.tsx'
 import { ItemMenu } from './ItemMenu.tsx'
 import { PathLink } from './PathLink.tsx'
 import { Room } from './Room.tsx'
@@ -34,9 +36,9 @@ export function Notebooks({ drafts, path, navigate, onOpenAdmin, onLoggedOut }: 
   }, [currentId, path, missing, navigate])
 
   useEffect(() => {
-    document.title = name ? `${name} – Everlast` : 'Everlast'
+    document.title = name ? `${name} – ${appName}` : appName
     return () => {
-      document.title = 'Everlast'
+      document.title = appName
     }
   }, [name])
 
@@ -80,6 +82,10 @@ export function Notebooks({ drafts, path, navigate, onOpenAdmin, onLoggedOut }: 
   return (
     <div className="shell">
       <header className="topbar">
+        <p className="brand">
+          <Icon name="thread" />
+          {appName}
+        </p>
         <ItemMenu
           heading
           kind="Notebook"

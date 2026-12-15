@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import type { VersionSuggestion } from '../../../src/shared/api.ts'
+import { displayTitle } from '../lib/title.ts'
 
 const reasons: Record<VersionSuggestion['reason'], string> = {
   name: 'Der Name ist fast gleich.',
@@ -23,7 +24,8 @@ export function Suggestion({ suggestion, onDecide }: Props) {
     // biome-ignore lint/a11y/useSemanticElements: Ein fieldset wäre hier ein Formular ohne Felder.
     <div className="suggestion" role="group" aria-label="Vorschlag: neue Fassung">
       <p>
-        Sieht nach einer neuen Fassung von „{suggestion.title}“ aus. {reasons[suggestion.reason]}
+        Sieht nach einer neuen Fassung von „{displayTitle(suggestion.title)}“ aus.{' '}
+        {reasons[suggestion.reason]}
       </p>
       <p className="muted">
         Beim Übernehmen wird die ältere Fassung abgewählt. Sie bleibt erhalten.

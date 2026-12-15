@@ -123,7 +123,7 @@
   min-height: 2.5rem;
   padding: 0.375rem 0.75rem;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--paper);
   /* Unter 16 px zoomt iOS beim Fokus. */
   font-size: 1rem;
@@ -139,7 +139,7 @@
 .key-card,
 .usage-body {
   padding: 1rem;
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--paper);
 }
 
@@ -183,7 +183,7 @@
   margin: 0;
   padding: 2px;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--paper);
 }
 
@@ -323,7 +323,7 @@
   position: relative;
   min-height: 240px;
   margin-top: 0.75rem;
-  border-radius: 4px;
+  border-radius: var(--radius);
   touch-action: pan-y;
 }
 
@@ -348,7 +348,7 @@
 }
 
 .chart-active {
-  fill: var(--desk);
+  fill: var(--sidebar);
 }
 
 .chart-tip {
@@ -359,7 +359,7 @@
   max-width: 13rem;
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--paper);
   font-size: var(--text-s);
   pointer-events: none;
