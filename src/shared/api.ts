@@ -108,6 +108,13 @@ export interface AnswerSegment {
 export type SearchStatus = 'ok' | 'teilweise' | 'leer' | 'fehler'
 export type AnswerStatus = 'wird_erzeugt' | 'wird_geprueft' | 'fertig' | 'unvollstaendig'
 
+export interface ChatView {
+  id: string
+  notebookId: string
+  /** null, solange hier nichts gefragt wurde. Danach die erste Frage, bis jemand umbenennt. */
+  name: string | null
+}
+
 export interface AnswerView {
   id: string
   question: string

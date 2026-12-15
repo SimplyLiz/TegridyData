@@ -5,10 +5,11 @@ export async function login(page: Page, path = '/') {
   await page.goto(path)
   await page.getByLabel('Passwort').fill(process.env.E2E_PASSWORD ?? 'mock')
   await page.getByRole('button', { name: 'Anmelden' }).click()
-  await expect(menu(page)).toBeVisible()
+  await expect(chatMenu(page)).toBeVisible()
 }
 
 export const menu = (page: Page) => page.getByRole('button', { name: /^Notebook: / })
+export const chatMenu = (page: Page) => page.getByRole('button', { name: /^Chat: / })
 export const sources = (page: Page) => page.getByRole('region', { name: 'Quellen' })
 export const question = (page: Page) => page.getByLabel('Frage an die ausgewählten Quellen')
 

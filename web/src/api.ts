@@ -2,6 +2,7 @@ import type {
   AnswerStreamEvent,
   AnswerView,
   ApiError,
+  ChatView,
   DocumentTextView,
   NotebookView,
   SessionView,
@@ -93,19 +94,24 @@ export const api = {
     json<NotebookView>(`/sources/${id(sourceId)}/suggestion`, withBody('POST', { accept })),
   text: (textId: string, signal: AbortSignal) =>
     json<DocumentTextView>(`/texts/${id(textId)}`, { signal }),
-  answers: (notebookId: string) => json<AnswerView[]>(`/notebooks/${id(notebookId)}/answers`),
+  chats: (notebookId: string) => json<ChatView[]>(`/notebooks/${id(notebookId)}/chats`),
+  /** Liefert den unbenutzten Chat, falls es noch einen gibt. */
+  createChat: (notebookId: string) =>
+    json<ChatView>(`/notebooks/${id(notebookId)}/chats`, { method: 'POST' }),
+  renameChat: (chatId: string, name: string) =>
+    json<ChatView>(`/chats/${id(chatId)}`, withBody('PATCH', { name })),
+  /** Liefert die übrigen Chats, mindestens einen. */
+  deleteChat: (chatId: string) => json<ChatView[]>(`/chats/${id(chatId)}`, { method: 'DELETE' }),
+  answers: (chatId: string) => json<AnswerView[]>(`/chats/${id(chatId)}/answers`),
   originalUrl: (versionId: string) => `/api/versions/${id(versionId)}/original`,
 
   /** Wirft `ApiFailure`, wenn der Strom ohne `final` endet. */
   async ask(
-    notebookId: string,
+    chatId: string,
     question: string,
     onEvent: (event: AnswerStreamEvent) => void,
   ): Promise<void> {
-    const response = await send(
-      `/notebooks/${id(notebookId)}/questions`,
-      withBody('POST', { question }),
-    )
+    const response = await send(`/chats/${id(chatId)}/questions`, withBody('POST', { question }))
     const broken = () =>
       new ApiFailure(0, 'Die Verbindung ist abgebrochen, bevor die Antwort fertig war.')
     if (!response.body) throw broken()

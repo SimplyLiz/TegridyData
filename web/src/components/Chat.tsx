@@ -50,10 +50,7 @@ export function Chat(props: Props) {
   const empty = answers !== null && shown.length === 0 && !live
 
   return (
-    <section className="chat" aria-labelledby="chat-title">
-      <h2 id="chat-title" className="sr-only">
-        Fragen und Antworten
-      </h2>
+    <>
       <div
         className="pane-scroll"
         ref={scroller}
@@ -164,7 +161,7 @@ export function Chat(props: Props) {
         selected={selected}
         onAsk={onAsk}
       />
-    </section>
+    </>
   )
 }
 

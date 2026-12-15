@@ -127,7 +127,7 @@ describe('Login', () => {
       ['GET', '/api/versions/x/original'],
       ['GET', '/api/unbekannt'],
       ['POST', '/api/logout'],
-      ['POST', `/api/notebooks/${t.notebookId}/questions`],
+      ['POST', `/api/chats/${t.chat.id}/questions`],
       ['DELETE', '/api/sources/x'],
     ] as const) {
       await expectError(await t.request(method, path), 401)
@@ -221,7 +221,7 @@ describe('Schutz der Schnittstelle', () => {
 
   it('prüft JSON: 400, 413, 415', async () => {
     const t = await start()
-    const path = `/api/notebooks/${t.notebookId}/questions`
+    const path = `/api/chats/${t.chat.id}/questions`
     await expectError(await t.request('POST', path, { json: { question: '  ' } }), 400)
     await expectError(await t.request('POST', path, { json: { question: 'x'.repeat(4001) } }), 400)
     await expectError(
@@ -238,7 +238,8 @@ describe('Schutz der Schnittstelle', () => {
     for (const path of [
       '/api/gibtsnicht',
       '/api/notebooks/x',
-      '/api/notebooks/x/answers',
+      '/api/notebooks/x/chats',
+      '/api/chats/x/answers',
       '/api/texts/x',
       '/api/versions/x/original',
     ]) {
@@ -445,7 +446,7 @@ describe('Quellen', () => {
     await t.imports.idle()
     const source = t.notebook().sources[0]
     const textId = source?.versions[0]?.documentTextId
-    const ask = `/api/notebooks/${t.notebookId}/questions`
+    const ask = `/api/chats/${t.chat.id}/questions`
     await (await t.request('POST', ask, { json: { question: 'Urlaub?' } })).text()
 
     const view = await (await t.request('DELETE', `/api/sources/${source?.id}`)).json()
@@ -454,7 +455,7 @@ describe('Quellen', () => {
     await expectError(await t.request('GET', `/api/texts/${textId}`), 404)
     expect(t.store.snapshot(t.notebookId, 'fake').passages).toEqual([])
     const answers = (await (
-      await t.request('GET', `/api/notebooks/${t.notebookId}/answers`)
+      await t.request('GET', `/api/chats/${t.chat.id}/answers`)
     ).json()) as AnswerView[]
     expect(answers[0]?.segments[0]?.citations[0]).toMatchObject({
       documentTextId: null,
@@ -469,7 +470,7 @@ describe('Fragen per SSE', () => {
     const t = await start()
     await t.upload('Urlaub:\r\n30 Tage.')
     await t.imports.idle()
-    const path = `/api/notebooks/${t.notebookId}`
+    const path = `/api/chats/${t.chat.id}`
     const list = await events(
       await t.request('POST', `${path}/questions`, { json: { question: ' Urlaub? ' } }),
     )
@@ -490,7 +491,7 @@ describe('Fragen per SSE', () => {
       }),
     })
     const ask = async () => {
-      const path = `/api/notebooks/${t.notebookId}/questions`
+      const path = `/api/chats/${t.chat.id}/questions`
       const last = (await events(await t.request('POST', path, { json: { question: 'x' } }))).at(-1)
       return last?.type === 'final' ? last.answer : null
     }
@@ -511,7 +512,7 @@ describe('Fragen per SSE', () => {
     const t = await start({ model })
     await t.upload('Text')
     await t.imports.idle()
-    const response = await t.request('POST', `/api/notebooks/${t.notebookId}/questions`, {
+    const response = await t.request('POST', `/api/chats/${t.chat.id}/questions`, {
       json: { question: 'x' },
     })
     const reader = response.body?.getReader()
@@ -519,7 +520,7 @@ describe('Fragen per SSE', () => {
     await reader?.read()
     await reader?.cancel()
     await vi.waitFor(() =>
-      expect(t.store.answers(t.notebookId)[0]).toMatchObject({
+      expect(t.store.answers(t.chat.id)[0]).toMatchObject({
         status: 'unvollstaendig',
         segments: [{ text: 'Halb' }],
       }),

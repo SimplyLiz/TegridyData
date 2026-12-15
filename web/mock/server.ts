@@ -4,6 +4,7 @@ import type {
   AnswerSegment,
   AnswerStreamEvent,
   AnswerView,
+  ChatView,
   CitationView,
   DocumentTextView,
   FileKind,
@@ -26,15 +27,26 @@ const password = process.env.EV_MOCK_PASSWORD ?? 'mock'
 const steps: ImportStep[] = ['registrieren', 'lesen', 'zerlegen', 'indexieren']
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
-interface Shelf {
-  notebook: NotebookView
+interface MockChat {
+  view: ChatView
   answers: AnswerView[]
 }
 
-const newShelf = (name: string): Shelf => ({
-  notebook: { id: randomUUID(), name, revision: 1, sources: [] },
+interface Shelf {
+  notebook: NotebookView
+  /** Zuletzt benutzte zuerst. */
+  chats: MockChat[]
+}
+
+const newChat = (notebookId: string): MockChat => ({
+  view: { id: randomUUID(), notebookId, name: null },
   answers: [],
 })
+
+const newShelf = (name: string): Shelf => {
+  const id = randomUUID()
+  return { notebook: { id, name, revision: 1, sources: [] }, chats: [newChat(id)] }
+}
 
 const kindOf = (fileName: string): FileKind | null => {
   const ending = /\.([^.]+)$/.exec(fileName.toLowerCase())?.[1]
@@ -237,7 +249,19 @@ export function createMock() {
     ]
   }
 
-  async function ask({ notebook, answers }: Shelf, question: string, response: ServerResponse) {
+  const findChat = (id: string) => {
+    for (const shelf of shelves) {
+      const chat = shelf.chats.find((other) => other.view.id === id)
+      if (chat) return { shelf, chat }
+    }
+    return null
+  }
+
+  async function ask(shelf: Shelf, chat: MockChat, question: string, response: ServerResponse) {
+    const { notebook } = shelf
+    const { answers } = chat
+    chat.view.name ??= question.replace(/\s+/g, ' ').trim().slice(0, 100)
+    shelf.chats = [chat, ...shelf.chats.filter((other) => other !== chat)]
     const asked = (word: string) => question.includes(`!${word}`)
     const selected = notebook.sources
       .flatMap((source) => source.versions)
@@ -315,13 +339,15 @@ export function createMock() {
   return async function handle(request: IncomingMessage, response: ServerResponse) {
     const url = new URL(request.url ?? '/', 'http://mock')
     const path = url.pathname.replace(/^\/api/, '')
-    const route = `${request.method} ${path.replace(/^(\/(?:notebooks|versions|sources|texts))\/[^/]+/, '$1/:id')}`
+    const route = `${request.method} ${path.replace(/^(\/(?:notebooks|chats|versions|sources|texts))\/[^/]+/, '$1/:id')}`
     const id = path.split('/')[2] ?? ''
     const reply = (status: number, body: unknown, headers: Record<string, string> = {}) => {
       response.writeHead(status, { 'Content-Type': 'application/json', ...headers })
       response.end(JSON.stringify(body))
     }
     const shelf = shelves.find((other) => other.notebook.id === id)
+    const foundChat = findChat(id)
+    const noChat = () => fail(404, 'Diesen Chat gibt es nicht.')
     const noShelf = () => fail(404, 'Dieses Notebook gibt es nicht.')
     const validName = async () => {
       const { name } = (await body.json()) as { name?: unknown }
@@ -390,16 +416,49 @@ export function createMock() {
           shelves.map(({ notebook }) => notebook),
         )
       }
-      case 'GET /notebooks/:id/answers':
-        return shelf ? reply(200, shelf.answers) : noShelf()
-      case 'POST /notebooks/:id/questions': {
+      case 'GET /notebooks/:id/chats':
+        return shelf
+          ? reply(
+              200,
+              shelf.chats.map(({ view }) => view),
+            )
+          : noShelf()
+      case 'POST /notebooks/:id/chats': {
         if (!shelf) return noShelf()
+        let chat = shelf.chats.find(({ view }) => view.name === null)
+        if (!chat) {
+          chat = newChat(id)
+          shelf.chats.unshift(chat)
+        }
+        return reply(201, chat.view)
+      }
+      case 'PATCH /chats/:id': {
+        if (!foundChat) return noChat()
+        const name = await validName()
+        if (!name) return badName()
+        foundChat.chat.view.name = name
+        return reply(200, foundChat.chat.view)
+      }
+      case 'DELETE /chats/:id': {
+        if (!foundChat) return noChat()
+        const { shelf, chat } = foundChat
+        shelf.chats = shelf.chats.filter((other) => other !== chat)
+        if (shelf.chats.length === 0) shelf.chats.push(newChat(shelf.notebook.id))
+        return reply(
+          200,
+          shelf.chats.map(({ view }) => view),
+        )
+      }
+      case 'GET /chats/:id/answers':
+        return foundChat ? reply(200, foundChat.chat.answers) : noChat()
+      case 'POST /chats/:id/questions': {
+        if (!foundChat) return noChat()
         const { question } = (await body.json()) as { question: string }
         if (question.includes('!session')) {
           sessions.delete(token)
           return fail(401, 'Nicht angemeldet.')
         }
-        return ask(shelf, question, response)
+        return ask(foundChat.shelf, foundChat.chat, question, response)
       }
       case 'POST /notebooks/:id/sources': {
         if (!shelf) return noShelf()
@@ -479,14 +538,14 @@ export function createMock() {
       case 'DELETE /sources/:id': {
         const found = findSource(id)
         if (!found) return fail(404, 'Quelle nicht gefunden.')
-        const { notebook, answers, source } = found
+        const { notebook, chats, source } = found
         notebook.sources = notebook.sources.filter((s) => s !== source)
         notebook.revision++
         const gone = new Set(source.versions.map((version) => version.documentTextId))
         for (const other of notebook.sources)
           if (other.suggestion?.sourceId === id) other.suggestion = null
         forget(source)
-        for (const answer of answers)
+        for (const answer of chats.flatMap((chat) => chat.answers))
           for (const citation of answer.segments.flatMap((segment) => segment.citations))
             if (gone.has(citation.documentTextId)) citation.documentTextId = null
         return reply(200, notebook)

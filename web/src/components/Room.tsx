@@ -1,14 +1,20 @@
-import { type SetStateAction, useCallback, useState } from 'react'
+import { type SetStateAction, useCallback, useEffect, useRef, useState } from 'react'
 import type { NotebookView } from '../../../src/shared/api.ts'
 import { useAnswers } from '../hooks/useAnswers.ts'
-import type { Drafts } from '../hooks/useDrafts.ts'
+import { useChats } from '../hooks/useChats.ts'
+import { type Drafts, draftKey } from '../hooks/useDrafts.ts'
 import { useNotebook } from '../hooks/useNotebook.ts'
+import type { Navigate } from '../hooks/usePath.ts'
 import { useUploads } from '../hooks/useUploads.ts'
+import { chatIdOf, chatPath } from '../lib/route.ts'
+import { ChatHead } from './ChatHead.tsx'
 import { Workspace } from './Workspace.tsx'
 
 interface Props {
   initial: NotebookView
   active: boolean
+  path: string
+  navigate: Navigate
   drafts: Drafts
   onGone: (id: string) => void
 }
@@ -18,26 +24,82 @@ interface Props {
  * bestehen bleibt und nur nichts mehr zeigt: Laufende Antworten und Uploads enden so immer dort,
  * wo sie begonnen haben.
  */
-export function Room({ initial, active, drafts, onGone }: Props) {
+export function Room({ initial, active, path, navigate, drafts, onGone }: Props) {
   const { id } = initial
   const state = useNotebook(
     initial,
     active,
     useCallback(() => onGone(id), [onGone, id]),
   )
-  const answers = useAnswers(id, active)
+  const chats = useChats(id, active)
+  // Beim Zurückkommen ins Notebook ist derselbe Chat offen wie vorher.
+  const [lastId, setLastId] = useState<string | null>(null)
+  const [missing, setMissing] = useState(false)
+  // Wer hier selbst gelöscht hat, braucht keinen Hinweis, dass der Chat fehlt.
+  const deleted = useRef(new Set<string>())
+  const wanted = active ? chatIdOf(path) : null
+  const byId = (chatId: string | null) => chats.chats?.find((chat) => chat.id === chatId)
+  const chat = byId(wanted) ?? byId(lastId) ?? chats.chats?.[0]
+  const chatId = chat?.id ?? null
+  const answers = useAnswers(chatId, active, chats.refresh)
   const uploads = useUploads(id, state.mutate)
   const [news, setNews] = useState('')
   const { set } = drafts
-  const setDraft = useCallback((change: SetStateAction<string>) => set(id, change), [set, id])
+  const key = draftKey(id, chatId ?? '')
+  const setDraft = useCallback((change: SetStateAction<string>) => set(key, change), [set, key])
+
+  useEffect(() => {
+    if (!active || !chatId) return
+    setLastId(chatId)
+    if (wanted === chatId) return
+    setMissing(wanted !== null && !deleted.current.has(wanted))
+    navigate(chatPath(id, chatId), 'replace')
+  }, [active, id, chatId, wanted, navigate])
+
+  const show = (next: string, how?: 'push' | 'replace') => {
+    setMissing(false)
+    navigate(chatPath(id, next), how)
+  }
 
   if (!active) return null
+  if (!chat) {
+    return (
+      <main className="boot" aria-busy={!chats.error}>
+        {chats.error && (
+          <>
+            <p role="alert">{chats.error}</p>
+            <button type="button" className="button" onClick={() => void chats.refresh()}>
+              Erneut laden
+            </button>
+          </>
+        )}
+      </main>
+    )
+  }
   return (
     <Workspace
       state={state}
       answers={answers}
+      chatId={chat.id}
+      chatHead={
+        <ChatHead
+          state={{
+            ...chats,
+            remove: (gone) => {
+              deleted.current.add(gone)
+              return chats.remove(gone)
+            },
+          }}
+          current={chat}
+          running={answers.running}
+          missing={missing}
+          onDismissMissing={() => setMissing(false)}
+          onShow={show}
+          announce={setNews}
+        />
+      }
       uploads={uploads}
-      draft={drafts.byNotebook[id] ?? ''}
+      draft={drafts.byChat[key] ?? ''}
       setDraft={setDraft}
       news={news}
       setNews={setNews}

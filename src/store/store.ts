@@ -9,6 +9,7 @@ import type {
   AnswerSegment,
   AnswerStatus,
   AnswerView,
+  ChatView,
   CitationView,
   DocumentTextView,
   FileKind,
@@ -108,6 +109,14 @@ function toPassage(row: Row): StoredPassage {
   }
 }
 
+function toChat(row: Row): ChatView {
+  return {
+    id: row.id as string,
+    notebookId: row.notebook_id as string,
+    name: row.name as string | null,
+  }
+}
+
 /** Alle SQL-Anweisungen. Synchron und in einem Prozess, jede Methode liest also einen festen Stand. */
 export class Store {
   readonly #db: DatabaseSync
@@ -124,7 +133,7 @@ export class Store {
     this.#db.exec('PRAGMA foreign_keys = ON')
     this.#transaction(() => this.#indexMissingWords())
     if (!this.#get('SELECT 1 FROM notebook')) {
-      this.#run('INSERT INTO notebook (id, name) VALUES (?, ?)', randomUUID(), 'Mein Notebook')
+      this.createNotebook('Mein Notebook')
     }
   }
 
@@ -249,8 +258,11 @@ export class Store {
 
   createNotebook(name: string): NotebookView {
     const id = randomUUID()
-    this.#run('INSERT INTO notebook (id, name) VALUES (?, ?)', id, name)
-    return this.notebook(id) as NotebookView
+    return this.#transaction(() => {
+      this.#run('INSERT INTO notebook (id, name) VALUES (?, ?)', id, name)
+      this.createChat(id)
+      return this.notebook(id) as NotebookView
+    })
   }
 
   /** Ohne neue Revision: Der Name ändert keine Antwort. */
@@ -855,14 +867,63 @@ export class Store {
     return { revision, versionIds, passages, texts }
   }
 
-  createAnswer(notebookId: string, input: NewAnswer): AnswerView {
+  // --- Chats und Antworten ---
+
+  /** Zuletzt benutzte zuerst, ein unbenutzter ganz oben. */
+  chats(notebookId: string): ChatView[] {
+    return this.#all(
+      `SELECT c.id, c.notebook_id, c.name FROM chat c WHERE c.notebook_id = ?
+       ORDER BY c.name IS NOT NULL,
+         (SELECT max(m.seq) FROM message m WHERE m.chat_id = c.id) DESC NULLS FIRST, c.seq DESC`,
+      notebookId,
+    ).map(toChat)
+  }
+
+  chat(id: string): ChatView | null {
+    const row = this.#get('SELECT id, notebook_id, name FROM chat WHERE id = ?', id)
+    return row ? toChat(row) : null
+  }
+
+  /** Gibt es noch einen unbenutzten Chat, kommt der zurück: Leere sammeln sich so nicht an. */
+  createChat(notebookId: string): ChatView {
+    const unused = this.#get(
+      'SELECT id, notebook_id, name FROM chat WHERE notebook_id = ? AND name IS NULL',
+      notebookId,
+    )
+    if (unused) return toChat(unused)
+    const id = randomUUID()
+    this.#run('INSERT INTO chat (id, notebook_id) VALUES (?, ?)', id, notebookId)
+    return { id, notebookId, name: null }
+  }
+
+  renameChat(id: string, name: string): void {
+    this.#run('UPDATE chat SET name = ? WHERE id = ?', name, id)
+  }
+
+  /** Die erste Frage gibt dem Chat seinen Namen. */
+  nameChatAfter(id: string, question: string): void {
+    const name = Array.from(question.replace(/\s+/g, ' ').trim()).slice(0, 100).join('').trim()
+    this.#run('UPDATE chat SET name = ? WHERE id = ? AND name IS NULL', name, id)
+  }
+
+  /** Löscht auch die Antworten. Nach dem letzten Chat beginnt ein neuer. */
+  deleteChat({ id, notebookId }: ChatView): void {
+    this.#transaction(() => {
+      this.#run('DELETE FROM chat WHERE id = ?', id)
+      if (!this.#get('SELECT 1 FROM chat WHERE notebook_id = ?', notebookId)) {
+        this.createChat(notebookId)
+      }
+    })
+  }
+
+  createAnswer(chatId: string, input: NewAnswer): AnswerView {
     const id = randomUUID()
     this.#run(
       `INSERT INTO message
-         (id, notebook_id, question, search_status, status, model, revision, versions, created_at)
+         (id, chat_id, question, search_status, status, model, revision, versions, created_at)
        VALUES (?, ?, ?, ?, 'wird_erzeugt', ?, ?, ?, ?)`,
       id,
-      notebookId,
+      chatId,
       input.question,
       input.searchStatus,
       input.model,
@@ -915,8 +976,8 @@ export class Store {
     return this.#answers('id = ?', id)[0] ?? null
   }
 
-  answers(notebookId: string): AnswerView[] {
-    return this.#answers('notebook_id = ?', notebookId)
+  answers(chatId: string): AnswerView[] {
+    return this.#answers('chat_id = ?', chatId)
   }
 
   #answers(where: string, param: string): AnswerView[] {
