@@ -1,23 +1,23 @@
-# Folgefragen umformulieren
+# Rewriting follow-up questions
 
-Stand: 2026-12-15 · Qwen4-35B-A3B auf LisaPC · 20 selbst geschriebene Gespräche zu Entwicklungsfällen, 36 Belegstellen, 132 Passagen, nur Vektorsuche
+As of 2026-12-15 · Qwen4-35B-A3B on LisaPC · 20 self-written conversations on development cases, 36 pieces of evidence, 132 passages, search by meaning only
 
-**Ergebnis:** Umformuliert finden sich alle Belege unter den ersten 10, mit der rohen Folgefrage fehlen 5. Die Zahlen gelten nicht für Claude.
+**Result:** Rewritten, all evidence is found among the first 10. With the raw follow-up question, 5 are missing. The numbers do not apply to Claude.
 
-| Gesucht mit | k=1 | k=3 | k=5 | k=10 | MRR |
+| Searched with | k=1 | k=3 | k=5 | k=10 | MRR |
 |---|---|---|---|---|---|
-| Folgefrage roh | 16 | 27 | 30 | 31 | 0,790 |
-| umformuliert | 19 | 30 | 33 | 36 | 0,877 |
-| ausformulierte Frage des Falls | 19 | 34 | 36 | 36 | 0,917 |
+| Raw follow-up question | 16 | 27 | 30 | 31 | 0.790 |
+| Rewritten | 19 | 30 | 33 | 36 | 0.877 |
+| The case's fully worded question | 19 | 34 | 36 | 36 | 0.917 |
 
-- Am meisten hilft es bei knappen Fragen. Schlechtester Rang der Belege: „Und in Linz?“ 41 → 3, „Und für Neukunden?“ 31 → 2, „Und die an der Decke?“ 20 → 2.
-- Die fünf Fragen, die schon allein verständlich waren, blieben im ersten Lauf wörtlich gleich.
-- Es kostet etwa eine Sekunde vor der Suche, nur bei Folgefragen.
+- It helps most with terse questions. Worst rank of the evidence: "Und in Linz?" (And in Linz?) 41 → 3, "Und für Neukunden?" (And for new customers?) 31 → 2, "Und die an der Decke?" (And the ones on the ceiling?) 20 → 2.
+- The five questions that were already understandable on their own stayed word for word the same in the first run.
+- It costs about one second before the search, only for follow-up questions.
 
-Rohdaten: `experiments/followups/results/`. Wiederholen mit `pnpm versuch:folgefragen`.
+Raw data: `experiments/followups/results/`. Repeat with `pnpm versuch:folgefragen`.
 
-## Grenzen
-- Die Gespräche und der Prompt stammen vom selben Autor. Der Prompt wurde nach der Messung nicht geändert.
-- Einzelne Belege rutschen ab, etwa bei „Wird es billiger, wenn er 25 davon hat?“ im ersten Lauf von Rang 2 auf 5.
-- Qwen ließ bei „Wo ruft der am Sonntag an?“ das Wort „Premium“ weg.
-- Drei Läufe ergaben trotz Temperatur 0 nicht dieselben Zahlen. Die Tabelle zeigt den letzten. Im ersten scheiterte eine Anfrage mit `fetch failed`, Ursache unbekannt, danach nicht mehr aufgetreten. Dort lag der Wert für k=10 bei 35.
+## Limits
+- The conversations and the prompt come from the same author. The prompt was not changed after the measurement.
+- Individual pieces of evidence slip, for example for "Wird es billiger, wenn er 25 davon hat?" (Does it get cheaper if he has 25 of them?) from rank 2 to 5 in the first run.
+- For "Wo ruft der am Sonntag an?" (Where does he call on Sunday?), Qwen left out the word "Premium".
+- Three runs did not give the same numbers despite temperature 0. The table shows the last one. In the first, one request failed with `fetch failed`, cause unknown, and it did not occur again. There the value for k=10 was 35.
