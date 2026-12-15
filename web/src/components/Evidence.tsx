@@ -1,15 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
-import type { DocumentTextView, SourceView } from '../../../src/shared/api.ts'
-import { ApiFailure, api, messageOf } from '../api.ts'
+import { useEffect, useRef } from 'react'
+import type { CitationView, SourceView } from '../../../src/shared/api.ts'
+import type { PlaceView } from '../../../src/shared/knowledge.ts'
+import { useDocumentText } from '../hooks/useDocumentText.ts'
 import type { NumberedCitation } from '../lib/answer.ts'
 import { formatDate, formatDateTime } from '../lib/format.ts'
 import { splitAtMark } from '../lib/highlight.ts'
+import { displayTitle } from '../lib/title.ts'
 import { Icon } from './Icon.tsx'
 import { PdfDocument } from './PdfDocument.tsx'
 import { TextDocument } from './TextDocument.tsx'
 
 export type Opened =
   | { kind: 'citation'; answerId: string; list: NumberedCitation[]; index: number }
+  /** Stelle einer Aussage. `key` gehört zum Verweis, von dem der Faden ausgeht. */
+  | { kind: 'place'; key: string; place: PlaceView }
   | { kind: 'document'; textId: string; title: string }
 
 export interface Mark {
@@ -25,20 +29,22 @@ interface Props {
   sources: SourceView[]
   onChange: (opened: Opened) => void
   onClose: () => void
+  onCollapse: () => void
 }
 
-type Loaded =
-  | { state: 'laedt' }
-  | { state: 'da'; document: DocumentTextView }
-  | { state: 'geloescht' }
-  | { state: 'fehler'; message: string }
+/** Beleg einer Antwort oder einer Aussage. Beide zeigen auf eine wörtliche Stelle. */
+function quoteOf(opened: Opened): CitationView | undefined {
+  if (opened.kind === 'citation') return opened.list[opened.index]?.citation
+  if (opened.kind === 'place') return { id: opened.key, ...opened.place }
+  return undefined
+}
 
-export function Evidence({ opened, sources, onChange, onClose }: Props) {
+export function Evidence({ opened, sources, onChange, onClose, onCollapse }: Props) {
   const pane = useRef<HTMLElement>(null)
   const entry = opened.kind === 'citation' ? opened.list[opened.index] : undefined
-  const citation = entry?.citation
-  const textId = opened.kind === 'citation' ? (citation?.documentTextId ?? null) : opened.textId
-  const title = opened.kind === 'citation' ? (citation?.title ?? '') : opened.title
+  const citation = quoteOf(opened)
+  const textId = opened.kind === 'document' ? opened.textId : (citation?.documentTextId ?? null)
+  const title = opened.kind === 'document' ? opened.title : (citation?.title ?? '')
   const { loaded, retry } = useDocumentText(textId)
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Nur beim Öffnen einer anderen Stelle.
@@ -75,7 +81,7 @@ export function Evidence({ opened, sources, onChange, onClose }: Props) {
           </span>
         )}
         <div className="evidence-heading">
-          <h2 id="evidence-title">{title}</h2>
+          <h2 id="evidence-title">{displayTitle(title)}</h2>
           <p className="version-meta">
             {citation?.page != null && `Seite ${citation.page}`}
             {citation?.page != null && version && ', '}
@@ -104,6 +110,14 @@ export function Evidence({ opened, sources, onChange, onClose }: Props) {
             </button>
           </div>
         )}
+        <button
+          type="button"
+          className="icon-button only-wide"
+          aria-label="Original einklappen"
+          onClick={onCollapse}
+        >
+          <Icon name="panelRight" />
+        </button>
         <button type="button" className="icon-button" aria-label="Schließen" onClick={onClose}>
           <Icon name="close" />
         </button>
@@ -150,49 +164,4 @@ export function Evidence({ opened, sources, onChange, onClose }: Props) {
       )}
     </section>
   )
-}
-
-/** Texte sind unveränderlich und dürfen deshalb im Speicher bleiben. */
-const maxCached = 8
-
-function useDocumentText(textId: string | null): { loaded: Loaded; retry: () => void } {
-  const cache = useRef(new Map<string, DocumentTextView>())
-  const [result, setResult] = useState<{ textId: string; loaded: Loaded } | null>(null)
-  const [attempt, setAttempt] = useState(0)
-
-  // biome-ignore lint/correctness/useExhaustiveDependencies: attempt löst das erneute Laden aus.
-  useEffect(() => {
-    if (textId === null) return
-    const known = cache.current.get(textId)
-    if (known) {
-      setResult({ textId, loaded: { state: 'da', document: known } })
-      return
-    }
-    setResult({ textId, loaded: { state: 'laedt' } })
-    const abort = new AbortController()
-    api.text(textId, abort.signal).then(
-      (document) => {
-        if (abort.signal.aborted) return
-        const oldest = cache.current.keys().next().value
-        if (cache.current.size >= maxCached && oldest) cache.current.delete(oldest)
-        cache.current.set(textId, document)
-        setResult({ textId, loaded: { state: 'da', document } })
-      },
-      (reason) => {
-        if (abort.signal.aborted) return
-        const gone = reason instanceof ApiFailure && reason.status === 404
-        setResult({
-          textId,
-          loaded: gone ? { state: 'geloescht' } : { state: 'fehler', message: messageOf(reason) },
-        })
-      },
-    )
-    return () => abort.abort()
-  }, [textId, attempt])
-
-  return {
-    // Direkt nach einem Wechsel gehört das Ergebnis noch zum vorigen Text.
-    loaded: result && result.textId === textId ? result.loaded : { state: 'laedt' },
-    retry: () => setAttempt((n) => n + 1),
-  }
 }

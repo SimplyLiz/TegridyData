@@ -46,10 +46,33 @@ export function hasRunningImport(notebook: NotebookView): boolean {
   return notebook.sources.some((source) => source.versions.some((v) => isImporting(v.import)))
 }
 
-export function searchableSelected(notebook: NotebookView): number {
-  return notebook.sources
-    .flatMap((source) => source.versions)
-    .filter((version) => version.selected && version.import.status === 'durchsuchbar').length
+export interface SearchScope {
+  /** Quellen mit mindestens einer durchsuchten Fassung. */
+  sources: number
+  total: number
+  /** Zusätzlich ausgewählte Fassungen derselben Quellen. */
+  extraVersions: number
+}
+
+export function searchScope(notebook: NotebookView): SearchScope {
+  const searched = notebook.sources.map(
+    (source) =>
+      source.versions.filter((v) => v.selected && v.import.status === 'durchsuchbar').length,
+  )
+  const sources = searched.filter((count) => count > 0).length
+  return {
+    sources,
+    total: notebook.sources.length,
+    extraVersions: searched.reduce((sum, count) => sum + count, 0) - sources,
+  }
+}
+
+/** „3 von 5 Quellen“, mit Hinweis, wenn mehrere Fassungen einer Quelle durchsucht werden. */
+export function scopeText({ sources, total, extraVersions }: SearchScope): string {
+  if (sources === 0) return 'Keine durchsuchbare Quelle ausgewählt'
+  const text = `${sources} von ${total} ${total === 1 ? 'Quelle' : 'Quellen'}`
+  if (extraVersions === 0) return text
+  return `${text}, dazu ${extraVersions === 1 ? '1 weitere Fassung' : `${extraVersions} weitere Fassungen`}`
 }
 
 /** Fasst ab drei aufeinanderfolgenden Seiten zusammen: „3, 5–7“. */

@@ -24,13 +24,25 @@ export function Thread() {
 
   return (
     <svg className="thread-line" aria-hidden="true">
-      <path ref={path} />
+      <defs>
+        <marker
+          id="faden-ende"
+          viewBox="0 0 8 8"
+          refX="4"
+          refY="4"
+          markerWidth="4"
+          markerHeight="4"
+        >
+          <circle cx="4" cy="4" r="4" />
+        </marker>
+      </defs>
+      <path ref={path} markerStart="url(#faden-ende)" markerEnd="url(#faden-ende)" />
     </svg>
   )
 }
 
 function route(): string {
-  const from = document.querySelector('.chat [data-thread-start]')
+  const from = document.querySelector('.center:not([hidden]) [data-thread-start]')
   const to = document.querySelector('.evidence [data-thread-end]')
   const pane = document.querySelector('.evidence')
   if (!from || !to || !pane) return ''

@@ -1,29 +1,46 @@
 import {
+  type CSSProperties,
   type Dispatch,
   type ReactNode,
   type SetStateAction,
   useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react'
 import type { AnswerView } from '../../../src/shared/api.ts'
+import type { PlaceView } from '../../../src/shared/knowledge.ts'
+import { api, messageOf } from '../api.ts'
 import type { AnswersState } from '../hooks/useAnswers.ts'
 import { useImportNews } from '../hooks/useImportNews.ts'
+import type { KnowledgeState } from '../hooks/useKnowledge.ts'
+import { useKnowledgeNews } from '../hooks/useKnowledgeNews.ts'
 import type { NotebookState } from '../hooks/useNotebook.ts'
+import { usePanes } from '../hooks/usePanes.ts'
 import type { useUploads } from '../hooks/useUploads.ts'
 import { numberCitations } from '../lib/answer.ts'
+import { coverageOf } from '../lib/knowledge.ts'
 import { Chat } from './Chat.tsx'
 import { Evidence, type Opened } from './Evidence.tsx'
+import { Icon } from './Icon.tsx'
+import { type CenterView, KnowledgeProvider } from './knowledge/context.ts'
+import { KnowledgePane } from './knowledge/KnowledgePane.tsx'
 import { Sources } from './Sources.tsx'
+import { Splitter } from './Splitter.tsx'
 import { Thread } from './Thread.tsx'
 
-type Area = 'quellen' | 'fragen' | 'beleg'
+/** Was ein schmales Fenster zeigt. In der Mitte stehen Fragen oder Wissen. */
+type Area = 'quellen' | 'mitte' | 'beleg'
+
+const chatView: CenterView = { kind: 'chat' }
 
 interface Props {
   state: NotebookState
   answers: AnswersState
   chatId: string
+  knowledge: KnowledgeState
+  onShowChat: (chatId: string) => void
   /** Auswahl des Chats, bleibt beim Wechseln stehen. */
   chatHead: ReactNode
   uploads: ReturnType<typeof useUploads>
@@ -35,19 +52,30 @@ interface Props {
 
 /** Bereiche eines Notebooks. Was nur zur Ansicht gehört, etwa der offene Beleg, lebt hier. */
 export function Workspace(props: Props) {
-  const { state, answers, chatId, chatHead, uploads, draft, setDraft, news, setNews } = props
+  const { state, answers, chatId, knowledge, onShowChat, chatHead, uploads } = props
+  const { draft, setDraft, news, setNews } = props
   const { notebook, error, reload, mutate } = state
-  const [area, setArea] = useState<Area>('fragen')
+  const [area, setArea] = useState<Area>('mitte')
+  // Der letzte Eintrag ist zu sehen, „Zurück“ nimmt ihn weg.
+  const [views, setViews] = useState<CenterView[]>([chatView])
+  const view = views.at(-1) ?? chatView
+  const [targetId, setTargetId] = useState<string | null>(null)
+  const [panes, setPanes] = usePanes()
   const [opened, setOpened] = useState<Opened | null>(null)
   const [dropping, setDropping] = useState(false)
   const returnTo = useRef<HTMLElement | null>(null)
   useImportNews(notebook, setNews)
+  useKnowledgeNews(notebook, knowledge.view, setNews)
 
-  const open = useCallback((next: Opened) => {
-    returnTo.current = document.activeElement as HTMLElement | null
-    setOpened(next)
-    setArea('beleg')
-  }, [])
+  const open = useCallback(
+    (next: Opened) => {
+      returnTo.current = document.activeElement as HTMLElement | null
+      setOpened(next)
+      setPanes({ evidenceClosed: false })
+      setArea('beleg')
+    },
+    [setPanes],
+  )
 
   const openCitation = useCallback(
     (answer: AnswerView, number: number) => {
@@ -60,20 +88,62 @@ export function Workspace(props: Props) {
 
   const close = useCallback(() => {
     setOpened(null)
-    setArea(returnTo.current?.closest('.sources') ? 'quellen' : 'fragen')
+    setArea(returnTo.current?.closest('.sources') ? 'quellen' : 'mitte')
     const target = returnTo.current
     requestAnimationFrame(() => target?.isConnected && target.focus())
   }, [])
 
+  const show = useCallback((next: CenterView) => {
+    // Ein Faden braucht seinen Anfang, und der steht in der Ansicht, die gerade verschwindet.
+    setOpened((current) => (current?.kind === 'document' ? current : null))
+    setViews((all) =>
+      next.kind === 'chat'
+        ? [chatView]
+        : next.kind === 'übersicht'
+          ? [chatView, next]
+          : [...all, next],
+    )
+    setArea('mitte')
+  }, [])
+  const back = () => {
+    setOpened((current) => (current?.kind === 'document' ? current : null))
+    setViews((all) => (all.length > 1 ? all.slice(0, -1) : all))
+  }
+  const openPlace = useCallback(
+    (key: string, place: PlaceView) => open({ kind: 'place', key, place }),
+    [open],
+  )
+  const showAnswer = useCallback(
+    (target: string, answerId: string) => {
+      setTargetId(answerId)
+      show(chatView)
+      if (target !== chatId) onShowChat(target)
+    },
+    [chatId, onShowChat, show],
+  )
+  const context = useMemo(
+    () => ({
+      notebookId: notebook.id,
+      knowledge,
+      coverage: coverageOf(knowledge, notebook),
+      show,
+      showAnswer,
+      openPlace,
+      activeKey: opened?.kind === 'place' ? opened.key : null,
+    }),
+    [notebook, knowledge, show, showAnswer, openPlace, opened],
+  )
+
   // Ein Beleg gehört zu einer Antwort des Chats, ein Original zum Notebook.
   // biome-ignore lint/correctness/useExhaustiveDependencies: Nur der Wechsel zählt.
   useEffect(() => {
-    setOpened((current) => (current?.kind === 'citation' ? null : current))
-    setArea('fragen')
+    setOpened((current) => (current?.kind === 'document' ? current : null))
+    setViews([chatView])
+    setArea('mitte')
   }, [chatId])
 
   const ask = async (question: string) => {
-    setArea('fragen')
+    setArea('mitte')
     setNews('Quellen werden durchsucht.')
     // Nur das eigene Fragefeld leeren, „Erneut fragen“ lässt einen Entwurf stehen.
     setDraft((current) => (current.trim() === question ? '' : current))
@@ -86,86 +156,214 @@ export function Workspace(props: Props) {
   }
 
   useFileDrop(setDropping, (files) => {
+    setPanes({ sourcesClosed: false })
     setArea('quellen')
     void uploads.add(files)
   })
 
-  // Ein weiterer Bereich ist ein Eintrag hier, eine Spalte in layout.css und seine Komponente unten.
-  const areas: { id: Area; label: string }[] = [
-    { id: 'quellen', label: 'Quellen' },
-    { id: 'fragen', label: 'Fragen' },
+  const include = (versionId: string) => {
+    mutate(() => api.select(versionId, true)).then(
+      () => setNews('Die frühere Fassung wird jetzt mit durchsucht.'),
+      (reason) => setNews(messageOf(reason)),
+    )
+  }
+  const showSources = () => {
+    setPanes({ sourcesClosed: false })
+    setArea('quellen')
+  }
+  const inChat = view.kind === 'chat'
+  const before = views.at(-2)
+  const evidenceShown = opened !== null && !panes.evidenceClosed
+  const widths = {
+    ...(panes.sourcesWidth && { '--quellen-breite': `${panes.sourcesWidth}px` }),
+    ...(panes.evidenceWidth && { '--beleg-breite': `${panes.evidenceWidth}px` }),
+  } as CSSProperties
+
+  const areas: { id: string; label: string; current: boolean; onShow: () => void }[] = [
+    {
+      id: 'quellen',
+      label: 'Quellen',
+      current: area === 'quellen',
+      onShow: () => setArea('quellen'),
+    },
+    {
+      id: 'fragen',
+      label: 'Fragen',
+      current: area === 'mitte' && inChat,
+      onShow: () => (inChat ? setArea('mitte') : show(chatView)),
+    },
+    {
+      id: 'konflikte',
+      label: 'Konflikte',
+      current: area === 'mitte' && !inChat,
+      onShow: () => (inChat ? show({ kind: 'übersicht' }) : setArea('mitte')),
+    },
     ...(opened
-      ? [{ id: 'beleg' as const, label: opened.kind === 'citation' ? 'Beleg' : 'Original' }]
+      ? [
+          {
+            id: 'beleg',
+            label: opened.kind === 'document' ? 'Original' : 'Beleg',
+            current: area === 'beleg',
+            onShow: () => setArea('beleg'),
+          },
+        ]
       : []),
   ]
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: Escape ist nur eine Abkürzung für „Schließen“.
-    <div
-      className="workspace"
-      data-area={area}
-      data-opened={opened !== null}
-      onKeyDown={(event) => event.key === 'Escape' && opened && close()}
-    >
-      <Sources
-        notebook={notebook}
-        pollError={error}
-        uploads={uploads}
-        mutate={mutate}
-        onDeleted={() => void answers.reload()}
-        announce={setNews}
-        onOpen={(textId, title) => open({ kind: 'document', textId, title })}
-        openTextId={opened?.kind === 'document' ? opened.textId : null}
-      />
-      <section className="chat" aria-labelledby="chat-title">
-        <h2 id="chat-title" className="sr-only">
-          Fragen und Antworten
-        </h2>
-        {chatHead}
-        <Chat
-          key={chatId}
-          notebook={notebook}
-          state={answers}
-          draft={draft}
-          setDraft={setDraft}
-          onAsk={ask}
-          onOpenCitation={openCitation}
-          onShowSources={() => setArea('quellen')}
-          onAddFiles={(files) => {
-            setArea('quellen')
-            void uploads.add(files)
-          }}
-          active={
-            opened?.kind === 'citation'
-              ? { answerId: opened.answerId, number: opened.list[opened.index]?.number ?? 0 }
-              : null
-          }
+    <KnowledgeProvider value={context}>
+      {/* biome-ignore lint/a11y/noStaticElementInteractions: Escape ist nur eine Abkürzung für „Schließen“. */}
+      <div
+        className="workspace"
+        data-area={area}
+        data-opened={evidenceShown}
+        data-sources={panes.sourcesClosed ? 'zu' : 'offen'}
+        data-evidence={opened === null ? undefined : panes.evidenceClosed ? 'zu' : 'offen'}
+        data-sized={panes.evidenceWidth !== null}
+        style={widths}
+        onKeyDown={(event) => event.key === 'Escape' && opened && close()}
+      >
+        <Rail
+          side="sources"
+          label="Quellen"
+          closed={panes.sourcesClosed}
+          onOpen={() => setPanes({ sourcesClosed: false })}
         />
-      </section>
-      {opened && (
-        <Evidence opened={opened} sources={notebook.sources} onChange={setOpened} onClose={close} />
-      )}
-      {opened?.kind === 'citation' && <Thread />}
-      <nav className="areas" aria-label="Bereiche">
-        {areas.map(({ id, label }) => (
-          <button
-            key={id}
-            type="button"
-            aria-current={area === id ? 'page' : undefined}
-            onClick={() => setArea(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </nav>
-      {dropping && (
-        <div className="drop-overlay" aria-hidden="true">
-          <p>Dateien ablegen, um sie als Quellen hinzuzufügen</p>
-        </div>
-      )}
-      <p className="sr-only" role="status">
-        {news}
-      </p>
+        <Sources
+          notebook={notebook}
+          pollError={error}
+          uploads={uploads}
+          mutate={mutate}
+          onDeleted={() => void answers.reload()}
+          announce={setNews}
+          onOpen={(textId, title) => open({ kind: 'document', textId, title })}
+          openTextId={opened?.kind === 'document' ? opened.textId : null}
+          onCollapse={() => setPanes({ sourcesClosed: true })}
+        />
+        {!panes.sourcesClosed && (
+          <Splitter
+            label="Breite der Quellen"
+            pane="sources"
+            edge="rechts"
+            min={224}
+            max={480}
+            onResize={(sourcesWidth) => setPanes({ sourcesWidth })}
+            onClose={() => setPanes({ sourcesClosed: true })}
+          />
+        )}
+        <section className="chat center" aria-labelledby="chat-title" hidden={!inChat}>
+          <h2 id="chat-title" className="sr-only">
+            Fragen und Antworten
+          </h2>
+          {chatHead}
+          <Chat
+            key={chatId}
+            notebook={notebook}
+            state={answers}
+            draft={draft}
+            setDraft={setDraft}
+            onAsk={ask}
+            onOpenCitation={openCitation}
+            onShowSources={showSources}
+            onAddFiles={(files) => {
+              showSources()
+              void uploads.add(files)
+            }}
+            active={
+              opened?.kind === 'citation'
+                ? { answerId: opened.answerId, number: opened.list[opened.index]?.number ?? 0 }
+                : null
+            }
+            targetId={targetId}
+            onTargetShown={() => setTargetId(null)}
+            visible={inChat}
+          />
+        </section>
+        {view.kind !== 'chat' && (
+          <KnowledgePane
+            view={view}
+            backLabel={!before || before.kind === 'chat' ? 'Zur Unterhaltung' : 'Zurück'}
+            onBack={back}
+            notebook={notebook}
+            onInclude={include}
+          />
+        )}
+        {evidenceShown && (
+          <Splitter
+            label="Breite des Originals"
+            pane="evidence"
+            edge="links"
+            min={320}
+            max={1200}
+            onResize={(evidenceWidth) => setPanes({ evidenceWidth })}
+            onClose={() => setPanes({ evidenceClosed: true })}
+          />
+        )}
+        {opened && (
+          <>
+            <Rail
+              side="evidence"
+              label="Original"
+              closed={panes.evidenceClosed}
+              onOpen={() => setPanes({ evidenceClosed: false })}
+            />
+            <Evidence
+              opened={opened}
+              sources={notebook.sources}
+              onChange={setOpened}
+              onClose={close}
+              onCollapse={() => setPanes({ evidenceClosed: true })}
+            />
+          </>
+        )}
+        {evidenceShown && opened.kind !== 'document' && <Thread />}
+        <nav className="areas" aria-label="Bereiche">
+          {areas.map(({ id, label, current, onShow }) => (
+            <button
+              key={id}
+              type="button"
+              aria-current={current ? 'page' : undefined}
+              onClick={onShow}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+        {dropping && (
+          <div className="drop-overlay" aria-hidden="true">
+            <p>Dateien ablegen, um sie als Quellen hinzuzufügen</p>
+          </div>
+        )}
+        <p className="sr-only" role="status">
+          {news}
+        </p>
+      </div>
+    </KnowledgeProvider>
+  )
+}
+
+/** Schmaler Streifen anstelle einer eingeklappten Spalte. Nur in breiten Fenstern zu sehen. */
+function Rail(props: {
+  side: 'sources' | 'evidence'
+  label: string
+  closed: boolean
+  onOpen: () => void
+}) {
+  const { side, label, closed, onOpen } = props
+  const button = useRef<HTMLButtonElement>(null)
+  const first = useRef(true)
+  // Die Schaltfläche zum Einklappen verschwindet mit der Spalte, der Fokus braucht einen neuen Ort.
+  useEffect(() => {
+    if (closed && !first.current) button.current?.focus()
+    first.current = false
+  }, [closed])
+  if (!closed) return null
+  return (
+    <div className="rail" data-side={side}>
+      <button ref={button} type="button" aria-label={`${label} ausklappen`} onClick={onOpen}>
+        <Icon name={side === 'sources' ? 'panelLeft' : 'panelRight'} />
+        <span aria-hidden="true">{label}</span>
+      </button>
     </div>
   )
 }

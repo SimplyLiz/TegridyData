@@ -1,4 +1,5 @@
 import { type KeyboardEvent, useLayoutEffect, useRef } from 'react'
+import { type SearchScope, scopeText } from '../lib/format.ts'
 import { Icon } from './Icon.tsx'
 
 interface Props {
@@ -6,11 +7,14 @@ interface Props {
   setDraft: (text: string) => void
   busy: boolean
   error: string | null
-  selected: number
+  /** Durchsuchbare Fassungen, die ausgewählt sind. */
+  scope: SearchScope
+  onShowSources: () => void
   onAsk: (question: string) => void
 }
 
-export function Composer({ draft, setDraft, busy, error, selected, onAsk }: Props) {
+export function Composer(props: Props) {
+  const { draft, setDraft, busy, error, scope, onShowSources, onAsk } = props
   const field = useRef<HTMLTextAreaElement>(null)
   const question = draft.trim()
 
@@ -58,17 +62,22 @@ export function Composer({ draft, setDraft, busy, error, selected, onAsk }: Prop
           onKeyDown={onKeyDown}
           aria-describedby="question-scope"
         />
-        <button type="submit" className="send" disabled={!question || busy} aria-label="Fragen">
-          <Icon name="up" />
-        </button>
+        <div className="composer-bar">
+          <button
+            type="button"
+            id="question-scope"
+            className="scope"
+            data-empty={scope.sources === 0}
+            onClick={onShowSources}
+          >
+            <Icon name="stack" />
+            {scopeText(scope)}
+          </button>
+          <button type="submit" className="send" disabled={!question || busy} aria-label="Fragen">
+            <Icon name="up" />
+          </button>
+        </div>
       </div>
-      <p id="question-scope" className="muted">
-        {selected === 0
-          ? 'Keine durchsuchbare Quelle ausgewählt'
-          : selected === 1
-            ? '1 Quelle ausgewählt'
-            : `${selected} Quellen ausgewählt`}
-      </p>
     </form>
   )
 }

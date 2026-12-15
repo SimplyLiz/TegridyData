@@ -3,6 +3,7 @@ import type { NotebookView } from '../../../src/shared/api.ts'
 import { useAnswers } from '../hooks/useAnswers.ts'
 import { useChats } from '../hooks/useChats.ts'
 import { type Drafts, draftKey } from '../hooks/useDrafts.ts'
+import { useKnowledge } from '../hooks/useKnowledge.ts'
 import { useNotebook } from '../hooks/useNotebook.ts'
 import type { Navigate } from '../hooks/usePath.ts'
 import { useUploads } from '../hooks/useUploads.ts'
@@ -42,6 +43,23 @@ export function Room({ initial, active, path, navigate, drafts, onGone }: Props)
   const chat = byId(wanted) ?? byId(lastId) ?? chats.chats?.[0]
   const chatId = chat?.id ?? null
   const answers = useAnswers(chatId, active, chats.refresh)
+  const knowledge = useKnowledge(state.notebook, active)
+  // Antworten tragen den heutigen Stand ihrer Konflikte. Ändert er sich, sind sie neu zu holen.
+  const standing =
+    knowledge.view &&
+    JSON.stringify([
+      knowledge.view.revision,
+      knowledge.view.conflicts.map(({ id, status }) => [id, status]),
+    ])
+  const loadedFor = useRef<string | null>(null)
+  const { reload } = answers
+  useEffect(() => {
+    if (!active || !standing) return
+    const first = loadedFor.current === null
+    if (loadedFor.current === standing) return
+    loadedFor.current = standing
+    if (!first) void reload()
+  }, [active, standing, reload])
   const uploads = useUploads(id, state.mutate)
   const [news, setNews] = useState('')
   const { set } = drafts
@@ -81,6 +99,8 @@ export function Room({ initial, active, path, navigate, drafts, onGone }: Props)
       state={state}
       answers={answers}
       chatId={chat.id}
+      knowledge={knowledge}
+      onShowChat={show}
       chatHead={
         <ChatHead
           state={{

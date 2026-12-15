@@ -19,6 +19,7 @@ interface Props {
   announce: (text: string) => void
   onOpen: (textId: string, title: string) => void
   openTextId: string | null
+  onCollapse: () => void
 }
 
 export function Sources(props: Props) {
@@ -31,6 +32,14 @@ export function Sources(props: Props) {
           <Icon name="plus" />
           Hinzufügen
         </FilePicker>
+        <button
+          type="button"
+          className="icon-button only-wide"
+          aria-label="Quellen einklappen"
+          onClick={props.onCollapse}
+        >
+          <Icon name="panelLeft" />
+        </button>
       </header>
       <div className="pane-scroll">
         {uploads.uploads.length > 0 && (

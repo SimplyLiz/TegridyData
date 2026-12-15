@@ -1,0 +1,105 @@
+import type { ConflictView } from '../../../../src/shared/knowledge.ts'
+import {
+  conflictTitle,
+  formatValue,
+  isOpen,
+  missingForClarity,
+  outranked,
+} from '../../lib/knowledge.ts'
+import { Icon } from '../Icon.tsx'
+import { ClaimFigure } from './ClaimFigure.tsx'
+import { useKnowledgeContext } from './context.ts'
+import { PlaceLink } from './PlaceLink.tsx'
+
+export const topicOf = ({ claims: [a] }: ConflictView) => `${a.subject}, ${a.attribute}`
+
+export function StatusTag({ conflict }: { conflict: ConflictView }) {
+  return (
+    <span className="status-tag" data-status={conflict.status}>
+      <Icon name={isOpen(conflict) ? 'conflict' : 'check'} />
+      {conflictTitle(conflict)}
+    </span>
+  )
+}
+
+/** Konflikt in einer Antwort. Offen steht er mit beiden Werten da, erledigt in einer Zeile. */
+export function ConflictCard({ conflict }: { conflict: ConflictView }) {
+  const { show } = useKnowledgeContext()
+  if (!isOpen(conflict)) return <SettledConflict conflict={conflict} />
+  return (
+    <section className="conflict" aria-label={`Konflikt: ${topicOf(conflict)}`}>
+      <header>
+        <StatusTag conflict={conflict} />
+        <h4>{topicOf(conflict)}</h4>
+      </header>
+      <div className="figures">
+        {conflict.claims.map((claim) => (
+          <ClaimFigure key={claim.id} claim={claim}>
+            <PlaceLink place={claim.place} />
+          </ClaimFigure>
+        ))}
+      </div>
+      <div className="unclear">
+        <div>
+          <h5>Was zur Klärung fehlt</h5>
+          {missingForClarity(conflict).map((text) => (
+            <p key={text}>{text}</p>
+          ))}
+        </div>
+        <button
+          type="button"
+          className="button small"
+          onClick={() => show({ kind: 'konflikt', id: conflict.id })}
+        >
+          Konflikt untersuchen
+        </button>
+      </div>
+    </section>
+  )
+}
+
+export function SettledConflict({ conflict }: { conflict: ConflictView }) {
+  const { show } = useKnowledgeContext()
+  const [evidence] = conflict.evidence
+  return (
+    <section className="conflict-line" aria-label={`Konflikt: ${topicOf(conflict)}`}>
+      <StatusTag conflict={conflict} />
+      <p>
+        {topicOf(conflict)}: <Comparison conflict={conflict} />
+      </p>
+      <div className="conflict-line-actions">
+        {evidence && conflict.status === 'aufgelöst' && <PlaceLink place={evidence} />}
+        <button
+          type="button"
+          className="link"
+          onClick={() => show({ kind: 'konflikt', id: conflict.id })}
+        >
+          Ansehen
+        </button>
+      </div>
+    </section>
+  )
+}
+
+/** Beide Werte in einer Zeile, der überholte durchgestrichen. */
+export function Comparison({ conflict }: { conflict: ConflictView }) {
+  const [a, b] = conflict.claims
+  const lost = outranked(conflict)
+  if (!lost)
+    return (
+      <span className="comparison">
+        <strong>{formatValue(a)}</strong> {conflict.status === 'entschieden' ? 'und' : 'gegen'}{' '}
+        <strong>{formatValue(b)}</strong>
+      </span>
+    )
+  const won = lost.id === a.id ? b : a
+  return (
+    <span className="comparison">
+      <s>
+        <span className="sr-only">Überholt: </span>
+        {formatValue(lost)}
+      </s>{' '}
+      <strong>{formatValue(won)}</strong>
+    </span>
+  )
+}

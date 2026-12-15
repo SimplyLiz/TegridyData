@@ -10,8 +10,12 @@ import {
   importSteps,
   isImporting,
 } from '../lib/format.ts'
+import { isReconciled, runOf, versionStatus } from '../lib/knowledge.ts'
+import { displayTitle } from '../lib/title.ts'
 import { FilePicker } from './FilePicker.tsx'
 import { Icon } from './Icon.tsx'
+import { KindIcon } from './KindIcon.tsx'
+import { useKnowledgeContext } from './knowledge/context.ts'
 import { Suggestion } from './Suggestion.tsx'
 
 interface Props {
@@ -35,6 +39,7 @@ export function SourceItem(props: Props) {
   const more = useRef<HTMLButtonElement>(null)
   const [newest, ...older] = source.versions
   const olderSelected = older.filter((version) => version.selected).length
+  const title = displayTitle(source.title)
   const panelId = `aktionen-${source.id}`
 
   useEffect(() => {
@@ -74,6 +79,7 @@ export function SourceItem(props: Props) {
   const versionRow = (version: VersionView, label: string) => (
     <VersionRow
       version={version}
+      number={source.versions.length - source.versions.indexOf(version)}
       label={label}
       open={version.documentTextId !== null && version.documentTextId === openTextId}
       onSelect={(selected) => void select(version, selected)}
@@ -85,7 +91,7 @@ export function SourceItem(props: Props) {
   return (
     <li className="source">
       <div className="source-main">
-        {versionRow(newest, source.title)}
+        {versionRow(newest, title)}
         <button
           ref={more}
           id={moreId(source.id)}
@@ -93,7 +99,7 @@ export function SourceItem(props: Props) {
           className="icon-button"
           aria-expanded={panel !== 'zu'}
           aria-controls={panelId}
-          aria-label={`Aktionen für ${source.title}`}
+          aria-label={`Aktionen für ${title}`}
           onClick={() => setPanel(panel === 'zu' ? 'aktionen' : 'zu')}
         >
           <Icon name="more" />
@@ -166,8 +172,8 @@ export function SourceItem(props: Props) {
               return
             announce(
               accept
-                ? `Als neue Fassung von ${suggestion.title} übernommen.`
-                : `${source.title} bleibt eine eigene Quelle.`,
+                ? `Als neue Fassung von ${displayTitle(suggestion.title)} übernommen.`
+                : `${title} bleibt eine eigene Quelle.`,
             )
             // Der Vorschlag ist weg, beim Annehmen auch diese Quelle. Der Fokus braucht einen neuen Ort.
             const target = moreId(accept ? suggestion.sourceId : source.id)
@@ -188,11 +194,17 @@ export function SourceItem(props: Props) {
             {olderSelected > 0 && `, ${olderSelected} ausgewählt`}
           </button>
           {showOlder && (
-            <ul className="older">
-              {older.map((version) => (
-                <li key={version.id}>{versionRow(version, version.fileName)}</li>
-              ))}
-            </ul>
+            <>
+              <p className="older-note">
+                Frühere Fassungen lassen sich mit der neuen zusammen durchsuchen, etwa für Fragen zu
+                einem früheren Zeitraum.
+              </p>
+              <ul className="older">
+                {older.map((version) => (
+                  <li key={version.id}>{versionRow(version, version.fileName)}</li>
+                ))}
+              </ul>
+            </>
           )}
         </>
       )}
@@ -202,6 +214,8 @@ export function SourceItem(props: Props) {
 
 interface VersionRowProps {
   version: VersionView
+  /** Zählt ab der ältesten Fassung. */
+  number: number
   label: string
   open: boolean
   onSelect: (selected: boolean) => void
@@ -209,7 +223,8 @@ interface VersionRowProps {
   onOpen: () => void
 }
 
-function VersionRow({ version, label, open, onSelect, onRetry, onOpen }: VersionRowProps) {
+function VersionRow(props: VersionRowProps) {
+  const { version, number, label, open, onSelect, onRetry, onOpen } = props
   const searchable = version.import.status === 'durchsuchbar'
   return (
     <div className="version">
@@ -220,6 +235,7 @@ function VersionRow({ version, label, open, onSelect, onRetry, onOpen }: Version
         aria-label={`${label} durchsuchen`}
         onChange={(event) => onSelect(event.target.checked)}
       />
+      <KindIcon kind={version.kind} />
       <div className="version-body">
         <button
           type="button"
@@ -230,8 +246,11 @@ function VersionRow({ version, label, open, onSelect, onRetry, onOpen }: Version
         >
           {label}
         </button>
-        <p className="version-meta" title={`Hinzugefügt am ${formatDateTime(version.createdAt)}`}>
-          {kindLabel(version.kind)}, {formatRecent(version.createdAt)}
+        <p
+          className="version-meta"
+          title={`${version.fileName}, hinzugefügt am ${formatDateTime(version.createdAt)}`}
+        >
+          {kindLabel(version.kind)}, Fassung {number}, {formatRecent(version.createdAt)}
         </p>
         {version.pagesWithoutText.length > 0 && (
           <p className="unreadable">
@@ -241,6 +260,7 @@ function VersionRow({ version, label, open, onSelect, onRetry, onOpen }: Version
           </p>
         )}
         <ImportProgress view={version.import} />
+        {searchable && <KnowledgeStatus version={version} />}
         {version.import.status === 'fehler' && version.import.retryable && (
           <button type="button" className="button small" onClick={onRetry}>
             Erneut versuchen
@@ -248,6 +268,54 @@ function VersionRow({ version, label, open, onSelect, onRetry, onOpen }: Version
         )}
       </div>
     </div>
+  )
+}
+
+/** Erschließen läuft nach dem Import. Durchsuchbar ist die Fassung dann schon. */
+function KnowledgeStatus({ version }: { version: VersionView }) {
+  const { knowledge, show } = useKnowledgeContext()
+  const [error, setError] = useState<string | null>(null)
+  const { text, tone } = versionStatus(version, knowledge)
+  const run = runOf(knowledge.view, version.id)
+  const available = !knowledge.unsupported && knowledge.view?.available !== false
+  return (
+    <>
+      <p className="knowledge-status" data-tone={tone}>
+        {text}
+      </p>
+      {available && tone === 'läuft' && run && run.total > 0 && (
+        <progress value={run.done} max={run.total} aria-label="Wissen erschließen" />
+      )}
+      {available && run?.status === 'fehler' && run.error && (
+        <p className="version-meta">{run.error}</p>
+      )}
+      {error && (
+        <p className="error-text" role="alert">
+          {error}
+        </p>
+      )}
+      {available && run?.status === 'fehler' && run.retryable && (
+        <button
+          type="button"
+          className="button small"
+          onClick={() => {
+            setError(null)
+            knowledge.retry(version.id).catch((reason) => setError(messageOf(reason)))
+          }}
+        >
+          Erschließen wiederholen
+        </button>
+      )}
+      {available && isReconciled(run) && (
+        <button
+          type="button"
+          className="link small-link"
+          onClick={() => show({ kind: 'diff', versionId: version.id })}
+        >
+          Änderungen am Wissen
+        </button>
+      )}
+    </>
   )
 }
 
