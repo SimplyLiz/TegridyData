@@ -43,6 +43,7 @@ export class ImportQueue {
   readonly #extractors: Extractor[]
   readonly #embedder: Embedder
   readonly #log: Log
+  readonly #onSearchable: (versionId: string) => void
   readonly #running = new Map<string, Promise<void>>()
   #stopped = false
 
@@ -52,12 +53,15 @@ export class ImportQueue {
     extractors: Extractor[]
     embedder: Embedder
     log: Log
+    /** Nach jedem Abschluss. Ein Fehler darin ändert am Import nichts. */
+    onSearchable?: (versionId: string) => void
   }) {
     this.#store = deps.store
     this.#files = deps.files
     this.#extractors = deps.extractors
     this.#embedder = deps.embedder
     this.#log = deps.log
+    this.#onSearchable = deps.onSearchable ?? (() => {})
   }
 
   /** Nach dem Serverstart: offene Importe laufen weiter. */
@@ -121,7 +125,12 @@ export class ImportQueue {
       if (this.#stopped) return
     }
     this.#suggest(versionId)
-    this.#store.finishImport(versionId)
+    if (!this.#store.finishImport(versionId)) return
+    try {
+      this.#onSearchable(versionId)
+    } catch (error) {
+      this.#log(`Import ${versionId}: Das Erschließen konnte nicht beginnen`, error)
+    }
   }
 
   /** Vor dem Abschluss und ohne await dazwischen: Wer „durchsuchbar“ sieht, sieht auch den Vorschlag. */

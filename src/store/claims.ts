@@ -348,6 +348,14 @@ export class ClaimStore {
     return row ? toRun(row) : null
   }
 
+  /** Fassungen, die schon durchsuchbar waren, älteste zuerst, auch abgewählte. */
+  searchableVersions(): string[] {
+    return this.#all(
+      `SELECT v.id FROM source_version v JOIN import_run r ON r.version_id = v.id
+       WHERE r.published = 1 ORDER BY v.seq`,
+    ).map((row) => row.id as string)
+  }
+
   latestRun(versionId: string): KnowledgeRun | null {
     const row = this.#get(
       `${SELECT_RUN} WHERE d.version_id = ? ORDER BY k.seq DESC LIMIT 1`,
