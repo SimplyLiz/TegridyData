@@ -8,6 +8,7 @@ import { useUploads } from '../hooks/useUploads.ts'
 import { numberCitations } from '../lib/answer.ts'
 import { Chat } from './Chat.tsx'
 import { Evidence, type Opened } from './Evidence.tsx'
+import { PathLink } from './PathLink.tsx'
 import { Sources } from './Sources.tsx'
 import { Thread } from './Thread.tsx'
 
@@ -16,10 +17,11 @@ type Area = 'quellen' | 'fragen' | 'beleg'
 interface Props {
   draft: string
   setDraft: Dispatch<SetStateAction<string>>
+  onOpenAdmin: () => void
   onLoggedOut: () => void
 }
 
-export function Workspace({ draft, setDraft, onLoggedOut }: Props) {
+export function Workspace({ draft, setDraft, onOpenAdmin, onLoggedOut }: Props) {
   const { notebook, error, reload, mutate } = useNotebook()
   const answers = useAnswers(notebook?.id ?? null)
   const uploads = useUploads(notebook?.id ?? null, mutate)
@@ -117,6 +119,9 @@ export function Workspace({ draft, setDraft, onLoggedOut }: Props) {
             {logoutError}
           </p>
         )}
+        <PathLink href="/admin" className="topbar-link" onOpen={onOpenAdmin}>
+          Admin
+        </PathLink>
         <button type="button" className="button quiet" onClick={logout}>
           Abmelden
         </button>

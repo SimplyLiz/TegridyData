@@ -7,6 +7,7 @@ import './styles/layout.css'
 import './styles/sources.css'
 import './styles/chat.css'
 import './styles/evidence.css'
+import './styles/admin.css'
 
 const root = document.getElementById('root')
 if (!root) throw new Error('Element #root fehlt')

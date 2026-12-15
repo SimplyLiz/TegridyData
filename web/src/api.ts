@@ -44,7 +44,7 @@ async function send(path: string, init: RequestInit = {}): Promise<Response> {
   )
 }
 
-async function json<T>(path: string, init?: RequestInit): Promise<T> {
+export async function json<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await send(path, init)
   try {
     return (await response.json()) as T
@@ -53,7 +53,7 @@ async function json<T>(path: string, init?: RequestInit): Promise<T> {
   }
 }
 
-const withBody = (method: string, body: unknown): RequestInit => ({
+export const withBody = (method: string, body: unknown): RequestInit => ({
   method,
   headers: { 'Content-Type': 'application/json' },
   body: JSON.stringify(body),

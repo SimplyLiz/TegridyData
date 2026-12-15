@@ -11,11 +11,13 @@ import type {
   SourceView,
   VersionView,
 } from '../../src/shared/api.ts'
+import { createAdminMock } from './admin.ts'
 import { extractPdf } from './extract.ts'
 
 /**
  * API-Attrappe im Speicher, nur für Entwicklung und e2e. Passwort: `mock`.
  * Sonderfälle über Wörter in der Frage: !fehler !leer !teilweise !abbruch !sprachmodell !langsam !session.
+ * Der Admin-Bereich steht in admin.ts.
  * Eine Datei mit „kaputt“ im Namen scheitert beim Lesen, beim Wiederholen klappt sie.
  */
 const password = process.env.EV_MOCK_PASSWORD ?? 'mock'
@@ -39,6 +41,7 @@ export function createMock() {
   const texts = new Map<string, DocumentTextView>()
   const answers: AnswerView[] = []
   const sessions = new Set<string>()
+  const admin = createAdminMock()
 
   const findVersion = (id: string) => {
     for (const source of notebook.sources) {
@@ -237,6 +240,10 @@ export function createMock() {
     if (request.method !== 'GET' && (!origin || new URL(origin).host !== host))
       return fail(403, 'Anfrage von fremder Herkunft abgelehnt.')
     if (!sessions.has(token)) return fail(401, 'Nicht angemeldet.')
+    if (path.startsWith('/admin/')) {
+      const result = await admin(request.method ?? 'GET', url, token, () => body.json())
+      return reply(result.status, result.body)
+    }
 
     switch (route) {
       case 'POST /logout':
@@ -269,7 +276,12 @@ export function createMock() {
         const sourceId = form.get('sourceId')
         let source = notebook.sources.find((s) => s.id === sourceId)
         if (!source) {
-          source = { id: randomUUID(), title: file.name.replace(/\.[^.]+$/, ''), versions: [] }
+          source = {
+            id: randomUUID(),
+            title: file.name.replace(/\.[^.]+$/, ''),
+            versions: [],
+            suggestion: null,
+          }
           notebook.sources.push(source)
         }
         const version: VersionView = {
