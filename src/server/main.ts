@@ -5,6 +5,7 @@ import { serve } from '@hono/node-server'
 import { Answers } from '../answer/answers.ts'
 import { passagesOnlyModel } from '../answer/passages-only.ts'
 import { ollamaEmbedder } from '../embeddings/ollama.ts'
+import { isolated } from '../extract/isolated.ts'
 import { pdfExtractor } from '../extract/pdf.ts'
 import { txtExtractor } from '../extract/txt.ts'
 import { ImportQueue } from '../import/queue.ts'
@@ -34,7 +35,10 @@ mkdirSync(dataDir, { recursive: true, mode: 0o700 })
 const store = new Store(join(dataDir, 'everlast.db'))
 const files = originalFiles(join(dataDir, 'originals'))
 const embedder = ollamaEmbedder(env.OLLAMA_URL ? { baseUrl: env.OLLAMA_URL } : {})
-const extractors = [txtExtractor, pdfExtractor]
+const extractors = [
+  txtExtractor,
+  isolated(pdfExtractor, new URL('../extract/pdf.ts', import.meta.url), 'pdfExtractor'),
+]
 const imports = new ImportQueue({ store, files, extractors, embedder, log })
 const answers = new Answers({ store, embedder, model: passagesOnlyModel, log })
 const app = createApp({

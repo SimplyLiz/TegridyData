@@ -24,6 +24,8 @@ export interface VersionView {
   selected: boolean
   /** null, bis Schritt „lesen“ fertig ist. */
   documentTextId: string | null
+  /** Seiten ab 1 ohne lesbaren Text. Sie werden nicht durchsucht. Leer bei TXT. */
+  pagesWithoutText: number[]
   import: ImportView
 }
 

@@ -71,8 +71,8 @@ async function extractPages(document: PDFDocumentProxy): Promise<ExtractedText> 
     pageLines.push(layoutPage(await readPieces(page)))
     page.cleanup()
   }
-  checkForScan(pageLines, pages)
-  return { ...compose(pageLines), pages }
+  const pagesWithoutText = checkForScan(pageLines, pages)
+  return { ...compose(pageLines), pages, pagesWithoutText }
 }
 
 function compose(pageLines: Line<BoxedPiece>[][]): Pick<ExtractedText, 'text' | 'boxes'> {
@@ -248,11 +248,11 @@ function withoutDoubles(pieces: BoxedPiece[]): BoxedPiece[] {
  * Ein Scan ohne Texterkennung darf nicht als gelesen gelten. Regel: Mindestens die Hälfte der
  * Seiten muss eigenen Text haben; so bleiben leere Rückseiten erlaubt. Kurzer Text am oberen oder
  * unteren Rand, der schon auf einer früheren Seite stand (Seitenzahl, Stempel der Scan-App), zählt
- * nicht als eigener.
+ * nicht als eigener. Ergebnis: die Seiten ohne eigenen Text.
  */
-function checkForScan(pageLines: Line<BoxedPiece>[][], pages: PageSize[]): void {
+function checkForScan(pageLines: Line<BoxedPiece>[][], pages: PageSize[]): number[] {
   const known = new Set<string>()
-  let readable = 0
+  const without: number[] = []
   for (const [index, lines] of pageLines.entries()) {
     const height = pages[index]?.height ?? 0
     const texts = lines.map((line) => ({
@@ -262,9 +262,10 @@ function checkForScan(pageLines: Line<BoxedPiece>[][], pages: PageSize[]): void 
       ),
     }))
     const length = texts.reduce((total, { text }) => total + text.length, 0)
-    if (length >= 100 || texts.some((t) => !t.atEdge || !known.has(t.text))) readable++
+    if (length < 100 && texts.every((t) => t.atEdge && known.has(t.text))) without.push(index + 1)
     for (const { text } of texts) known.add(text)
   }
+  const readable = pageLines.length - without.length
   if (readable === 0) {
     throw new ExtractError(
       'Die PDF enthält keinen Text, vermutlich ist sie ein Scan. Bitte eine Fassung mit Texterkennung (OCR) hochladen.',
@@ -275,6 +276,7 @@ function checkForScan(pageLines: Line<BoxedPiece>[][], pages: PageSize[]): void 
       `Nur ${readable} von ${pageLines.length} Seiten der PDF enthalten lesbaren Text, der Rest ist vermutlich gescannt. Bitte eine Fassung mit Texterkennung (OCR) hochladen.`,
     )
   }
+  return without
 }
 
 function readable(error: unknown): unknown {

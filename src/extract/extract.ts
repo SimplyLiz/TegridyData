@@ -5,6 +5,8 @@ export interface ExtractedText {
   text: string
   boxes: TextBox[]
   pages: PageSize[]
+  /** Seiten ab 1 ohne eigenen lesbaren Text, z. B. gescannte oder leere. */
+  pagesWithoutText: number[]
 }
 
 export interface Extractor {

@@ -1,6 +1,6 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import { MAX_PASSAGE_CHARS, splitPassages } from './split.ts'
+import { MAX_PASSAGE_CHARS, MAX_UNIT_CHARS, splitPassages } from './split.ts'
 
 const slices = (text: string) => splitPassages(text).map((p) => text.slice(p.start, p.end))
 
@@ -27,6 +27,23 @@ describe('splitPassages', () => {
     expect(slices(long)).toEqual([long])
     const table = '| a | b |\n|---|---|\n| 1 | 2 |'
     expect(slices(`Text\n\n${table}`)).toEqual([`Text\n\n${table}`])
+  })
+
+  it('teilt überlange Absätze am Zeilenende, am Satzende, am Leerzeichen oder hart', () => {
+    for (const piece of ['| Zelle | Zelle |\n', 'Ein kurzer Satz. ', 'wort ', 'x', '😀']) {
+      const text = piece.repeat(Math.ceil(6000 / piece.length)).trim()
+      const parts = slices(text)
+      expect(parts.length).toBeGreaterThan(2)
+      expect(parts.every((p) => p.length <= MAX_UNIT_CHARS && p.isWellFormed())).toBe(true)
+      expect(parts.join('').replace(/\s/g, '')).toBe(text.replace(/\s/g, ''))
+      for (const part of parts) expect(part.startsWith(piece.trim())).toBe(true)
+    }
+  })
+
+  it('kürzt überlange Überschriften nur im Pfad', () => {
+    const [first, second] = splitPassages(`# ${'Titel '.repeat(1000)}`)
+    expect(first?.headings[0]).toHaveLength(200)
+    expect(second?.headings).toEqual(first?.headings)
   })
 
   it('beginnt bei jeder Überschrift neu und führt den Pfad', () => {

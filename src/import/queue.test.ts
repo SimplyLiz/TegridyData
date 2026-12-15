@@ -61,6 +61,7 @@ describe('Ablauf', () => {
             { ...box, page: 2, start: 8, end: 14 },
           ],
           pages: [],
+          pagesWithoutText: [],
         })),
       ],
     })

@@ -17,7 +17,7 @@ describe('txtExtractor', () => {
 
   it('normalisiert weder Zeilenenden noch Unicode', async () => {
     const text = '  a\r\nü ü 👩‍🔧\t\n\n'
-    expect(await txtExtractor.extract(bytes(text))).toEqual({ text, boxes: [], pages: [] })
+    expect(await txtExtractor.extract(bytes(text))).toMatchObject({ text, boxes: [], pages: [] })
   })
 
   it('entfernt genau ein BOM am Anfang', async () => {

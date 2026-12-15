@@ -19,7 +19,7 @@ beforeAll(async () => {
 const pdfExtractor: Extractor = {
   kind: 'pdf',
   parser: 'test',
-  extract: async () => ({ text: 'PDF-Text', boxes: [], pages: [] }),
+  extract: async () => ({ text: 'PDF-Text', boxes: [], pages: [], pagesWithoutText: [] }),
 }
 
 async function start(

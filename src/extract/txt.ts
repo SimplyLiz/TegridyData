@@ -7,7 +7,7 @@ export const txtExtractor: Extractor = {
   async extract(bytes) {
     try {
       const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes)
-      return { text, boxes: [], pages: [] }
+      return { text, boxes: [], pages: [], pagesWithoutText: [] }
     } catch {
       throw new ExtractError(
         'Die Datei ist kein gültiger UTF-8-Text. Bitte als UTF-8 speichern und erneut hochladen.',

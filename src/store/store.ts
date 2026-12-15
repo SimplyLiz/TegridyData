@@ -184,11 +184,12 @@ export class Store {
     }
     const versions = this.#all(
       `SELECT v.*, r.step, r.status, r.done, r.total, r.error,
-         (SELECT d.id FROM document_text d WHERE d.version_id = v.id ORDER BY d.rowid DESC LIMIT 1)
-           AS document_text_id
+         d.id AS document_text_id, d.pages_without_text
        FROM source_version v
        JOIN source s ON s.id = v.source_id
        JOIN import_run r ON r.version_id = v.id
+       LEFT JOIN document_text d ON d.rowid =
+         (SELECT max(rowid) FROM document_text WHERE version_id = v.id)
        WHERE s.notebook_id = ? ORDER BY v.seq DESC`,
       id,
     )
@@ -200,6 +201,7 @@ export class Store {
         createdAt: row.created_at as string,
         selected: row.selected === 1,
         documentTextId: row.document_text_id as string | null,
+        pagesWithoutText: JSON.parse((row.pages_without_text as string | null) ?? '[]'),
         import: {
           status: row.status as ImportStatus,
           step: row.step as ImportStep,
@@ -446,14 +448,15 @@ export class Store {
       )
         return false
       this.#run(
-        `INSERT INTO document_text (id, version_id, parser, text, boxes, pages)
-         VALUES (?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO document_text (id, version_id, parser, text, boxes, pages, pages_without_text)
+         VALUES (?, ?, ?, ?, ?, ?, ?)`,
         randomUUID(),
         versionId,
         parser,
         extracted.text,
         JSON.stringify(extracted.boxes),
         JSON.stringify(extracted.pages),
+        JSON.stringify(extracted.pagesWithoutText),
       )
       return true
     })

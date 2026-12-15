@@ -315,12 +315,12 @@ describe('Ablehnung', () => {
   it('erkennt Scans, bei denen nur wenige Seiten Text haben', async () => {
     const cover = { content: at(50, 700, 'Deckblatt') }
     expect(await rejected(buildPdf([cover, { content: '' }, { content: '' }]))).toContain('1 von 3')
-    await expect(extract([cover, { content: '' }])).resolves.toBeDefined()
+    expect((await extract([cover, { content: '' }])).pagesWithoutText).toEqual([2])
     // Stempel der Scan-App und Seitenzahl sind kein Inhalt.
     const stamped = [1, 2, 3].map((n) => ({ content: at(50, 20, `Gescannt mit App, Seite ${n}`) }))
     expect(await rejected(buildPdf(stamped))).toContain('1 von 3')
     const short = [1, 2, 3].map((n) => ({ content: at(50, 600, `Rechnung ${n}`) }))
-    await expect(extract(short)).resolves.toBeDefined()
+    expect((await extract(short)).pagesWithoutText).toEqual([])
   })
 
   it('nimmt höchstens 300 Seiten', async () => {

@@ -8,6 +8,12 @@ export interface Passage {
 
 export const MAX_PASSAGE_CHARS = 800
 
+/** Ab hier wird auch ein einzelner Absatz geteilt: Embedding-Modelle lehnen zu lange Texte ab. */
+export const MAX_UNIT_CHARS = 2400
+
+/** Nur für den Pfad; im Text steht die Überschrift immer ganz. */
+const MAX_HEADING_CHARS = 200
+
 interface Unit {
   start: number
   end: number
@@ -49,9 +55,37 @@ function units(text: string): Unit[] {
   return result
 }
 
+/** Letzte Trennstelle im erlaubten Bereich: Zeilenende, sonst Satzende, sonst Leerzeichen. */
+function cutPosition(text: string, start: number): number {
+  const limit = start + MAX_UNIT_CHARS
+  const part = text.slice(start, limit)
+  for (const boundary of [/\n/g, /[.!?]\s/g, /\s/g]) {
+    const last = [...part.matchAll(boundary)].at(-1)
+    // Zu weit vorn entstünden Splitter; dann lieber die nächste Art von Trennstelle.
+    if (last && last.index >= MAX_UNIT_CHARS / 2) return start + last.index + last[0].length
+  }
+  // Kein Ersatzzeichenpaar zerreißen.
+  return /[\uD800-\uDBFF]$/.test(part) ? limit - 1 : limit
+}
+
+/** Teilt überlange Einheiten. Nur das erste Stück trägt die Überschrift. */
+function limitUnit(text: string, unit: Unit): Unit[] {
+  const parts: Unit[] = []
+  let { start, heading } = unit
+  while (unit.end - start > MAX_UNIT_CHARS) {
+    const cut = cutPosition(text, start)
+    parts.push({ start, end: start + text.slice(start, cut).trimEnd().length, heading })
+    heading = null
+    start = cut + (text.slice(cut).length - text.slice(cut).trimStart().length)
+  }
+  parts.push({ start, end: unit.end, heading })
+  return parts
+}
+
 /**
  * Passagen: Überschriften beginnen immer eine neue Passage, Absätze werden bis höchstens
- * 800 Zeichen zusammengefasst. Ein längerer Absatz oder eine Tabelle bleibt ganz.
+ * 800 Zeichen zusammengefasst. Ein längerer Absatz oder eine Tabelle bleibt ganz,
+ * bis 2400 Zeichen überschritten sind.
  * Jedes Nicht-Leerzeichen liegt in genau einer Passage.
  */
 export function splitPassages(text: string): Passage[] {
@@ -59,7 +93,7 @@ export function splitPassages(text: string): Passage[] {
   const path: { level: number; text: string }[] = []
   let open: Passage | null = null
 
-  for (const unit of units(text)) {
+  for (const unit of units(text).flatMap((u) => limitUnit(text, u))) {
     if (unit.heading) {
       while (path.length > 0 && (path.at(-1)?.level ?? 0) >= unit.heading.level) path.pop()
       path.push(unit.heading)
@@ -68,7 +102,11 @@ export function splitPassages(text: string): Passage[] {
     if (open && unit.end - open.start <= MAX_PASSAGE_CHARS) {
       open.end = unit.end
     } else {
-      open = { start: unit.start, end: unit.end, headings: path.map((h) => h.text) }
+      open = {
+        start: unit.start,
+        end: unit.end,
+        headings: path.map((h) => h.text.slice(0, MAX_HEADING_CHARS)),
+      }
       passages.push(open)
     }
   }

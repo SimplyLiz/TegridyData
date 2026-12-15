@@ -36,6 +36,7 @@ export const MIGRATIONS: string[] = [
     text TEXT NOT NULL,
     boxes TEXT NOT NULL,
     pages TEXT NOT NULL,
+    pages_without_text TEXT NOT NULL,
     UNIQUE (version_id, parser)
   ) STRICT;
   CREATE TRIGGER document_text_unveraenderlich BEFORE UPDATE ON document_text

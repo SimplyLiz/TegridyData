@@ -342,6 +342,7 @@ describe('fester Stand und Löschen', () => {
               { ...box, page: 2, start: 6, end: 10 },
             ],
             pages: [],
+            pagesWithoutText: [],
           }),
         },
       ],
