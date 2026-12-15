@@ -595,6 +595,21 @@ export class KnowledgeMock {
     })
     const plainText = (text: string) => ({ text, citations: [], invalidCitation: false })
     const special = usable.find((claim) => claim.key === 'sonderpreis')
+    const fee = usable.find((claim) => claim.key === 'pflichtgebuehr' && !claim.negated)
+    const feeApplies = Number(/20\d\d/.exec(question)?.[0] ?? 2027) >= 2027
+    if (
+      /alpenblick.*gesamtkosten|gesamtkosten.*alpenblick/i.test(question) &&
+      special &&
+      fee &&
+      feeApplies
+    )
+      return [
+        cite(
+          `Alpenblick Handel GmbH zahlt **${Number(special.value) + Number(fee.value)} Euro netto** im Monat: ${special.value} Euro Lizenzgebühr`,
+          special.place,
+        ),
+        cite(` und ${fee.value} Euro verpflichtende Servicegebühr.`, fee.place),
+      ]
     if (/alpenblick/i.test(question) && special)
       return [
         cite(
