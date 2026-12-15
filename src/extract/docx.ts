@@ -1,5 +1,6 @@
 import { strFromU8, strToU8, type Unzipped, unzipSync, zipSync } from 'fflate'
 import mammoth from 'mammoth'
+import { HIDDEN_STYLE, markHiddenRuns, settleParagraphMarks } from './docx-marks.ts'
 import { type DirectNumbering, type Label, WordStyles } from './docx-numbering.ts'
 import { ExtractError, type ExtractedText, type Extractor } from './extract.ts'
 
@@ -109,7 +110,7 @@ function prepare(parts: Unzipped): Unzipped {
         numberings.set(key, id)
         return `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${id}"/></w:numPr>`
       })
-    prepared[name] = strToU8(xml, true)
+    prepared[name] = strToU8(settleParagraphMarks(markHiddenRuns(xml)), true)
   }
   const templates = [...numberings].map(
     ([key, id]) =>
@@ -189,6 +190,8 @@ function renderDocument(document: Document, styles: WordStyles): string {
     switch (node.type) {
       case 'text':
         return cleanText(node.value ?? '')
+      case 'run':
+        return node.styleId === HIDDEN_STYLE ? '' : content(node)
       case 'tab':
         return '\t'
       case 'break':

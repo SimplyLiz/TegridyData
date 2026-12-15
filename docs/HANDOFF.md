@@ -33,8 +33,8 @@ Auf Claude warten: Umformulieren von Folgefragen, formulierte Antworten, Messung
 
 ### Bekannte Lücken aus Phase 2
 - Die Nummern aus DOCX („§ 1“, „a)“) sind nur an selbst erzeugten Dateien geprüft, nicht gegen Word. Ist eine Nummer nicht sicher bestimmbar, steht „- “ statt einer geratenen.
-- Nicht eingelesen werden Kopf- und Fußzeilen, Kommentare, Formeln und Textfelder ohne Ersatztext.
-- Nach dem Annehmen einer neuen Fassung bleiben deren Passagen unter dem alten Titel eingebettet, bis neu eingebettet wird.
+- Nicht eingelesen werden Kopf- und Fußzeilen, Kommentare, Formeln und Textfelder ohne Ersatztext. Verborgener Text fehlt absichtlich; ist er nur über eine Formatvorlage verborgen, wird er mitgelesen.
+- Nach dem Annehmen einer neuen Fassung bleiben deren Vektoren unter dem alten Titel berechnet, bis neu eingebettet wird. Der Stichwortindex nutzt sofort den neuen.
 - Neu laden oder Tab schließen bricht eine laufende Antwort ab. Ein Wechsel des Notebooks nicht.
 
 ## Bekannte Lücken aus Phase 1

@@ -317,6 +317,52 @@ describe('Änderungen und Fußnoten', () => {
     expect(await textOf(paragraph(changed))).toBe('Der Preis beträgt 62 € neu')
   })
 
+  const deletedMark = '<w:rPr><w:del w:id="1"/></w:rPr>'
+  const deletedText = '<w:del w:id="2"><w:r><w:delText>weg</w:delText></w:r></w:del>'
+
+  it('verbindet Absätze über eine gelöschte Absatzmarke nur mit einem folgenden Absatz', async () => {
+    const before = paragraph(run('vor '), deletedMark)
+    const cells = table([[cell(p('Z1')), cell(p('Z2'))]])
+    expect(await textOf(before + p('nach'))).toBe('vor nach')
+    expect(await textOf(`${before}<w:bookmarkStart w:id="5" w:name="x"/>${p('nach')}`)).toBe(
+      'vor nach',
+    )
+    expect(await textOf(before + cells)).toBe('vor\n\n| Z1 | Z2 |')
+    expect(await textOf(before + paragraph(deletedText, deletedMark) + cells)).toBe(
+      'vor\n\n| Z1 | Z2 |',
+    )
+    expect(await textOf(p('erster') + before)).toBe('erster\n\nvor')
+  })
+
+  it('zählt einen ganz gelöschten oder verborgenen Listenpunkt vor einer Tabelle nicht mit', async () => {
+    const list = `<w:numPr><w:ilvl w:val="0"/><w:numId w:val="${LIST.numbers}"/></w:numPr>`
+    const vanish = '<w:rPr><w:vanish/></w:rPr>'
+    for (const gone of [
+      paragraph(deletedText, list + deletedMark),
+      paragraph(`<w:r>${vanish}<w:t>geheim</w:t></w:r>`, list + vanish),
+    ]) {
+      const body =
+        item(LIST.numbers, 'a') + gone + table([[cell(p('Z'))]]) + item(LIST.numbers, 'b')
+      expect(await textOf(body)).toBe('1. a\n\n| Z |\n\n2. b')
+    }
+  })
+
+  it('lässt verborgenen Text weg, aber nicht früher verborgenen', async () => {
+    const styledRun = (properties: string, text: string) =>
+      `<w:r><w:rPr>${properties}</w:rPr><w:t>${text}</w:t></w:r>`
+    expect(
+      await textOf(
+        paragraph(
+          run('sichtbar') +
+            styledRun('<w:b/><w:vanish/>', ' geheim') +
+            styledRun('<w:vanish w:val="0"/>', ' eins') +
+            styledRun('<w:webHidden/>', ' zwei') +
+            styledRun('<w:rPrChange w:id="1"><w:rPr><w:vanish/></w:rPr></w:rPrChange>', ' drei'),
+        ),
+      ),
+    ).toBe('sichtbar eins zwei drei')
+  })
+
   it('setzt Fuß- und Endnoten hinter den Absatz, zu dem sie gehören', async () => {
     const reference = (type: string, id: number) => `<w:r><w:${type}Reference w:id="${id}"/></w:r>`
     expect(
