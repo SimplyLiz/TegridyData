@@ -4,7 +4,7 @@
 
 .thread {
   display: grid;
-  gap: 2.75rem;
+  gap: 2rem;
   max-width: 45rem;
   margin: 0 auto;
   padding: 1.75rem 1.125rem 2.5rem;
@@ -27,12 +27,19 @@
 
 .answer {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.875rem;
   min-width: 0;
 }
 
-.answer h3 {
-  font-size: 1.1875rem;
+/* Jede Frage beginnt einen neuen Abschnitt und steht über allem, was in der Antwort gliedert. */
+.answer + .answer {
+  padding-top: 1.75rem;
+  border-top: 1px solid var(--line);
+}
+
+.answer > h3 {
+  font-size: var(--text-xl);
   line-height: 1.35;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -46,7 +53,7 @@
 }
 
 .answer-text .chip {
-  margin: 0 0.125rem 0 0.25rem;
+  margin: 0 0.1875rem 0 0.3125rem;
   font-style: normal;
   vertical-align: 0.0625rem;
 }
@@ -182,6 +189,14 @@ button.chip::after {
   font-size: 1.125em;
 }
 
+.answer .markdown [data-level="1"] {
+  font-size: 1.125em;
+}
+
+.answer .markdown [data-level="2"] {
+  font-size: 1.0625em;
+}
+
 .markdown :is(strong, th) {
   font-weight: 600;
 }
@@ -311,10 +326,26 @@ button.chip::after {
 }
 
 .source-link-title {
+  flex: none;
+  max-width: 100%;
   overflow-wrap: anywhere;
   text-decoration: underline;
   text-decoration-color: var(--line-strong);
   text-underline-offset: 0.2em;
+}
+
+.citation-list .source-link-title {
+  max-width: 60%;
+}
+
+.source-link-quote {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-family: var(--original);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .source-link:hover .source-link-title {
@@ -323,13 +354,53 @@ button.chip::after {
 
 .citation-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.125rem;
 }
 
 .answer-foot {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.25rem 1.25rem;
+}
+
+.copy {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+  min-height: 2rem;
+  margin-left: auto;
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+.copy:hover {
+  color: var(--ink);
+}
+
+.copy .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.chat > .pane-scroll:focus {
+  outline: none;
+}
+
+/* Liegt über dem Verlauf, ohne ihn zu verschieben. */
+.to-latest {
+  position: relative;
+  z-index: 1;
+  height: 0;
+}
+
+.to-latest .button {
+  position: absolute;
+  bottom: 0.5rem;
+  left: 50%;
+  transform: translateX(-50%);
 }
 
 .legend {

@@ -109,7 +109,7 @@ export function Notebooks({ drafts, path, navigate, onOpenAdmin, onLoggedOut }: 
         <PathLink href="/admin" className="topbar-link" onOpen={onOpenAdmin}>
           Admin
         </PathLink>
-        <button type="button" className="button quiet" onClick={logout}>
+        <button type="button" className="topbar-link" onClick={logout}>
           Abmelden
         </button>
       </header>

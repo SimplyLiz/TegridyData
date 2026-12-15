@@ -4,6 +4,7 @@ import type { useUploads } from '../hooks/useUploads.ts'
 import { supportedKinds } from '../lib/fileKinds.ts'
 import { FilePicker } from './FilePicker.tsx'
 import { Icon } from './Icon.tsx'
+import { SelectAll } from './SelectAll.tsx'
 import { SourceItem } from './SourceItem.tsx'
 
 export const privacyNote =
@@ -73,6 +74,8 @@ export function Sources(props: Props) {
             {pollError} Gezeigt wird der letzte bekannte Stand.
           </p>
         )}
+        {/* Zwei Häkchen setzt man schneller einzeln. */}
+        {notebook.sources.length > 2 && <SelectAll notebook={notebook} mutate={mutate} />}
         {notebook.sources.length > 0 ? (
           <ul className="source-list">
             {notebook.sources.map((source) => (
