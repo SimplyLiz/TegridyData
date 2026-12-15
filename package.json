@@ -27,7 +27,8 @@
     "versuch:varianten:bewerten": "node experiments/variants/bewerten.ts",
     "versuch:varianten:auswerten": "node experiments/variants/auswerten.ts",
     "versuch:aussagen": "node experiments/claims/run.ts",
-    "versuch:aussagen:auswerten": "node experiments/claims/auswerten.ts"
+    "versuch:aussagen:auswerten": "node experiments/claims/auswerten.ts",
+    "versuch:paare": "node experiments/claims/relate-run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
