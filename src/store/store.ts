@@ -49,6 +49,7 @@ export interface StoredPassage {
   id: string
   documentTextId: string
   title: string
+  kind: FileKind
   start: number
   end: number
   page: number | null
@@ -98,6 +99,7 @@ function toPassage(row: Row): StoredPassage {
     id: row.id as string,
     documentTextId: row.document_text_id as string,
     title: row.title as string,
+    kind: row.kind as FileKind,
     start: row.start as number,
     end: row.end as number,
     page: row.page as number | null,
@@ -722,7 +724,7 @@ export class Store {
     limit: number,
   ): (StoredPassage & { text: string })[] {
     const rows = this.#all(
-      `SELECT p.*, s.title FROM passage p
+      `SELECT p.*, s.title, v.kind FROM passage p
        JOIN document_text d ON d.id = p.document_text_id
        JOIN source_version v ON v.id = d.version_id
        JOIN source s ON s.id = v.source_id
@@ -816,7 +818,7 @@ export class Store {
       (r) => r.id as string,
     )
     const rows = this.#all(
-      `SELECT p.id, p.document_text_id, p.start, p."end", p.page, p.headings, s.title,
+      `SELECT p.id, p.document_text_id, p.start, p."end", p.page, p.headings, s.title, v.kind,
          CASE WHEN p.model = ? THEN p.embedding END AS embedding
        FROM passage p
        JOIN document_text d ON d.id = p.document_text_id
@@ -876,14 +878,15 @@ export class Store {
         for (const [c, citation] of segment.citations.entries()) {
           this.#run(
             `INSERT INTO citation
-               (id, message_id, segment, position, document_text_id, title, start, "end", quoted, page)
-             VALUES (?, ?, ?, ?, (SELECT id FROM document_text WHERE id = ?), ?, ?, ?, ?, ?)`,
+               (id, message_id, segment, position, document_text_id, title, kind, start, "end", quoted, page)
+             VALUES (?, ?, ?, ?, (SELECT id FROM document_text WHERE id = ?), ?, ?, ?, ?, ?, ?)`,
             citation.id,
             id,
             s,
             c,
             citation.documentTextId,
             citation.title,
+            citation.kind,
             citation.start,
             citation.end,
             citation.quoted,
@@ -916,6 +919,7 @@ export class Store {
       list.push({
         id: row.id as string,
         title: row.title as string,
+        kind: row.kind as FileKind | null,
         documentTextId: row.document_text_id as string | null,
         start: row.start as number,
         end: row.end as number,

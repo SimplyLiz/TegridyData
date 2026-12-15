@@ -153,19 +153,24 @@ button.chip::after {
 }
 
 /* Einfache Umbrüche bleiben, etwa bei Anschriften. */
-.markdown :is(p, li, h4, h5, h6, th, td) {
+.markdown :is(p, li, h3, h4, h5, h6, th, td) {
   white-space: pre-line;
 }
 
-.markdown :is(h4, h5, h6) {
+.markdown :is(h3, h4, h5, h6) {
   margin: 0.25em 0 0;
   font-size: 1em;
   font-weight: 600;
   line-height: 1.35;
 }
 
+/* Einzüge von Listen und Tabulatoren stehen in DOCX-Text als Leerraum. */
+.markdown[data-kind="docx"] p {
+  white-space: pre-wrap;
+}
+
 /* Eine Überschrift ist keine Aussage, die einen Beleg bräuchte. */
-.markdown :is(h4, h5, h6) .segment-unsupported {
+.markdown :is(h3, h4, h5, h6) .segment-unsupported {
   text-decoration: none;
 }
 

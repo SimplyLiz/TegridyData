@@ -30,6 +30,31 @@ it('migriert einmal und legt genau ein Notebook an', () => {
   expect(() => new Store(path)).toThrow(/neuer/)
 })
 
+it('trägt den Dateityp bei vorhandenen Zitaten nach', () => {
+  const path = join(tempDir(), 'db')
+  const raw = new DatabaseSync(path)
+  const before = MIGRATIONS.findIndex((sql) => sql.includes('ALTER TABLE citation ADD COLUMN kind'))
+  for (const sql of MIGRATIONS.slice(0, before)) raw.exec(sql)
+  raw.exec(`PRAGMA user_version = ${before};
+    PRAGMA foreign_keys = OFF;
+    INSERT INTO source_version (id, source_id, hash, file_name, kind, created_at)
+      VALUES ('v', 's', 'h', 'a.md', 'md', '');
+    INSERT INTO document_text (id, version_id, parser, text, boxes, pages, pages_without_text)
+      VALUES ('d', 'v', '', '', '[]', '[]', '[]');
+    INSERT INTO citation (id, message_id, segment, position, document_text_id, title, start, "end", quoted, page)
+      VALUES ('1', 'm', 0, 0, 'd', '', 0, 1, '', NULL),
+             ('2', 'm', 0, 1, NULL, '', 0, 1, '', 3),
+             ('3', 'm', 0, 2, NULL, '', 0, 1, '', NULL)`)
+  raw.exec(MIGRATIONS[before] ?? '')
+  expect(
+    raw
+      .prepare('SELECT kind FROM citation ORDER BY id')
+      .all()
+      .map((row) => row.kind),
+  ).toEqual(['md', 'pdf', null])
+  raw.close()
+})
+
 it('Regel 1: Dokumenttext lässt sich nicht ändern', async () => {
   const dir = tempDir()
   const t = setup({ dir, dbPath: join(dir, 'db') })

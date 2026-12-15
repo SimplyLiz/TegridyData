@@ -1,22 +1,21 @@
-import { useLayoutEffect, useMemo, useRef } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import type { DocumentTextView } from '../../../src/shared/api.ts'
-import { type Block, splitBlocks } from '../lib/blocks.ts'
+import { splitAtMark } from '../lib/highlight.ts'
 import { scrollToMark } from '../lib/scroll.ts'
 import type { Mark } from './Evidence.tsx'
+import { Markdown, Marked } from './Markdown.tsx'
 
 interface Props {
   document: DocumentTextView
   mark: Mark | null
 }
 
-/** Zeigt jedes Zeichen des Dokumenttexts. Überschriften werden nur gestaltet, nie umgeschrieben. */
+/** Markdown und DOCX werden gestaltet, TXT steht Zeichen für Zeichen da. */
 export function TextDocument({ document, mark }: Props) {
   const pane = useRef<HTMLDivElement>(null)
   const first = useRef(true)
   const { text, kind } = document
-  const start = mark?.start ?? 0
-  const end = mark?.end ?? 0
-  const blocks = useMemo(() => splitBlocks(text, kind, { start, end }), [text, kind, start, end])
+  const split = mark && splitAtMark(text, mark.start, mark.end)
   const key = mark?.key
 
   // biome-ignore lint/correctness/useExhaustiveDependencies: Nur ein anderer Beleg scrollt.
@@ -29,46 +28,34 @@ export function TextDocument({ document, mark }: Props) {
 
   return (
     <div className="pane-scroll text-document" ref={pane}>
-      <div className="original-text">
-        {blocks.map((block) =>
-          block.level === null ? (
-            <Runs key={block.start} block={block} mark={mark} />
+      {kind === 'md' || kind === 'docx' ? (
+        <Markdown
+          className="original-text"
+          kind={kind}
+          below={2}
+          parts={
+            split
+              ? [
+                  { text: split.before },
+                  { text: split.marked, mark: mark.key },
+                  { text: split.after },
+                ]
+              : [{ text }]
+          }
+        />
+      ) : (
+        <div className="original-text">
+          {split ? (
+            <>
+              {split.before}
+              <Marked key={mark.key}>{split.marked}</Marked>
+              {split.after}
+            </>
           ) : (
-            // biome-ignore lint/a11y/useSemanticElements: Ein h-Element bräche die Zeile zusätzlich um.
-            <span
-              key={block.start}
-              className="original-heading"
-              data-level={block.level}
-              role="heading"
-              // Über dem Dokument steht schon die h2 des Bereichs.
-              aria-level={Math.min(6, block.level + 2)}
-            >
-              <Runs block={block} mark={mark} />
-            </span>
-          ),
-        )}
-      </div>
+            text
+          )}
+        </div>
+      )}
     </div>
   )
-}
-
-/** Eine Markierung über mehrere Blöcke besteht aus mehreren `mark`, die nahtlos anschließen. */
-function Runs({ block, mark }: { block: Block; mark: Mark | null }) {
-  let position = block.start
-  return block.runs.map((run) => {
-    const start = position
-    position += run.text.length
-    if (!run.marked || !mark) return run.text
-    return (
-      <mark
-        key={mark.key}
-        data-testid="mark"
-        data-thread-end
-        data-continues={start > mark.start || undefined}
-        data-continued={position < mark.end || undefined}
-      >
-        {run.text}
-      </mark>
-    )
-  })
 }

@@ -19,7 +19,11 @@ Wird ein Upload ohne `sourceId` zum ersten Mal durchsuchbar, vergleicht der Serv
 
 - Alle Stücke einer Antwort werden zusammen geparst. Belege kommen über ihre Quellposition hinter das letzte sichtbare Zeichen ihres Stücks, auch mitten in `**…**` oder einer Tabellenzelle.
 - „Mitarbeiter*innen und Kolleg*innen“ wird nicht kursiv. Listennummern bleiben, wie sie im Text stehen.
-- PDF-Fundstellen und die Dokumentansicht zeigen weiter den reinen Text.
+- Derselbe Renderer zeigt Fundstellen und Dokumentansicht. Was Auszeichnung ist, hängt am Dateityp, den jedes Zitat in `kind` mitführt, auch nach dem Löschen der Quelle:
+  - Markdown wird ganz gestaltet.
+  - DOCX nur so weit, wie der Import selbst Zeichen setzt: `#` vor Überschriften, `| … |` um Tabellenzeilen, `\#` und `\|`. Sternchen aus dem Dokument bleiben stehen.
+  - TXT und PDF bleiben reiner Text.
+- Lange Texte parst `parseMarkdown` in Teilen, sonst wächst die Zeit überproportional.
 
 ## HTTP, neu
 | Methode und Pfad | Eingabe | Ergebnis |

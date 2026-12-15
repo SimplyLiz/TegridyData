@@ -1,9 +1,10 @@
-import type { InlineCode, Nodes, Parent, Root, Table, Text } from 'mdast'
+import type { Code, InlineCode, Nodes, Parent, Root, Table, Text } from 'mdast'
 import { Fragment, type ReactNode, useMemo } from 'react'
 import {
   closeBold,
   isGenderStar,
   listNumbers,
+  parseDocx,
   parseMarkdown,
   safeUrl,
   sourcePositions,
@@ -13,6 +14,8 @@ import {
 export interface Part {
   text: string
   className?: string | undefined
+  /** Markierte Stelle. Der Schlüssel ist je Beleg ein anderer, damit der Strich neu läuft. */
+  mark?: string
   /** Steht direkt hinter dem letzten sichtbaren Zeichen des Stücks. */
   after?: ReactNode
 }
@@ -22,14 +25,23 @@ interface Props {
   className: string
   /** Der Text wächst noch. */
   live?: boolean
+  /** `docx` ist der Text aus dem DOCX-Import, dort sind `*` und `_` wörtlich gemeint. */
+  kind?: 'md' | 'docx'
+  /** Ebene der Überschrift, unter der der Text steht. */
+  below?: 2 | 3
 }
 
-export function Markdown({ parts, className, live = false }: Props) {
+export function Markdown({ parts, className, live = false, kind = 'md', below = 3 }: Props) {
   const joined = parts.map((part) => part.text).join('')
   const source = live ? closeBold(joined) : joined
-  const root = useMemo(() => parseMarkdown(source), [source])
+  const root = useMemo(
+    () => (kind === 'docx' ? parseDocx(source) : parseMarkdown(source)),
+    [source, kind],
+  )
   return (
-    <div className={`markdown ${className}`}>{new Renderer(source, parts, root).render(root)}</div>
+    <div className={`markdown ${className}`} data-kind={kind === 'docx' ? kind : undefined}>
+      {new Renderer(source, parts, root, below).render(root)}
+    </div>
   )
 }
 
@@ -37,24 +49,27 @@ interface Range {
   start: number
   end: number
   className: string | undefined
+  mark: string | undefined
 }
 
 class Renderer {
   private readonly source: string
+  private readonly below: number
   private readonly ranges: Range[] = []
   /** Was hinter welches Zeichen eines Knotens gehört. */
   private readonly anchored = new Map<Nodes, Map<number, ReactNode[]>>()
   /** Stücke ohne sichtbares Zeichen davor. */
   private readonly loose: ReactNode[] = []
 
-  constructor(source: string, parts: Part[], root: Root) {
+  constructor(source: string, parts: Part[], root: Root, below: number) {
     this.source = source
-    const visible = visibleCharacters(root, source)
+    this.below = below
+    const visible = parts.some((part) => part.after) ? visibleCharacters(root, source) : []
     let start = 0
     let index = 0
-    for (const { text, className, after } of parts) {
+    for (const { text, className, mark, after } of parts) {
       const end = start + text.trimEnd().length
-      this.ranges.push({ start, end, className })
+      if (className || mark) this.ranges.push({ start, end, className, mark })
       while (index < visible.length && (visible[index]?.position ?? end) < end) index++
       if (after) {
         const content = <Fragment key={`after-${start}`}>{after}</Fragment>
@@ -122,8 +137,7 @@ class Renderer {
       case 'paragraph':
         return <p>{this.children(node)}</p>
       case 'heading': {
-        // Über der Antwort steht die Frage als h3.
-        const Tag = `h${Math.min(6, node.depth + 3)}` as 'h4' | 'h5' | 'h6'
+        const Tag = `h${Math.min(6, node.depth + this.below)}` as 'h3' | 'h4' | 'h5' | 'h6'
         return <Tag data-level={node.depth}>{this.children(node)}</Tag>
       }
       case 'blockquote':
@@ -142,7 +156,7 @@ class Renderer {
         return (
           <>
             <pre>
-              <code>{node.value}</code>
+              <code>{this.text(node)}</code>
             </pre>
             {after && <p>{after}</p>}
           </>
@@ -166,7 +180,9 @@ class Renderer {
   }
 
   private table(table: Table): ReactNode {
-    const [head, ...body] = table.children
+    // Ohne `align` stammt die Tabelle aus DOCX, dort ist keine Kopfzeile bekannt.
+    const head = table.align ? table.children[0] : undefined
+    const body = head ? table.children.slice(1) : table.children
     const cells = (row: Table['children'][number], Tag: 'th' | 'td') => (
       <tr key={startOf(row)}>
         {row.children.map((cell, column) => (
@@ -186,28 +202,23 @@ class Renderer {
     )
   }
 
-  private text(node: Text | InlineCode): ReactNode[] {
+  private text(node: Text | InlineCode | Code): ReactNode[] {
     const positions = positionsOf(node, this.source)
-    const anchors = this.anchored.get(node)
+    // Hinter einem Codeblock steht der Beleg in einer eigenen Zeile.
+    const anchors = node.type === 'code' ? undefined : this.anchored.get(node)
     const output: ReactNode[] = []
     let from = 0
-    let current = this.classAt(positions[0] ?? 0)
+    let current = this.rangeAt(positions[0] ?? 0)
     const push = (to: number) => {
       const piece = node.value.slice(from, to)
       if (piece === '') return
       output.push(
-        current ? (
-          <span key={from} className={current}>
-            {piece}
-          </span>
-        ) : (
-          piece
-        ),
+        this.styled(piece, positions[from] ?? 0, (positions[to - 1] ?? 0) + 1, current, from),
       )
       from = to
     }
     for (const [index, position] of positions.entries()) {
-      const next = this.classAt(position)
+      const next = this.rangeAt(position)
       if (next !== current) push(index)
       current = next
       const after = anchors?.get(index)
@@ -220,14 +231,57 @@ class Renderer {
     return output
   }
 
-  private styled(text: string, position: number): ReactNode {
-    const className = this.classAt(position)
-    return className ? <span className={className}>{text}</span> : text
+  private styled(
+    text: string,
+    start: number,
+    end = start + 1,
+    range = this.rangeAt(start),
+    key = 0,
+  ): ReactNode {
+    if (!range) return text
+    if (range.mark === undefined) {
+      return (
+        <span key={key} className={range.className}>
+          {text}
+        </span>
+      )
+    }
+    // Auszeichnung wie `**` am Rand der Stelle zählt nicht als Fortsetzung.
+    const goesOn = (from: number, to: number) => /[\p{L}\p{N}]/u.test(this.source.slice(from, to))
+    return (
+      <Marked
+        key={range.mark}
+        continues={goesOn(range.start, start)}
+        continued={goesOn(end, range.end)}
+      >
+        {text}
+      </Marked>
+    )
   }
 
-  private classAt(position: number): string | undefined {
-    return this.ranges.find(({ start, end }) => position >= start && position < end)?.className
+  private rangeAt(position: number): Range | undefined {
+    return this.ranges.find(({ start, end }) => position >= start && position < end)
   }
+}
+
+interface MarkedProps {
+  children: string
+  continues?: boolean
+  continued?: boolean
+}
+
+/** Eine Stelle über mehrere Blöcke besteht aus mehreren `mark`, die nahtlos anschließen. */
+export function Marked({ children, continues, continued }: MarkedProps) {
+  return (
+    <mark
+      data-testid="mark"
+      data-thread-end
+      data-continues={continues || undefined}
+      data-continued={continued || undefined}
+    >
+      {children}
+    </mark>
+  )
 }
 
 interface Character {
@@ -256,7 +310,11 @@ function visibleCharacters(root: Root, source: string): Character[] {
   return found
 }
 
-function positionsOf(node: Text | InlineCode, source: string): number[] {
+function positionsOf(node: Text | InlineCode | Code, source: string): number[] {
+  if (node.type === 'code') {
+    const firstLine = source.indexOf('\n', startOf(node)) + 1
+    return sourcePositions(node.value, source, firstLine, endOf(node))
+  }
   const ticks =
     node.type === 'inlineCode' ? (/^`*/.exec(source.slice(startOf(node)))?.[0].length ?? 0) : 0
   return sourcePositions(node.value, source, startOf(node) + ticks, endOf(node) - ticks)

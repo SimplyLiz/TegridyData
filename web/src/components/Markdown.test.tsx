@@ -96,4 +96,35 @@ describe('Markdown', () => {
       { numRuns: 1000 },
     )
   })
+
+  it('lässt in DOCX-Text stehen, was nicht vom Import stammt', () => {
+    const docx = (text: string) =>
+      renderToStaticMarkup(<Markdown className="x" kind="docx" parts={[{ text }]} />)
+        .replace(/^<div[^>]*>/, '')
+        .replace(/<\/div>$/, '')
+    const literal = '* zzgl. *MwSt.* und **x** _y_ `z` [a](https://x.y)\n  - b\n---\n> c'
+    expect(docx(literal).replaceAll('&gt;', '>')).toBe(`<p>${literal}</p>`)
+    expect(docx('## 2.1 *Preis*\n\n\\# 5 C:\\*')).toBe(
+      '<h5 data-level="2">2.1 *Preis*</h5><p># 5 C:\\*</p>',
+    )
+    expect(docx('| a\\|b |  | *c* |\n| 1 | 2 | 3 |')).toBe(
+      '<div class="table-scroll"><table><tbody><tr><td>a|b</td><td></td><td>*c*</td></tr><tr><td>1</td><td>2</td><td>3</td></tr></tbody></table></div>',
+    )
+  })
+
+  it('markiert eine Stelle über Auszeichnungen, Absätze und Code hinweg', () => {
+    const text = 'Vor.\n\n## Preis\n\nEs sind **62 €**\n\n```\nnetto\n```\n\nNach.'
+    const start = text.indexOf('## Preis')
+    const end = text.indexOf('\n\nNach')
+    const output = render([
+      { text: text.slice(0, start) },
+      { text: text.slice(start, end), mark: 'k' },
+      { text: text.slice(end) },
+    ])
+    const marks = [...output.matchAll(/<mark([^>]*)>([^<]*)/g)]
+    expect(marks.map((m) => m[2])).toEqual(['Preis', 'Es sind ', '62 €', 'netto'])
+    expect(marks[0]?.[1]).not.toContain('data-continues')
+    expect(marks[1]?.[1]).toContain('data-continues')
+    expect(marks[3]?.[1]).not.toContain('data-continued')
+  })
 })

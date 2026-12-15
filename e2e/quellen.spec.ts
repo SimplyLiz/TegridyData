@@ -69,8 +69,11 @@ for (const [ending, file] of [
     const marks = page.getByTestId('mark')
     await expect(marks.last()).toBeInViewport()
     expect((await marks.allTextContents()).join('')).toContain(`${run} beträgt 95 € je Nacht.`)
-    await expect(page.locator('.original-text')).toHaveText(markdown, { useInnerText: false })
-    await expect(page.getByRole('heading', { name: '## Pauschalen' })).toBeVisible()
+    const original = page.locator('.original-text')
+    await expect(original).toHaveText(paragraphs.map((p) => p.text).join(''), {
+      useInnerText: false,
+    })
+    await expect(original.getByRole('heading', { name: 'Pauschalen', exact: true })).toBeVisible()
   })
 }
 
@@ -98,10 +101,29 @@ test('eine Stelle über Überschrift und Absätze ist ganz markiert', async ({ p
     .first()
     .click()
   const marks = page.getByTestId('mark')
-  await expect(marks).toHaveCount(3)
-  expect((await marks.allTextContents()).join('')).toBe(quoted)
+  // Die Rauten der Überschrift sind Auszeichnung und nicht zu sehen.
+  await expect(marks).toHaveCount(4)
+  expect(await marks.allTextContents()).toEqual(quoted.replace('## ', '').split('\n\n'))
   await expect(marks.first()).toBeInViewport()
 })
+
+for (const [ending, file] of [
+  ['txt', (text: string) => text],
+  ['docx', (text: string) => docx([{ text }])],
+] as const) {
+  test(`Sternchen in ${ending} bleiben wörtlich`, async ({ page }) => {
+    const text = `* Zuschlag ${run} gilt *nicht* am Wochenende, siehe **Anlage**.`
+    await upload(page, `zuschlag.${ending}`, file(text))
+    const answer = await ask(page, `Wann gilt der Zuschlag ${run}?`)
+    await expect(answer.locator('.finding').first()).toContainText(text)
+    await answer
+      .getByRole('button', { name: /zuschlag/ })
+      .first()
+      .click()
+    await expect(page.locator('.original-text')).toHaveText(text)
+    await expect(page.getByTestId('mark')).toHaveText(text)
+  })
+}
 
 test('ein unbekannter Dateityp wird abgelehnt', async ({ page }) => {
   await page.getByTestId('upload').setInputFiles({

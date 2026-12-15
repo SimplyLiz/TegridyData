@@ -86,6 +86,8 @@ export interface DocumentTextView {
 export interface CitationView {
   id: string
   title: string
+  /** Bleibt nach dem Löschen der Quelle. null nur bei Altbestand, der vorher gelöscht wurde. */
+  kind: FileKind | null
   /** null, wenn die Quelle gelöscht wurde. */
   documentTextId: string | null
   start: number

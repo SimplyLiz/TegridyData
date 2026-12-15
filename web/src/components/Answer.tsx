@@ -221,12 +221,13 @@ export function Answer(props: Props) {
 
 function Finding({ segment: { text, citations } }: { segment: AnswerSegment }) {
   const className = citations.length > 0 ? 'verbatim' : 'answer-text'
-  // Im PDF endet jede Druckzeile mit einem Umbruch, der zum Layout gehört und nicht zum Satz.
-  // Sternchen und Rauten sind dort wörtlich gemeint.
-  if (citations.some((citation) => citation.page !== null)) {
-    return <p className={className}>{text.trim().replace(/(?<!\n)\n(?!\n)/g, ' ')}</p>
+  const kind = citations[0]?.kind
+  if (kind === 'md' || kind === 'docx') {
+    return <Markdown className={className} kind={kind} parts={[{ text: text.trim() }]} />
   }
-  return <Markdown className={className} parts={[{ text: text.trim() }]} />
+  // Im PDF endet jede Druckzeile mit einem Umbruch, der zum Layout gehört und nicht zum Satz.
+  const shown = kind === 'pdf' ? text.trim().replace(/(?<!\n)\n(?!\n)/g, ' ') : text.trim()
+  return <p className={className}>{shown}</p>
 }
 
 function InvalidTag() {

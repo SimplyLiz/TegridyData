@@ -178,6 +178,7 @@ export function createMock() {
         const citation: CitationView = {
           id: randomUUID(),
           title: document.title,
+          kind: document.kind,
           documentTextId: document.id,
           start,
           end: start + quoted.length,
