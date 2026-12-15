@@ -1,0 +1,63 @@
+/** Vertrag zwischen Server und Admin-Oberfläche, nur Typen. */
+
+export type KeyProvider = 'anthropic' | 'openai'
+
+export interface AdminSessionView {
+  /** false: Auf dem Server fehlt EVERLAST_ADMIN_PASSWORD_HASH. */
+  enabled: boolean
+  loggedIn: boolean
+}
+
+/** Der Klartext kommt in keiner Antwort vor. */
+export interface ApiKeyView {
+  id: string
+  provider: KeyProvider
+  last4: string
+  createdAt: string
+  /** false: mit dem jetzigen EVERLAST_MASTER_KEY nicht zu entschlüsseln. */
+  readable: boolean
+}
+
+export interface ApiKeysView {
+  /** false: Auf dem Server fehlt EVERLAST_MASTER_KEY, Schlüssel lassen sich nicht speichern. */
+  storable: boolean
+  /** Höchstens einer je Anbieter. */
+  keys: ApiKeyView[]
+}
+
+export interface KeyTestView {
+  result: 'ok' | 'abgelehnt' | 'limit' | 'timeout' | 'nicht_erreichbar' | 'unerwartet'
+}
+
+export type UsagePurpose = 'import' | 'suche' | 'antwort'
+export type UsageDays = 7 | 30 | 90
+
+export interface TokenCounts {
+  calls: number
+  /** Ohne Cache, wie bei Anthropic. */
+  inputTokens: number
+  outputTokens: number
+  cacheReadTokens: number
+  cacheWriteTokens: number
+}
+
+export interface UsageGroup extends TokenCounts {
+  provider: string
+  model: string
+  purpose: UsagePurpose
+}
+
+export interface UsageDay {
+  /** YYYY-MM-DD in Europe/Vienna. */
+  day: string
+  models: { provider: string; model: string; tokens: number }[]
+}
+
+export interface UsageView {
+  days: UsageDays
+  total: TokenCounts
+  /** Absteigend nach Tokens. */
+  groups: UsageGroup[]
+  /** Lückenlos, ältester Tag zuerst, der letzte ist heute. */
+  perDay: UsageDay[]
+}
