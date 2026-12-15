@@ -20,6 +20,17 @@ const inside = (a: TextRange, b: TextRange) => a.start >= b.start && a.end <= b.
 const touches = (a: TextRange, b: TextRange) => a.start < b.end && b.start < a.end
 const plain = (text: string) => text.normalize('NFC').replace(/\s+/g, ' ').trim()
 
+/** Fasst Zeilen zusammen, zwischen denen nur Leerraum steht: Eine Aussage kann über zwei reichen. */
+function joinLines(text: string, lines: readonly TextRange[]): TextRange[] {
+  const result: TextRange[] = []
+  for (const { start, end } of lines) {
+    const last = result.at(-1)
+    if (last && text.slice(last.end, start).trim() === '') last.end = end
+    else result.push({ start, end })
+  }
+  return result
+}
+
 /**
  * Aussagen aus Kopf- und Fußzeilen wandern nur mit, wenn die neue Fassung dieselbe Stelle dort noch
  * hat. Sonst entfallen sie ohne Eintrag: Fassungsnummer und Datum sind kein Wissen. Steht dort eine
@@ -32,12 +43,15 @@ export function carryOver<C extends TextRange>(
 ): CarryOver<C> {
   const matches = alignPassages(current, previous)
   const ignored = current.ignored ?? []
-  const isRunning = (range: TextRange) => (previous.ignored ?? []).some((r) => touches(range, r))
+  const runningBefore = joinLines(previous.text, previous.ignored ?? [])
+  /** Ganz in einer Kopf- oder Fußzeile. Reicht eine Stelle nur hinein, zählt sie zum Text. */
+  const isRunning = (range: TextRange) => runningBefore.some((r) => inside(range, r))
 
   /** Dieselbe Stelle in einer Kopf- oder Fußzeile der neuen Fassung. */
   const inRunning = (range: TextRange, within: TextRange): TextRange | null => {
     const quote = previous.text.slice(range.start, range.end)
-    for (const line of ignored.filter((r) => inside(r, within))) {
+    const lines = ignored.filter((r) => inside(r, within))
+    for (const line of joinLines(current.text, lines)) {
       const found = locateQuote(current.text.slice(line.start, line.end), quote)
       if (found.match === 'ungültig') continue
       return { start: line.start + found.start, end: line.start + found.end }

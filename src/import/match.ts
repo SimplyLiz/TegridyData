@@ -108,15 +108,21 @@ export function alignPassages(current: SplitText, other: SplitText): (PassageMat
     return offset === null ? null : to.start + offset
   }
 
+  // Steht derselbe Text mehrmals da, bekommt jede Passage möglichst ihre eigene Fundstelle.
+  const taken = new Set<number>()
   return spans.map(({ first, last }) => {
     // Besteht nur aus Kopf- und Fußzeilen.
     if (first === -1) return { range: { start: 0, end: 0 }, locate: () => null }
     const length = last - first + 1
-    for (const at of positions.get(words[first]?.text ?? '') ?? []) {
+    const fits = (at: number) => {
       let n = 0
       while (n < length && pool[at + n] && same(words[first + n], pool[at + n])) n++
-      if (n < length) continue
-      if (!cleanEdge(first, at, -1) || !cleanEdge(last + 1, at + length, 0)) continue
+      return n === length && cleanEdge(first, at, -1) && cleanEdge(last + 1, at + length, 0)
+    }
+    const places = positions.get(words[first]?.text ?? '') ?? []
+    const at = places.find((p) => !taken.has(p) && fits(p)) ?? places.find(fits)
+    if (at !== undefined) {
+      taken.add(at)
       const found = pool.slice(at, at + length)
       return {
         range: { start: found[0]?.start ?? 0, end: found.at(-1)?.end ?? 0 },
