@@ -11,7 +11,7 @@ Modell, Prompt und Zitatprüfung sind gleich, nur die Passagen unterscheiden sic
 Eine weitere Variante ist eine Funktion „Fall → Passagen“ in `VARIANTS`. Die Dokumente laufen durch den echten Import in einen temporären Ordner. Weicht der extrahierte Text vom Original ab, bricht der Lauf ab, weil sonst die Belegstellen verrutschen.
 
 ## Befehle
-Vor 1 und 2 steht `NODE_EXTRA_CA_CERTS=~/.config/madison-ca.pem keymaster exec LISAPC_API_KEY --reason "…" --`. Schritt 1 braucht dazu Ollama mit `bge-m3`.
+Vor 1 und 2 steht `NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt keymaster exec LISAPC_API_KEY --reason "…" --`. Schritt 1 braucht dazu Ollama mit `bge-m3`.
 
 1. `pnpm versuch:varianten [--varianten A,B] [--laeufe 3] [--faelle N] [--weiter <datei>]`: schreibt jede Antwort sofort nach `results/`. `--weiter` wiederholt Gescheitertes und holt Fehlendes nach. Nicht neu genannte Optionen bleiben.
 2. `pnpm versuch:varianten:bewerten <datei>`: Urteile daneben, je Richter und Prompt eine Datei. Nochmals aufrufen setzt fort. Am Ende entstehen `….stichprobe.md` für die Prüfung von Hand und `….schluessel.json` mit den Varianten dazu.
