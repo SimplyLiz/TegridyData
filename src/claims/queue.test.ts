@@ -7,91 +7,9 @@ import { type StructuredModel, StructuredModelError } from '../model/structured.
 import { FAKE_USAGE, fakeStructuredModel } from '../model/structured-fixture.ts'
 import { setup } from '../server/test-setup.ts'
 import { hashBytes } from '../store/files.ts'
+import { type Kind, kindOf, read } from './knowledge-fixture.ts'
 import { KnowledgeQueue } from './queue.ts'
 import { computeStates } from './state.ts'
-
-type Kind = 'bedingungen' | 'erschliessen' | 'einordnen' | 'gegenpruefen' | 'nachpruefen'
-
-function kindOf(user: string): Kind {
-  if (user.includes('### Passage ')) return 'erschliessen'
-  if (user.includes('### Kandidaten ')) return 'einordnen'
-  if (!user.includes('### Aussagen ')) return 'bedingungen'
-  return user.includes('### Dokument ') ? 'nachpruefen' : 'gegenpruefen'
-}
-
-const claimLines = (user: string, pattern: RegExp) =>
-  [...user.matchAll(pattern)].map((m) => JSON.parse(m[1] as string) as Record<string, string>)
-
-/**
- * Liest jede Zeile „Merkmal: Wert“ als Aussage und „Gilt …“ als Bedingung. Gleiches Merkmal mit
- * anderem Wert widerspricht sich, bis eine Stelle sagt, dass ein Wert ersetzt ist.
- */
-function read(user: string): unknown {
-  switch (kindOf(user)) {
-    case 'bedingungen':
-      return {
-        conditions: [...user.matchAll(/^Gilt .+$/gm)].map(([quote]) => ({
-          quote,
-          kind: 'geltungsbereich',
-        })),
-      }
-    case 'erschliessen': {
-      const passage = user.slice(user.indexOf('### Passage '))
-      return {
-        claims: [...passage.matchAll(/^(\w+): (.+)$/gm)].map(([quote, attribute, value]) => ({
-          quote,
-          subject: 'Vertrag',
-          attribute,
-          value,
-          unit: null,
-          basis: null,
-          negated: false,
-          modality: 'gilt',
-          scope: null,
-          period: null,
-        })),
-      }
-    }
-    case 'einordnen': {
-      const [claim] = claimLines(user, /^(\{.+\})$/gm)
-      const results = claimLines(user, /^Kandidat \d+: (.+)$/gm).map((other, i) => ({
-        candidate: i + 1,
-        evidence: [],
-        kind:
-          other.Merkmal !== claim?.Merkmal
-            ? 'ohne Bezug'
-            : other.Wert === claim?.Wert
-              ? 'gleich'
-              : 'widerspricht',
-        question: null,
-      }))
-      return { results }
-    }
-    case 'gegenpruefen': {
-      const sides = claimLines(user, /^Aussage \d: (.+)$/gm)
-      const places = user.split(/^(?=### Stelle \d)/m).slice(1)
-      const at = places.findIndex((place) => place.includes('ist ersetzt'))
-      const quote = /^.+ ist ersetzt.*$/m.exec(places[at] ?? '')?.[0] ?? ''
-      const loser = quote ? sides.findIndex((side) => quote.startsWith(`${side.Wert} `)) : -1
-      return {
-        supported1: true,
-        supported2: true,
-        evidence: loser < 0 ? [] : [{ place: at + 1, quote }],
-        verdict: loser < 0 ? 'widerspricht' : loser === 0 ? '2 löst 1 ab' : '1 löst 2 ab',
-        extent: 'ganz',
-        question: null,
-      }
-    }
-    case 'nachpruefen':
-      return {
-        results: [...user.matchAll(/^(\d+)\. Gegenstand/gm)].map(([, nr]) => ({
-          nr: Number(nr),
-          quote: null,
-          result: 'nein',
-        })),
-      }
-  }
-}
 
 /** `before` läuft vor jeder Antwort des Modells und darf warten oder werfen. */
 function open(

@@ -3,8 +3,8 @@
  * heutige Zustand beim Lesen. `outdated` wird immer berechnet und nie gespeichert.
  */
 import type { Conflict } from '../claims/conflicts.ts'
+import type { KnowledgeState } from '../claims/knowledge-state.ts'
 import type { State } from '../claims/state.ts'
-import type { KnowledgeState } from '../claims/view.ts'
 import type { AnswerSegment, AnswerView } from '../shared/api.ts'
 import type { AnswerKnowledge } from '../shared/knowledge.ts'
 import type { AnswerTrace, Evidence } from '../store/claims.ts'
@@ -88,6 +88,13 @@ function isProofChanged(
 }
 
 /**
+ * Nicht die Revision des Notebooks: Die steigt auch, wenn das Erschließen im Hintergrund fertig wird,
+ * und dann hat sich an den Quellen nichts geändert.
+ */
+const isSameSelection = (active: ReadonlySet<string>, versionIds: readonly string[]) =>
+  active.size === versionIds.length && versionIds.every((id) => active.has(id))
+
+/**
  * Zusatz einer fertigen oder abgebrochenen Antwort. Eine leere Konfliktliste heißt nur „keiner
  * bekannt“; wie weit der Abgleich ist, steht in `KnowledgeView.runs`. Ohne Modell zum Erschließen
  * (`available` false) fehlt der Zusatz deshalb, außer es ist aus früheren Läufen etwas bekannt.
@@ -96,7 +103,7 @@ export function answerKnowledge(
   knowledge: KnowledgeState,
   answer: AnswerView,
   trace: AnswerTrace | undefined,
-  { revision, available }: { revision: number; available: boolean },
+  { versionIds, available }: { versionIds: readonly string[]; available: boolean },
 ): AnswerKnowledge | undefined {
   if (answer.status === 'wird_erzeugt' || answer.status === 'wird_geprueft') return undefined
   const places = [
@@ -111,7 +118,7 @@ export function answerKnowledge(
     .map((conflict) => knowledge.conflictView(conflict))
   const outdated = isProofChanged(knowledge, answer.segments, trace)
     ? 'beleg'
-    : answer.revision < revision
+    : !isSameSelection(knowledge.activeVersionIds, versionIds)
       ? 'bestand'
       : 'nein'
   if (!available && conflicts.length === 0 && outdated !== 'beleg') return undefined

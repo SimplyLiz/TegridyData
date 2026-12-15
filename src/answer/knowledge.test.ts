@@ -192,7 +192,7 @@ describe('Konflikte einer Antwort', () => {
     expect(t.list()[0]?.knowledge).toMatchObject(resolved)
 
     t.select(c.versionId, false)
-    const reopened = { outdated: 'bestand', conflicts: [{ status: 'offen', preferredId: null }] }
+    const reopened = { outdated: 'nein', conflicts: [{ status: 'offen', preferredId: null }] }
     expect(t.list()[0]?.knowledge).toMatchObject(reopened)
 
     t.select(c.versionId, true)
@@ -234,7 +234,7 @@ describe('überholt', () => {
     t.select(a.versionId, false)
     expect(t.list()[0]?.knowledge).toEqual({ outdated: 'beleg', conflicts: [] })
     t.select(a.versionId, true)
-    expect(t.list()[0]?.knowledge).toMatchObject({ outdated: 'bestand', conflicts: [{}] })
+    expect(t.list()[0]?.knowledge).toMatchObject({ outdated: 'nein', conflicts: [{}] })
     t.store.deleteSource(t.store.version(a.versionId)?.sourceId as string)
     expect(t.list()[0]?.knowledge).toEqual({ outdated: 'beleg', conflicts: [] })
   })
@@ -247,7 +247,7 @@ describe('überholt', () => {
     await t.ask() // erschlossen, nicht abgeglichen
     expect(t.list()[1]?.knowledge).toEqual({ outdated: 'nein', conflicts: [] })
     t.learn(versionId, OLD)
-    expect(t.list().map((a) => a.knowledge?.outdated)).toEqual(['bestand', 'bestand'])
+    expect(t.list().map((a) => a.knowledge?.outdated)).toEqual(['nein', 'nein'])
     await t.add('Neu', NEW, NEW, (b) => [contradicts(b, id)])
     expect(t.list().map((a) => a.knowledge?.outdated)).toEqual(['beleg', 'beleg'])
   })
@@ -259,7 +259,7 @@ describe('überholt', () => {
     const again = t.learn(a.versionId, OLD, (id) => [contradicts(b.id, id)], 'p2')
     expect(again).not.toBe(a.id)
     expect(t.list()[0]?.knowledge).toMatchObject({
-      outdated: 'bestand',
+      outdated: 'nein',
       conflicts: [{ claims: [{ id: b.id }, { id: again }] }],
     })
     t.learn(a.versionId, OLD, () => [], 'p3')

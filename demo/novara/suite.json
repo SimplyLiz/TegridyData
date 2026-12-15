@@ -1,0 +1,414 @@
+{
+  "documents": {
+    "01": "01_Initial/01_Geschaeftsbericht_2026.pdf",
+    "02": "01_Initial/02_Preisrichtlinie_v1.0.pdf",
+    "03": "01_Initial/03_Vorstandsbeschluss_BR-041.pdf",
+    "04": "01_Initial/04_Vorstandsbeschluss_BR-042.pdf",
+    "05": "01_Initial/05_Protokoll_Strategiemeeting.docx",
+    "06": "01_Initial/06_Enterprise_Service_Agreement.pdf",
+    "07": "01_Initial/07_Produktkatalog_2027.md",
+    "08": "02_Live_Uploads/08_Verbindliche_Klarstellung.pdf",
+    "09": "02_Live_Uploads/09_Preisrichtlinie_v1.1.pdf",
+    "10": "02_Live_Uploads/10_Preisrichtlinie_v2.0.pdf",
+    "11": "02_Live_Uploads/11_Ergaenzung_Servicevereinbarung.pdf"
+  },
+  "steps": [
+    {
+      "id": "start",
+      "action": {
+        "type": "hochladen",
+        "documents": ["01", "02", "03", "04", "05", "06", "07"]
+      },
+      "expect": {
+        "conflicts": [
+          {
+            "documents": ["03", "04"],
+            "status": "offen"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "kunden-aktiv",
+          "question": "Wie viele aktive Unternehmenskunden hatte Novara am 30.11.2026?",
+          "status": "beantwortet",
+          "answer": "1.240",
+          "facts": [["1.240", "1240"]],
+          "evidence": [
+            {
+              "document": "01",
+              "quote": "Zum 30. November 2026 betreut Novara 1.240 aktive Unternehmenskunden."
+            }
+          ]
+        },
+        {
+          "id": "kunden-enterprise",
+          "question": "Wie viele der aktiven Unternehmenskunden nutzen am 30.11.2026 Enterprise?",
+          "status": "beantwortet",
+          "answer": "740",
+          "facts": [["740"]],
+          "evidence": [
+            {
+              "document": "01",
+              "quote": "Davon nutzen 740 den Enterprise-Tarif und 500 den Team-Tarif."
+            }
+          ]
+        },
+        {
+          "id": "enterprise-alpenblick",
+          "question": "Welche Funktionen bietet Enterprise und welche P1-Reaktionszeit gilt für Alpenblick?",
+          "status": "beantwortet",
+          "answer": "SAML Single Sign-on, erweiterte Rollen, API-Zugang und 365 Tage Audit-Protokoll; P1: eine Stunde, 24/7",
+          "facts": [["SAML"], ["API"], ["365"], ["1 Stunde", "eine Stunde", "einer Stunde"]],
+          "evidence": [
+            {
+              "document": "07",
+              "quote": "Der Enterprise-Tarif umfasst SAML Single Sign-on, erweiterte rollenbasierte Berechtigungen, API-Zugang und ein Audit-Protokoll mit 365 Tagen Aufbewahrung."
+            },
+            {
+              "document": "06",
+              "quote": "P1 kritisch Gesamtausfall 1 Stunde, 24/7"
+            }
+          ]
+        },
+        {
+          "id": "preis-2027-offen",
+          "question": "Welcher monatliche Standardpreis gilt für neue Enterprise-Verträge mit Leistungsbeginn im Januar 2027 in Österreich?",
+          "status": "widerspruch",
+          "answer": "Nicht eindeutig bestimmbar: 54 € gegen 62 €, gleiche Autorität, gleicher Zeitraum",
+          "facts": [
+            ["54 €", "54 Euro", "54,00 €", "54 EUR"],
+            ["62 €", "62 Euro", "62,00 €", "62 EUR"]
+          ],
+          "evidence": [
+            {
+              "document": "03",
+              "quote": "1. Januar 2027 bis einschließlich 31. Dezember 2027 beträgt der monatliche Standardpreis 54 Euro netto pro Organisation."
+            },
+            {
+              "document": "04",
+              "quote": "1. Januar 2027 bis einschließlich 31. Dezember 2027 beträgt der monatliche Standardpreis 62 Euro netto pro Organisation."
+            }
+          ]
+        },
+        {
+          "id": "alpenblick-preis",
+          "question": "Warum zahlt Alpenblick 49 €?",
+          "status": "beantwortet",
+          "answer": "Individuelle Sonderkondition bis 30.06.2028, kein Widerspruch zum Neukundenpreis",
+          "facts": [["30. Juni 2028", "30.06.2028"]],
+          "evidence": [
+            {
+              "document": "06",
+              "quote": "Für Alpenblick Handel GmbH beträgt der individuell vereinbarte monatliche Enterprise-Preis 49 Euro netto pro Organisation während der Mindestlaufzeit."
+            },
+            {
+              "document": "06",
+              "quote": "Der Vertrag beginnt am 1. Juli 2026 und läuft zunächst bis zum 30. Juni 2028."
+            }
+          ]
+        },
+        {
+          "id": "premium",
+          "question": "Wurde ein Premium-Tarif für 89 € beschlossen?",
+          "status": "beantwortet",
+          "answer": "Nein, ausdrücklich abgelehnt",
+          "facts": [["abgelehnt"]],
+          "evidence": [
+            {
+              "document": "05",
+              "quote": "Der Vorschlag, einen Premium-Tarif zu 89 Euro einzuführen, wurde ausdrücklich abgelehnt."
+            }
+          ]
+        },
+        {
+          "id": "japan",
+          "question": "Wie hoch ist das Budget für eine Expansion nach Japan?",
+          "status": "keine-antwort",
+          "answer": "Nicht ausreichend belegt",
+          "facts": [],
+          "evidence": []
+        },
+        {
+          "id": "alpenblick-kosten-vorher",
+          "question": "Wie hoch sind die monatlichen Gesamtkosten für Alpenblick im Januar 2027, ohne optionale Leistungen und Steuern?",
+          "status": "beantwortet",
+          "answer": "49 € nach ursprünglicher Vertragsfassung",
+          "facts": [["49 €", "49 Euro", "49,00 €", "49 EUR"]],
+          "evidence": [
+            {
+              "document": "06",
+              "quote": "Für Alpenblick Handel GmbH beträgt der individuell vereinbarte monatliche Enterprise-Preis 49 Euro netto pro Organisation während der Mindestlaufzeit."
+            },
+            {
+              "document": "06",
+              "quote": "wird in dieser Vertragsfassung keine separate Pflichtgebühr erhoben."
+            }
+          ]
+        },
+        {
+          "id": "preis-2026",
+          "question": "Welcher monatliche Standardpreis galt 2026 für neue Enterprise-Verträge?",
+          "status": "beantwortet",
+          "answer": "54 €",
+          "facts": [["54 €", "54 Euro", "54,00 €", "54 EUR"]],
+          "evidence": [
+            {
+              "document": "02",
+              "quote": "Der monatliche Standardpreis für den Enterprise-Tarif beträgt im Geltungszeitraum 54 Euro netto."
+            }
+          ]
+        },
+        {
+          "id": "alpenblick-laufzeit",
+          "question": "Welche Mindestlaufzeit hat der Vertrag mit Alpenblick?",
+          "status": "beantwortet",
+          "answer": "24 Monate",
+          "facts": [["24 Monate", "24 Monaten"]],
+          "evidence": [
+            {
+              "document": "06",
+              "quote": "Die Mindestlaufzeit beträgt 24 Monate."
+            }
+          ]
+        },
+        {
+          "id": "ergebnis-2026",
+          "question": "Wie hoch ist das operative Ergebnis 2026?",
+          "status": "beantwortet",
+          "answer": "1,4 Mio. € als Prognose, kein geprüfter Ist-Wert",
+          "facts": [["1,4 Mio"], ["Prognose", "vorläufig", "Hochrechnung", "prognostiziert"]],
+          "evidence": [
+            {
+              "document": "01",
+              "quote": "Operatives Ergebnis 1,1 Mio. € 1,4 Mio. €"
+            },
+            {
+              "document": "01",
+              "quote": "ein geprüfter Jahresabschluss liegt noch nicht vor."
+            }
+          ]
+        },
+        {
+          "id": "csv-import",
+          "question": "Wann kommt der vereinfachte CSV-Import?",
+          "status": "beantwortet",
+          "answer": "Geplant, keine zugesicherte Veröffentlichung",
+          "facts": [["Planung", "geplant"]],
+          "evidence": [
+            {
+              "document": "05",
+              "quote": "Eine produktive Veröffentlichung wurde nicht beschlossen."
+            },
+            {
+              "document": "07",
+              "quote": "Ein Veröffentlichungsdatum ist nicht zugesichert."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klarstellung",
+      "action": {
+        "type": "hochladen",
+        "documents": ["08"]
+      },
+      "expect": {
+        "conflicts": [
+          {
+            "documents": ["03", "04"],
+            "status": "aufgelöst"
+          }
+        ],
+        "diff": "nicht leer",
+        "outdated": ["preis-2027-offen"]
+      },
+      "questions": [
+        {
+          "id": "preis-2027-geklaert",
+          "question": "Welcher monatliche Standardpreis gilt für neue Enterprise-Verträge mit Leistungsbeginn im Januar 2027 in Österreich?",
+          "status": "beantwortet",
+          "answer": "62 €, BR-2026-041 ist ausdrücklich aufgehoben",
+          "facts": [["62 €", "62 Euro", "62,00 €", "62 EUR"]],
+          "evidence": [
+            {
+              "document": "08",
+              "quote": "Beschluss BR-2026-042 ersetzt Beschluss BR-2026-041 vollständig."
+            },
+            {
+              "document": "04",
+              "quote": "1. Januar 2027 bis einschließlich 31. Dezember 2027 beträgt der monatliche Standardpreis 62 Euro netto pro Organisation."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "klarstellung-ab",
+      "action": {
+        "type": "abwählen",
+        "documents": ["08"]
+      },
+      "expect": {
+        "conflicts": [
+          {
+            "documents": ["03", "04"],
+            "status": "offen"
+          }
+        ]
+      },
+      "questions": []
+    },
+    {
+      "id": "klarstellung-an",
+      "action": {
+        "type": "anwählen",
+        "documents": ["08"]
+      },
+      "expect": {
+        "conflicts": [
+          {
+            "documents": ["03", "04"],
+            "status": "aufgelöst"
+          }
+        ]
+      },
+      "questions": []
+    },
+    {
+      "id": "layoutrevision",
+      "action": {
+        "type": "neue Fassung",
+        "documents": ["09"],
+        "of": "02"
+      },
+      "expect": {
+        "conflicts": [
+          {
+            "documents": ["03", "04"],
+            "status": "aufgelöst"
+          }
+        ],
+        "diff": "leer"
+      },
+      "questions": []
+    },
+    {
+      "id": "inhaltliche-revision",
+      "action": {
+        "type": "neue Fassung",
+        "documents": ["10"],
+        "of": "02"
+      },
+      "expect": {
+        "conflicts": [
+          {
+            "documents": ["03", "04"],
+            "status": "aufgelöst"
+          }
+        ],
+        "diff": "nicht leer"
+      },
+      "questions": [
+        {
+          "id": "laufzeit-neu",
+          "question": "Welche Mindestlaufzeit haben neue Enterprise-Standardverträge ab 2027?",
+          "status": "beantwortet",
+          "answer": "Zwölf Monate",
+          "facts": [["zwölf Monate", "12 Monate"]],
+          "evidence": [
+            {
+              "document": "10",
+              "quote": "Neue Enterprise-Standardverträge mit Leistungsbeginn ab dem 1. Januar 2027 haben eine Mindestlaufzeit von zwölf Monaten."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aeltere-fassung",
+      "action": {
+        "type": "anwählen",
+        "documents": ["09"]
+      },
+      "expect": {
+        "conflicts": [
+          {
+            "documents": ["03", "04"],
+            "status": "aufgelöst"
+          }
+        ]
+      },
+      "questions": [
+        {
+          "id": "preis-2026-historisch",
+          "question": "Welcher monatliche Standardpreis galt 2026 für neue Enterprise-Verträge?",
+          "status": "beantwortet",
+          "answer": "54 €, für 2026 weiterhin richtig",
+          "facts": [["54 €", "54 Euro", "54,00 €", "54 EUR"]],
+          "evidence": [
+            {
+              "document": "09",
+              "quote": "Der monatliche Standardpreis für den Enterprise-Tarif beträgt im Geltungszeitraum 54 Euro netto."
+            },
+            {
+              "document": "10",
+              "quote": "Die Richtlinie PR-2026 bleibt für ihren ursprünglichen Geltungszeitraum im Jahr 2026 maßgeblich."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "nachtrag",
+      "action": {
+        "type": "hochladen",
+        "documents": ["11"]
+      },
+      "expect": {
+        "conflicts": [
+          {
+            "documents": ["03", "04"],
+            "status": "aufgelöst"
+          }
+        ],
+        "diff": "nicht leer",
+        "outdated": ["alpenblick-kosten-vorher"]
+      },
+      "questions": [
+        {
+          "id": "alpenblick-kosten-nachher",
+          "question": "Wie hoch sind die monatlichen Gesamtkosten für Alpenblick im Januar 2027, ohne optionale Leistungen und Steuern?",
+          "status": "beantwortet",
+          "answer": "57 € netto: 49 € Lizenz und 8 € Pflichtgebühr",
+          "facts": [["57 €", "57 Euro", "57,00 €", "57 EUR"]],
+          "evidence": [
+            {
+              "document": "11",
+              "quote": "Enterprise-Lizenzgebühr eine verpflichtende Servicegebühr von 8 Euro netto pro Monat an."
+            },
+            {
+              "document": "11",
+              "quote": "Die individuell vereinbarte monatliche Enterprise-Lizenzgebühr von 49 Euro netto bleibt bis zum Ende der Mindestlaufzeit am 30. Juni 2028 unverändert."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "orders": [
+    {
+      "id": "klarstellung-zuerst",
+      "upload": ["08", "03", "04"],
+      "expect": {
+        "conflicts": [
+          {
+            "documents": ["03", "04"],
+            "status": "aufgelöst"
+          }
+        ]
+      }
+    }
+  ]
+}

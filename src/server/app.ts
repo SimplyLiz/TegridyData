@@ -12,6 +12,8 @@ import { secureHeaders } from 'hono/secure-headers'
 import { streamSSE } from 'hono/streaming'
 import { z } from 'zod'
 import type { Answers } from '../answer/answers.ts'
+import type { KnowledgeQueue } from '../claims/queue.ts'
+import { knowledgeDiffView, knowledgeView, runView } from '../claims/view.ts'
 import type { ImportQueue } from '../import/queue.ts'
 import type { Log } from '../log.ts'
 import type {
@@ -22,6 +24,7 @@ import type {
   NotebookView,
   SessionView,
 } from '../shared/api.ts'
+import type { KnowledgeDiffView, KnowledgeRunView, KnowledgeView } from '../shared/knowledge.ts'
 import { hashBytes, type OriginalFiles } from '../store/files.ts'
 import type { Store } from '../store/store.ts'
 import { type AdminDeps, adminRoutes } from './admin-routes.ts'
@@ -42,6 +45,8 @@ export interface AppDeps {
   files: OriginalFiles
   imports: ImportQueue
   answers: Answers
+  /** null: Es ist kein Modell zum Erschließen eingerichtet. */
+  knowledge: KnowledgeQueue | null
   /** Dateitypen, für die es einen Extractor gibt. */
   kinds: FileKind[]
   passwordHash: string
@@ -224,6 +229,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
     const unused = store.deleteNotebook(notebookOr404(c.req.param('id')).id)
     if (!unused) return fail(c, 409, 'Das letzte Notebook lässt sich nicht löschen.')
     for (const hash of unused) deps.files.remove(hash)
+    deps.knowledge?.sourcesChanged()
     return c.json<NotebookView[]>(store.notebooks())
   })
 
@@ -281,13 +287,18 @@ export function createApp(deps: AppDeps): Hono<Env> {
     const deleted = store.deleteSource(c.req.param('id'))
     if (!deleted) return fail(c, 404, 'Diese Quelle gibt es nicht.')
     for (const hash of deleted.unusedHashes) deps.files.remove(hash)
+    deps.knowledge?.sourcesChanged()
     return c.json<NotebookView>(notebookOr404(deleted.notebookId))
   })
 
   app.post('/api/sources/:id/suggestion', async (c) => {
     const { accept } = await readJson(c, suggestionBody)
     const result = store.resolveSuggestion(c.req.param('id'), accept)
-    if (result.ok) return c.json<NotebookView>(notebookOr404(result.notebookId))
+    if (result.ok) {
+      // Mit anderer Vorgängerin stimmen Übernahme und Prüfung des alten Laufs nicht mehr.
+      for (const versionId of result.versionIds) deps.knowledge?.enqueue(versionId, true)
+      return c.json<NotebookView>(notebookOr404(result.notebookId))
+    }
     return result.reason === 'quelle_fehlt'
       ? fail(c, 404, 'Diese Quelle gibt es nicht.')
       : fail(c, 409, 'Für diese Quelle gibt es keinen offenen Vorschlag.')
@@ -327,6 +338,25 @@ export function createApp(deps: AppDeps): Hono<Env> {
       store.documentText(c.req.param('id')) ?? refuse(404, 'Diesen Text gibt es nicht.'),
     ),
   )
+
+  // --- Wissen ---
+
+  const available = deps.knowledge !== null
+
+  app.get('/api/notebooks/:id/knowledge', (c) =>
+    c.json<KnowledgeView>(knowledgeView(store, notebookOr404(c.req.param('id')), available)),
+  )
+
+  app.get('/api/versions/:id/diff', (c) =>
+    c.json<KnowledgeDiffView>(knowledgeDiffView(store, versionOr404(c.req.param('id')), available)),
+  )
+
+  app.post('/api/versions/:id/knowledge/retry', (c) => {
+    const { id } = versionOr404(c.req.param('id'))
+    const run = deps.knowledge?.retry(id) ? runView(store, id, available) : null
+    if (!run) return fail(c, 409, 'Für diese Fassung gibt es nichts zu wiederholen.')
+    return c.json<KnowledgeRunView>(run, 202)
+  })
 
   // --- Chats und Fragen ---
 

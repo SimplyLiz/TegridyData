@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { isExactQuote } from '../citations/verify.ts'
-import { type KnowledgeState, knowledgeState } from '../claims/view.ts'
+import { type KnowledgeState, knowledgeState } from '../claims/knowledge-state.ts'
 import type { Embedder } from '../embeddings/embedder.ts'
 import type { Log } from '../log.ts'
 import { type SearchResult, search } from '../search/search.ts'
@@ -90,15 +90,24 @@ export class Answers {
   }
 
   #withKnowledge(chat: ChatView, answers: AnswerView[]): AnswerView[] {
-    const revision = this.#store.notebook(chat.notebookId)?.revision
-    if (answers.length === 0 || revision === undefined) return answers
+    if (answers.length === 0) return answers
     const state = knowledgeState(this.#store, chat.notebookId)
     const traces = this.#store.claims.answerTraces({ chatId: chat.id })
-    const now = { revision, available: this.#knowledge }
+    const versions = this.#store.answerVersions(chat.id)
     return answers.map((answer) => {
-      const knowledge = answerKnowledge(state, answer, traces.get(answer.id), now)
+      const knowledge = answerKnowledge(state, answer, traces.get(answer.id), {
+        versionIds: versions.get(answer.id) ?? [],
+        available: this.#knowledge,
+      })
       return knowledge ? { ...answer, knowledge } : answer
     })
+  }
+
+  /** Wartet, bis keine Frage mehr läuft, höchstens bis zum Abbruch. Für Arbeit im Hintergrund. */
+  async quiet(signal: AbortSignal): Promise<void> {
+    while (this.#running.size > 0 && !signal.aborted) {
+      await orAbort(signal, Promise.allSettled(this.#running)).catch(() => {})
+    }
   }
 
   /** Das letzte Ereignis ist `final`. `client` bricht ab, wenn niemand mehr zuhört. */
