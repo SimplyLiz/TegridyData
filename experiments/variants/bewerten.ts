@@ -1,5 +1,5 @@
 /**
- * Messung A gegen B, Schritt 2: Antworten bewerten. Aufbau und Aufruf: docs/architecture/messung.md
+ * Messung A gegen B, Schritt 2: Antworten bewerten. Aufbau und Aufruf: docs/architecture/measurement.md
  *
  * pnpm versuch:varianten:bewerten <datei>   (nochmals aufrufen setzt fort)
  */
