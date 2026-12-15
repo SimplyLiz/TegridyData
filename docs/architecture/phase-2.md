@@ -1,63 +1,63 @@
-# Phase 2: Was dazukommt
+# Phase 2: What is added
 
-Stand: 2026-12-15. Ergänzt `phase-1.md`, alles dort gilt weiter.
+As of 2026-12-15. Supplements `phase-1.md`, everything there still applies.
 
-## Dateitypen
-- `md`: Text bleibt Zeichen für Zeichen das Original (wie `txt`), die Anzeige gestaltet nur Überschriften.
-- `docx`: Der Extractor erzeugt Text mit `#`-Überschriften, Absätze durch Leerzeile getrennt, Tabellenzeilen als `| a | b |`. Dieser Text ist der Dokumenttext, auf den Zitate zeigen. Läuft wie PDF im eigenen Thread.
+## File types
+- `md`: The text stays the original, character for character (like `txt`), the display only styles headings.
+- `docx`: The extractor produces text with `#` headings, paragraphs separated by a blank line, table rows as `| a | b |`. This text is the document text that citations point to. Runs in its own thread like PDF.
 
-## Suche
-- Die 10 besten Vektortreffer bleiben immer erhalten, bis zu 3 fehlende Stichworttreffer (FTS5, deutsche Wortstämme) kommen dahinter. Begründung und Messung: `docs/decisions/0002-keyword-search.md`.
-- Nennt die Frage eine Abschnittsnummer („§ 7“, „4.1.3“, „Punkt 13“), steht dieser Abschnitt ganz vorn, bis zum nächsten Abschnitt und höchstens 12 Passagen (`src/search/section-numbers.ts`). Gibt es die Nummer mehrmals, teilen sich bis zu 3 Stellen diese Plätze.
-- Der Stichwortindex umfasst alle Notebooks. Gefiltert wird bei der Abfrage, die Worthäufigkeiten für bm25 zählen aber über alles.
-- Fällt genau ein Weg aus oder fehlen Vektoren, ist der Status `teilweise`, fallen beide aus, `fehler`.
+## Search
+- The 10 best vector matches are always kept, up to 3 missing keyword matches (FTS5, German word stems) follow after them. Reasoning and measurement: `docs/decisions/0002-keyword-search.md`.
+- If the question names a section number ("§ 7", "4.1.3", "Punkt 13"), that section goes first, in full up to the next section and at most 12 passages (`src/search/section-numbers.ts`). If the number occurs several times, up to 3 locations share these places.
+- The keyword index covers all notebooks. Filtering happens at query time, but the word frequencies for bm25 are counted across everything.
+- If exactly one path fails or vectors are missing, the status is `teilweise` (partial). If both fail, `fehler` (error).
 
-## Vorschlag „neue Fassung“
-Wird ein Upload ohne `sourceId` zum ersten Mal durchsuchbar, vergleicht der Server Namen und Inhalt mit den älteren Quellen des Notebooks. Der Vorschlag steht in `SourceView.suggestion`, bis der Nutzer entscheidet. Bis dahin sind es zwei normale Quellen. Annehmen verschiebt die Fassung in die ältere Quelle, deren Titel bleibt.
+## "New version" suggestion
+When an upload without `sourceId` becomes searchable for the first time, the server compares name and content with the notebook's older sources. The suggestion is in `SourceView.suggestion` until the user decides. Until then there are two normal sources. Accepting moves the version into the older source, whose title stays.
 
-## Antworten im Chat
-`web/src/components/Markdown.tsx` gestaltet Absätze, Überschriften, Listen, Tabellen, Zitate, Code, fett, kursiv und Links. HTML, Bilder und Linkdefinitionen bleiben als Text stehen.
+## Answers in the chat
+`web/src/components/Markdown.tsx` styles paragraphs, headings, lists, tables, quotes, code, bold, italic and links. HTML, images and link definitions stay as text.
 
-- Alle Stücke einer Antwort werden zusammen geparst. Belege kommen über ihre Quellposition hinter das letzte sichtbare Zeichen ihres Stücks, auch mitten in `**…**` oder einer Tabellenzelle.
-- „Mitarbeiter*innen und Kolleg*innen“ wird nicht kursiv. Listennummern bleiben, wie sie im Text stehen.
-- Derselbe Renderer zeigt Fundstellen und Dokumentansicht. Was Auszeichnung ist, hängt am Dateityp, den jedes Zitat in `kind` mitführt, auch nach dem Löschen der Quelle:
-  - Markdown wird ganz gestaltet.
-  - DOCX nur so weit, wie der Import selbst Zeichen setzt: `#` vor Überschriften, `| … |` um Tabellenzeilen, `\#` und `\|`. Sternchen aus dem Dokument bleiben stehen.
-  - TXT und PDF bleiben reiner Text.
-- Lange Texte parst `parseMarkdown` in Teilen, sonst wächst die Zeit überproportional.
+- All pieces of an answer are parsed together. Evidence markers are placed by their source position after the last visible character of their piece, even in the middle of `**…**` or a table cell.
+- "Mitarbeiter*innen und Kolleg*innen" does not turn italic. List numbers stay as they are in the text.
+- The same renderer shows passages and the document view. What counts as markup depends on the file type, which every citation carries in `kind`, even after the source is deleted:
+  - Markdown is fully styled.
+  - DOCX only as far as the import itself inserts characters: `#` before headings, `| … |` around table rows, `\#` and `\|`. Asterisks from the document stay as they are.
+  - TXT and PDF stay plain text.
+- `parseMarkdown` parses long texts in parts, otherwise the time grows more than proportionally.
 
-## Entwicklungsmodell auf LisaPC
-Nur zum Entwickeln, bis Claude angebunden ist. Ohne `EVERLAST_DEV_MODEL` bleibt es bei `fundstellen`.
+## Development model on LisaPC
+Only for development, until Claude is connected. Without `EVERLAST_DEV_MODEL`, it stays at `fundstellen`.
 
 ```sh
-security find-certificate -a -c "Madison Heimnetz CA" -p > ~/.madison-ca/ca.crt   # einmalig, Node liest den Schlüsselbund hier nicht
+security find-certificate -a -c "Madison Heimnetz CA" -p > ~/.madison-ca/ca.crt   # once, Node does not read the keychain here
 NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt EVERLAST_DEV_MODEL=qwen4-35b-a3b \
   keymaster exec LISAPC_API_KEY --reason "Everlast lokal" -- pnpm server
 ```
 
-- `src/answer/openai-compatible.ts` spricht die OpenAI-kompatible Schnittstelle, `LISAPC_URL` ändert die Adresse. Der Modellname muss zum geladenen Profil passen.
-- Zitate kommen als `<zitat nr="2">…</zitat>` im Text. `src/answer/quote-tags.ts` sucht sie in den Passagen und gibt immer den Wortlaut der Passage weiter. Toleriert werden nur andere Leerräume und Anführungszeichen. Danach läuft dieselbe Zitatprüfung wie für jedes Modell.
-- LisaPC hat einen Slot: Nutzt ihn eine andere Sitzung, wartet die Antwort.
-- Messung: `docs/checks/2026-12-15-qwen-quotes.md`.
+- `src/answer/openai-compatible.ts` talks to the OpenAI-compatible interface, `LISAPC_URL` changes the address. The model name must match the loaded profile.
+- Quotes arrive as `<zitat nr="2">…</zitat>` in the text. `src/answer/quote-tags.ts` looks them up in the passages and always passes on the passage's wording. Only different whitespace and quotation marks are tolerated. After that, the same quote checking runs as for any model.
+- LisaPC has one slot: if another session uses it, the answer waits.
+- Measurement: `docs/checks/2026-12-15-qwen-quotes.md`.
 
 ## Chats
-- Ein Notebook hat mindestens einen Chat, Quellen gelten für alle. Verlauf und Folgefragen sehen nur den eigenen Chat.
-- Ohne Namen heißt: noch unbenutzt. Davon gibt es je Notebook höchstens einen, „Neuer Chat“ öffnet ihn wieder. Die erste Frage wird der Name.
-- Adresse: `/n/<notebook>/c/<chat>`. Eine laufende Antwort liest auch weiter, wenn ein anderer Chat offen ist (`useAnswers`).
-- Die Migration macht aus dem bisherigen Verlauf den ersten Chat. Älterer Code öffnet die Datenbank danach nicht mehr.
+- A notebook has at least one chat, sources apply to all of them. History and follow-up questions see only their own chat.
+- Without a name means: not used yet. There is at most one of these per notebook, "Neuer Chat" (New chat) opens it again. The first question becomes the name.
+- Address: `/n/<notebook>/c/<chat>`. An answer in progress keeps reading even when another chat is open (`useAnswers`).
+- The migration turns the previous history into the first chat. Older code can no longer open the database afterwards.
 
-## Folgefragen
-- Gibt es fertige Antworten im selben Chat, macht `AnswerModel.searchQuestion` aus der neuen Frage eine, die ohne Verlauf verständlich ist. Nur die Suche benutzt sie. Gespeichert, angezeigt und beantwortet wird die Frage des Nutzers.
-- Das geschieht vor dem Snapshot, damit Vektor- und Stichwortsuche auf demselben Stand laufen.
-- Scheitert es oder dauert es länger als 10 Sekunden, sucht die App mit der Frage selbst und schreibt das ins Log. Der Nutzer sieht davon nichts.
-- `fundstellen` formuliert nicht um. Claude braucht eine eigene Umsetzung.
-- Die Tokens zählen zum Zweck `suche`.
-- Messung: `docs/checks/2026-12-15-follow-up-questions.md`.
+## Follow-up questions
+- If there are finished answers in the same chat, `AnswerModel.searchQuestion` turns the new question into one that is understandable without the history. Only the search uses it. The user's own question is what gets stored, displayed and answered.
+- This happens before the snapshot, so that vector and keyword search run on the same state.
+- If it fails or takes longer than 10 seconds, the app searches with the question itself and writes this to the log. The user sees nothing of it.
+- `fundstellen` does not rewrite. Claude needs an implementation of its own.
+- The tokens count towards the purpose `suche` (search).
+- Measurement: `docs/checks/2026-12-15-follow-up-questions.md`.
 
-## HTTP, neu
-| Methode und Pfad | Eingabe | Ergebnis |
+## HTTP, new
+| Method and path | Input | Result |
 |---|---|---|
-| `POST /notebooks` | `{ name }`, 1 bis 100 Zeichen | 201 `NotebookView` |
+| `POST /notebooks` | `{ name }`, 1 to 100 characters | 201 `NotebookView` |
 | `PATCH /notebooks/:id` | `{ name }` | `NotebookView` |
-| `DELETE /notebooks/:id` | | `NotebookView[]` (die übrigen), 409 beim letzten |
-| `POST /sources/:id/suggestion` | `{ accept }` | `NotebookView`, 409 ohne offenen Vorschlag |
+| `DELETE /notebooks/:id` | | `NotebookView[]` (the remaining ones), 409 for the last one |
+| `POST /sources/:id/suggestion` | `{ accept }` | `NotebookView`, 409 without an open suggestion |

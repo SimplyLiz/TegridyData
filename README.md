@@ -107,7 +107,7 @@ Then open <http://127.0.0.1:4173>. You will find sample documents in `evals/docu
 | [Novara acceptance suite](docs/user/novara.md) | The complete workflow on eleven documents, expected results, how we test |
 | [Research question](docs/user/research.md) | What we want to study after the prototype |
 
-The user documentation is in English. Internal working documents, code comments and test documents are in German.
+All documentation is in English. Code comments, the user interface and the test documents are in German.
 
 ## What comes next
 

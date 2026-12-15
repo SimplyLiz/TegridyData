@@ -15,7 +15,7 @@
 4. **Check.** Code looks up every quote in the original. Anything that doesn't match is not shown as a citation.
 
 ### Why keyword search only adds results
-The usual approach is to merge both result lists with equal weight. On our cases this made things worse: the first 10 passages contained 68 instead of 75 of the 76 pieces of evidence. So keywords only add what the search by meaning misses, such as "number 4.1.3". [Decision record (German)](../decisions/0002-keyword-search.md)
+The usual approach is to merge both result lists with equal weight. On our cases this made things worse: the first 10 passages contained 68 instead of 75 of the 76 pieces of evidence. So keywords only add what the search by meaning misses, such as "number 4.1.3". [Decision record](../decisions/0002-keyword-search.md)
 
 ### When something fails
 

@@ -1,96 +1,96 @@
-# Handoff: Baustart
+# Handoff: start of the build
 
-Stand: 2026-12-15 · Nächster Schritt: Phase 3 mit lokalem Modell. Claude wird angebunden, sobald Lisa den Schlüssel freigibt. Claude und OpenAI kommen auf Wunsch von Lisa später, OpenAI ganz zum Schluss
+As of 2026-12-15 · Next step: phase 3 with a local model. Claude gets connected as soon as Lisa releases the key. Claude and OpenAI come later at Lisa's request, OpenAI at the very end
 
-## Lage
-- Maßgeblich ist `docs/plans/2026-12-15-plan.md`. Zwei externe Reviews sind eingearbeitet. Keine weitere Planungsrunde, nur noch konkrete Fehler beheben.
-- Schritt 1 ist fertig: Gerüst, Tests und CI. Die CI ist noch nie gelaufen, es gibt kein Remote. Node 24 über `fnm use`, Prüfung mit `pnpm check`.
-- Schritt 2 ist vorbereitet und im Trockenlauf geprüft: `pnpm versuch:positionen --trocken`. Der echte Lauf (`--echt`) wartet auf Lisa, bis dahin keinen API-Schlüssel verwenden.
-- Schritt 3 ist fertig: 40 Entwicklungsfälle (28 Dokumente) und 20 zurückgehaltene (18 Dokumente). Format und Regeln stehen in `evals/README.md`. **`evals/holdout/` nicht öffnen.** Seinen Inhalt hat nur der schreibende Opus-Agent geprüft.
-- Embeddings sind entschieden: `docs/decisions/0001-embeddings.md`.
-- Schritt 4 ist für bge-m3 gemessen (`pnpm versuch:embeddings`, Ergebnis im selben Dokument). Der `Embedder` für OpenAI steht (`src/embeddings/openai.ts`), gemessen ist er nicht. Der Zerleger `src/passages/split.ts` ist für Phase 1 wiederverwendbar.
-- **Phase 1 läuft lokal**, ohne Claude, OpenAI und Deployment. Aufbau und HTTP-Vertrag: `docs/architecture/phase-1.md`. Das Antwortmodell ist `fundstellen` (wörtliche Passagen). Anbindung später: ein `AnswerModel` und ein `Embedder`, beide in `src/server/main.ts` eingesetzt.
-- Starten: `pnpm passwort` gibt den Hash aus, dann `pnpm web:build` und `EVERLAST_PASSWORD_HASH='…' EVERLAST_INSECURE_COOKIE=1 pnpm server`. Ollama mit bge-m3 muss laufen. Tests: `pnpm check`, dazu `pnpm e2e` (gegen den Mock, mit `E2E_BASE_URL` und `E2E_PASSWORD` gegen einen Server).
-- Biome lässt Markdown, `evals/documents` und `evals/holdout` aus, damit Zeichenpositionen stabil bleiben.
-- Gegen die Citations-Doku geprüft: Klartext liefert Zeichenpositionen (Start ab 0, Ende exklusiv), PDF nur Seiten. Citations und strukturierte Ausgaben zusammen ergeben einen 400-Fehler. In einer Anfrage müssen Citations für alle Dokumente an oder für alle aus sein.
-- Nicht dokumentiert und deshalb zu testen: die Zähleinheit der Positionen (UTF-16 oder Codepoints) und die Satzzerlegung bei Tabellen.
+## Status
+- The authoritative document is `docs/plans/2026-12-15-plan.md`. Two external reviews are worked in. No further planning round, only fixing concrete errors.
+- Step 1 is done: scaffolding, tests and CI. The CI has never run, there is no remote. Node 24 via `fnm use`, check with `pnpm check`.
+- Step 2 is prepared and verified in a dry run: `pnpm versuch:positionen --trocken`. The real run (`--echt`) is waiting for Lisa, until then do not use an API key.
+- Step 3 is done: 40 development cases (28 documents) and 20 held-out cases (18 documents). Format and rules are in `evals/README.md`. **Do not open `evals/holdout/`.** Only the writing Opus agent has checked its contents.
+- Embeddings are decided: `docs/decisions/0001-embeddings.md`.
+- Step 4 is measured for bge-m3 (`pnpm versuch:embeddings`, result in the same document). The `Embedder` for OpenAI exists (`src/embeddings/openai.ts`), but it is not measured. The splitter `src/passages/split.ts` can be reused for phase 1.
+- **Phase 1 runs locally**, without Claude, OpenAI and deployment. Structure and HTTP contract: `docs/architecture/phase-1.md`. The answer model is `fundstellen` (verbatim passages). Connecting later means one `AnswerModel` and one `Embedder`, both plugged in at `src/server/main.ts`.
+- To start: `pnpm passwort` prints the hash, then `pnpm web:build` and `EVERLAST_PASSWORD_HASH='…' EVERLAST_INSECURE_COOKIE=1 pnpm server`. Ollama with bge-m3 must be running. Tests: `pnpm check`, plus `pnpm e2e` (against the mock, with `E2E_BASE_URL` and `E2E_PASSWORD` against a server).
+- Biome skips Markdown, `evals/documents` and `evals/holdout` so that character positions stay stable.
+- Checked against the Citations documentation: plain text returns character positions (start from 0, end exclusive), PDF only pages. Citations and structured outputs together produce a 400 error. Within one request, citations must be on for all documents or off for all.
+- Not documented and therefore to be tested: the unit the positions count in (UTF-16 or code points) and how sentences are split in tables.
 
-## Phase 0, in dieser Reihenfolge
-1. `git init`, Plan und Handoff committen. TypeScript-Gerüst, Tests, CI ohne API-Schlüssel. Versionen vorher gegen die aktuelle Doku prüfen.
-2. **Versuch 1, Zeichenpositionen:** kleines Skript, echte API, Texte mit Umlauten, Emojis, kombinierenden Zeichen und einer Tabelle. Prüfen, ob `text.slice(start, end) === cited_text`. Ergebnis nach `docs/decisions/`.
-3. Testdokumente der fiktiven Firma und die 60 Fälle mit Sollantworten und Belegstellen, getrennt nach Dokumentfamilien. Die 20 zurückgehaltenen Fälle liegen in einem eigenen Ordner und werden beim Entwickeln nicht geöffnet.
-4. **Versuch 2, Embeddings:** `text-embedding-3-small` gegen `text-embedding-3-large`, bge-m3 auf dem Mac als Vergleich, gemessen am Recall auf den Entwicklungsfällen. Bis zur Freigabe des OpenAI-Schlüssels nur bge-m3.
+## Phase 0, in this order
+1. `git init`, commit the plan and handoff. TypeScript scaffolding, tests, CI without an API key. Check versions against the current documentation first.
+2. **Experiment 1, character positions:** small script, real API, texts with umlauts, emojis, combining characters and a table. Check whether `text.slice(start, end) === cited_text`. Put the result in `docs/decisions/`.
+3. Test documents of the fictional company and the 60 cases with expected answers and evidence locations, separated by document family. The 20 held-out cases are in a folder of their own and are not opened during development.
+4. **Experiment 2, embeddings:** `text-embedding-3-small` against `text-embedding-3-large`, bge-m3 on the Mac as a comparison, measured by recall on the development cases. Until the OpenAI key is released, only bge-m3.
 
-Fertig, wenn beide Versuche entschieden und dokumentiert sind. Phase 1 wurde vorgezogen, die Versuche bleiben offen.
+Done when both experiments are decided and documented. Phase 1 was brought forward, the experiments stay open.
 
 ## Phase 2
-Fertig auf Branch `phase-2`, ohne externe APIs: DOCX und Markdown, Vorschlag „neue Fassung“, Stichwortsuche, mehrere Notebooks. Aufbau und neue Routen: `docs/architecture/phase-2.md`.
+Done on branch `phase-2`, without external APIs: DOCX and Markdown, "new version" suggestion, keyword search, multiple notebooks. Structure and new routes: `docs/architecture/phase-2.md`.
 
-- Die Stichwortsuche ergänzt die Vektorsuche, statt gleichberechtigt gemischt zu werden. Warum: `docs/decisions/0002-keyword-search.md`. Mit dem OpenAI-Modell neu messen (`pnpm versuch:stichworte`).
-- Browser-Test gegen den echten Server: leerer `EVERLAST_DATA_DIR`, dann `E2E_BASE_URL` und `E2E_PASSWORD`.
+- Keyword search supplements the vector search instead of being mixed in with equal weight. Why: `docs/decisions/0002-keyword-search.md`. Measure again with the OpenAI model (`pnpm versuch:stichworte`).
+- Browser test against the real server: empty `EVERLAST_DATA_DIR`, then `E2E_BASE_URL` and `E2E_PASSWORD`.
 
-Zum Entwickeln gibt es formulierte Antworten von Qwen auf LisaPC (`docs/architecture/phase-2.md`), kein Teil des Produkts. Das Umformulieren von Folgefragen läuft damit (`docs/checks/2026-12-15-follow-up-questions.md`). Der Messaufbau A gegen B steht und lief einmal mit Qwen (`docs/architecture/measurement.md`, `docs/checks/2026-12-15-a-versus-b.md`).
+For development there are formulated answers from Qwen on LisaPC (`docs/architecture/phase-2.md`), not part of the product. Rewriting follow-up questions runs on it (`docs/checks/2026-12-15-follow-up-questions.md`). The measurement setup A versus B is in place and ran once with Qwen (`docs/architecture/measurement.md`, `docs/checks/2026-12-15-a-versus-b.md`).
 
-Auf Claude warten: Umformulieren von Folgefragen (Schnittstelle steht), formulierte Antworten, Messung A gegen B (Aufbau steht, Zahlen fehlen). Ohne diese drei ist Phase 2 nicht abgabefähig.
+Waiting for Claude: rewriting follow-up questions (interface is in place), formulated answers, measurement A versus B (setup is in place, numbers are missing). Without these three, phase 2 cannot be handed in.
 
-### Messung A gegen B
-Ein Lauf mit Qwen über die 40 Entwicklungsfälle: B (Suche der App) braucht 18 % der Eingabetokens von A (alle Dokumente) und fast halb so viel Zeit. Ein Qualitätsvorteil ist damit nicht belegt. Zahlen, Einzelfälle und Schwächen des Richters: `docs/checks/2026-12-15-a-versus-b.md`.
+### Measurement A versus B
+One run with Qwen over the 40 development cases: B (the app's search) needs 18 % of the input tokens of A (all documents) and almost half the time. A quality advantage is therefore not proven. Numbers, individual cases and weaknesses of the judge: `docs/checks/2026-12-15-a-versus-b.md`.
 
-Für die Abgabe fehlen:
-- Claude als Antwortmodell und ein Richter, der nicht dasselbe Modell ist. `experiments/variants/lisapc.ts` verdrahtet bisher nur LisaPC.
-- Drei Läufe je Fall, die Stichprobe von Hand, der einmalige Lauf mit den zurückgehaltenen Fällen. `run.ts` lädt bisher nur die Entwicklungsfälle.
-- Der Einzelvergleich ohne Stichwortsuche (`--varianten B,B-ohne-stichworte`), gebaut, aber nie gelaufen.
-- Kosten in Geld und die Importkosten. Gemessen werden bisher nur Tokens und Dauer je Frage.
+Still missing for the hand-in:
+- Claude as the answer model and a judge that is not the same model. `experiments/variants/lisapc.ts` so far wires up only LisaPC.
+- Three runs per case, the manual sample, the one-time run with the held-out cases. `run.ts` so far loads only the development cases.
+- The individual comparison without keyword search (`--varianten B,B-ohne-stichworte`), built but never run.
+- Costs in money and the import costs. So far only tokens and duration per question are measured.
 
-### Bekannte Lücken aus Phase 2
-- Nummern aus DOCX: „1.“ bis „4.1.6“ stimmen in drei echten Verträgen mit Word überein (`docs/checks/2026-12-15-real-contracts.md`). „a)“ stimmt in fremden Dateien, automatisches „§ 1“ ist nur an selbst gebauten geprüft (`docs/checks/2026-12-15-word-numbering.md`). Ist eine Nummer nicht sicher bestimmbar, steht „- “ statt einer geratenen. Vor `docx-2` importierte Dateien behalten ihre alten Nummern. Dieselbe Datei erneut hochladen lehnt die App ab, die Quelle muss vorher gelöscht werden.
-- Nicht eingelesen werden Kopf- und Fußzeilen, Kommentare, Formeln und Textfelder ohne Ersatztext. Verborgener Text fehlt absichtlich; ist er nur über eine Formatvorlage verborgen, wird er mitgelesen.
-- Fragen nach einer Nummer („Was steht in § 7?“) bringen den ganzen Abschnitt ans Modell, aber höchstens 12 Passagen. Längere Paragrafen sind abgeschnitten, ohne dass das Modell es erfährt (IT-KV § 4 und § 15).
-- Verschiedene Verträge nach demselben Muster werden als neue Fassung vorgeschlagen.
-- Nach dem Annehmen einer neuen Fassung bleiben deren Vektoren unter dem alten Titel berechnet, bis neu eingebettet wird. Der Stichwortindex nutzt sofort den neuen.
-- Neu laden oder Tab schließen bricht eine laufende Antwort ab. Ein Wechsel des Notebooks nicht.
+### Known gaps from phase 2
+- Numbers from DOCX: "1." to "4.1.6" match Word in three real contracts (`docs/checks/2026-12-15-real-contracts.md`). "a)" matches in third-party files, automatic "§ 1" has only been checked on self-built files (`docs/checks/2026-12-15-word-numbering.md`). If a number cannot be determined reliably, "- " is shown instead of a guessed one. Files imported before `docx-2` keep their old numbers. The app rejects uploading the same file again, the source has to be deleted first.
+- Not read: headers and footers, comments, formulas and text boxes without alternative text. Hidden text is missing on purpose; if it is hidden only through a style, it is read.
+- Questions about a number ("What does § 7 say?") bring the whole section to the model, but at most 12 passages. Longer paragraphs are cut off without the model being told (IT-KV § 4 and § 15).
+- Different contracts following the same pattern are suggested as a new version.
+- After accepting a new version, its vectors stay computed under the old title until it is embedded again. The keyword index uses the new one immediately.
+- Reloading or closing the tab aborts an answer in progress. Switching the notebook does not.
 
-## Bekannte Lücken aus Phase 1
-- Senkrechter Text im PDF: Die anteilige Markierung rechnet waagerecht. PDF-Text ist nicht mit der Maus auswählbar.
-- Mehrzeilige Tabellenzellen können in der Extraktion zeilenweise gemischt werden.
-- Nur in Chromium geprüft, nicht in Safari oder Firefox. Die verdeckte Passworteingabe im Terminal ist ungetestet.
-- Hinter dem Reverse Proxy `EVERLAST_TRUST_PROXY=1` setzen, sonst teilen sich alle das Login-Limit.
+## Known gaps from phase 1
+- Vertical text in a PDF: the proportional highlight computes horizontally. PDF text cannot be selected with the mouse.
+- Multi-line table cells can get mixed line by line in the extraction.
+- Checked only in Chromium, not in Safari or Firefox. The hidden password entry in the terminal is untested.
+- Behind the reverse proxy set `EVERLAST_TRUST_PROXY=1`, otherwise everyone shares the login limit.
 
-## Leicht zu übersehen
-- Die Zustandsfunktion ist ein reines Modul ohne Datenbank und ohne Modellaufruf. Die Szenarientabelle in 5.3 ist ihre Testliste.
-- Phase 2 muss ohne Schritt 5 und 6 vollständig funktionieren. Eine neue Fassung wird deshalb nach Schritt 4 aktiv.
-- Übernommene Aussagen brauchen neue Quellenpositionen.
-- Zitate zeigen auf einen unveränderlichen extrahierten Text (`document_text`), auch nach einem Parserwechsel.
+## Easy to overlook
+- The state function is a pure module without a database and without a model call. The scenario table in 5.3 is its test list.
+- Phase 2 must work completely without steps 5 and 6. A new version therefore becomes active after step 4.
+- Carried-over statements need new source positions.
+- Citations point to an immutable extracted text (`document_text`), even after a parser change.
 
-- Für die Messung: Bei Scheinwidersprüchen und Ablösungen zählt auch die Gegenstelle als Beleg, obwohl die Antwort sie nicht immer braucht.
-- `forbidden` schlägt auch an, wenn eine Antwort die untergeschobene Zeichenkette nur warnend zitiert. Solche Treffer von Hand prüfen.
-- h-07 und h-09 nutzen dieselben Dokumente, ihre Ergebnisse sind nicht unabhängig.
+- For the measurement: for apparent contradictions and supersessions, the counterpart also counts as evidence, although the answer does not always need it.
+- `forbidden` also triggers when an answer only quotes the planted string as a warning. Check such hits by hand.
+- h-07 and h-09 use the same documents, their results are not independent.
 
 ## Phase 3
-Im Bau, mit Qwen auf LisaPC. Aufbau und Verträge: `docs/architecture/phase-3.md`.
+Under construction, with Qwen on LisaPC. Structure and contracts: `docs/architecture/phase-3.md`.
 
-Fertig, aber noch nicht mit der App verbunden:
-- `src/model/structured.ts` und `src/claims/extract.ts`: Aussagen mit wörtlichem Beleg. Mit einem echten Modell noch nie gelaufen.
-- `src/store/claims.ts` (als `store.claims`): Läufe, Aussagen, Relationen, Entscheidungen. Migration am Ende von `schema.ts`.
-- `src/claims/state.ts`: Zustandsfunktion. „Bitte prüfen“ meldet nur Relationen, die der Nutzer noch nicht kannte.
-- `src/import/match.ts`: findet unveränderte Passagen einer neuen Fassung, unabhängig von Passagengrenzen.
+Done, but not yet connected to the app:
+- `src/model/structured.ts` and `src/claims/extract.ts`: statements with verbatim evidence. Never run with a real model.
+- `src/store/claims.ts` (as `store.claims`): runs, statements, relations, decisions. Migration at the end of `schema.ts`.
+- `src/claims/state.ts`: state function. "Please check" reports only relations the user did not know yet.
+- `src/import/match.ts`: finds unchanged passages of a new version, independent of passage boundaries.
 
-Als Nächstes:
-1. Baseline abschließen: Der Lauf `2026-12-15T22-33-41.547Z.jsonl` misst A und B auf 8dd077a, drei Läufe. Mit dem neuen Richter bewerten, zuerst die vier bekannten Fehlurteile aus `docs/checks/2026-12-15-a-versus-b.md` ansehen. Dann Ergebnis nach `docs/checks/`, Tag setzen, neue Stichprobe an Lisa.
-2. `pnpm versuch:aussagen` gegen LisaPC laufen lassen und auswerten. Nicht gleichzeitig mit einer Messung, der Server hat nur einen Platz.
-3. `src/claims/relate.ts` bauen. Der Store verlangt für `löst ab` und `vereinbar` eine Belegstelle. Geltungsbereich und Zeitraum der Relation fehlen im Schema noch.
-4. An die Warteschlange anschließen, dann Wissens-Diff, Wissensansicht und Variante C.
+Next:
+1. Finish the baseline: the run `2026-12-15T22-33-41.547Z.jsonl` measures A and B on 8dd077a, three runs. Grade it with the new judge, first look at the four known misjudgments from `docs/checks/2026-12-15-a-versus-b.md`. Then put the result in `docs/checks/`, set a tag, send a new sample to Lisa.
+2. Run `pnpm versuch:aussagen` against LisaPC and evaluate it. Not at the same time as a measurement, the server has only one slot.
+3. Build `src/claims/relate.ts`. For `löst ab` (supersedes) and `vereinbar` (compatible), the store requires an evidence location. Scope and period of the relation are still missing from the schema.
+4. Connect it to the queue, then knowledge diff, knowledge view and variant C.
 
-Beim Diff mitlösen: Neu erschlossene Aussagen bekommen neue IDs, Entscheidungen des Nutzers müssen dabei mitwandern.
+To solve along with the diff: newly derived statements get new IDs, and the user's decisions have to move along with them.
 
-Testdaten: 6 Dokumentpaare für den Wissens-Diff in `evals/diff/`, Regeln in `evals/README.md`.
+Test data: 6 document pairs for the knowledge diff in `evals/diff/`, rules in `evals/README.md`.
 
-## Braucht Lisa
-- **Vor dem echten Lauf von Versuch 1:** Freigabe, Budget und welcher Schlüssel. Er kommt über Keymaster, nie in Chat oder Datei.
-- **Vor Versuch 2:** Freigabe für einen OpenAI-Schlüssel. In Keymaster liegen zwei, welcher aktiv bleibt, ist ungeklärt.
-- **Vor dem Deployment:** Server und Domain.
-- **Vor der Abgabe:** Name (Vorschlag aus dem Review: „Axiom“) und Rechte am Ergebnis.
-- Push und PRs nur nach Rückfrage.
+## Needs Lisa
+- **Before the real run of experiment 1:** approval, budget and which key. It comes through Keymaster, never through chat or a file.
+- **Before experiment 2:** approval for an OpenAI key. Keymaster holds two, which one stays active is unresolved.
+- **Before deployment:** server and domain.
+- **Before the hand-in:** name (suggestion from the review: "Axiom") and rights to the result.
+- Push and PRs only after asking.
 
-## Bewusst nicht bauen
-Graphdatenbank, Hypergraph, Agenten, Gegenbeweissuche als eigene Schleife, History-Ansicht, MCP, Modellrouter.
+## Deliberately not building
+Graph database, hypergraph, agents, counter-evidence search as a loop of its own, history view, MCP, model router.

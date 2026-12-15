@@ -2,7 +2,7 @@
 
 [← README](../../README.md)
 
-Tests check whether the code works correctly. Benchmarks check how good search and answers are. All figures are from 15 December 2026. The linked reports are in German.
+Tests check whether the code works correctly. Benchmarks check how good search and answers are. All figures are from 15 December 2026.
 
 ## Automated tests
 
@@ -90,4 +90,4 @@ bge-m3, 132 passages, 76 expected pieces of evidence. The table shows how many a
 | `pnpm versuch:folgefragen` | Rewriting follow-up questions | Ollama, language model |
 | `pnpm versuch:varianten` | All documents versus search | Ollama, language model |
 
-Raw data is in the `results/` folder of each experiment under `experiments/`. Options and counting rules: [benchmark design (German)](../architecture/measurement.md).
+Raw data is in the `results/` folder of each experiment under `experiments/`. Options and counting rules: [benchmark design](../architecture/measurement.md).

@@ -12,7 +12,7 @@ Novara Systems is a fictional company with eleven documents: annual report, pric
 |---|---|
 | [`demo/novara/01_Initial`](../../demo/novara/01_Initial) | Seven documents that form the starting point |
 | [`demo/novara/02_Live_Uploads`](../../demo/novara/02_Live_Uploads) | Four documents that are added one at a time |
-| [`demo/novara/README.md`](../../demo/novara/README.md) | The original guide with expected answers, unchanged (German) |
+| [`demo/novara/README.md`](../../demo/novara/README.md) | The guide with expected answers, translated into English (the German original is in git commit `789cf9b`) |
 | [`demo/novara/suite.json`](../../demo/novara/suite.json) | The same workflow in machine-readable form: steps, questions, expected answers, evidence |
 | [`evals/novara.test.ts`](../../evals/novara.test.ts) | Checks the suite itself against the documents |
 
@@ -46,7 +46,7 @@ Some questions test for restraint: the rejected premium tariff, the budget for J
 5. **Every run is recorded** with date, commit, model, duration, and expected and actual result for each step. Failed runs stay in the record.
 6. **No tuning to the answers.** Prompts must not contain examples from the suite. Fixes have to address a general type of error.
 
-The suite adds checks to the original guide: each of its "additional checks" that can be asked as a question became one, and the order of uploads was made explicit.
+The suite adds checks to the guide: each of its "additional checks" that can be asked as a question became one, and the order of uploads was made explicit.
 
 ## What the suite does not show
 
