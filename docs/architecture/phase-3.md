@@ -6,6 +6,7 @@ Stand: 2026-12-15, im Bau. Setzt 5.3 und 5.4 des Plans um. Entwickelt wird mit Q
 | Ort | Aufgabe |
 |---|---|
 | `src/model/structured.ts` | `StructuredModel`: Systemprompt, Nutzertext und zod-Schema hinein, geprüftes Objekt und Verbrauch heraus |
+| `src/import/match.ts` | Abgleich zweier Fassungen: welche Passage wortgleich unter demselben Überschriftenpfad in der anderen steht und wo. Unabhängig von Passagengrenzen, deshalb bleibt `splitPassages` unverändert |
 | `src/claims/extract.ts` | Schritt 5: Passage → Aussagen mit wörtlichem Beleg. Ohne Datenbank |
 | `src/claims/relate.ts` | Schritt 6: Kandidatenpaare → Relationen samt Gegenprüfung. Ohne Datenbank |
 | `src/claims/state.ts` | Zustand aus Relationen und Entscheidungen. Reine Funktion |
