@@ -1,10 +1,13 @@
 # Handoff: Baustart
 
-Stand: 2026-12-15 · Nächster Schritt: Phase 0
+Stand: 2026-12-15 · Nächster Schritt: Phase 0, Schritt 3
 
 ## Lage
 - Maßgeblich ist `docs/plans/2026-12-15-plan.md`. Zwei externe Reviews sind eingearbeitet. Keine weitere Planungsrunde, nur noch konkrete Fehler beheben.
-- Es gibt noch keinen Code und kein Git-Repo.
+- Schritt 1 ist fertig: Gerüst, Tests und CI. Die CI ist noch nie gelaufen, es gibt kein Remote. Node 24 über `fnm use`, Prüfung mit `pnpm check`.
+- Schritt 2 ist vorbereitet und im Trockenlauf geprüft: `pnpm versuch:positionen --trocken`. Der echte Lauf (`--echt`) wartet auf Lisa, bis dahin keinen API-Schlüssel verwenden.
+- Embeddings sind entschieden: `docs/decisions/0001-embeddings.md`.
+- Biome lässt Markdown, `evals/documents` und `evals/holdout` aus, damit Zeichenpositionen stabil bleiben.
 - Gegen die Citations-Doku geprüft: Klartext liefert Zeichenpositionen (Start ab 0, Ende exklusiv), PDF nur Seiten. Citations und strukturierte Ausgaben zusammen ergeben einen 400-Fehler. In einer Anfrage müssen Citations für alle Dokumente an oder für alle aus sein.
 - Nicht dokumentiert und deshalb zu testen: die Zähleinheit der Positionen (UTF-16 oder Codepoints) und die Satzzerlegung bei Tabellen.
 
@@ -12,7 +15,7 @@ Stand: 2026-12-15 · Nächster Schritt: Phase 0
 1. `git init`, Plan und Handoff committen. TypeScript-Gerüst, Tests, CI ohne API-Schlüssel. Versionen vorher gegen die aktuelle Doku prüfen.
 2. **Versuch 1, Zeichenpositionen:** kleines Skript, echte API, Texte mit Umlauten, Emojis, kombinierenden Zeichen und einer Tabelle. Prüfen, ob `text.slice(start, end) === cited_text`. Ergebnis nach `docs/decisions/`.
 3. Testdokumente der fiktiven Firma und die 60 Fälle mit Sollantworten und Belegstellen, getrennt nach Dokumentfamilien. Die 20 zurückgehaltenen Fälle liegen in einem eigenen Ordner und werden beim Entwickeln nicht geöffnet.
-4. **Versuch 2, Embeddings:** bge-m3 lokal gegen einen gehosteten Dienst, gemessen am Recall auf den Entwicklungsfällen und am RAM-Bedarf. Daraus folgt die Servergröße.
+4. **Versuch 2, Embeddings:** `text-embedding-3-small` gegen `text-embedding-3-large`, bge-m3 auf dem Mac als Vergleich, gemessen am Recall auf den Entwicklungsfällen. Bis zur Freigabe des OpenAI-Schlüssels nur bge-m3.
 
 Fertig, wenn beide Versuche entschieden und dokumentiert sind. Danach Phase 1.
 
@@ -23,8 +26,9 @@ Fertig, wenn beide Versuche entschieden und dokumentiert sind. Danach Phase 1.
 - Zitate zeigen auf einen unveränderlichen extrahierten Text (`document_text`), auch nach einem Parserwechsel.
 
 ## Braucht Lisa
-- **Vor Versuch 1:** Freigabe für kostenpflichtige API-Aufrufe und ein Budget. Der Schlüssel kommt über Keymaster, nie in Chat oder Datei.
-- **Vor Versuch 2:** Darf ein gehosteter Embedding-Dienst getestet werden, und welcher?
+- **Vor dem echten Lauf von Versuch 1:** Freigabe, Budget und welcher Schlüssel. Er kommt über Keymaster, nie in Chat oder Datei.
+- **Vor Versuch 2:** Freigabe für einen OpenAI-Schlüssel. In Keymaster liegen zwei, welcher aktiv bleibt, ist ungeklärt.
+- **Vor Schritt 3:** Darf ein Opus-Agent die 20 zurückgehaltenen Fälle schreiben, damit das Hauptfenster sie nicht kennt?
 - **Vor dem Deployment:** Server und Domain.
 - **Vor der Abgabe:** Name (Vorschlag aus dem Review: „Axiom“) und Rechte am Ergebnis.
 - Push und PRs nur nach Rückfrage.
