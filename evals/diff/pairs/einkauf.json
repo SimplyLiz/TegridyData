@@ -1,0 +1,48 @@
+{
+  "id": "einkauf",
+  "kind": "inhalt",
+  "title": "Einkauf: So bestellen wir",
+  "documents": {
+    "old": "einkauf/alt.md",
+    "new": "einkauf/neu.md"
+  },
+  "changes": [
+    {
+      "id": "grenze-werkzeug",
+      "type": "geändert",
+      "old": "| Werkzeug | 400 € |",
+      "new": "| Werkzeug | 600 € |",
+      "note": "Nur diese Tabellenzeile hat einen neuen Wert."
+    },
+    {
+      "id": "vergleichsangebote",
+      "type": "neu",
+      "new": "Ab einem Bestellwert von 2.500 € holt der Einkauf drei Vergleichsangebote ein.",
+      "note": "Die alte Fassung nennt keine Vergleichsangebote."
+    }
+  ],
+  "unchanged": [
+    {
+      "id": "rechnungsadresse",
+      "reason": "verschoben",
+      "old": "Rechnungen gehen ausschließlich an rechnung@norvelt.example.",
+      "new": "Rechnungen gehen ausschließlich an rechnung@norvelt.example.",
+      "note": "Aus „Freigabe“ nach „Zahlung“ verschoben."
+    },
+    {
+      "id": "geschenke",
+      "reason": "umformuliert",
+      "old": "Geschenke von Lieferanten im Wert von mehr als 35 € lehnen wir ab.",
+      "new": "Ist ein Geschenk eines Lieferanten mehr als 35 € wert, nehmen wir es nicht an.",
+      "note": "Gleiche Grenze, gleiche Folge, anderer Satzbau."
+    },
+    {
+      "id": "grenze-bueromaterial",
+      "reason": "unverändert",
+      "old": "| Büromaterial | 250 € |",
+      "new": "| Büromaterial | 250 € |",
+      "note": "Nachbarzeile der geänderten Tabellenzeile."
+    }
+  ],
+  "note": "Änderung in einer Tabelle und eine neue Regel mitten in einem bestehenden Absatz."
+}

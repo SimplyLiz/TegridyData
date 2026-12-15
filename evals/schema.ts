@@ -11,9 +11,9 @@ export const CATEGORIES = [
 ] as const
 export type Category = (typeof CATEGORIES)[number]
 
-const text = z.string().trim().min(1)
-const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
-const documentPath = z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+\.(md|txt)$/)
+export const text = z.string().trim().min(1)
+export const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+export const documentPath = z.string().regex(/^[a-z0-9-]+\/[a-z0-9-]+\.(md|txt)$/)
 
 const evidence = z.strictObject({
   id: slug,

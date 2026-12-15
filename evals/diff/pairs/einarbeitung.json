@@ -1,0 +1,47 @@
+{
+  "id": "einarbeitung",
+  "kind": "inhalt",
+  "title": "Einarbeitung neuer Kolleginnen und Kollegen",
+  "documents": {
+    "old": "einarbeitung/alt.txt",
+    "new": "einarbeitung/neu.txt"
+  },
+  "changes": [
+    {
+      "id": "patengespraech",
+      "type": "geändert",
+      "old": "Beide treffen sich jede Woche zu einem kurzen Gespräch.",
+      "new": "Beide treffen sich alle zwei Wochen zu einem kurzen Gespräch.",
+      "note": "Abstand von einer auf zwei Wochen verlängert."
+    },
+    {
+      "id": "sicherheitsunterweisung",
+      "type": "neu",
+      "new": "In der ersten Woche nehmen alle Neuen an der Sicherheitsunterweisung in der Werkstatt teil, auch wenn sie im Büro arbeiten.",
+      "note": "Die alte Fassung nennt keine Unterweisung."
+    },
+    {
+      "id": "willkommensmappe",
+      "type": "entfallen",
+      "old": "Alle Neuen bekommen eine gedruckte Willkommensmappe.",
+      "note": "Die neue Fassung erwähnt keine Mappe mehr."
+    }
+  ],
+  "unchanged": [
+    {
+      "id": "einfuehrungsrunde",
+      "reason": "umformuliert",
+      "old": "Die Einführungsrunde durch das Haus dauert 90 Minuten.",
+      "new": "Für die Einführungsrunde durch das Haus sind anderthalb Stunden vorgesehen.",
+      "note": "90 Minuten sind anderthalb Stunden. Die andere Schreibweise ist kein neuer Wert."
+    },
+    {
+      "id": "dauer-patenschaft",
+      "reason": "unverändert",
+      "old": "Die Patenschaft endet nach drei Monaten.",
+      "new": "Die Patenschaft endet nach drei Monaten.",
+      "note": "Steht direkt hinter dem geänderten Satz."
+    }
+  ],
+  "note": "Alle drei Arten in einer Textdatei ohne Markdown-Überschriften, dazu ein gleicher Wert in anderer Einheit."
+}
