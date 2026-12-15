@@ -371,4 +371,56 @@ export const MIGRATIONS: string[] = [
   ) STRICT;
   CREATE INDEX decision_known_relation ON decision_known(relation_id);
   `,
+  // Übernommene Aussagen, gezielte Prüfung, Schnappschuss je Entscheidung und Spur je Antwort.
+  `
+  -- JSON aus „findConditions“; NULL heißt: noch nicht gesucht
+  ALTER TABLE knowledge_run ADD COLUMN conditions TEXT;
+  -- Lauf der vorigen Fassung, dessen unveränderte Passagen dieser Lauf übernimmt
+  ALTER TABLE knowledge_run ADD COLUMN basis_id TEXT
+    REFERENCES knowledge_run(id) ON DELETE SET NULL;
+  ALTER TABLE claim ADD COLUMN carried_from TEXT REFERENCES claim(id) ON DELETE SET NULL;
+  CREATE INDEX claim_carried_from ON claim(carried_from);
+
+  -- Stützt die Fassung dieses Laufs noch die Aussage der vorigen Fassung?
+  CREATE TABLE claim_recheck (
+    run_id TEXT NOT NULL REFERENCES knowledge_run(id) ON DELETE CASCADE,
+    claim_id TEXT NOT NULL REFERENCES claim(id) ON DELETE CASCADE,
+    result TEXT NOT NULL CHECK (result IN ('ja', 'nein', 'unklar')),
+    PRIMARY KEY (run_id, claim_id)
+  ) STRICT;
+  CREATE INDEX claim_recheck_claim ON claim_recheck(claim_id);
+
+  -- JSON: die Aussage beim Entscheiden samt „sourceId“
+  ALTER TABLE decision ADD COLUMN a_snapshot TEXT;
+  ALTER TABLE decision ADD COLUMN b_snapshot TEXT;
+  UPDATE decision SET a_snapshot = coalesce(
+    (SELECT json_object('id', c.id, 'subject', c.subject, 'attribute', c.attribute,
+       'value', c.value, 'unit', c.unit, 'basis', c.basis, 'scope', c.scope, 'period', c.period,
+       'title', a_title, 'quoted', a_quoted, 'sourceId', v.source_id)
+     FROM claim c JOIN knowledge_run k ON k.id = c.run_id
+     JOIN document_text d ON d.id = k.document_text_id
+     JOIN source_version v ON v.id = d.version_id WHERE c.id = a_id),
+    json_object('id', '', 'subject', '', 'attribute', '', 'value', '', 'unit', NULL, 'basis', NULL,
+      'scope', NULL, 'period', NULL, 'title', a_title, 'quoted', a_quoted, 'sourceId', ''));
+  UPDATE decision SET b_snapshot = coalesce(
+    (SELECT json_object('id', c.id, 'subject', c.subject, 'attribute', c.attribute,
+       'value', c.value, 'unit', c.unit, 'basis', c.basis, 'scope', c.scope, 'period', c.period,
+       'title', b_title, 'quoted', b_quoted, 'sourceId', v.source_id)
+     FROM claim c JOIN knowledge_run k ON k.id = c.run_id
+     JOIN document_text d ON d.id = k.document_text_id
+     JOIN source_version v ON v.id = d.version_id WHERE c.id = b_id),
+    json_object('id', '', 'subject', '', 'attribute', '', 'value', '', 'unit', NULL, 'basis', NULL,
+      'scope', NULL, 'period', NULL, 'title', b_title, 'quoted', b_quoted, 'sourceId', ''));
+
+  -- JSON: gefundene Passagen als Stellen im Dokumenttext, denn Passagen werden ersetzt
+  ALTER TABLE message ADD COLUMN found TEXT NOT NULL DEFAULT '[]';
+  -- Zustand der zitierten Aussagen, auf dem die Antwort beruht
+  CREATE TABLE citation_claim (
+    citation_id TEXT NOT NULL REFERENCES citation(id) ON DELETE CASCADE,
+    claim_id TEXT NOT NULL REFERENCES claim(id) ON DELETE CASCADE,
+    state TEXT NOT NULL,
+    PRIMARY KEY (citation_id, claim_id)
+  ) STRICT;
+  CREATE INDEX citation_claim_claim ON citation_claim(claim_id);
+  `,
 ]
