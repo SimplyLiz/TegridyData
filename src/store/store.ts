@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { DatabaseSync, type SQLInputValue } from 'node:sqlite'
 import type { ExtractedText } from '../extract/extract.ts'
+import type { Candidate, Similar } from '../import/similar.ts'
 import type {
   AnswerSegment,
   AnswerStatus,
@@ -15,6 +16,7 @@ import type {
   SearchStatus,
   SourceView,
   TextBox,
+  VersionSuggestion,
   VersionView,
 } from '../shared/api.ts'
 import { MIGRATIONS } from './schema.ts'
@@ -107,9 +109,10 @@ export class Store {
   constructor(path: string) {
     this.#db = new DatabaseSync(path)
     this.#db.exec(
-      'PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON; PRAGMA busy_timeout = 5000;',
+      'PRAGMA journal_mode = WAL; PRAGMA foreign_keys = OFF; PRAGMA busy_timeout = 5000;',
     )
     this.#migrate()
+    this.#db.exec('PRAGMA foreign_keys = ON')
     if (!this.#get('SELECT 1 FROM notebook')) {
       this.#run('INSERT INTO notebook (id, name) VALUES (?, ?)', randomUUID(), 'Mein Notebook')
     }
@@ -127,6 +130,9 @@ export class Store {
     for (let i = version; i < MIGRATIONS.length; i++) {
       this.#transaction(() => {
         this.#db.exec(MIGRATIONS[i] as string)
+        if (this.#get('PRAGMA foreign_key_check')) {
+          throw new Error(`Migration ${i + 1} hinterlässt ungültige Verweise`)
+        }
         this.#db.exec(`PRAGMA user_version = ${i + 1}`)
       })
     }
@@ -173,12 +179,22 @@ export class Store {
     if (!notebook) return null
     const sources = new Map<string, SourceView>()
     for (const row of this.#all(
-      'SELECT id, title FROM source WHERE notebook_id = ? ORDER BY seq',
+      `SELECT s.id, s.title, s.suggested_id, s.suggested_reason, o.title AS suggested_title
+       FROM source s LEFT JOIN source o ON o.id = s.suggested_id
+       WHERE s.notebook_id = ? ORDER BY s.seq`,
       id,
     )) {
       sources.set(row.id as string, {
         id: row.id as string,
         title: row.title as string,
+        suggestion:
+          row.suggested_id === null
+            ? null
+            : {
+                sourceId: row.suggested_id as string,
+                title: row.suggested_title as string,
+                reason: row.suggested_reason as VersionSuggestion['reason'],
+              },
         versions: [],
       })
     }
@@ -219,6 +235,37 @@ export class Store {
       revision: notebook.revision as number,
       sources: [...sources.values()],
     }
+  }
+
+  createNotebook(name: string): NotebookView {
+    const id = randomUUID()
+    this.#run('INSERT INTO notebook (id, name) VALUES (?, ?)', id, name)
+    return this.notebook(id) as NotebookView
+  }
+
+  /** Ohne neue Revision: Der Name ändert keine Antwort. */
+  renameNotebook(id: string, name: string): void {
+    this.#run('UPDATE notebook SET name = ? WHERE id = ?', name, id)
+  }
+
+  /** Gibt die Hashes zurück, die keine Fassung mehr nutzt; null beim letzten Notebook, das bleibt. */
+  deleteNotebook(id: string): string[] | null {
+    return this.#transaction(() => {
+      if (!this.#get('SELECT 1 FROM notebook WHERE id <> ?', id)) return null
+      const hashes = this.#all(
+        `SELECT DISTINCT v.hash FROM source_version v JOIN source s ON s.id = v.source_id
+         WHERE s.notebook_id = ?`,
+        id,
+      )
+      this.#run('DELETE FROM notebook WHERE id = ?', id)
+      return this.#unused(hashes)
+    })
+  }
+
+  #unused(hashes: Row[]): string[] {
+    return hashes
+      .map((row) => row.hash as string)
+      .filter((hash) => !this.#get('SELECT 1 FROM source_version WHERE hash = ?', hash))
   }
 
   /** Schritt „registrieren“. Das Original muss schon geschrieben sein. */
@@ -324,10 +371,91 @@ export class Store {
       this.#bumpRevision(source.notebook_id as string)
       return {
         notebookId: source.notebook_id as string,
-        unusedHashes: hashes
-          .map((row) => row.hash as string)
-          .filter((hash) => !this.#get('SELECT 1 FROM source_version WHERE hash = ?', hash)),
+        unusedHashes: this.#unused(hashes),
       }
+    })
+  }
+
+  /**
+   * Was beim ersten Abschluss einer neuen Quelle zu vergleichen ist: die älteren Quellen mit dem
+   * Text ihrer neuesten Fassung. null, wenn die Fassung schon einer Quelle zugeordnet wurde.
+   */
+  suggestionInput(
+    version: VersionRow,
+  ): { title: string; text: string; candidates: Candidate[] } | null {
+    if (version.published) return null
+    const others = this.#get(
+      'SELECT 1 FROM source_version WHERE source_id = ? AND id <> ?',
+      version.sourceId,
+      version.id,
+    )
+    const own = this.textOfVersion(version.id)
+    if (others || !own) return null
+    const candidates = this.#all(
+      `SELECT s.id, s.title, d.text FROM source s
+       JOIN document_text d ON d.rowid = (
+         SELECT d2.rowid FROM document_text d2
+         JOIN source_version v ON v.id = d2.version_id
+         JOIN import_run r ON r.version_id = v.id
+         WHERE v.source_id = s.id AND r.published = 1
+         ORDER BY v.seq DESC, d2.rowid DESC LIMIT 1)
+       WHERE s.notebook_id = ? AND s.seq < (SELECT seq FROM source WHERE id = ?)
+       ORDER BY s.seq`,
+      version.notebookId,
+      version.sourceId,
+    ).map((row) => ({
+      sourceId: row.id as string,
+      title: row.title as string,
+      text: row.text as string,
+    }))
+    return { title: version.title, text: own.text, candidates }
+  }
+
+  saveSuggestion(sourceId: string, similar: Similar): void {
+    this.#run(
+      'UPDATE source SET suggested_id = ?, suggested_reason = ? WHERE id = ?',
+      similar.sourceId,
+      similar.reason,
+      sourceId,
+    )
+  }
+
+  /**
+   * Entscheidet den Vorschlag und gibt das Notebook zurück. Annehmen verschiebt alle Fassungen in die
+   * ältere Quelle und wählt dort nur die neueste durchsuchbare aus.
+   */
+  resolveSuggestion(
+    sourceId: string,
+    accept: boolean,
+  ): { ok: true; notebookId: string } | { ok: false; reason: 'quelle_fehlt' | 'kein_vorschlag' } {
+    return this.#transaction(() => {
+      const source = this.#get(
+        'SELECT notebook_id, suggested_id FROM source WHERE id = ?',
+        sourceId,
+      )
+      if (!source) return { ok: false, reason: 'quelle_fehlt' }
+      if (source.suggested_id === null) return { ok: false, reason: 'kein_vorschlag' }
+      const notebookId = source.notebook_id as string
+      if (!accept) {
+        this.#run(
+          'UPDATE source SET suggested_id = NULL, suggested_reason = NULL WHERE id = ?',
+          sourceId,
+        )
+        return { ok: true, notebookId }
+      }
+      const target = source.suggested_id as string
+      this.#run('UPDATE source_version SET source_id = ? WHERE source_id = ?', target, sourceId)
+      this.#run('UPDATE source SET suggested_id = ? WHERE suggested_id = ?', target, sourceId)
+      this.#run('DELETE FROM source WHERE id = ?', sourceId)
+      this.#run(
+        `UPDATE source_version SET selected = (seq = (
+           SELECT max(v.seq) FROM source_version v JOIN import_run r ON r.version_id = v.id
+           WHERE v.source_id = ?1 AND r.published = 1))
+         WHERE source_id = ?1`,
+        target,
+      )
+      this.#bumpRevision(notebookId)
+      return { ok: true, notebookId }
     })
   }
 

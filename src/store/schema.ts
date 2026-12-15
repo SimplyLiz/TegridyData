@@ -110,4 +110,26 @@ export const MIGRATIONS: string[] = [
     expires_at INTEGER NOT NULL
   ) STRICT;
   `,
+  // SQLite kann CHECK nicht ändern, deshalb neu anlegen. Fremdschlüssel sind beim Migrieren aus.
+  `
+  CREATE TABLE source_version_neu (
+    seq INTEGER PRIMARY KEY,
+    id TEXT NOT NULL UNIQUE,
+    source_id TEXT NOT NULL REFERENCES source(id) ON DELETE CASCADE,
+    hash TEXT NOT NULL,
+    file_name TEXT NOT NULL,
+    kind TEXT NOT NULL CHECK (kind IN ('txt', 'md', 'docx', 'pdf')),
+    selected INTEGER NOT NULL DEFAULT 0 CHECK (selected IN (0, 1)),
+    created_at TEXT NOT NULL,
+    UNIQUE (source_id, hash)
+  ) STRICT;
+  INSERT INTO source_version_neu SELECT * FROM source_version;
+  DROP TABLE source_version;
+  ALTER TABLE source_version_neu RENAME TO source_version;
+  CREATE INDEX source_version_hash ON source_version(hash);
+
+  -- Offener Vorschlag „neue Fassung von“; NULL heißt: keiner oder entschieden.
+  ALTER TABLE source ADD COLUMN suggested_id TEXT REFERENCES source(id) ON DELETE SET NULL;
+  ALTER TABLE source ADD COLUMN suggested_reason TEXT CHECK (suggested_reason IN ('name', 'inhalt'));
+  `,
 ]

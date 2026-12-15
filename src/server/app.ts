@@ -57,6 +57,19 @@ type ErrorCode = 400 | 401 | 403 | 404 | 409 | 413 | 415 | 429 | 500
 const loginBody = z.object({ password: z.string().min(1).max(1024) })
 const selectBody = z.object({ selected: z.boolean() })
 const questionBody = z.object({ question: z.string().trim().min(1).max(4000) })
+const suggestionBody = z.object({ accept: z.boolean() })
+/** Einzeilig und ohne unsichtbare Steuerzeichen, sonst wären zwei Namen nicht zu unterscheiden. */
+const notebookBody = z.object({
+  name: z
+    .string()
+    .transform((name) =>
+      name
+        .normalize('NFC')
+        .replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '')
+        .trim(),
+    )
+    .pipe(z.string().min(1).max(100)),
+})
 
 function fail(c: Context, status: ErrorCode, error: string) {
   return c.json<ApiError>({ error }, status)
@@ -74,6 +87,14 @@ async function readJson<T>(c: Context, schema: z.ZodType<T>): Promise<T> {
   const parsed = schema.safeParse(await c.req.json().catch(() => undefined))
   if (!parsed.success) refuse(400, 'Die Anfrage ist ungültig.')
   return parsed.data
+}
+
+const MIME_TYPES: Record<FileKind, string> = {
+  txt: 'text/plain; charset=utf-8',
+  // Kein text/markdown: Der Browser soll nie mehr als Text darin sehen.
+  md: 'text/plain; charset=utf-8',
+  docx: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+  pdf: 'application/pdf',
 }
 
 /** Nur zur Anzeige: letzter Pfadteil, ohne Steuer- und Richtungszeichen. */
@@ -200,6 +221,25 @@ export function createApp(deps: AppDeps): Hono<Env> {
 
   app.get('/api/notebooks', (c) => c.json<NotebookView[]>(store.notebooks()))
 
+  app.post('/api/notebooks', async (c) => {
+    const { name } = await readJson(c, notebookBody)
+    return c.json<NotebookView>(store.createNotebook(name), 201)
+  })
+
+  app.patch('/api/notebooks/:id', async (c) => {
+    const { name } = await readJson(c, notebookBody)
+    const { id } = notebookOr404(c.req.param('id'))
+    store.renameNotebook(id, name)
+    return c.json<NotebookView>(notebookOr404(id))
+  })
+
+  app.delete('/api/notebooks/:id', (c) => {
+    const unused = store.deleteNotebook(notebookOr404(c.req.param('id')).id)
+    if (!unused) return fail(c, 409, 'Das letzte Notebook lässt sich nicht löschen.')
+    for (const hash of unused) deps.files.remove(hash)
+    return c.json<NotebookView[]>(store.notebooks())
+  })
+
   app.get('/api/notebooks/:id', (c) => c.json<NotebookView>(notebookOr404(c.req.param('id'))))
 
   app.post('/api/notebooks/:id/sources', async (c) => {
@@ -220,7 +260,11 @@ export function createApp(deps: AppDeps): Hono<Env> {
     const fileName = displayName(file.name)
     const kind = detectKind(bytes, fileName)
     if (!kind || !deps.kinds.includes(kind)) {
-      return fail(c, 415, 'Dieser Dateityp wird nicht unterstützt. Möglich sind PDF und Text.')
+      return fail(
+        c,
+        415,
+        'Dieser Dateityp wird nicht unterstützt. Möglich sind PDF, DOCX, Markdown und Text.',
+      )
     }
 
     // Ab hier bis zum Eintrag ohne await, sonst könnte ein Löschen die Datei dazwischen entfernen.
@@ -251,6 +295,15 @@ export function createApp(deps: AppDeps): Hono<Env> {
     return c.json<NotebookView>(notebookOr404(deleted.notebookId))
   })
 
+  app.post('/api/sources/:id/suggestion', async (c) => {
+    const { accept } = await readJson(c, suggestionBody)
+    const result = store.resolveSuggestion(c.req.param('id'), accept)
+    if (result.ok) return c.json<NotebookView>(notebookOr404(result.notebookId))
+    return result.reason === 'quelle_fehlt'
+      ? fail(c, 404, 'Diese Quelle gibt es nicht.')
+      : fail(c, 409, 'Für diese Quelle gibt es keinen offenen Vorschlag.')
+  })
+
   app.post('/api/versions/:id/retry', (c) => {
     const version = versionOr404(c.req.param('id'))
     if (!store.retryImport(version.id)) return fail(c, 409, 'Dieser Import ist nicht gescheitert.')
@@ -271,10 +324,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
   app.get('/api/versions/:id/original', async (c) => {
     const version = versionOr404(c.req.param('id'))
     const bytes = await deps.files.read(version.hash)
-    c.header(
-      'Content-Type',
-      version.kind === 'pdf' ? 'application/pdf' : 'text/plain; charset=utf-8',
-    )
+    c.header('Content-Type', MIME_TYPES[version.kind])
     const encoded = encodeURIComponent(version.fileName.toWellFormed()).replace(
       /['()*]/g,
       (char) => `%${char.charCodeAt(0).toString(16).toUpperCase()}`,

@@ -7,6 +7,7 @@ import { splitPassages } from '../passages/split.ts'
 import type { ImportStep, TextBox } from '../shared/api.ts'
 import type { OriginalFiles } from '../store/files.ts'
 import type { Store, VersionRow } from '../store/store.ts'
+import { findPrevious } from './similar.ts'
 
 const BATCH_SIZE = 16
 
@@ -123,7 +124,16 @@ export class ImportQueue {
       }
       if (this.#stopped) return
     }
+    this.#suggest(versionId)
     this.#store.finishImport(versionId)
+  }
+
+  /** Vor dem Abschluss und ohne await dazwischen: Wer „durchsuchbar“ sieht, sieht auch den Vorschlag. */
+  #suggest(versionId: string): void {
+    const version = this.#store.version(versionId)
+    const input = version && this.#store.suggestionInput(version)
+    const similar = input && findPrevious(input, input.candidates)
+    if (similar) this.#store.saveSuggestion(version.sourceId, similar)
   }
 
   async #read(version: VersionRow): Promise<void> {

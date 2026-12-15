@@ -93,7 +93,7 @@ export function setup(
     const result = store.registerVersion({
       notebookId,
       sourceId,
-      title: fileName.replace(/\.txt$/, ''),
+      title: fileName.replace(/\.[^.]+$/, ''),
       fileName,
       kind: 'txt',
       hash,

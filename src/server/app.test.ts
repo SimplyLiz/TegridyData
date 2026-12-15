@@ -508,3 +508,63 @@ describe('Oberfläche', () => {
     await expectError(await t.request('GET', '/..%2f..%2foriginals%2fx.txt'), 404)
   })
 })
+
+describe('Notebooks', () => {
+  it('legt an, benennt um und löscht, nur nicht das letzte', async () => {
+    const t = await start()
+    const first = `/api/notebooks/${t.notebookId}`
+    await expectError(await t.request('DELETE', first), 409)
+
+    const created = await t.request('POST', '/api/notebooks', {
+      json: { name: '  Ver\u202ekauf ' },
+    })
+    expect(created.status).toBe(201)
+    const notebook = (await created.json()) as NotebookView
+    expect(notebook).toMatchObject({ name: 'Verkauf', revision: 0, sources: [] })
+
+    const renamed = await t.request('PATCH', `/api/notebooks/${notebook.id}`, {
+      json: { name: 'Vertrieb' },
+    })
+    expect(((await renamed.json()) as NotebookView).name).toBe('Vertrieb')
+
+    await t.upload('Text')
+    await t.imports.idle()
+    const deleted = await t.request('DELETE', first)
+    expect(((await deleted.json()) as NotebookView[]).map((n) => n.id)).toEqual([notebook.id])
+    expect(readdirSync(join(t.dir, 'originals'))).toEqual([])
+    await expectError(await t.request('GET', first), 404)
+    await expectError(await t.request('DELETE', first), 404)
+  })
+
+  it('lehnt leere, unsichtbare und zu lange Namen ab', async () => {
+    const t = await start()
+    for (const name of ['', '  ', '\u200b\u202e', 'x'.repeat(101), 7]) {
+      await expectError(await t.request('POST', '/api/notebooks', { json: { name } }), 400)
+    }
+    await expectError(await t.request('PATCH', '/api/notebooks/x', { json: { name: 'a' } }), 404)
+  })
+
+  it('verlangt Login und eigene Herkunft', async () => {
+    const t = await start()
+    const json = { name: 'a' }
+    const headers = { origin: 'https://fremd.example' }
+    await expectError(await t.request('POST', '/api/notebooks', { json, headers }), 403)
+    t.setCookie('')
+    await expectError(await t.request('POST', '/api/notebooks', { json }), 401)
+    await expectError(await t.request('DELETE', `/api/notebooks/${t.notebookId}`), 401)
+  })
+})
+
+it('entscheidet einen Vorschlag „neue Fassung“ genau einmal', async () => {
+  const t = await start()
+  await t.upload('Der Preis beträgt 54 Euro im Monat.', 'Preise.txt')
+  await t.upload('Der Preis beträgt 62 Euro im Monat.', 'Preise v2.txt')
+  await t.imports.idle()
+  const path = `/api/sources/${t.notebook().sources[1]?.id}/suggestion`
+  await expectError(await t.request('POST', path, { json: {} }), 400)
+  const accepted = await t.request('POST', path, { json: { accept: true } })
+  expect(((await accepted.json()) as NotebookView).sources).toHaveLength(1)
+  await expectError(await t.request('POST', path, { json: { accept: true } }), 404)
+  const rest = `/api/sources/${t.notebook().sources[0]?.id}/suggestion`
+  await expectError(await t.request('POST', rest, { json: { accept: false } }), 409)
+})
