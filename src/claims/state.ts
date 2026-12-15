@@ -28,10 +28,18 @@ export type Relation =
       extent: 'ganz' | 'teilweise'
     })
 
-export type Decision = { id: string; revoked: boolean } & (
-  | { kind: 'verworfen'; claimIds: readonly [string, string] }
-  | { kind: 'vorrang'; preferredId: string; otherId: string }
-)
+interface DecisionBase {
+  id: string
+  revoked: boolean
+  /** Relationen, die der Nutzer beim Entscheiden oder bei einer späteren Bestätigung kannte. */
+  knownRelationIds: readonly string[]
+}
+
+export type Decision = DecisionBase &
+  (
+    | { kind: 'verworfen'; claimIds: readonly [string, string] }
+    | { kind: 'vorrang'; preferredId: string; otherId: string }
+  )
 
 export type State =
   | 'noch nicht abgeglichen'
@@ -55,7 +63,7 @@ export interface ClaimState {
   reasons: Reason[]
 }
 
-/** Was gegen die Entscheidung spricht. Beides leer: Eine ihrer Aussagen gibt es nicht mehr. */
+/** Was gegen die Entscheidung spricht und dem Nutzer neu ist. Beides leer: Eine ihrer Aussagen gibt es nicht mehr. */
 export interface Review {
   relationIds: string[]
   decisionIds: string[]
@@ -175,6 +183,16 @@ export function computeStates(input: StateInput): StateResult {
       relationIds: sorted([...(before?.relationIds ?? []), ...relationIds]),
       decisionIds: sorted([...(before?.decisionIds ?? []), ...decisionIds]),
     })
+  }
+
+  /**
+   * Meldet nur, was nach der Entscheidung dazukam. Gleichlautende Entscheidungen zum Paar zählen
+   * zusammen: Wer noch einmal dasselbe entscheidet, hakt damit auch die frühere ab.
+   */
+  function reviewNews(decisions: readonly Decision[], relationIds: readonly string[]) {
+    const known = new Set(decisions.flatMap((d) => d.knownRelationIds))
+    const news = relationIds.filter((id) => !known.has(id))
+    if (news.length > 0) for (const { id } of decisions) review(id, news)
   }
 
   for (const decision of input.decisions) {
@@ -359,10 +377,12 @@ export function computeStates(input: StateInput): StateResult {
     const pair = pairs.get(key)
     const against = findings.get(key)?.supersessions ?? []
     if (!pair?.ids.every(hasEffect) || against.length === 0) continue
-    const relationIds = against.map((s) => s.relationId)
-    for (const { id } of pair.decisions) review(id, relationIds)
+    reviewNews(
+      pair.decisions,
+      against.map((s) => s.relationId),
+    )
   }
-  for (const { key, from, to, decisionIds } of activePriorities) {
+  for (const { key, from, to } of activePriorities) {
     const finding = findings.get(key)
     const against = (finding?.supersessions ?? [])
       .filter((s) => s.to === from)
@@ -371,7 +391,7 @@ export function computeStates(input: StateInput): StateResult {
     for (const reason of reasons.get(from)?.values() ?? []) {
       if (reason.state !== 'zu klären') against.push(...reason.relationIds)
     }
-    if (against.length > 0) for (const id of decisionIds) review(id, against)
+    reviewNews(pairs.get(key)?.decisions ?? [], against)
   }
 
   const states = new Map<string, ClaimState>()

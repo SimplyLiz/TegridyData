@@ -24,7 +24,9 @@ import type {
   VersionView,
 } from '../shared/api.ts'
 import { AdminStore } from './admin.ts'
+import { ClaimStore } from './claims.ts'
 import { MIGRATIONS } from './schema.ts'
+import { transaction } from './transaction.ts'
 
 export interface VersionRow {
   id: string
@@ -122,10 +124,13 @@ export class Store {
   readonly #db: DatabaseSync
   /** Eigene Datei, gleiche Verbindung. */
   readonly admin: AdminStore
+  /** Aussagen, Relationen und Entscheidungen, gleiche Verbindung. */
+  readonly claims: ClaimStore
 
   constructor(path: string) {
     this.#db = new DatabaseSync(path)
     this.admin = new AdminStore(this.#db)
+    this.claims = new ClaimStore(this.#db)
     this.#db.exec(
       'PRAGMA journal_mode = WAL; PRAGMA foreign_keys = OFF; PRAGMA busy_timeout = 5000;',
     )
@@ -170,15 +175,7 @@ export class Store {
   }
 
   #transaction<T>(work: () => T): T {
-    this.#db.exec('BEGIN IMMEDIATE')
-    try {
-      const result = work()
-      this.#db.exec('COMMIT')
-      return result
-    } catch (error) {
-      if (this.#db.isTransaction) this.#db.exec('ROLLBACK')
-      throw error
-    }
+    return transaction(this.#db, work)
   }
 
   #bumpRevision(notebookId: string): void {

@@ -32,6 +32,7 @@ function rel(text: string, evidence?: string[]): Relation {
 const prefer = (preferredId: string, otherId: string): Decision => ({
   id: `${preferredId} vor ${otherId}`,
   revoked: false,
+  knownRelationIds: [],
   kind: 'vorrang',
   preferredId,
   otherId,
@@ -39,8 +40,13 @@ const prefer = (preferredId: string, otherId: string): Decision => ({
 const dismiss = (a: string, b: string): Decision => ({
   id: `${a}/${b} verworfen`,
   revoked: false,
+  knownRelationIds: [],
   kind: 'verworfen',
   claimIds: [a, b],
+})
+const knowing = (decision: Decision, ...knownRelationIds: string[]): Decision => ({
+  ...decision,
+  knownRelationIds,
 })
 
 interface Setup {
@@ -469,6 +475,55 @@ describe('Entscheidungen des Nutzers', () => {
   })
 })
 
+describe('„bitte prüfen“ trifft nur, was nach der Entscheidung dazukam', () => {
+  it.each([
+    [prefer('A', 'B'), 'B löst ab A'],
+    [prefer('A', 'B'), 'A vereinbar B'],
+    [prefer('A', 'B'), 'C widerspricht A'],
+    [prefer('A', 'B'), 'C löst ab A'],
+    [dismiss('A', 'B'), 'B löst ab A'],
+  ])('$id, bekannt war: %s', (decision, relation) => {
+    const relations = ['A widerspricht B', relation]
+    const unaware = run('A B C', { relations, decisions: [decision] })
+    expect(unaware.reviews.get(decision.id)?.relationIds).toEqual([relation])
+    const aware = run('A B C', { relations, decisions: [knowing(decision, relation)] })
+    expect(aware.reviews.size).toBe(0)
+    expect(aware.claims).toEqual(unaware.claims)
+  })
+
+  it('Neues wird gemeldet, das Bekannte daneben nicht', () => {
+    const relations = ['C widerspricht A', 'D widerspricht A']
+    const decision = knowing(prefer('A', 'B'), 'C widerspricht A')
+    const result = run('A B C D', { relations, decisions: [decision] })
+    expect(result.reviews.get('A vor B')?.relationIds).toEqual(['D widerspricht A'])
+    const confirmed = knowing(decision, ...relations)
+    expect(run('A B C D', { relations, decisions: [confirmed] }).reviews.size).toBe(0)
+  })
+
+  it('noch einmal dasselbe zu entscheiden hakt auch die frühere Entscheidung ab', () => {
+    const relations = ['C widerspricht A']
+    const again = { ...knowing(prefer('A', 'B'), ...relations), id: 'erneut' }
+    const decisions = [prefer('A', 'B'), again]
+    expect(run('A B C', { relations, decisions }).reviews.size).toBe(0)
+    const revoked = [prefer('A', 'B'), { ...again, revoked: true }]
+    expect([...run('A B C', { relations, decisions: revoked }).reviews.keys()]).toEqual(['A vor B'])
+  })
+
+  it('Entscheidungen, die sich ausschließen, bleiben trotz Kenntnis gemeldet', () => {
+    const relations = ['A löst ab B', 'B löst ab A']
+    const pair = [prefer('A', 'B'), prefer('B', 'A')].map((d) => knowing(d, ...relations))
+    expect(run('A B', { relations, decisions: pair }).reviews.size).toBe(2)
+    const circle = [prefer('A', 'B'), prefer('B', 'C'), prefer('C', 'A')]
+    const decisions = circle.map((d) => knowing(d, ...relations))
+    expect(run('A B C', { relations, decisions }).reviews.size).toBe(3)
+  })
+
+  it('eine fehlende Aussage bleibt trotz Kenntnis gemeldet', () => {
+    const decisions = [knowing(prefer('weg', 'A'), 'früher')]
+    expect(run('A', { decisions }).reviews.has('weg vor A')).toBe(true)
+  })
+})
+
 describe('mehrere Bedingungen zugleich', () => {
   it.each<[string, string[], State]>([
     ['überholt vor umstritten', ['B löst ab A', 'A widerspricht C'], 'überholt'],
@@ -544,6 +599,26 @@ describe('Eingabe', () => {
     fc.assert(
       fc.property(shuffled, ({ given, ...order }) => {
         expect(computeStates({ ...given, ...order })).toEqual(computeStates(given))
+      }),
+      { numRuns: 1000 },
+    )
+  })
+
+  it('Kenntnis ändert nie einen Zustand und nimmt nur Bekanntes aus den Meldungen', () => {
+    const given = fc.tuple(anyInput, fc.subarray(Array.from({ length: 12 }, (_, i) => `r${i}`)))
+    fc.assert(
+      fc.property(given, ([unaware, known]) => {
+        const decisions = unaware.decisions.map((d) => knowing(d, ...known))
+        const before = computeStates(unaware)
+        const after = computeStates({ ...unaware, decisions })
+        expect(after.claims).toEqual(before.claims)
+        for (const [id, { relationIds, decisionIds }] of before.reviews) {
+          const news = relationIds.filter((r) => !known.includes(r))
+          const isGone = relationIds.length > 0 && news.length === 0 && decisionIds.length === 0
+          expect(after.reviews.get(id)).toEqual(
+            isGone ? undefined : { relationIds: news, decisionIds },
+          )
+        }
       }),
       { numRuns: 1000 },
     )
