@@ -11,7 +11,7 @@ import {
   isImporting,
 } from '../lib/format.ts'
 import { isReconciled, runOf, versionStatus } from '../lib/knowledge.ts'
-import { displayTitle } from '../lib/title.ts'
+import { fileTitle, versionTitle } from '../lib/title.ts'
 import { FilePicker } from './FilePicker.tsx'
 import { Icon } from './Icon.tsx'
 import { KindIcon } from './KindIcon.tsx'
@@ -20,6 +20,7 @@ import { Suggestion } from './Suggestion.tsx'
 
 interface Props {
   source: SourceView
+  suggestedTitle: string
   mutate: NotebookState['mutate']
   onNewVersion: (files: File[]) => void
   onDeleted: () => void
@@ -31,7 +32,8 @@ interface Props {
 const moreId = (sourceId: string) => `mehr-${sourceId}`
 
 export function SourceItem(props: Props) {
-  const { source, mutate, onNewVersion, onDeleted, announce, onOpen, openTextId } = props
+  const { source, suggestedTitle, mutate, onNewVersion, onDeleted, announce, onOpen, openTextId } =
+    props
   const [panel, setPanel] = useState<'zu' | 'aktionen' | 'loeschen'>('zu')
   const [showOlder, setShowOlder] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -39,7 +41,6 @@ export function SourceItem(props: Props) {
   const more = useRef<HTMLButtonElement>(null)
   const [newest, ...older] = source.versions
   const olderSelected = older.filter((version) => version.selected).length
-  const title = displayTitle(source.title)
   const panelId = `aktionen-${source.id}`
 
   useEffect(() => {
@@ -47,6 +48,7 @@ export function SourceItem(props: Props) {
   }, [panel])
 
   if (!newest) return null
+  const title = versionTitle(newest)
 
   const attempt = async (...change: Parameters<NotebookState['mutate']>) => {
     setError(null)
@@ -84,7 +86,9 @@ export function SourceItem(props: Props) {
       open={version.documentTextId !== null && version.documentTextId === openTextId}
       onSelect={(selected) => void select(version, selected)}
       onRetry={() => void attempt(() => api.retry(version.id))}
-      onOpen={() => version.documentTextId && onOpen(version.documentTextId, source.title)}
+      onOpen={() =>
+        version.documentTextId && onOpen(version.documentTextId, fileTitle(version.fileName))
+      }
     />
   )
 
@@ -165,14 +169,15 @@ export function SourceItem(props: Props) {
       )}
       {source.suggestion && (
         <Suggestion
-          suggestion={source.suggestion}
+          reason={source.suggestion.reason}
+          title={suggestedTitle}
           onDecide={async (accept) => {
             const { suggestion } = source
             if (!suggestion || !(await attempt(() => api.decideSuggestion(source.id, accept))))
               return
             announce(
               accept
-                ? `Als neue Fassung von ${displayTitle(suggestion.title)} übernommen.`
+                ? `Als neue Fassung von ${suggestedTitle} übernommen.`
                 : `${title} bleibt eine eigene Quelle.`,
             )
             // Der Vorschlag ist weg, beim Annehmen auch diese Quelle. Der Fokus braucht einen neuen Ort.

@@ -296,6 +296,7 @@ interface LinkProps {
 }
 
 function Chip({ citation, number, active, onOpen }: LinkProps) {
+  const { titleOf } = useKnowledgeContext()
   const deleted = citation.documentTextId === null
   return (
     <button
@@ -304,8 +305,8 @@ function Chip({ citation, number, active, onOpen }: LinkProps) {
       data-deleted={deleted}
       data-thread-start={active || undefined}
       aria-current={active || undefined}
-      aria-label={`Beleg ${number}: ${place(citation)}${deleted ? ', Quelle gelöscht' : ''}`}
-      title={place(citation)}
+      aria-label={`Beleg ${number}: ${place(citation, titleOf)}${deleted ? ', Quelle gelöscht' : ''}`}
+      title={place(citation, titleOf)}
       onClick={() => onOpen(number)}
     >
       {number}
@@ -315,6 +316,7 @@ function Chip({ citation, number, active, onOpen }: LinkProps) {
 
 function SourceLink(props: LinkProps & { secondary?: boolean }) {
   const { citation, number, active, onOpen, secondary = false } = props
+  const { titleOf } = useKnowledgeContext()
   const deleted = citation.documentTextId === null
   return (
     <button
@@ -329,7 +331,7 @@ function SourceLink(props: LinkProps & { secondary?: boolean }) {
         {number}
       </span>
       {citation.kind && <KindIcon kind={citation.kind} />}
-      <span className="source-link-title">{place(citation)}</span>
+      <span className="source-link-title">{place(citation, titleOf)}</span>
       {deleted && <span className="muted">gelöscht</span>}
       {/* Mehrere Belege aus einem Dokument unterscheidet nur ihr Wortlaut. */}
       {secondary && <span className="source-link-quote">{excerpt(citation)}</span>}

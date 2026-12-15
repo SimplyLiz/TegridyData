@@ -15,7 +15,7 @@ import {
   samePeriod,
   sortDiff,
 } from '../../lib/knowledge.ts'
-import { displayTitle } from '../../lib/title.ts'
+import { versionTitle } from '../../lib/title.ts'
 import { Icon } from '../Icon.tsx'
 import { ClaimFacts, ClaimNotes } from './ClaimFigure.tsx'
 import { topicOf } from './ConflictCard.tsx'
@@ -47,7 +47,7 @@ export function Diff({ versionId, notebook, onInclude }: Props) {
   return (
     <>
       <div className="knowledge-title">
-        <h3>{displayTitle(source.title)}</h3>
+        <h3>{versionTitle(version)}</h3>
         <p className="muted">
           {version.fileName}, hinzugefügt {formatDateTime(version.createdAt)}
         </p>

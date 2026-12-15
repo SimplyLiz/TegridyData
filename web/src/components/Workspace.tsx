@@ -21,6 +21,7 @@ import { usePanes } from '../hooks/usePanes.ts'
 import type { useUploads } from '../hooks/useUploads.ts'
 import { numberCitations } from '../lib/answer.ts'
 import { coverageOf } from '../lib/knowledge.ts'
+import { titlesOf } from '../lib/title.ts'
 import { Chat } from './Chat.tsx'
 import { Evidence, type Opened } from './Evidence.tsx'
 import { Icon } from './Icon.tsx'
@@ -126,6 +127,7 @@ export function Workspace(props: Props) {
       notebookId: notebook.id,
       knowledge,
       coverage: coverageOf(knowledge, notebook),
+      titleOf: titlesOf(notebook.sources),
       show,
       showAnswer,
       openPlace,

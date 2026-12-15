@@ -2,7 +2,6 @@ import { useId, useState } from 'react'
 import type { ConflictView } from '../../../../src/shared/knowledge.ts'
 import { api, messageOf } from '../../api.ts'
 import { type Choice, decisionRequest, formatValue } from '../../lib/knowledge.ts'
-import { displayTitle } from '../../lib/title.ts'
 import { useKnowledgeContext } from './context.ts'
 
 interface Props {
@@ -17,7 +16,7 @@ interface Props {
 
 export function DecisionForm(props: Props) {
   const { conflict, replaces, submitLabel, onDone } = props
-  const { knowledge, notebookId } = useKnowledgeContext()
+  const { knowledge, notebookId, titleOf } = useKnowledgeContext()
   const [choice, setChoice] = useState<Choice | null>(props.proposal ?? null)
   const [reason, setReason] = useState(props.reason ?? '')
   const [error, setError] = useState<string | null>(null)
@@ -58,7 +57,7 @@ export function DecisionForm(props: Props) {
             />
             <span>
               <strong>{formatValue(claim)}</strong> hat Vorrang
-              <span className="muted"> {displayTitle(claim.place.title)}</span>
+              <span className="muted"> {titleOf(claim.place)}</span>
             </span>
           </label>
         ))}

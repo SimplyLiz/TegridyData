@@ -5,7 +5,7 @@ import { useDocumentText } from '../hooks/useDocumentText.ts'
 import type { NumberedCitation } from '../lib/answer.ts'
 import { formatDate, formatDateTime } from '../lib/format.ts'
 import { splitAtMark } from '../lib/highlight.ts'
-import { displayTitle } from '../lib/title.ts'
+import { titlesOf } from '../lib/title.ts'
 import { Icon } from './Icon.tsx'
 import { PdfDocument } from './PdfDocument.tsx'
 import { TextDocument } from './TextDocument.tsx'
@@ -81,7 +81,7 @@ export function Evidence({ opened, sources, onChange, onClose, onCollapse }: Pro
           </span>
         )}
         <div className="evidence-heading">
-          <h2 id="evidence-title">{displayTitle(title)}</h2>
+          <h2 id="evidence-title">{titlesOf(sources)({ documentTextId: textId, title })}</h2>
           <p className="version-meta">
             {citation?.page != null && `Seite ${citation.page}`}
             {citation?.page != null && version && ', '}

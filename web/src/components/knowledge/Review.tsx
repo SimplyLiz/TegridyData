@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { ConflictView, DecisionView } from '../../../../src/shared/knowledge.ts'
+import type { ClaimSnapshot, ConflictView, DecisionView } from '../../../../src/shared/knowledge.ts'
 import { api, messageOf } from '../../api.ts'
 import { proposedChoice } from '../../lib/knowledge.ts'
 import { displayTitle } from '../../lib/title.ts'
@@ -74,7 +74,12 @@ export function Review({ id }: { id: string }) {
 
 function Candidate(props: { decision: DecisionView; conflict: ConflictView; replaced: boolean }) {
   const { decision, conflict, replaced } = props
-  const { show } = useKnowledgeContext()
+  const { knowledge, show, titleOf } = useKnowledgeContext()
+  // Festgehalten ist nur der Titel der Quelle. Solange es die Aussage gibt, kennt sie ihre Fassung.
+  const titleOfClaim = ({ id, title }: ClaimSnapshot) => {
+    const claim = knowledge.view?.claims.find((other) => other.id === id)
+    return claim ? titleOf(claim.place) : displayTitle(title)
+  }
   const toConflict = () => show({ kind: 'konflikt', id: conflict.id })
   // Dieselbe Angabe steht links und rechts auf gleicher Höhe.
   const proposal = proposedChoice(decision, conflict)
@@ -91,7 +96,7 @@ function Candidate(props: { decision: DecisionView; conflict: ConflictView; repl
               <div key={before.id} className="figures">
                 <ClaimFigure claim={before} label="Bisher">
                   <blockquote className="original-quote">{before.quoted}</blockquote>
-                  <p className="muted">{displayTitle(before.title)}</p>
+                  <p className="muted">{titleOfClaim(before)}</p>
                 </ClaimFigure>
                 {after && (
                   <ClaimFigure
