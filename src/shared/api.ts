@@ -1,0 +1,125 @@
+/** Vertrag zwischen Server und Oberfläche. Nur Typen, keine Abhängigkeiten. */
+
+export type FileKind = 'txt' | 'pdf'
+
+export type ImportStep = 'registrieren' | 'lesen' | 'zerlegen' | 'indexieren'
+export type ImportStatus = 'wartet' | 'laeuft' | 'durchsuchbar' | 'fehler'
+
+export interface ImportView {
+  status: ImportStatus
+  /** Schritt, der gerade läuft, als Nächstes ansteht oder gescheitert ist. */
+  step: ImportStep
+  /** Fortschritt innerhalb des Schritts, z. B. eingebettete Passagen. */
+  done: number
+  total: number
+  /** Für Menschen lesbar, ohne Interna. */
+  error: string | null
+}
+
+export interface VersionView {
+  id: string
+  fileName: string
+  kind: FileKind
+  createdAt: string
+  selected: boolean
+  /** null, bis Schritt „lesen“ fertig ist. */
+  documentTextId: string | null
+  import: ImportView
+}
+
+export interface SourceView {
+  id: string
+  title: string
+  /** Neueste zuerst. */
+  versions: VersionView[]
+}
+
+export interface NotebookView {
+  id: string
+  name: string
+  revision: number
+  sources: SourceView[]
+}
+
+/** Rechteck in PDF-Punkten bei Skalierung 1, Ursprung oben links, Seitendrehung schon angewendet. */
+export interface TextBox {
+  /** Seite ab 1. */
+  page: number
+  /** Halboffen [start, end) in UTF-16-Einheiten des Dokumenttexts. */
+  start: number
+  end: number
+  x: number
+  y: number
+  width: number
+  height: number
+}
+
+export interface PageSize {
+  width: number
+  height: number
+}
+
+export interface DocumentTextView {
+  id: string
+  versionId: string
+  title: string
+  kind: FileKind
+  text: string
+  /** Leer bei TXT. Aufsteigend nach `start`, ohne Überlappung. */
+  boxes: TextBox[]
+  pages: PageSize[]
+}
+
+export interface CitationView {
+  id: string
+  title: string
+  /** null, wenn die Quelle gelöscht wurde. */
+  documentTextId: string | null
+  start: number
+  end: number
+  quoted: string
+  page: number | null
+}
+
+/** Ein Textstück mit seinen Belegen. Ohne Belege gilt es als unbelegt. */
+export interface AnswerSegment {
+  text: string
+  citations: CitationView[]
+  /** Das Modell hat hier ein Zitat geliefert, das die Prüfung nicht bestanden hat. */
+  invalidCitation: boolean
+}
+
+/** Regel 3: `leer` (keine durchsuchbare Quelle gewählt) ist etwas anderes als `fehler`. */
+export type SearchStatus = 'ok' | 'teilweise' | 'leer' | 'fehler'
+export type AnswerStatus = 'wird_erzeugt' | 'wird_geprueft' | 'fertig' | 'unvollstaendig'
+
+export interface AnswerView {
+  id: string
+  question: string
+  segments: AnswerSegment[]
+  searchStatus: SearchStatus
+  status: AnswerStatus
+  /** Grund bei `unvollstaendig`, sonst null. */
+  error: string | null
+  /** Name des Antwortmodells. `fundstellen` heißt: kein Sprachmodell, nur wörtliche Treffer. */
+  model: string
+  /** Revision des Notebooks, auf der die Antwort beruht. */
+  revision: number
+  createdAt: string
+}
+
+/** SSE: `event` ist `type`, `data` das ganze Objekt als JSON. Letztes Ereignis ist immer `final`. */
+export type AnswerStreamEvent =
+  | { type: 'start'; answer: AnswerView }
+  | { type: 'text'; text: string }
+  | { type: 'status'; status: AnswerStatus }
+  | { type: 'final'; answer: AnswerView }
+
+export interface SessionView {
+  loggedIn: boolean
+}
+
+/** Jede Antwort mit Status ab 400. */
+export interface ApiError {
+  error: string
+}
