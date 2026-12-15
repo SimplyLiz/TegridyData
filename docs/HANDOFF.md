@@ -1,6 +1,6 @@
 # Handoff: Baustart
 
-Stand: 2026-12-15 · Nächster Schritt: Phase 0, Schritt 4
+Stand: 2026-12-15 · Nächster Schritt: Phase 0, OpenAI-Teil von Schritt 4 und echter Lauf von Schritt 2 (beide warten auf Lisa)
 
 ## Lage
 - Maßgeblich ist `docs/plans/2026-12-15-plan.md`. Zwei externe Reviews sind eingearbeitet. Keine weitere Planungsrunde, nur noch konkrete Fehler beheben.
@@ -8,6 +8,7 @@ Stand: 2026-12-15 · Nächster Schritt: Phase 0, Schritt 4
 - Schritt 2 ist vorbereitet und im Trockenlauf geprüft: `pnpm versuch:positionen --trocken`. Der echte Lauf (`--echt`) wartet auf Lisa, bis dahin keinen API-Schlüssel verwenden.
 - Schritt 3 ist fertig: 40 Entwicklungsfälle (28 Dokumente) und 20 zurückgehaltene (18 Dokumente). Format und Regeln stehen in `evals/README.md`. **`evals/holdout/` nicht öffnen.** Seinen Inhalt hat nur der schreibende Opus-Agent geprüft.
 - Embeddings sind entschieden: `docs/decisions/0001-embeddings.md`.
+- Schritt 4 ist für bge-m3 gemessen (`pnpm versuch:embeddings`, Ergebnis im selben Dokument). Für OpenAI fehlt nur ein weiterer `Embedder` neben `src/embeddings/ollama.ts`. Der Zerleger `src/passages/split.ts` ist für Phase 1 wiederverwendbar.
 - Biome lässt Markdown, `evals/documents` und `evals/holdout` aus, damit Zeichenpositionen stabil bleiben.
 - Gegen die Citations-Doku geprüft: Klartext liefert Zeichenpositionen (Start ab 0, Ende exklusiv), PDF nur Seiten. Citations und strukturierte Ausgaben zusammen ergeben einen 400-Fehler. In einer Anfrage müssen Citations für alle Dokumente an oder für alle aus sein.
 - Nicht dokumentiert und deshalb zu testen: die Zähleinheit der Positionen (UTF-16 oder Codepoints) und die Satzzerlegung bei Tabellen.

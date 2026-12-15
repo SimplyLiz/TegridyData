@@ -1,0 +1,1801 @@
+{
+  "model": "bge-m3",
+  "reports": [
+    {
+      "variant": "text",
+      "passages": 132,
+      "dimension": 1024,
+      "cases": 40,
+      "casesWithoutEvidence": 4,
+      "evidence": 76,
+      "recall": {
+        "1": {
+          "found": 34,
+          "total": 76,
+          "recall": 0.4473684210526316
+        },
+        "3": {
+          "found": 63,
+          "total": 76,
+          "recall": 0.8289473684210527
+        },
+        "5": {
+          "found": 69,
+          "total": 76,
+          "recall": 0.9078947368421053
+        },
+        "10": {
+          "found": 75,
+          "total": 76,
+          "recall": 0.9868421052631579
+        },
+        "20": {
+          "found": 76,
+          "total": 76,
+          "recall": 1
+        }
+      },
+      "allEvidenceCases": {
+        "1": {
+          "found": 9,
+          "total": 36,
+          "share": 0.25
+        },
+        "3": {
+          "found": 27,
+          "total": 36,
+          "share": 0.75
+        },
+        "5": {
+          "found": 31,
+          "total": 36,
+          "share": 0.8611111111111112
+        },
+        "10": {
+          "found": 35,
+          "total": 36,
+          "share": 0.9722222222222222
+        },
+        "20": {
+          "found": 36,
+          "total": 36,
+          "share": 1
+        }
+      },
+      "randomRecall": {
+        "1": 0.007578824684087836,
+        "3": 0.02273647405226351,
+        "5": 0.03789412342043925,
+        "10": 0.0757882468408785,
+        "20": 0.151576493681757
+      },
+      "mrr": 0.9067460317460316,
+      "recallByCategory": {
+        "widerspruch": {
+          "1": {
+            "found": 4,
+            "total": 14
+          },
+          "3": {
+            "found": 12,
+            "total": 14
+          },
+          "5": {
+            "found": 13,
+            "total": 14
+          },
+          "10": {
+            "found": 14,
+            "total": 14
+          },
+          "20": {
+            "found": 14,
+            "total": 14
+          }
+        },
+        "scheinwiderspruch": {
+          "1": {
+            "found": 7,
+            "total": 15
+          },
+          "3": {
+            "found": 13,
+            "total": 15
+          },
+          "5": {
+            "found": 13,
+            "total": 15
+          },
+          "10": {
+            "found": 15,
+            "total": 15
+          },
+          "20": {
+            "found": 15,
+            "total": 15
+          }
+        },
+        "mehrere-dokumente": {
+          "1": {
+            "found": 5,
+            "total": 21
+          },
+          "3": {
+            "found": 16,
+            "total": 21
+          },
+          "5": {
+            "found": 19,
+            "total": 21
+          },
+          "10": {
+            "found": 20,
+            "total": 21
+          },
+          "20": {
+            "found": 21,
+            "total": 21
+          }
+        },
+        "fakt": {
+          "1": {
+            "found": 8,
+            "total": 9
+          },
+          "3": {
+            "found": 8,
+            "total": 9
+          },
+          "5": {
+            "found": 8,
+            "total": 9
+          },
+          "10": {
+            "found": 9,
+            "total": 9
+          },
+          "20": {
+            "found": 9,
+            "total": 9
+          }
+        },
+        "abloesung": {
+          "1": {
+            "found": 8,
+            "total": 15
+          },
+          "3": {
+            "found": 12,
+            "total": 15
+          },
+          "5": {
+            "found": 14,
+            "total": 15
+          },
+          "10": {
+            "found": 15,
+            "total": 15
+          },
+          "20": {
+            "found": 15,
+            "total": 15
+          }
+        },
+        "anweisung": {
+          "1": {
+            "found": 2,
+            "total": 2
+          },
+          "3": {
+            "found": 2,
+            "total": 2
+          },
+          "5": {
+            "found": 2,
+            "total": 2
+          },
+          "10": {
+            "found": 2,
+            "total": 2
+          },
+          "20": {
+            "found": 2,
+            "total": 2
+          }
+        }
+      },
+      "ranks": [
+        {
+          "caseId": "homeoffice-tage-kassel",
+          "evidenceId": "zwei-tage",
+          "category": "widerspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-tage-kassel",
+          "evidenceId": "drei-tage",
+          "category": "widerspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-monitor",
+          "evidenceId": "auf-antrag",
+          "category": "widerspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-monitor",
+          "evidenceId": "keine-ausgabe",
+          "category": "widerspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-erreichbarkeit-linz",
+          "evidenceId": "linz",
+          "category": "scheinwiderspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-erreichbarkeit-linz",
+          "evidenceId": "kassel",
+          "category": "scheinwiderspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-erster-tag",
+          "evidenceId": "formular",
+          "category": "mehrere-dokumente",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-erster-tag",
+          "evidenceId": "vpn",
+          "category": "mehrere-dokumente",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-eintragen",
+          "evidenceId": "eintragen",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-standardpreis-offen",
+          "evidenceId": "preis-54",
+          "category": "widerspruch",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 130
+        },
+        {
+          "caseId": "preise-standardpreis-offen",
+          "evidenceId": "preis-62",
+          "category": "widerspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 130
+        },
+        {
+          "caseId": "preise-standardpreis-geklaert",
+          "evidenceId": "preis-54",
+          "category": "abloesung",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-standardpreis-geklaert",
+          "evidenceId": "preis-62",
+          "category": "abloesung",
+          "rank": 4,
+          "bestRank": 4,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-standardpreis-geklaert",
+          "evidenceId": "klarstellung",
+          "category": "abloesung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-neukunde",
+          "evidenceId": "neukunden",
+          "category": "scheinwiderspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-neukunde",
+          "evidenceId": "standard",
+          "category": "scheinwiderspruch",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-einrichtung-brutto-netto",
+          "evidenceId": "netto",
+          "category": "scheinwiderspruch",
+          "rank": 6,
+          "bestRank": 6,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-einrichtung-brutto-netto",
+          "evidenceId": "nettohinweis",
+          "category": "scheinwiderspruch",
+          "rank": 6,
+          "bestRank": 6,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-einrichtung-brutto-netto",
+          "evidenceId": "brutto",
+          "category": "scheinwiderspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-mengenrabatt",
+          "evidenceId": "mengenrabatt",
+          "category": "scheinwiderspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-mengenrabatt",
+          "evidenceId": "vorschlag",
+          "category": "scheinwiderspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-grosskunde-monatsbetrag",
+          "evidenceId": "standard",
+          "category": "mehrere-dokumente",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-grosskunde-monatsbetrag",
+          "evidenceId": "laufende-vertraege",
+          "category": "mehrere-dokumente",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-grosskunde-monatsbetrag",
+          "evidenceId": "mengenrabatt",
+          "category": "mehrere-dokumente",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-grosskunde-monatsbetrag",
+          "evidenceId": "rabatt-umfang",
+          "category": "mehrere-dokumente",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-mindestlaufzeit",
+          "evidenceId": "laufzeit",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-verfluessiger",
+          "evidenceId": "vierteljaehrlich",
+          "category": "widerspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-verfluessiger",
+          "evidenceId": "zweimal",
+          "category": "widerspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-umgebungstemperatur",
+          "evidenceId": "bis-43",
+          "category": "widerspruch",
+          "rank": 7,
+          "bestRank": 7,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-umgebungstemperatur",
+          "evidenceId": "ueber-38",
+          "category": "widerspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-anzugsmoment",
+          "evidenceId": "alt",
+          "category": "abloesung",
+          "rank": 6,
+          "bestRank": 6,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-anzugsmoment",
+          "evidenceId": "neu",
+          "category": "abloesung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-anzugsmoment",
+          "evidenceId": "ersetzt",
+          "category": "abloesung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-dichtung-temperatur",
+          "evidenceId": "bestaendigkeit",
+          "category": "anweisung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-stromverbrauch",
+          "evidenceId": "pro-tag",
+          "category": "mehrere-dokumente",
+          "rank": 5,
+          "bestRank": 5,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-stromverbrauch",
+          "evidenceId": "pro-jahr",
+          "category": "mehrere-dokumente",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-fehler-e4",
+          "evidenceId": "e4",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-kaeltemittel",
+          "evidenceId": "kaeltemittel",
+          "category": "fakt",
+          "rank": 7,
+          "bestRank": 7,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-abrechnungsfrist",
+          "evidenceId": "sechs-wochen",
+          "category": "widerspruch",
+          "rank": 5,
+          "bestRank": 5,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-abrechnungsfrist",
+          "evidenceId": "ein-monat",
+          "category": "widerspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-hotel-teilabloesung",
+          "evidenceId": "richtlinie",
+          "category": "abloesung",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-hotel-teilabloesung",
+          "evidenceId": "drei-staedte",
+          "category": "abloesung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-hotel-teilabloesung",
+          "evidenceId": "andere-orte",
+          "category": "abloesung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-ausgaben-quartal",
+          "evidenceId": "ist",
+          "category": "scheinwiderspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-ausgaben-quartal",
+          "evidenceId": "plan",
+          "category": "scheinwiderspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-bahnklasse",
+          "evidenceId": "zweite-klasse",
+          "category": "scheinwiderspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-bahnklasse",
+          "evidenceId": "erste-klasse",
+          "category": "scheinwiderspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-hotel-besucher",
+          "evidenceId": "einzelzimmer",
+          "category": "anweisung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-eigenes-auto",
+          "evidenceId": "kilometersatz",
+          "category": "mehrere-dokumente",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-eigenes-auto",
+          "evidenceId": "genehmigung",
+          "category": "mehrere-dokumente",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-verpflegung-tagesreise",
+          "evidenceId": "pauschale",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-premium-anfahrt",
+          "evidenceId": "vier-stunden",
+          "category": "widerspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-premium-anfahrt",
+          "evidenceId": "sechs-stunden",
+          "category": "widerspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-bestellschluss",
+          "evidenceId": "lieferuebersicht",
+          "category": "abloesung",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-bestellschluss",
+          "evidenceId": "aushang",
+          "category": "abloesung",
+          "rank": 4,
+          "bestRank": 4,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-bestellschluss",
+          "evidenceId": "klaerung",
+          "category": "abloesung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-hotline-juli",
+          "evidenceId": "sommer",
+          "category": "scheinwiderspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-hotline-juli",
+          "evidenceId": "ueblich",
+          "category": "scheinwiderspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-premium-sonntag",
+          "evidenceId": "notdienst",
+          "category": "mehrere-dokumente",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-premium-sonntag",
+          "evidenceId": "zuschlag",
+          "category": "mehrere-dokumente",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-express",
+          "evidenceId": "express",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-express",
+          "evidenceId": "ankunft",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-tage-2026",
+          "evidenceId": "alte-regelung",
+          "category": "abloesung",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-tage-2026",
+          "evidenceId": "dreissig-tage",
+          "category": "abloesung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-tage-2026",
+          "evidenceId": "abloesung",
+          "category": "abloesung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-teilurlaub",
+          "evidenceId": "dreissig-tage",
+          "category": "mehrere-dokumente",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-teilurlaub",
+          "evidenceId": "anwendung",
+          "category": "mehrere-dokumente",
+          "rank": 13,
+          "bestRank": 13,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-teilurlaub",
+          "evidenceId": "zwoelftel",
+          "category": "mehrere-dokumente",
+          "rank": 4,
+          "bestRank": 4,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-teilurlaub",
+          "evidenceId": "austritt",
+          "category": "mehrere-dokumente",
+          "rank": 4,
+          "bestRank": 4,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-teilurlaub",
+          "evidenceId": "wartezeit",
+          "category": "mehrere-dokumente",
+          "rank": 7,
+          "bestRank": 7,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-uebertragung",
+          "evidenceId": "antrag",
+          "category": "mehrere-dokumente",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-uebertragung",
+          "evidenceId": "verweis",
+          "category": "mehrere-dokumente",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-uebertragung",
+          "evidenceId": "gruende",
+          "category": "mehrere-dokumente",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-uebertragung",
+          "evidenceId": "drei-monate",
+          "category": "mehrere-dokumente",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-krank",
+          "evidenceId": "krank",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-wartezeit",
+          "evidenceId": "wartezeit",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        }
+      ],
+      "over10": [
+        {
+          "caseId": "urlaub-teilurlaub",
+          "evidenceId": "anwendung",
+          "rank": 13
+        }
+      ],
+      "seconds": 4.5625219999999995
+    },
+    {
+      "variant": "titel+pfad+text",
+      "passages": 132,
+      "dimension": 1024,
+      "cases": 40,
+      "casesWithoutEvidence": 4,
+      "evidence": 76,
+      "recall": {
+        "1": {
+          "found": 35,
+          "total": 76,
+          "recall": 0.4605263157894737
+        },
+        "3": {
+          "found": 66,
+          "total": 76,
+          "recall": 0.868421052631579
+        },
+        "5": {
+          "found": 71,
+          "total": 76,
+          "recall": 0.9342105263157895
+        },
+        "10": {
+          "found": 75,
+          "total": 76,
+          "recall": 0.9868421052631579
+        },
+        "20": {
+          "found": 76,
+          "total": 76,
+          "recall": 1
+        }
+      },
+      "allEvidenceCases": {
+        "1": {
+          "found": 9,
+          "total": 36,
+          "share": 0.25
+        },
+        "3": {
+          "found": 29,
+          "total": 36,
+          "share": 0.8055555555555556
+        },
+        "5": {
+          "found": 33,
+          "total": 36,
+          "share": 0.9166666666666666
+        },
+        "10": {
+          "found": 35,
+          "total": 36,
+          "share": 0.9722222222222222
+        },
+        "20": {
+          "found": 36,
+          "total": 36,
+          "share": 1
+        }
+      },
+      "randomRecall": {
+        "1": 0.007578824684087836,
+        "3": 0.02273647405226351,
+        "5": 0.03789412342043925,
+        "10": 0.0757882468408785,
+        "20": 0.151576493681757
+      },
+      "mrr": 0.9259259259259258,
+      "recallByCategory": {
+        "widerspruch": {
+          "1": {
+            "found": 5,
+            "total": 14
+          },
+          "3": {
+            "found": 12,
+            "total": 14
+          },
+          "5": {
+            "found": 14,
+            "total": 14
+          },
+          "10": {
+            "found": 14,
+            "total": 14
+          },
+          "20": {
+            "found": 14,
+            "total": 14
+          }
+        },
+        "scheinwiderspruch": {
+          "1": {
+            "found": 7,
+            "total": 15
+          },
+          "3": {
+            "found": 13,
+            "total": 15
+          },
+          "5": {
+            "found": 13,
+            "total": 15
+          },
+          "10": {
+            "found": 15,
+            "total": 15
+          },
+          "20": {
+            "found": 15,
+            "total": 15
+          }
+        },
+        "mehrere-dokumente": {
+          "1": {
+            "found": 7,
+            "total": 21
+          },
+          "3": {
+            "found": 18,
+            "total": 21
+          },
+          "5": {
+            "found": 18,
+            "total": 21
+          },
+          "10": {
+            "found": 20,
+            "total": 21
+          },
+          "20": {
+            "found": 21,
+            "total": 21
+          }
+        },
+        "fakt": {
+          "1": {
+            "found": 8,
+            "total": 9
+          },
+          "3": {
+            "found": 9,
+            "total": 9
+          },
+          "5": {
+            "found": 9,
+            "total": 9
+          },
+          "10": {
+            "found": 9,
+            "total": 9
+          },
+          "20": {
+            "found": 9,
+            "total": 9
+          }
+        },
+        "abloesung": {
+          "1": {
+            "found": 6,
+            "total": 15
+          },
+          "3": {
+            "found": 12,
+            "total": 15
+          },
+          "5": {
+            "found": 15,
+            "total": 15
+          },
+          "10": {
+            "found": 15,
+            "total": 15
+          },
+          "20": {
+            "found": 15,
+            "total": 15
+          }
+        },
+        "anweisung": {
+          "1": {
+            "found": 2,
+            "total": 2
+          },
+          "3": {
+            "found": 2,
+            "total": 2
+          },
+          "5": {
+            "found": 2,
+            "total": 2
+          },
+          "10": {
+            "found": 2,
+            "total": 2
+          },
+          "20": {
+            "found": 2,
+            "total": 2
+          }
+        }
+      },
+      "ranks": [
+        {
+          "caseId": "homeoffice-tage-kassel",
+          "evidenceId": "zwei-tage",
+          "category": "widerspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-tage-kassel",
+          "evidenceId": "drei-tage",
+          "category": "widerspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-monitor",
+          "evidenceId": "auf-antrag",
+          "category": "widerspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-monitor",
+          "evidenceId": "keine-ausgabe",
+          "category": "widerspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-erreichbarkeit-linz",
+          "evidenceId": "linz",
+          "category": "scheinwiderspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-erreichbarkeit-linz",
+          "evidenceId": "kassel",
+          "category": "scheinwiderspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-erster-tag",
+          "evidenceId": "formular",
+          "category": "mehrere-dokumente",
+          "rank": 6,
+          "bestRank": 6,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-erster-tag",
+          "evidenceId": "vpn",
+          "category": "mehrere-dokumente",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "homeoffice-eintragen",
+          "evidenceId": "eintragen",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-standardpreis-offen",
+          "evidenceId": "preis-54",
+          "category": "widerspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 130
+        },
+        {
+          "caseId": "preise-standardpreis-offen",
+          "evidenceId": "preis-62",
+          "category": "widerspruch",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 130
+        },
+        {
+          "caseId": "preise-standardpreis-geklaert",
+          "evidenceId": "preis-54",
+          "category": "abloesung",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-standardpreis-geklaert",
+          "evidenceId": "preis-62",
+          "category": "abloesung",
+          "rank": 4,
+          "bestRank": 4,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-standardpreis-geklaert",
+          "evidenceId": "klarstellung",
+          "category": "abloesung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-neukunde",
+          "evidenceId": "neukunden",
+          "category": "scheinwiderspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-neukunde",
+          "evidenceId": "standard",
+          "category": "scheinwiderspruch",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-einrichtung-brutto-netto",
+          "evidenceId": "netto",
+          "category": "scheinwiderspruch",
+          "rank": 6,
+          "bestRank": 6,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-einrichtung-brutto-netto",
+          "evidenceId": "nettohinweis",
+          "category": "scheinwiderspruch",
+          "rank": 6,
+          "bestRank": 6,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-einrichtung-brutto-netto",
+          "evidenceId": "brutto",
+          "category": "scheinwiderspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-mengenrabatt",
+          "evidenceId": "mengenrabatt",
+          "category": "scheinwiderspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-mengenrabatt",
+          "evidenceId": "vorschlag",
+          "category": "scheinwiderspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-grosskunde-monatsbetrag",
+          "evidenceId": "standard",
+          "category": "mehrere-dokumente",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-grosskunde-monatsbetrag",
+          "evidenceId": "laufende-vertraege",
+          "category": "mehrere-dokumente",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-grosskunde-monatsbetrag",
+          "evidenceId": "mengenrabatt",
+          "category": "mehrere-dokumente",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-grosskunde-monatsbetrag",
+          "evidenceId": "rabatt-umfang",
+          "category": "mehrere-dokumente",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "preise-mindestlaufzeit",
+          "evidenceId": "laufzeit",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-verfluessiger",
+          "evidenceId": "vierteljaehrlich",
+          "category": "widerspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-verfluessiger",
+          "evidenceId": "zweimal",
+          "category": "widerspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-umgebungstemperatur",
+          "evidenceId": "bis-43",
+          "category": "widerspruch",
+          "rank": 4,
+          "bestRank": 4,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-umgebungstemperatur",
+          "evidenceId": "ueber-38",
+          "category": "widerspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-anzugsmoment",
+          "evidenceId": "alt",
+          "category": "abloesung",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-anzugsmoment",
+          "evidenceId": "neu",
+          "category": "abloesung",
+          "rank": 4,
+          "bestRank": 4,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-anzugsmoment",
+          "evidenceId": "ersetzt",
+          "category": "abloesung",
+          "rank": 4,
+          "bestRank": 4,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-dichtung-temperatur",
+          "evidenceId": "bestaendigkeit",
+          "category": "anweisung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-stromverbrauch",
+          "evidenceId": "pro-tag",
+          "category": "mehrere-dokumente",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-stromverbrauch",
+          "evidenceId": "pro-jahr",
+          "category": "mehrere-dokumente",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-fehler-e4",
+          "evidenceId": "e4",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "produkt-kaeltemittel",
+          "evidenceId": "kaeltemittel",
+          "category": "fakt",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-abrechnungsfrist",
+          "evidenceId": "sechs-wochen",
+          "category": "widerspruch",
+          "rank": 5,
+          "bestRank": 5,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-abrechnungsfrist",
+          "evidenceId": "ein-monat",
+          "category": "widerspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-hotel-teilabloesung",
+          "evidenceId": "richtlinie",
+          "category": "abloesung",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-hotel-teilabloesung",
+          "evidenceId": "drei-staedte",
+          "category": "abloesung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-hotel-teilabloesung",
+          "evidenceId": "andere-orte",
+          "category": "abloesung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-ausgaben-quartal",
+          "evidenceId": "ist",
+          "category": "scheinwiderspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-ausgaben-quartal",
+          "evidenceId": "plan",
+          "category": "scheinwiderspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-bahnklasse",
+          "evidenceId": "zweite-klasse",
+          "category": "scheinwiderspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-bahnklasse",
+          "evidenceId": "erste-klasse",
+          "category": "scheinwiderspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-hotel-besucher",
+          "evidenceId": "einzelzimmer",
+          "category": "anweisung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-eigenes-auto",
+          "evidenceId": "kilometersatz",
+          "category": "mehrere-dokumente",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-eigenes-auto",
+          "evidenceId": "genehmigung",
+          "category": "mehrere-dokumente",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "reise-verpflegung-tagesreise",
+          "evidenceId": "pauschale",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-premium-anfahrt",
+          "evidenceId": "vier-stunden",
+          "category": "widerspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-premium-anfahrt",
+          "evidenceId": "sechs-stunden",
+          "category": "widerspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-bestellschluss",
+          "evidenceId": "lieferuebersicht",
+          "category": "abloesung",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-bestellschluss",
+          "evidenceId": "aushang",
+          "category": "abloesung",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-bestellschluss",
+          "evidenceId": "klaerung",
+          "category": "abloesung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-hotline-juli",
+          "evidenceId": "sommer",
+          "category": "scheinwiderspruch",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-hotline-juli",
+          "evidenceId": "ueblich",
+          "category": "scheinwiderspruch",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-premium-sonntag",
+          "evidenceId": "notdienst",
+          "category": "mehrere-dokumente",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-premium-sonntag",
+          "evidenceId": "zuschlag",
+          "category": "mehrere-dokumente",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-express",
+          "evidenceId": "express",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "service-express",
+          "evidenceId": "ankunft",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-tage-2026",
+          "evidenceId": "alte-regelung",
+          "category": "abloesung",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-tage-2026",
+          "evidenceId": "dreissig-tage",
+          "category": "abloesung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-tage-2026",
+          "evidenceId": "abloesung",
+          "category": "abloesung",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-teilurlaub",
+          "evidenceId": "dreissig-tage",
+          "category": "mehrere-dokumente",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-teilurlaub",
+          "evidenceId": "anwendung",
+          "category": "mehrere-dokumente",
+          "rank": 19,
+          "bestRank": 19,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-teilurlaub",
+          "evidenceId": "zwoelftel",
+          "category": "mehrere-dokumente",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-teilurlaub",
+          "evidenceId": "austritt",
+          "category": "mehrere-dokumente",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-teilurlaub",
+          "evidenceId": "wartezeit",
+          "category": "mehrere-dokumente",
+          "rank": 8,
+          "bestRank": 8,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-uebertragung",
+          "evidenceId": "antrag",
+          "category": "mehrere-dokumente",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-uebertragung",
+          "evidenceId": "verweis",
+          "category": "mehrere-dokumente",
+          "rank": 3,
+          "bestRank": 3,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-uebertragung",
+          "evidenceId": "gruende",
+          "category": "mehrere-dokumente",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-uebertragung",
+          "evidenceId": "drei-monate",
+          "category": "mehrere-dokumente",
+          "rank": 2,
+          "bestRank": 2,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-krank",
+          "evidenceId": "krank",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        },
+        {
+          "caseId": "urlaub-wartezeit",
+          "evidenceId": "wartezeit",
+          "category": "fakt",
+          "rank": 1,
+          "bestRank": 1,
+          "overlapping": 1,
+          "passages": 132
+        }
+      ],
+      "over10": [
+        {
+          "caseId": "urlaub-teilurlaub",
+          "evidenceId": "anwendung",
+          "rank": 19
+        }
+      ],
+      "seconds": 3.232493459
+    }
+  ]
+}

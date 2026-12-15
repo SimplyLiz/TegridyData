@@ -13,7 +13,8 @@
     "format": "biome check --write .",
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
-    "versuch:positionen": "node experiments/positions/run.ts"
+    "versuch:positionen": "node experiments/positions/run.ts",
+    "versuch:embeddings": "node experiments/embeddings/run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",
