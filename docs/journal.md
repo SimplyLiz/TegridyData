@@ -363,7 +363,9 @@ Plan: [bundled classification](plans/2026-12-16-bundled-classification.md).
 
 **Not shown:** how the narrower definition with thinking treats real conflicts, what thinking costs per document, and how Claude does with thinking. Nothing was built in, further work waits until after the hand-in.
 
-Details: [second check diagnosis](checks/2026-12-16-second-check-diagnosis.md).
+**Last test, the same evening.** Reading the raw data showed that our own instruction for `sameAttribute` counts a replacement as "the same attribute", so the rule against false replacements never fired. Sonnet had also run without thinking, which Anthropic advises against for this kind of task. With thinking and the narrower definition it made 0 false conflicts on 10 harmless pairs (3 before) and lost none of 18 real ones. A corrected `sameAttribute` instruction added nothing. $1.09 for 43 calls and one interrupted one. Lisa raised the limit from $1 to $3 for this. Not built in yet.
+
+Details: [second check diagnosis](checks/2026-12-16-second-check-diagnosis.md), [causes and last test](checks/2026-12-16-second-check-causes.md).
 
 ## Turning points
 

@@ -1,8 +1,10 @@
 # Second check: causes of the false conflicts, and one last test
 
-As of 2026-12-16 · branch `evaluation` · read from existing raw data and code, **no model calls, app unchanged** · builds on the [diagnosis](2026-12-16-second-check-diagnosis.md)
+As of 2026-12-16 · branch `evaluation` · causes read from existing raw data and code, then one last test with Sonnet · **app prompt and model settings unchanged** · builds on the [diagnosis](2026-12-16-second-check-diagnosis.md)
 
 **Result.** Extraction and source text are fine in all 9 pairs. The error is in the second check: it lets "document B replaces document A" count as "these two statements answer the same question". Our own instruction for `sameAttribute` says so. The rule that should stop this depends on `sameAttribute`, so it never fires.
+
+**The last test passed.** Sonnet 5.5 with thinking and the narrower definition (V1) reports 0 of 10 harmless pairs as a conflict, without thinking it was 3. None of 18 real conflicts was lost. V2 is not needed. One pass on known pairs, so this is a reason to adopt it, not a quality figure. [Result](#result-of-the-last-test).
 
 ## Proven
 
@@ -110,9 +112,47 @@ Step 3 uses existing pairs. Without it, only 5 real conflicts would guard agains
 
 The app reserves three attempts at the maximum price, about $0.40 per call. $0.41 of the $1 limit is left, so it would refuse after the first call or two. The test needs `LIMIT_USD = 3` and a release of $2.40. New spending then stops at about $2.
 
+## Result of the last test
+
+Run as planned: 43 calls, no technical error, every answer ended with `end_turn` and contained a thinking block. V1 and V2 tied after step 2. The rule for a tie, the smaller change goes on, was set after the pilot and before step 2. So step 3 ran with V1.
+
+| Sonnet 5.5 | V1, no thinking | V1, thinking | V2, thinking |
+|---|---|---|---|
+| False contradiction | 0/10 | 0/10 | 0/10 |
+| False replacement | 3/10 | **0/10** | 0/10 |
+| Missed contradiction | 0/1 | 0/8 | 0/1 |
+| Missed replacement | 0/4 | 0/9 | 0/4 |
+| Open conflict falsely resolved | 0/1 | 0/9 | 0/1 |
+| Wrong direction | 0/4 | 0/9 | 0/4 |
+| Unnecessary abstention | 0 | 1 | 0 |
+| Justified uncertainty recognised | not run | 1/1 | not run |
+| Invalid output | 0 | 0 | 0 |
+
+With thinking, V1 covers the 15 stored pairs and the 13 labelled real conflicts. The other two columns cover only the 15.
+
+**Pairs that changed against V1 without thinking**
+
+| Pair | Before | Now | Why |
+|---|---|---|---|
+| `5f13ab47` | replaces | compatible | `sameAttribute` is now `false`; it quotes the price and the financial year instead of the replacement |
+| `stress-792` | replaces | compatible | `sameAttribute` is now `false`; it quotes the value, the start of the period and the register |
+| `stress-843` | replaces | compatible | `sameAttribute` is now `false`; it quotes the register entry that defines the metric |
+
+**One weaker verdict:** `reise-abrechnungsfrist`, a contradiction, became "unclear". One month is worded as a request, six weeks as a limit. It stays visible as an open conflict. Qwen with thinking did the same.
+
+**Evidence is better, not perfect.** "Compatible" for `97fdd570` rests partly on "Beide betreffen denselben Standardpreis", which does not show that the two statements agree. The verdict is right, the quote is weak.
+
+**What this says about the cause.** The coupled instruction is a real flaw, but with thinking Sonnet is not misled by it. V2 removes the sentence and gains nothing on these pairs.
+
+**Not shown:** Sonnet with today's definition and thinking. How much V1 adds to thinking is therefore unknown. Also open: variation between passes, the 7 harmless labelled pairs, and unseen documents.
+
+**Cost.** $1.09 in the app's count. That includes one call that was interrupted at the start and is counted at the maximum price, $0.095 instead of about $0.015. Per call: about 950 output tokens, 8 seconds, $0.024. The longest output had 1,747 tokens, far below the limit of 8,000.
+
+Raw data: `experiments/claims/results/diagnose-pruefung-claude-sonnet-5-5-thinking-*.jsonl`, with full replies.
+
 ## If it is adopted
 
-- **The prompt is shared by all models.** V2 would be measured with Sonnet only, not with Qwen or Haiku.
+- **The prompt is shared by all models.** V1 without thinking barely changes Qwen (9 to 8 of 17 false) and loses one more real conflict with Haiku.
 - **One model does everything.** `ANCS_KNOWLEDGE_MODEL` sets extraction, comparison and second check together. Sonnet for the second check alone needs a small change.
 - **Old verdicts.** With a local model, a new `RELATE_VERSION` repeats extraction as well, because both versions share one hash. With Claude, finished documents are **not** repeated and old verdicts stay. For the hand-in, a fresh import of the demo documents is enough.
 - **`docs/user/setup.md` recommends Haiku for the knowledge layer.** That is the weakest setting measured here, and the only one that resolved an open conflict.
