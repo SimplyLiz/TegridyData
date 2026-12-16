@@ -1,4 +1,6 @@
 /** Für Tests: antwortet auf die Prompts der Warteschlange nach einfachen Regeln, ohne Modell. */
+import { labelsIn } from './relate-fixture.ts'
+
 export type Kind = 'bedingungen' | 'erschliessen' | 'einordnen' | 'gegenpruefen' | 'nachpruefen'
 
 export function kindOf(user: string): Kind {
@@ -72,6 +74,7 @@ export function read(user: string): unknown {
           supported2: true,
           evidence: [{ place: dated + 1, quote: line }],
           verdict: 'vereinbar',
+          current: null,
           extent: 'ganz',
           question: null,
         }
@@ -82,7 +85,8 @@ export function read(user: string): unknown {
         supported1: true,
         supported2: true,
         evidence: loser < 0 ? [] : [{ place: at + 1, quote }],
-        verdict: loser < 0 ? 'widerspricht' : loser === 0 ? '2 löst 1 ab' : '1 löst 2 ab',
+        verdict: loser < 0 ? 'widerspricht' : 'löst ab',
+        current: loser < 0 ? null : (labelsIn(user)[1 - loser] ?? null),
         extent: 'ganz',
         question: null,
       }

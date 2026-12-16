@@ -1,6 +1,6 @@
 /** Konfliktliste aus Relationen, Entscheidungen und berechnetem Zustand. Reine Funktion. */
 import type { ConflictStatus } from '../shared/knowledge.ts'
-import type { Decision, Reason, Relation, StateInput, StateResult } from './state.ts'
+import type { Decision, Reason, Relation, StateInput, StateResult, Supported } from './state.ts'
 
 export interface Conflict {
   id: string
@@ -29,6 +29,45 @@ export const conflictId = (a: string, b: string) => [a, b].sort().join(ID_SEPARA
 
 export const claimsOfDecision = (d: Decision): readonly [string, string] =>
   d.kind === 'verworfen' ? d.claimIds : [d.preferredId, d.otherId]
+
+export interface RelatedClaim {
+  versionId: string
+  attribute: string
+  supported: Supported
+}
+
+/**
+ * Ohne Nebenpaare. Widerspricht eine Aussage dem Preis eines Beschlusses, setzt das Modell sie oft
+ * auch gegen dessen Datum oder Verbindlichkeit. Das ist derselbe Streit: Steht in der anderen Fassung
+ * eine Aussage zum selben Merkmal, zählen die Paare mit anderen Merkmalen nicht. Eine Ablösung fällt
+ * nur weg, wenn das Hauptpaar selbst eine ist, sonst ginge die Klärung verloren.
+ */
+export function mainRelations(
+  relations: readonly Relation[],
+  claims: ReadonlyMap<string, RelatedClaim>,
+): Relation[] {
+  const topic = (id: string) => claims.get(id)?.attribute.trim().toLowerCase()
+  const isDispute = ({ kind }: Relation) =>
+    kind === 'widerspricht' || kind === 'unklar' || kind === 'löst ab'
+  const key = (id: string, other: string) => `${id}${ID_SEPARATOR}${claims.get(other)?.versionId}`
+  const ends = ({ a, b }: Relation) => [key(a, b), key(b, a)]
+  const main = new Map<string, boolean>()
+  for (const relation of relations) {
+    const { a, b, kind } = relation
+    if (!isDispute(relation) || topic(a) !== topic(b)) continue
+    if ([a, b].some((id) => claims.get(id)?.supported === 'nein')) continue
+    for (const end of ends(relation)) {
+      main.set(end, kind === 'löst ab' || (main.get(end) ?? false))
+    }
+  }
+  return relations.filter((relation) => {
+    if (!isDispute(relation) || topic(relation.a) === topic(relation.b)) return true
+    return (
+      !ends(relation).some((end) => main.get(end) ?? false) &&
+      !(relation.kind !== 'löst ab' && ends(relation).some((end) => main.has(end)))
+    )
+  })
+}
 
 /**
  * Nur Paare, deren beide Seiten ausgewählt und gestützt sind. Nicht dabei:

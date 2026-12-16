@@ -76,6 +76,7 @@ const conflicting = () =>
           supported2: true,
           evidence: [],
           verdict: 'widerspricht',
+          current: null,
           extent: 'ganz',
           question: null,
         }

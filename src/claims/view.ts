@@ -23,7 +23,7 @@ import type {
   StoredSnapshot,
 } from '../store/claims.ts'
 import type { Store, VersionRow } from '../store/store.ts'
-import { type Conflict, conflictId, findConflicts } from './conflicts.ts'
+import { type Conflict, conflictId, findConflicts, mainRelations } from './conflicts.ts'
 import { knowledgeDiff, pairVersions, sameTopic, type VersionPairs } from './diff.ts'
 import { computeStates, type StateInput, type StateResult } from './state.ts'
 
@@ -64,9 +64,11 @@ export function readKnowledge(store: Store, notebookId: string): Knowledge {
     boxes.set(documentTextId, known)
     return known.find((box) => box.end > position)?.page ?? null
   }
+  const claims = new Map(db.claimsOfNotebook(notebookId).map((c) => [c.id, c]))
+  const input = db.stateInput(notebookId)
   return {
-    input: db.stateInput(notebookId),
-    claims: new Map(db.claimsOfNotebook(notebookId).map((c) => [c.id, c])),
+    input: { ...input, relations: mainRelations(input.relations, claims) },
+    claims,
     relations: new Map(db.relationsOfNotebook(notebookId).map((r) => [r.id, r])),
     sources: new Map([...documents.values()].map((d) => [d.versionId, d.sourceId])),
     place({ documentTextId, start, end }) {

@@ -47,3 +47,9 @@ export type TestDocument = ReturnType<typeof testDocument>
 
 export const documentsOf = (list: readonly TestDocument[]) =>
   new Map(list.map((d) => [d.id, d.document]))
+
+/** Kennungen aus der Eingabe der Gegenprüfung, für `current`. */
+export function labelsIn(user: string): [string, string] {
+  const [, first = '', second = ''] = /^### Kennungen .*\n(.+)\n(.+)$/m.exec(user) ?? []
+  return [first, second]
+}

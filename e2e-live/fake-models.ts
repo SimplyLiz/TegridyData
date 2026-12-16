@@ -60,6 +60,7 @@ function check(user: string) {
   const places = user.split(/(?=Stelle \d+)/)
   const clause = /Beschluss BR-2026-042 ersetzt\s+Beschluss BR-2026-041\s+vollständig/
   const hit = places.find((place) => /^Stelle \d+\b/.test(place) && clause.test(place))
+  const labels = /^### Kennungen .*\n(.+)\n(.+)$/m.exec(user)
   const first62 = /Aussage 1: .*"Wert":"62"/.test(user)
   return {
     supported1: true,
@@ -67,7 +68,8 @@ function check(user: string) {
     evidence: hit
       ? [{ place: Number(/\d+/.exec(hit)?.[0]), quote: clause.exec(hit)?.[0] ?? '' }]
       : [],
-    verdict: hit ? (first62 ? '1 löst 2 ab' : '2 löst 1 ab') : 'widerspricht',
+    verdict: hit ? 'löst ab' : 'widerspricht',
+    current: hit ? (labels?.[first62 ? 1 : 2] ?? null) : null,
     extent: 'ganz',
     question: hit ? null : 'Welcher Beschluss gilt?',
   }
