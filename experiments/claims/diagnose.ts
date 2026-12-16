@@ -73,7 +73,7 @@ export function thinkingFetch(
 ): typeof fetch {
   return async (url, init) => {
     const body = JSON.parse(String(init?.body)) as Record<string, unknown>
-    const sent = thinking ? { ...body, chat_template_kwargs: { enable_thinking: true } } : body
+    const sent = { ...body, chat_template_kwargs: { enable_thinking: thinking } }
     const response = await doFetch(url, { ...init, body: JSON.stringify(sent) })
     const json = (await response
       .clone()

@@ -9,7 +9,7 @@ export interface StructuredRequest<T> {
   user: string
   /** Objekte als `z.strictObject`: Nur dann verbietet auch das JSON-Schema fremde Felder. */
   schema: z.ZodType<T>
-  /** Vor der Antwort nachdenken. Nur Sonnet folgt dem, die anderen Modelle antworten wie sonst. */
+  /** Vor der Antwort nachdenken. Sonnet und das lokale Modell folgen dem, Haiku antwortet wie sonst. */
   think?: boolean
 }
 
@@ -91,6 +91,8 @@ export interface OpenAiStructuredOptions {
 }
 
 export const MAX_TOKENS = 8000
+/** Mit Nachdenken. Mehr dauerte auf LisaPC länger als die 5 Minuten, die `fetch` wartet. */
+export const THINKING_MAX_TOKENS = 16_000
 export const ATTEMPTS = 2
 
 interface Message {
@@ -163,7 +165,12 @@ export function openAiStructuredModel(options: OpenAiStructuredOptions): Structu
   const { model } = options
   const doFetch = options.fetch ?? fetch
 
-  async function complete(messages: Message[], schema: object, signal: AbortSignal) {
+  async function complete(
+    messages: Message[],
+    schema: object,
+    think: boolean,
+    signal: AbortSignal,
+  ) {
     const response = await doFetch(`${options.baseUrl}/chat/completions`, {
       method: 'POST',
       headers: {
@@ -173,8 +180,8 @@ export function openAiStructuredModel(options: OpenAiStructuredOptions): Structu
       body: JSON.stringify({
         model,
         temperature: 0,
-        chat_template_kwargs: { enable_thinking: false },
-        max_tokens: options.maxTokens ?? MAX_TOKENS,
+        chat_template_kwargs: { enable_thinking: think },
+        max_tokens: options.maxTokens ?? (think ? THINKING_MAX_TOKENS : MAX_TOKENS),
         response_format: {
           type: 'json_schema',
           json_schema: { name: 'ausgabe', strict: true, schema },
@@ -194,9 +201,10 @@ export function openAiStructuredModel(options: OpenAiStructuredOptions): Structu
   return {
     name: model,
     async generate<T>(
-      { purpose, system, user, schema }: StructuredRequest<T>,
+      { purpose, system, user, schema, think = false }: StructuredRequest<T>,
       signal: AbortSignal,
     ) {
+      let thinking = think
       const jsonSchema = jsonSchemaOf(schema)
       const messages: Message[] = [
         { role: 'system', content: system },
@@ -207,7 +215,7 @@ export function openAiStructuredModel(options: OpenAiStructuredOptions): Structu
       for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
         let completion: Completion | { rejected: string }
         try {
-          completion = await complete(messages, jsonSchema, signal)
+          completion = await complete(messages, jsonSchema, thinking, signal)
         } catch (cause) {
           const failure = signal.aborted ? 'abgebrochen' : 'anfrage'
           const reason = signal.aborted ? 'abgebrochen' : 'Anfrage gescheitert'
@@ -227,8 +235,13 @@ export function openAiStructuredModel(options: OpenAiStructuredOptions): Structu
         usage = addTokens(usage, { ...NO_TOKENS, calls: 1, ...spent })
         options.recordUsage?.({ purpose, provider: 'lisapc', model, ...spent })
         const choice = completion.choices?.[0]
-        // Ein zweiter Versuch liefe in dieselbe Grenze.
         if (choice?.finish_reason === 'length') {
+          // Wer sich beim Nachdenken verrennt, antwortet eben ohne. Sonst scheiterte das ganze Dokument.
+          if (thinking && attempt < ATTEMPTS) {
+            thinking = false
+            continue
+          }
+          // Ein zweiter Versuch liefe in dieselbe Grenze.
           throw new StructuredModelError('abgeschnitten', `${model}: Ausgabe abgeschnitten`, usage)
         }
         if (choice?.finish_reason === 'content_filter') {

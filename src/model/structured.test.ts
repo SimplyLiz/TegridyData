@@ -109,6 +109,17 @@ test('wiederholt abgeschnittene Ausgaben nicht, auch wenn sie gültig aussehen',
   expect(bodies).toHaveLength(1)
 })
 
+test('denkt nach, wenn die Anfrage es verlangt, und antwortet ohne, wenn das die Ausgabe sprengt', async () => {
+  const { model, bodies } = setup(completion('', 'length'), completion('{"name":"Anna"}'))
+  const result = await model.generate({ ...request, think: true }, never)
+  expect(result.value).toEqual({ name: 'Anna' })
+  expect(result.usage.calls).toBe(2)
+  expect(bodies).toMatchObject([
+    { chat_template_kwargs: { enable_thinking: true }, max_tokens: 16_000 },
+    { chat_template_kwargs: { enable_thinking: false }, max_tokens: 8000 },
+  ])
+})
+
 test('behält den Verbrauch, wenn erst die zweite Anfrage scheitert', async () => {
   const { model } = setup(completion('{}'), new Response('', { status: 500 }))
   const error = await failure(model.generate(request, never))

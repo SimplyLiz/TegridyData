@@ -98,7 +98,7 @@ test('V1 ist die Anfrage der App, V0 ändert nur die Zeile zu „löst ab“', a
   expect(() => promptOf('V0', 'ein anderer Prompt')).toThrow('nicht genau einmal')
 })
 
-test('Thinking steht nur mit Schalter in der Anfrage, der Adapter der App schaltet es aus', async () => {
+test('Die App denkt in der Gegenprüfung nach, der Schalter des Versuchs entscheidet unabhängig davon', async () => {
   const bodies: Record<string, unknown>[] = []
   const seen: Reply[] = []
   const server = (async (_url, init) => {
@@ -116,9 +116,9 @@ test('Thinking steht nur mit Schalter in der Anfrage, der Adapter der App schalt
     await runChecks({ pairs: [pair], model, write: () => {}, signal: never })
   }
   const [app, off, on] = bodies
-  expect(app?.chat_template_kwargs).toEqual({ enable_thinking: false })
-  expect(off).toEqual(app)
-  expect(on).toEqual({ ...app, chat_template_kwargs: { enable_thinking: true } })
+  expect(app?.chat_template_kwargs).toEqual({ enable_thinking: true })
+  expect(off).toEqual({ ...app, chat_template_kwargs: { enable_thinking: false } })
+  expect(on).toEqual(app)
   expect(seen[1]).toEqual({
     finish: 'stop',
     reasoningChars: 2,
