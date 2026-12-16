@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { type StructuredModel, StructuredModelError } from '../model/structured.ts'
+import { jsonSchemaOf, type StructuredModel, StructuredModelError } from '../model/structured.ts'
 import { FAKE_USAGE, fakeStructuredModel } from '../model/structured-fixture.ts'
 import type { NewRelation, StoredClaim } from '../store/claims.ts'
 import type { RelateClaim } from './candidates.ts'
@@ -153,6 +153,18 @@ describe('Einordnung', () => {
     ])
   })
 
+  test('ein Zitat nur aus dem Dokument eines anderen Kandidaten belegt „vereinbar“ nicht', async () => {
+    const third = testDocument('d', 'Die Lampe hat 70 Watt.', [{ quote: '70 Watt' }], {
+      date: '2000-06-01',
+    })
+    const cited = { evidence: [{ place: 3, quote: 'Die Lampe hat 70 Watt.' }], question: 'Wo?' }
+    const model = replies('vereinbar', check(), cited)
+    const { relations } = await reconcile(model, [a, third, b])
+    const kinds = Object.fromEntries(relations.map((r) => [r.b, r.kind]))
+    expect(kinds).toEqual({ a1: 'unklar', d1: 'vereinbar' })
+    expect(model.requests.filter(({ user }) => isCheck(user))).toHaveLength(1)
+  })
+
   test.each(['vorgeschlagen', 'abgelehnt', 'hypothetisch'] as const)(
     '%s widerspricht nicht und löst nicht ab',
     async (modality) => {
@@ -178,10 +190,48 @@ describe('Einordnung', () => {
 
   test('fehlende, doppelte und erfundene Kandidaten lehnt das Schema ab', async () => {
     const entry = { candidate: 1, evidence: [], kind: 'gleich', question: null }
-    for (const results of [[], [entry, entry], [{ ...entry, candidate: 2 }]]) {
+    const cases = [
+      { results: [], message: 'fehlen in unrelated und in results: 1' },
+      {
+        results: [entry, entry],
+        message: 'mehrfach eingeordnet, jeder darf nur einmal vorkommen: 1',
+      },
+      { results: [entry, { ...entry, candidate: 2 }], message: 'nur 1 bis 1: 2' },
+    ]
+    for (const { results, message } of cases) {
       const model = fakeStructuredModel(() => ({ unrelated: [], results }))
-      await expect(reconcile(model, [a, b])).rejects.toThrow('genau einmal')
+      await expect(reconcile(model, [a, b])).rejects.toThrow(message)
     }
+  })
+
+  test('ein fremdes Feld neben vollständigen Listen schadet nicht, bleibt aber verboten', async () => {
+    const model = fakeStructuredModel(() => ({ unrelated: [1], results: [], question: null }))
+    const { relations } = await reconcile(model, [a, b])
+    expect(relations.map((r) => r.kind)).toEqual(['ohne Bezug'])
+    const schema = model.requests[0]?.schema
+    expect(schema && jsonSchemaOf(schema)).toMatchObject({ additionalProperties: false })
+  })
+
+  test.each(['ohne Bezug', 'unrelated'])(
+    '„%s“ in results zählt wie eine Nummer in unrelated, auch doppelt',
+    async (kind) => {
+      const entry = { candidate: 1, evidence: [], kind, question: null }
+      for (const unrelated of [[], [1]]) {
+        const model = fakeStructuredModel(() => ({ unrelated, results: [entry] }))
+        const { relations } = await reconcile(model, [a, b])
+        expect(relations.map((r) => r.kind)).toEqual(['ohne Bezug'])
+        expect(model.requests).toHaveLength(1)
+      }
+    },
+  )
+
+  test('ohne Bezug und zugleich anders eingeordnet: Die Einordnung gilt', async () => {
+    const entry = { candidate: 1, evidence: [], kind: 'widerspricht', question: null }
+    const model = fakeStructuredModel(({ user }) =>
+      isCheck(user) ? check() : { unrelated: [1], results: [entry] },
+    )
+    const { relations } = await reconcile(model, [a, b])
+    expect(relations.map((r) => r.kind)).toEqual(['widerspricht'])
   })
 })
 
