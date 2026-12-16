@@ -2,9 +2,10 @@
  * Messung der Varianten, Schritt 1: Antworten erzeugen. Aufbau und Aufruf: docs/architecture/measurement.md
  *
  * pnpm versuch:varianten [--varianten A,B] [--laeufe 3] [--faelle N|id,id] [--teil dev|holdout] [--weiter <datei>]
+ *   [--wissen <ordner>]  Kopie eines fertigen Wissensstands, statt neu zu erschließen
  */
 import { execFileSync } from 'node:child_process'
-import { mkdirSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { TOP_K } from '../../src/answer/answers.ts'
@@ -39,6 +40,7 @@ await main(async (signal) => {
       faelle: { type: 'string' },
       teil: { type: 'string' },
       weiter: { type: 'string' },
+      wissen: { type: 'string' },
     },
   })
   // Beim Fortsetzen gilt, was nicht neu angegeben ist, weiter.
@@ -48,6 +50,12 @@ await main(async (signal) => {
   if (part !== 'dev' && part !== 'holdout') throw new Error('--teil: dev oder holdout erwartet')
   if (previous && part !== (previous.meta.split ?? 'dev')) {
     throw new Error(`${values.weiter} gehört nicht zu --teil ${part}`)
+  }
+  if (values.wissen !== undefined) {
+    if (values.weiter !== undefined) throw new Error('--wissen und --weiter schließen sich aus')
+    if (!existsSync(join(values.wissen, 'corpus.json'))) {
+      throw new Error(`${values.wissen}: kein fertiger Import`)
+    }
   }
   const sha = gitSha()
   const split = openSplit(part)
@@ -78,6 +86,9 @@ await main(async (signal) => {
   const path = values.weiter ?? join(dir, `${startedAt.replaceAll(':', '-')}.jsonl`)
 
   const withKnowledge = options.variants.some(needsKnowledge)
+  if (values.wissen !== undefined && !withKnowledge) {
+    throw new Error('--wissen braucht eine Variante mit Wissen')
+  }
   // Vor dem Import, damit --weiter auch ein abgebrochenes Erschließen fortsetzt.
   const done = openRun(
     path,
@@ -97,6 +108,9 @@ await main(async (signal) => {
     values.weiter !== undefined,
   )
   console.log(path)
+  if (values.wissen !== undefined) {
+    cpSync(values.wissen, `${path.replace(/\.jsonl$/, '')}.wissen`, { recursive: true })
+  }
 
   console.log('Dokumente werden importiert …')
   const corpus = await prepareCorpus(
