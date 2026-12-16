@@ -60,7 +60,7 @@ Check every case from claim to citation. Do not continue silently with incomplet
 
 ## Set by Lisa
 
-- **Single-user prototype.** User separation is not on the roadmap.
+- **Multi-user.** Decided on 2026-12-16, replaces the earlier single-user scope. Not built yet, see [ROADMAP.md](../ROADMAP.md).
 - No new worktree: creating one was declined. Work in the existing one.
 - No push and no PR without asking. No external API keys without explicit approval.
 - Use LisaPC only in agreement with the other sessions, and do not interrupt running experiments or overwrite other sessions' work.

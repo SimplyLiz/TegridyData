@@ -189,11 +189,11 @@ The requirements are those of the original assignment, received on 2026-12-16. I
 | 4 | Jump from the citation to the passage | `e2e/belege`, `e2e/quellen` (mock), Novara run | Met. Same quote twice in one document (M11) open |
 | 5 | Follow-up questions in the same thread | `e2e/chat`, `e2e/chats` (mock) | Run against the real server open |
 | 6 | Everything still there after a reload | Reload in `e2e` (mock), resuming after a restart in the queue tests | Restart of the real server open |
-| 7 | **Login, so that each user sees only their own notebooks** | Login only: without a session the API is locked (`src/server/app.test.ts`) | **Login done, user separation out of scope.** Single-user prototype: one password, all notebooks belong to the one user |
+| 7 | **Login, so that each user sees only their own notebooks** | Login only: without a session the API is locked (`src/server/app.test.ts`) | **Login done, user separation open.** Decided as multi-user on 2026-12-16, not built yet: today there is one password and everyone sees all notebooks |
 | 8 | Understandable errors | `e2e/wissen-fehler`, `e2e/quellen` (mock) | Broken file and "no matching passage" against the real server open |
 | 9 | Usable on a phone | Width 390 px: the chat does not overflow (mock) | Whole flow at 390 px open |
 
-**On 7:** The product is a single-user prototype by decision of the owner. The login protects the installation; accounts and notebook owners are not implemented and not on the roadmap. The report names this as a scope limit. Separation between notebooks is not separation between users and is not presented as such.
+**On 7:** The product gets several users, each with their own notebooks (decision by the owner, 2026-12-16). Until that is built and tested, the requirement counts as open. Separation between notebooks is not separation between users and is not presented as such.
 
 ## 8. Report
 
@@ -214,6 +214,7 @@ Release checklist:
 Changes before the holdout was opened and before any answer of C or D was measured:
 - 2026-12-16: retrieval audit and counterevidence stress pack added, C allowed on the stress pack. Reason: on the development cases and the challenge, B already finds nearly all evidence, so they cannot decide H2.
 - 2026-12-16: requirements in section 7 taken from the original assignment. User separation is recorded as a deliberate scope limit (single-user prototype).
+- 2026-12-16, later: that scope limit is withdrawn. Requirement 7 is built as the assignment states it, with several users.
 - 2026-12-16: PDF column detection fixed, before any challenge answer was measured. In `23_Betriebshandbuch_Relay.pdf` the extraction had mixed the two columns line by line, so Q34 and M11 would have failed at the parsing stage. The rule is general: short paragraphs with headings count as columns when their lines are wrapped. Of the 26 PDFs in the repository only this one extracts differently.
 
 ## 10. After the release

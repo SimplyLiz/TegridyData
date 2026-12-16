@@ -13,7 +13,8 @@ Someone at Everlast opens a link and finds a small, finished product: a notebook
 ## Next
 
 - Real Claude calls: documents 03, 04 and 08 in the app with Sonnet. Single calls and fixed pairs are done
-- Deployment: server, HTTPS, persistent data, access
+- Multi-user: accounts and an owner per notebook, so that each user sees only their own notebooks. Built locally
+- Deployment on the Hetzner server, once everything runs locally
 - Acceptance on the real server, including restart and phone width
 - README and documentation, then the hand-in
 
@@ -27,15 +28,16 @@ Someone at Everlast opens a link and finds a small, finished product: a notebook
 - [ ] Budget for the public demo: the $3 total limit and the manual start of each document were made for development. With them, a visitor's own upload is not evaluated by itself, and answers stop once the limit is reached
 
 ### 2. Deployment
-- [ ] Server and domain chosen
-- [ ] Embeddings for the server chosen: bge-m3 needs Ollama there, OpenAI needs a key and a budget
+On the Hetzner server, with OpenAI embeddings ([decision](decisions/0001-embeddings.md)). Starts once the product is finished locally, nothing here blocks the build.
+- [ ] Domain chosen
+- [ ] OpenAI embeddings: key and budget, search checked with them once
 - [ ] HTTPS, `ANCS_TRUST_PROXY=1`, secure cookie, keys not in the repository
 - [ ] Data folder and cost count survive a restart and a new deployment, backup tried once
 - [ ] Novara notebook prepared. No fixed answers and no rules for single documents
 
 ### 3. Requirements of the assignment
 The nine requirements and their evidence are in [PROTOCOL.md, section 7](evaluation/PROTOCOL.md#7-product-requirements). Open against the real server:
-- [ ] Requirement 7, each user sees only their own notebooks: **decision by Lisa**, see below
+- [ ] Requirement 7, each user sees only their own notebooks: **multi-user, decided by Lisa on 2026-12-16**. Every route checks the owner, a test proves that a second user gets nothing
 - [ ] Notebooks, follow-up questions, reload and restart (1, 5, 6, T20)
 - [ ] Broken file, no matching passage and Claude not reachable give an understandable message (8)
 - [ ] The whole flow at 390 px (9, T20)
@@ -56,9 +58,8 @@ One complete pass, every deviation is written down:
 
 ## Decisions for Lisa
 
-- **User separation.** The assignment asks for a login "so that each user sees only their own notebooks". So far it was left out on purpose, as a single-user prototype. Either it is built for the release, or the README names it as a deliberate limit.
 - **Budget.** An amount for the Claude test, and one for the public demo.
-- **Server, domain and embeddings.**
+- **Domain**, when we deploy.
 
 ## What we can already show
 
