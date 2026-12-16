@@ -62,6 +62,16 @@ export function Workspace(props: Props) {
   const view = views.at(-1) ?? chatView
   const [targetId, setTargetId] = useState<string | null>(null)
   const [panes, setPanes] = usePanes()
+  // Beim Untersuchen gehört der Platz den Belegen. Was man dort ausklappt, gilt nur dort, die
+  // gemerkte Aufteilung bleibt unberührt und ist beim Zurückkehren wieder da.
+  const investigating = view.kind === 'konflikt'
+  const [sourcesShown, setSourcesShown] = useState(false)
+  const sourcesClosed = investigating ? !sourcesShown : panes.sourcesClosed
+  const closeSources = (closed: boolean) =>
+    investigating ? setSourcesShown(!closed) : setPanes({ sourcesClosed: closed })
+  useEffect(() => {
+    if (!investigating) setSourcesShown(false)
+  }, [investigating])
   const [opened, setOpened] = useState<Opened | null>(null)
   const [dropping, setDropping] = useState(false)
   const returnTo = useRef<HTMLElement | null>(null)
@@ -158,7 +168,7 @@ export function Workspace(props: Props) {
   }
 
   useFileDrop(setDropping, (files) => {
-    setPanes({ sourcesClosed: false })
+    closeSources(false)
     setArea('quellen')
     void uploads.add(files)
   })
@@ -170,7 +180,7 @@ export function Workspace(props: Props) {
     )
   }
   const showSources = () => {
-    setPanes({ sourcesClosed: false })
+    closeSources(false)
     setArea('quellen')
   }
   const inChat = view.kind === 'chat'
@@ -219,7 +229,7 @@ export function Workspace(props: Props) {
         className="workspace"
         data-area={area}
         data-opened={evidenceShown}
-        data-sources={panes.sourcesClosed ? 'zu' : 'offen'}
+        data-sources={sourcesClosed ? 'zu' : 'offen'}
         data-evidence={opened === null ? undefined : panes.evidenceClosed ? 'zu' : 'offen'}
         data-sized={panes.evidenceWidth !== null}
         style={widths}
@@ -228,8 +238,8 @@ export function Workspace(props: Props) {
         <Rail
           side="sources"
           label="Quellen"
-          closed={panes.sourcesClosed}
-          onOpen={() => setPanes({ sourcesClosed: false })}
+          closed={sourcesClosed}
+          onOpen={() => closeSources(false)}
         />
         <Sources
           notebook={notebook}
@@ -240,9 +250,9 @@ export function Workspace(props: Props) {
           announce={setNews}
           onOpen={(textId, title) => open({ kind: 'document', textId, title })}
           openTextId={opened?.kind === 'document' ? opened.textId : null}
-          onCollapse={() => setPanes({ sourcesClosed: true })}
+          onCollapse={() => closeSources(true)}
         />
-        {!panes.sourcesClosed && (
+        {!sourcesClosed && (
           <Splitter
             label="Breite der Quellen"
             pane="sources"
@@ -250,7 +260,7 @@ export function Workspace(props: Props) {
             min={224}
             max={480}
             onResize={(sourcesWidth) => setPanes({ sourcesWidth })}
-            onClose={() => setPanes({ sourcesClosed: true })}
+            onClose={() => closeSources(true)}
           />
         )}
         <section className="chat center" aria-labelledby="chat-title" hidden={!inChat}>

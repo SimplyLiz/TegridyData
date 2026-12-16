@@ -11,16 +11,23 @@ import type {
 } from '../../../src/shared/knowledge.ts'
 import {
   conflictTitle,
+  contextOf,
   coverageOf,
   decisionRequest,
+  evidenceGroups,
   excerptAround,
+  figureOf,
   formatValue,
+  isCompact,
   isOpen,
   isReconciled,
   missingForClarity,
+  orderedClaims,
   outranked,
   proposedChoice,
+  resolutionText,
   samePeriod,
+  sharedFact,
   sortDiff,
   versionStatus,
 } from './knowledge.ts'
@@ -343,5 +350,107 @@ describe('Ausschnitt um eine Stelle', () => {
   it('zeigt nichts, wenn der Wortlaut dort nicht steht', () => {
     expect(excerptAround(text, { ...at, quoted: 'ANDERS' })).toBeNull()
     expect(excerptAround(text, { ...at, end: 999 })).toBeNull()
+  })
+})
+
+describe('Konflikt untersuchen', () => {
+  const at = (documentTextId: string, start: number, end: number) => ({
+    ...a.place,
+    documentTextId,
+    title: documentTextId,
+    start,
+    end,
+  })
+  const old = claim('a', '54', { place: at('alt', 20, 40), state: 'überholt' })
+  const valid = claim('b', '62', { place: at('neu', 20, 40), state: 'kein Widerspruch bekannt' })
+  const settled = (change: Partial<ConflictView> = {}) =>
+    conflict({ status: 'aufgelöst', claims: [old, valid], preferredId: 'b', ...change })
+  const roles = (view: ConflictView) =>
+    evidenceGroups(view).map(({ role, passages }) => [role, passages.length])
+  const titleOf = ({ title }: { title: string }) => title
+
+  it('trennt den Betrag vom Zusatz, aber keine Spannen und Daten', () => {
+    const figure = (value: string, unit: string | null = null) => figureOf({ value, unit })
+    expect(figure('54 Euro netto pro Organisation')).toEqual({
+      main: '54 €',
+      rest: 'netto pro Organisation',
+    })
+    expect(figure('1.240,50 €').main).toBe('1.240,50 €')
+    expect(figure('54 Euro bis 62 Euro')).toEqual({ main: '54 Euro bis 62 Euro', rest: '' })
+    expect(figure('31. Dezember 2026').main).toBe('31. Dezember 2026')
+    expect(figure('3 Europaletten').main).toBe('3 Europaletten')
+    expect(figure('54', 'Euro').main).toBe('54 €')
+  })
+
+  it('wiederholt die Bezugsgröße nicht und lässt nichts weg', () => {
+    const value = '54 Euro netto pro Organisation'
+    const context = (basis: string | null) => contextOf({ value, unit: null, basis })
+    expect(context('pro Organisation, netto')).toBe('netto pro Organisation')
+    expect(context('pro Monat')).toBe('netto pro Organisation, pro Monat')
+    expect(context(null)).toBe('netto pro Organisation')
+    expect(contextOf({ value: '54', unit: 'Euro', basis: null })).toBeNull()
+  })
+
+  it('nennt gemeinsame Angaben nur, wenn sie wirklich gleich sind', () => {
+    expect(sharedFact(conflict(), 'period')).toEqual({ kind: 'gleich', text: 'Kalenderjahr 2027' })
+    expect(sharedFact(conflict(), 'scope')).toEqual({ kind: 'fehlt' })
+    const other = conflict({ claims: [a, { ...b, period: null }] })
+    expect(sharedFact(other, 'period')).toEqual({ kind: 'verschieden' })
+  })
+
+  it('stellt nur bei einem Vorrang um', () => {
+    expect(orderedClaims(conflict())).toEqual([a, b])
+    expect(orderedClaims(settled({ claims: [valid, old] }))).toEqual([old, valid])
+  })
+
+  it('ordnet Belege nach Dokument und Position und verliert keinen', () => {
+    const view = settled({
+      evidence: [
+        at('alt', 20, 40), // die überholte Aussage selbst
+        at('alt', 50, 60), // anderes aus dem überholten Dokument
+        at('neu', 10, 40), // enthält die geltende Aussage
+        at('klarstellung', 0, 10),
+        at('klarstellung', 30, 50),
+      ],
+    })
+    expect(roles(view)).toEqual([
+      ['ursprünglich', 1],
+      ['konkurrierend', 1],
+      ['auflösung', 2],
+      ['weitere', 2],
+    ])
+    expect(evidenceGroups(view)[0]?.passages[0]?.alsoResolves).toBe(true)
+    expect(evidenceGroups(view)[1]?.passages[0]?.alsoResolves).toBe(false)
+  })
+
+  it('zeigt den einzigen Beleg als Auflösung, auch wenn er die Aussage selbst ist', () => {
+    expect(roles(settled({ evidence: [at('neu', 20, 40)] }))).toEqual([
+      ['ursprünglich', 1],
+      ['konkurrierend', 1],
+      ['auflösung', 1],
+    ])
+  })
+
+  it('macht ohne Textbeleg keine Aussage zur ursprünglichen', () => {
+    expect(roles(conflict())).toEqual([['aussagen', 2]])
+    expect(roles(settled({ status: 'entschieden' }))).toEqual([['aussagen', 2]])
+  })
+
+  it('fasst das Ergebnis zusammen, ohne mehr zu behaupten', () => {
+    expect(resolutionText(settled(), titleOf)).toBe('62 € hat Vorrang vor 54 €.')
+    expect(resolutionText(settled({ preferredId: null }), titleOf)).toBe(
+      'Beide Angaben gelten nebeneinander.',
+    )
+    const partly = { ...old, state: 'teilweise überholt' as const }
+    expect(resolutionText(settled({ claims: [partly, valid] }), titleOf)).toContain(
+      'nur für einen Teil',
+    )
+    const same = settled({ claims: [old, { ...valid, value: '54' }] })
+    expect(resolutionText(same, titleOf)).toBe(
+      'Die Angabe aus „neu“ hat Vorrang vor der aus „alt“.',
+    )
+    const long = { ...valid, value: 'ausschließlich der Beschluss BR-042', unit: null }
+    expect(isCompact(settled({ claims: [old, long] }))).toBe(false)
+    expect(resolutionText(settled({ claims: [old, long] }), titleOf)).toContain('„neu“')
   })
 })

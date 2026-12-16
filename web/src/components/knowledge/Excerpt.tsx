@@ -10,6 +10,10 @@ const readable = (text: string, kind: PlaceView['kind']) => {
   return lines.replace(/\n{2,}/g, '\n')
 }
 
+/** Nur der belegte Wortlaut in einer Zeile, ohne das Original zu laden. */
+export const plainQuote = ({ quoted, kind }: PlaceView) =>
+  readable(quoted, kind).replace(/\s+/g, ' ').trim()
+
 /** Stelle im Zusammenhang, aus dem Original geladen. Ohne Original bleibt der festgehaltene Wortlaut. */
 export function Excerpt({ place }: { place: PlaceView }) {
   const { loaded, retry } = useDocumentText(place.documentTextId)

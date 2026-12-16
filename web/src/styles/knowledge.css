@@ -154,8 +154,6 @@
   letter-spacing: 0;
 }
 
-.figure[data-outcome="überholt"] .figure-value,
-.figure-value s,
 .comparison s,
 .claim-head s {
   color: var(--ink-soft);
@@ -227,7 +225,7 @@
 }
 
 /* Die Verweise stehen auf einer Höhe, auch wenn links mehr steht als rechts. */
-.figure > .place-link:last-child {
+:is(.figure, .side) > .place-link:last-child {
   margin-top: auto;
 }
 
@@ -279,21 +277,6 @@
 
 .comparison {
   font-variant-numeric: lining-nums tabular-nums;
-}
-
-/* Beide Originale nebeneinander */
-.originals {
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--paper);
-}
-
-.originals .figure {
-  padding: 1rem 1.125rem;
-}
-
-.figure[data-outcome="vorrang"] {
-  box-shadow: inset 0 2px var(--resolved);
 }
 
 .excerpt {
@@ -663,4 +646,359 @@ p.coverage-failed {
 
 .resolution + .row-actions {
   margin-top: 0.5rem;
+}
+
+/* Konflikt untersuchen: Ergebnis, Begründung, Belege. Linien statt Kästen. */
+.investigation {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+  padding-top: 0.5rem;
+}
+
+.investigation-head {
+  display: grid;
+  justify-items: start;
+  gap: 0.5rem;
+}
+
+.investigation-head h3 {
+  font-size: 1.625rem;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.investigation-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.625rem;
+}
+
+.investigation-attribute {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--ink-soft);
+  font-size: var(--text-l);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.investigation-head dl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 2rem;
+  margin-top: 0.5rem;
+  font-size: var(--text-s);
+}
+
+.investigation-head dl > div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.investigation-head dt {
+  flex: none;
+  color: var(--ink-soft);
+}
+
+.investigation-head dd {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.versus {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  border-block: 1px solid var(--line);
+}
+
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
+  min-width: 0;
+  padding: 1.5rem 0;
+}
+
+.side + .side {
+  border-top: 1px solid var(--line);
+}
+
+@container mitte (min-width: 30rem) {
+  .versus {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .side {
+    padding-right: 1.5rem;
+  }
+
+  .side + .side {
+    padding: 1.5rem 0 1.5rem 1.5rem;
+    border-top: 0;
+    border-left: 1px solid var(--line);
+  }
+}
+
+.side-outcome {
+  display: flex;
+  align-items: center;
+  gap: 0.3125rem;
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+  font-weight: 600;
+}
+
+.side-outcome .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.side[data-outcome="vorrang"] .side-outcome {
+  color: var(--resolved-text);
+}
+
+.side-topic {
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+  overflow-wrap: anywhere;
+}
+
+.side-value {
+  font-size: 1.125rem;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.versus[data-compact] .side-value {
+  font-size: 2.5rem;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+}
+
+/* Große Werte stehen auf einer Höhe, auch wenn eine Bezeichnung umbricht. */
+.versus[data-compact] .side > :not(.side-outcome, .side-value) {
+  order: 1;
+}
+
+.side:is([data-outcome="überholt"], [data-outcome="teilweise"]) .side-value {
+  color: var(--ink-soft);
+  font-weight: 400;
+}
+
+.side-value s {
+  text-decoration-thickness: 1px;
+}
+
+/* Durchgestrichen liest sich ein ganzer Satz schlecht, dort genügen Beschriftung und Farbe. */
+.versus:not([data-compact]) .side-value s {
+  text-decoration: none;
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.5rem;
+  padding-left: 1.125rem;
+  border-left: 2px solid var(--line-strong);
+}
+
+.summary[data-tone="offen"] {
+  border-color: var(--conflict);
+}
+
+.summary[data-tone="aufgelöst"] {
+  border-color: var(--resolved);
+}
+
+.summary h4 {
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+}
+
+.summary > p {
+  max-width: 42rem;
+  overflow-wrap: anywhere;
+}
+
+.summary-result {
+  font-size: var(--text-l);
+  font-weight: 600;
+}
+
+.summary figure {
+  display: grid;
+  gap: 0.25rem;
+  max-width: 42rem;
+  margin: 0;
+}
+
+.summary blockquote {
+  overflow-wrap: anywhere;
+}
+
+.summary figcaption {
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+}
+
+.summary .decision-note {
+  margin-top: 0.5rem;
+}
+
+.knowledge-section > .evidence-roles {
+  justify-self: stretch;
+}
+
+.evidence-role {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.25rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--line);
+}
+
+.evidence-role h5 {
+  padding-top: 0.625rem;
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+@container mitte (min-width: 42rem) {
+  .evidence-role {
+    grid-template-columns: 11rem minmax(0, 1fr);
+    gap: 1rem;
+  }
+}
+
+.evidence-cards,
+.evidence-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.evidence-cards {
+  gap: 0.25rem;
+}
+
+.evidence-card-title {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.625rem 0.75rem 0.25rem;
+  font-weight: 500;
+}
+
+.passage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 0.25rem 0.75rem;
+  scroll-margin: 1.5rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--radius);
+}
+
+.passage:hover {
+  background: var(--hover);
+}
+
+/* Der Faden schließt unten an, deshalb ist die Karte dort eckig. */
+.passage[data-active] {
+  border-radius: var(--radius) var(--radius) 0 0;
+  background: var(--accent-wash);
+}
+
+.passage-open {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-height: 1.75rem;
+  font-weight: 500;
+}
+
+.passage > :not(.passage-open, .passage-toggle) {
+  grid-column: 1 / -1;
+}
+
+:is(.passage-open, .evidence-card-title) .kind-icon {
+  align-self: center;
+}
+
+/* Die ganze Karte ist die Schaltfläche. Was darüber liegt, bleibt für sich bedienbar. */
+.passage-open::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.passage-open:focus-visible {
+  outline: none;
+}
+
+.passage-open:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.passage-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.passage-page {
+  flex: none;
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+  font-weight: 400;
+}
+
+.passage[data-active] :is(.passage-title, .passage-page) {
+  color: var(--accent-text);
+}
+
+.passage-quote {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.passage > :is(.excerpt, .passage-toggle) {
+  position: relative;
+  z-index: 1;
+}
+
+.passage-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 1.75rem;
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+.passage-toggle:hover {
+  color: var(--ink);
+}
+
+.passage-toggle .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.passage-toggle[aria-expanded="true"] .icon {
+  transform: rotate(180deg);
 }

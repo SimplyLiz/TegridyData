@@ -8,7 +8,9 @@ import type {
   DiffEntry,
   KnowledgeRunView,
   KnowledgeView,
+  PlaceView,
 } from '../../../src/shared/knowledge.ts'
+import type { TitleOf } from './title.ts'
 
 export const isRunning = (run: KnowledgeRunView) =>
   run.status === 'wartet' || run.status === 'laeuft'
@@ -218,4 +220,133 @@ export function excerptAround(
     marked: quoted,
     after: `${text.slice(end, to)}${to < text.length ? ' …' : ''}`,
   }
+}
+
+export interface Figure {
+  /** Wert, möglichst kurz: „54 €“. */
+  main: string
+  /** Was im Wert noch dahinter stand: „netto pro Organisation“. */
+  rest: string
+}
+
+const amount = /^(\d[\d.\s]*(?:,\d+)?)\s*(€|euro|eur|%|prozent)(?!\p{L})[\s,]*(.*)$/isu
+
+/**
+ * Betrag und Zusatz getrennt, auch wenn das Modell beides in den Wert geschrieben hat. Stehen im
+ * Zusatz weitere Zahlen, etwa bei einer Spanne, bleibt der Wert ganz: Allein wäre der Betrag falsch.
+ */
+export function figureOf(claim: Valued): Figure {
+  const [, number, unit, rest] = (claim.unit ? null : amount.exec(claim.value)) ?? []
+  if (!number || !unit || rest === undefined || /\d/.test(rest))
+    return { main: formatValue(claim), rest: '' }
+  return { main: formatValue({ value: number.trim(), unit }), rest: rest.trim() }
+}
+
+const words = (text: string): string[] => text.toLowerCase().match(/[\p{L}\d]+/gu) ?? []
+
+/** Bezugsgröße zum Wert, ohne zu wiederholen, was schon im Zusatz steht. null: nicht genannt. */
+export function contextOf(claim: Valued & Pick<ClaimView, 'basis'>): string | null {
+  const { rest } = figureOf(claim)
+  if (!rest || !claim.basis) return rest || claim.basis
+  const known = words(rest)
+  return words(claim.basis).every((word) => known.includes(word)) ? rest : `${rest}, ${claim.basis}`
+}
+
+/** Gemeinsame Angabe beider Seiten. `verschieden`: Sie steht bei der einzelnen Aussage. */
+export function sharedFact(
+  { claims: [a, b] }: ConflictView,
+  fact: 'scope' | 'period',
+): { kind: 'gleich'; text: string } | { kind: 'verschieden' } | { kind: 'fehlt' } {
+  if (normal(a[fact]) !== normal(b[fact])) return { kind: 'verschieden' }
+  return a[fact] ? { kind: 'gleich', text: a[fact] } : { kind: 'fehlt' }
+}
+
+/** Reihenfolge zum Lesen: Was überholt ist, steht vor dem, was gilt. Sonst unverändert. */
+export function orderedClaims(conflict: ConflictView): [ClaimView, ClaimView] {
+  const [a, b] = conflict.claims
+  return outranked(conflict)?.id === b.id ? [b, a] : [a, b]
+}
+
+export type EvidenceRole = 'ursprünglich' | 'konkurrierend' | 'aussagen' | 'auflösung' | 'weitere'
+
+export interface EvidencePassage {
+  key: string
+  place: PlaceView
+  /** Dieselbe Stelle belegt die Aussage und die Auflösung. Sie steht dann nur einmal da. */
+  alsoResolves: boolean
+}
+
+export interface EvidenceGroup {
+  role: EvidenceRole
+  passages: EvidencePassage[]
+}
+
+export const claimKey = (claim: Pick<ClaimView, 'id'>) => `aussage ${claim.id}`
+const placeKey = (place: PlaceView) => `beleg ${place.documentTextId} ${place.start} ${place.end}`
+
+/**
+ * Ordnet die gespeicherten Belege nach ihrer Rolle, nur nach Dokument und Position: Was eine der
+ * beiden Aussagen noch einmal enthält oder aus dem überholten Dokument stammt, begründet den Vorrang
+ * nicht selbst. Bleibt so nichts übrig, zählen alle Belege der Relation als Auflösung.
+ */
+export function evidenceGroups(conflict: ConflictView): EvidenceGroup[] {
+  const { claims, evidence } = conflict
+  const lost = outranked(conflict)
+  const same = (a: PlaceView, b: PlaceView) => placeKey(a) === placeKey(b)
+  const overlaps = (a: PlaceView, b: PlaceView) =>
+    a.documentTextId === b.documentTextId && a.start < b.end && b.start < a.end
+  const decides = evidence.filter(
+    (place) =>
+      place.documentTextId !== lost?.place.documentTextId &&
+      !claims.some((claim) => overlaps(claim.place, place)),
+  )
+  const resolving = decides.length > 0 ? decides : evidence
+  const others = evidence.filter(
+    (place) => !resolving.includes(place) && !claims.some((claim) => same(claim.place, place)),
+  )
+  const ofClaim = (claim: ClaimView): EvidencePassage => ({
+    key: claimKey(claim),
+    place: claim.place,
+    alsoResolves: decides.length > 0 && evidence.some((place) => same(place, claim.place)),
+  })
+  const ofPlace = (place: PlaceView) => ({ key: placeKey(place), place, alsoResolves: false })
+  const [first, second] = orderedClaims(conflict)
+  const groups: EvidenceGroup[] = [
+    // „Ursprünglich“ ist nur belegt, wenn eine Textstelle die Ablösung zeigt.
+    ...(lost && conflict.status === 'aufgelöst'
+      ? [
+          { role: 'ursprünglich' as const, passages: [ofClaim(first)] },
+          { role: 'konkurrierend' as const, passages: [ofClaim(second)] },
+        ]
+      : [{ role: 'aussagen' as const, passages: [ofClaim(first), ofClaim(second)] }]),
+    { role: 'auflösung', passages: resolving.map(ofPlace) },
+    { role: 'weitere', passages: others.map(ofPlace) },
+  ]
+  return groups.filter(({ passages }) => passages.length > 0)
+}
+
+const isShort = (text: string) => text.length <= 14
+
+/** Beide Werte kurz genug für große Schrift. Gemischt sähe die größere Seite wichtiger aus. */
+export const isCompact = ({ claims }: ConflictView) =>
+  claims.every((claim) => isShort(figureOf(claim).main))
+
+/**
+ * Ergebnis eines aufgelösten Konflikts in einem Satz, nur aus Vorrang und Zustand der Relation.
+ * Lange oder gleiche Werte taugen nicht als Name, dann stehen die Dokumente da.
+ */
+export function resolutionText(conflict: ConflictView, titleOf: TitleOf): string {
+  const lost = outranked(conflict)
+  if (!lost) return 'Beide Angaben gelten nebeneinander.'
+  const won = conflict.claims.find((claim) => claim !== lost) ?? lost
+  const values = [figureOf(won).main, figureOf(lost).main]
+  const byValue = isCompact(conflict) && values[0] !== values[1]
+  const [winner, loser] = byValue
+    ? values
+    : [`Die Angabe aus „${titleOf(won.place)}“`, `der aus „${titleOf(lost.place)}“`]
+  const extent =
+    lost.state === 'teilweise überholt'
+      ? ', aber nur für einen Teil des Geltungsbereichs oder Zeitraums'
+      : ''
+  return `${winner} hat Vorrang vor ${loser}${extent}.`
 }

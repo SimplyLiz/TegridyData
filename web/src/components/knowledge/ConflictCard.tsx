@@ -13,11 +13,11 @@ import { PlaceLink } from './PlaceLink.tsx'
 
 export const topicOf = ({ claims: [a] }: ConflictView) => `${a.subject}, ${a.attribute}`
 
-export function StatusTag({ conflict }: { conflict: ConflictView }) {
+export function StatusTag({ conflict, text }: { conflict: ConflictView; text?: string }) {
   return (
     <span className="status-tag" data-status={conflict.status}>
       <Icon name={isOpen(conflict) ? 'conflict' : 'check'} />
-      {conflictTitle(conflict)}
+      {text ?? conflictTitle(conflict)}
     </span>
   )
 }

@@ -7,24 +7,16 @@ type Described = Pick<ClaimSnapshot, 'value' | 'unit' | 'basis' | 'scope' | 'per
 /** Wert mit allem, was über seine Vergleichbarkeit entscheidet. Fehlt eine Angabe, steht das da. */
 export function ClaimFigure(props: {
   claim: Described & Partial<Pick<ClaimView, 'active' | 'supported' | 'modality'>>
-  outcome?: 'vorrang' | 'überholt' | undefined
   label?: string
   children?: ReactNode
 }) {
-  const { claim, outcome, label, children } = props
+  const { claim, label, children } = props
   const value = formatValue(claim)
   return (
-    <div className="figure" data-outcome={outcome}>
+    <div className="figure">
       {label && <p className="figure-label">{label}</p>}
       <p className="figure-value" data-long={value.length > 14 || undefined}>
-        {outcome === 'überholt' ? (
-          <s>
-            <span className="sr-only">Überholt: </span>
-            {value}
-          </s>
-        ) : (
-          value
-        )}
+        {value}
       </p>
       <p className="figure-basis">{claim.basis ?? <Missing>Bezugsgröße nicht genannt</Missing>}</p>
       <ClaimFacts claim={claim} />
@@ -71,6 +63,6 @@ export function ClaimNotes({
   return <p className="claim-note">{notes.join('. ')}</p>
 }
 
-function Missing({ children }: { children: ReactNode }) {
+export function Missing({ children }: { children: ReactNode }) {
   return <span className="missing">{children}</span>
 }

@@ -102,6 +102,7 @@ test('fehlendes Original lädt erneut, eine gelöschte Quelle behält ihren Wort
   await answer.getByRole('button', { name: 'Konflikt untersuchen' }).click()
   const inspector = page.getByRole('region', { name: 'Konflikt untersuchen' })
   await expect(inspector).toContainText('54 €')
+  await page.getByRole('button', { name: 'Quellen ausklappen' }).click()
   const list = sources(page)
   await list.getByRole('button', { name: 'Aktionen für Vorstandsbeschluss BR-041' }).click()
   await list.getByRole('button', { name: 'Löschen', exact: true }).click()
