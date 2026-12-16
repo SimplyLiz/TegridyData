@@ -27,7 +27,6 @@ import { openAiStructuredModel } from '../model/structured.ts'
 import { originalFiles } from '../store/files.ts'
 import { Store } from '../store/store.ts'
 import { createApp } from './app.ts'
-import { passwordCheck } from './password.ts'
 import { askStart, demoDataDir, type Start, startFrom } from './start.ts'
 
 const SHUTDOWN_MS = 5000
@@ -38,18 +37,6 @@ function exitWith(message: string): never {
 }
 
 const env = process.env
-const passwordHash = env.ANCS_PASSWORD_HASH
-if (!passwordHash) {
-  exitWith('ANCS_PASSWORD_HASH fehlt. Hash erzeugen mit: pnpm passwort')
-}
-const adminPasswordHash = env.ANCS_ADMIN_PASSWORD_HASH || null
-if (adminPasswordHash) {
-  try {
-    passwordCheck(adminPasswordHash)
-  } catch (error) {
-    exitWith(`ANCS_ADMIN_PASSWORD_HASH: ${(error as Error).message}`)
-  }
-}
 let masterKey: KeyObject | null = null
 try {
   if (env.ANCS_MASTER_KEY) masterKey = parseMasterKey(env.ANCS_MASTER_KEY)
@@ -172,11 +159,7 @@ const app = createApp({
   answers,
   knowledge,
   kinds: extractors.map((e) => e.kind),
-  passwordHash,
-  admin: {
-    passwordHash: adminPasswordHash,
-    keys,
-  },
+  admin: { keys },
   secureCookie: env.ANCS_INSECURE_COOKIE !== '1',
   trustProxy: env.ANCS_TRUST_PROXY === '1',
   webRoot: resolve(import.meta.dirname, '../../web/dist'),
@@ -192,6 +175,10 @@ const server = serve({ fetch: app.fetch, port, hostname }, () => {
   log(
     `ANCS Demo läuft auf http://${hostname}:${port}, Daten in ${dataDir}, Embeddings: ${embedder.model}`,
   )
+  if (store.users().length === 0) {
+    const demo = start === 'demo' ? ' --demo' : ''
+    log(`Noch kein Konto. Anlegen mit: pnpm konto anlegen <Name> --admin${demo}`)
+  }
 }) as Server
 server.on('error', (error) => exitWith(`Server kann nicht starten: ${error.message}`))
 

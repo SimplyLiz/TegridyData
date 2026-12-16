@@ -332,7 +332,7 @@ describe('Vorrang und Abbruch', () => {
 
   it('ruft das Modell über alle Notebooks nur einmal zur Zeit', async () => {
     const t = open({ before: () => new Promise((resolve) => setTimeout(resolve, 2)) })
-    const second = t.store.createNotebook('Zweites')
+    const second = t.store.createNotebook('Zweites', t.user.id)
     const bytes = new TextEncoder().encode('# Tarif\n\nPreis: 59 Euro')
     const hash = hashBytes(bytes)
     t.files.write(hash, bytes)

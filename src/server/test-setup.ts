@@ -16,7 +16,8 @@ import { ImportQueue } from '../import/queue.ts'
 import type { StructuredModel } from '../model/structured.ts'
 import type { ChatView } from '../shared/api.ts'
 import { hashBytes, originalFiles } from '../store/files.ts'
-import { Store } from '../store/store.ts'
+import { Store, type User } from '../store/store.ts'
+import { NO_PASSWORD } from './password.ts'
 
 /** Gleiche Wörter, ähnliche Vektoren. `before` läuft vor jedem Aufruf und darf werfen oder warten. */
 export function fakeEmbedder(
@@ -71,7 +72,10 @@ export function setup(
     extractors?: Extractor[]
     dir?: string
     dbPath?: string
-    adminPasswordHash?: string
+    /** Für die Anmeldung über HTTP. Ohne Angabe kann sich niemand anmelden. */
+    passwordHash?: string
+    /** Ohne Angabe ist das Konto Admin. */
+    admin?: boolean
     masterKey?: KeyObject
     /** Für den Schlüsseltest. Ohne Angabe scheitert er, statt ins Netz zu gehen. */
     fetch?: typeof fetch
@@ -119,14 +123,20 @@ export function setup(
     onSearchable: (versionId) => knowledge?.enqueue(versionId),
   })
   const admin = {
-    passwordHash: options.adminPasswordHash ?? null,
     keys: new ApiKeys({
       store: store.admin,
       masterKey: options.masterKey ?? null,
       fetch: options.fetch ?? (() => Promise.reject(new Error('kein Netz im Test'))),
     }),
   }
-  const notebookId = store.notebooks()[0]?.id as string
+  const user =
+    store.userByName('lisa') ??
+    (store.createUser({
+      name: 'lisa',
+      passwordHash: options.passwordHash ?? NO_PASSWORD,
+      admin: options.admin ?? true,
+    }) as User)
+  const notebookId = store.notebooksOf(user.id)[0]?.id as string
   const chat = store.chats(notebookId)[0] as ChatView
 
   /** Registriert eine Textdatei, ohne den Import zu starten. Gibt die Fassungs-ID zurück. */
@@ -173,6 +183,7 @@ export function setup(
     answers,
     knowledge,
     admin,
+    user,
     notebookId,
     chat,
     logs,

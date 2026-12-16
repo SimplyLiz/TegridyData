@@ -7,23 +7,20 @@ import { parseMasterKey } from '../admin/crypto.ts'
 import { ApiKeys } from '../admin/keys.ts'
 import type { ApiKeysView } from '../shared/admin.ts'
 import { MIGRATIONS } from '../store/schema.ts'
-import { Store } from '../store/store.ts'
+import { Store, type User } from '../store/store.ts'
 import { createApp } from './app.ts'
 import { MAX_FAILURES } from './login-limit.ts'
 import { hashPassword } from './password.ts'
 import { setup } from './test-setup.ts'
 
 const PASSWORD = 'richtig langes Passwort'
-const ADMIN_PASSWORD = 'anderes langes Passwort'
 // Erfunden, nur der Form nach Schlüssel.
 const ANTHROPIC = 'sk-ant-KLARTEXT-nur-im-Test-1234'
 const OPENAI = 'sk-proj-KLARTEXT-nur-im-Test-5678'
 const newMasterKey = () => parseMasterKey(randomBytes(32).toString('base64'))
 let passwordHash = ''
-let adminPasswordHash = ''
 beforeAll(async () => {
   passwordHash = await hashPassword(PASSWORD)
-  adminPasswordHash = await hashPassword(ADMIN_PASSWORD)
 })
 afterEach(() => {
   vi.useRealTimers()
@@ -38,7 +35,8 @@ type Options = Parameters<typeof setup>[0] & {
 async function start(options: Options = {}) {
   const t = setup({
     ...(!options.noMasterKey && { masterKey: newMasterKey() }),
-    ...(!options.adminOff && { adminPasswordHash }),
+    passwordHash,
+    admin: !options.adminOff,
     ...options,
   })
   const webRoot = join(t.dir, 'dist')
@@ -47,7 +45,6 @@ async function start(options: Options = {}) {
   const app = createApp({
     ...t,
     kinds: ['txt'],
-    passwordHash,
     secureCookie: true,
     trustProxy: false,
     webRoot,
@@ -83,9 +80,8 @@ async function start(options: Options = {}) {
     const isJson = response.headers.get('content-type')?.includes('json')
     return { status: response.status, setCookie, text, body: isJson ? JSON.parse(text) : null }
   }
-  const login = () => request('POST', '/api/login', { password: PASSWORD })
-  const adminLogin = (password = ADMIN_PASSWORD) =>
-    request('POST', '/api/admin/login', { password })
+  const login = () => request('POST', '/api/login', { name: 'lisa', password: PASSWORD })
+  const adminLogin = (password = PASSWORD) => request('POST', '/api/admin/login', { password })
   if (!options.loggedOut) {
     await login()
     if (!options.adminOff) await adminLogin()
@@ -132,8 +128,8 @@ describe('Admin-Session', () => {
     expect((await t.request('GET', '/api/admin/keys')).status).toBe(200)
   })
 
-  it('ist auch bei gleichem Passwort-Hash nicht mit der normalen Session austauschbar', async () => {
-    const t = await start({ adminPasswordHash: passwordHash })
+  it('ist nicht mit der normalen Session austauschbar', async () => {
+    const t = await start()
     await t.adminLogin(PASSWORD)
     const session = t.cookies.get('ancs_session') as string
     const admin = t.cookies.get('ancs_admin') as string
@@ -186,13 +182,13 @@ describe('Admin-Session', () => {
   it('403 bei falschem Passwort, danach 429, ohne das normale Login zu sperren', async () => {
     const t = await start()
     for (let i = 0; i < MAX_FAILURES; i++) {
-      expect((await t.adminLogin(PASSWORD)).status).toBe(403)
+      expect((await t.adminLogin('falsch')).status).toBe(403)
     }
     expect((await t.adminLogin()).status).toBe(429)
     expect((await t.login()).status).toBe(200)
   })
 
-  it('ist ohne Admin-Hash abgeschaltet', async () => {
+  it('bleibt Konten ohne Admin-Recht verschlossen', async () => {
     const t = await start({ adminOff: true })
     expect((await t.request('GET', '/api/admin/session')).body).toEqual({
       enabled: false,
@@ -423,7 +419,7 @@ it('GET /usage: nur 7, 30 und 90 Tage', async () => {
   }
 })
 
-it('hebt eine Datenbank ohne Admin-Bereich an, Sitzungen und Notebooks bleiben', () => {
+it('hebt eine Datenbank ohne Admin-Bereich an: Notebooks bleiben, Sitzungen enden', () => {
   const t = setup()
   const path = join(t.dir, 'alt.db')
   const raw = new DatabaseSync(path)
@@ -433,7 +429,10 @@ it('hebt eine Datenbank ohne Admin-Bereich an, Sitzungen und Notebooks bleiben',
   raw.close()
   const store = new Store(path)
   expect(store.notebooks().map((n) => n.id)).toEqual(['n'])
-  expect(store.hasSession('s')).toBe(true)
+  expect(store.sessionUser('s')).toBeNull()
+  const user = store.createUser({ name: 'lisa', passwordHash: 'x', admin: true }) as User
+  expect(store.notebooksOf(user.id).map((n) => n.id)).toEqual(['n'])
+  store.createSession('s', user.id, Date.now() + 1000)
   expect(store.admin.createSession('a', 's', Date.now() + 1000)).toBe(true)
   expect(store.admin.hasSession('a', 's')).toBe(true)
   expect(store.admin.createSession('b', 'fremd', Date.now() + 1000)).toBe(false)

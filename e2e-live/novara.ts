@@ -56,7 +56,7 @@ const stepIds = [...suite.steps.map((step) => step.id), DECISION]
 function usage(message: string): never {
   console.error(message)
   console.error(
-    'Aufruf: E2E_BASE_URL=http://127.0.0.1:4173 E2E_PASSWORD=… pnpm novara:live [--from <Schritt>]',
+    'Aufruf: E2E_BASE_URL=http://127.0.0.1:4173 E2E_USER=… E2E_PASSWORD=… pnpm novara:live [--from <Schritt>]',
   )
   console.error(`Schritte: ${stepIds.join(', ')}`)
   process.exit(2)
@@ -79,7 +79,9 @@ function options(): { from: string | null } {
 const { from } = options()
 if (from !== null && !stepIds.includes(from)) usage(`Den Schritt ${from} gibt es nicht.`)
 const password = process.env.E2E_PASSWORD
-if (!process.env.E2E_BASE_URL || !password) usage('E2E_BASE_URL und E2E_PASSWORD fehlen.')
+if (!process.env.E2E_BASE_URL || !process.env.E2E_USER || !password) {
+  usage('E2E_BASE_URL, E2E_USER und E2E_PASSWORD müssen gesetzt sein.')
+}
 const baseUrl = new URL(process.env.E2E_BASE_URL).origin
 const notebookName = process.env.NOVARA_NOTEBOOK || 'Novara'
 const stepTimeout = minutes('NOVARA_STEP_MINUTES', 120)

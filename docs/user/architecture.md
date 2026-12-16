@@ -2,7 +2,7 @@
 
 [← README](../../README.md)
 
-One Node process, one SQLite file, one folder of originals. That is enough for a single user and a few thousand passages, and it stays easy to run.
+One Node process, one SQLite file, one folder of originals. That is enough for a few users and a few thousand passages, and it stays easy to run.
 
 ## Modules
 
@@ -39,12 +39,13 @@ Vectors are stored with the name of their model and never compared across models
 Detailed reasoning: [embeddings](../decisions/0001-embeddings.md), [keyword search](../decisions/0002-keyword-search.md).
 
 ## Security
+- **Accounts:** every notebook has one owner, and every request that names a notebook, source, version, text, chat or decision is checked against it. Someone else's ID gets the same 404 as one that does not exist
 - **Login:** password stored as a scrypt hash, cookie with `HttpOnly`, `SameSite=Strict` and `Secure`, at most 5 failed attempts per address in 15 minutes
 - **API keys:** encrypted with AES-256-GCM. The interface only shows the last four characters
 - **Files:** type checked by content, size limited, PDF and DOCX read in a separate thread
 - **Instructions hidden in documents:** the model has no tools, and its output is never executed as HTML. This doesn't prevent false statements, so such attacks are part of the test cases
 
-Not implemented yet: a daily limit for API costs. User accounts are not planned for the prototype.
+Not implemented yet: a daily limit for API costs. The API budget and the usage view apply to the whole installation, not per account.
 
 ## For developers
 The technical contracts, including HTTP routes, are in [`docs/architecture/`](../architecture/). The full plan is in [`docs/plans/`](../plans/2026-12-15-plan.md).

@@ -9,11 +9,13 @@ const ignore = async () => {}
 const signal = () => new AbortController().signal
 
 async function start(model?: AnswerModel) {
-  const t = setup(model && { model })
+  const t = setup({
+    passwordHash: await hashPassword('ein langes Passwort'),
+    ...(model && { model }),
+  })
   const app = createApp({
     ...t,
     kinds: ['txt'],
-    passwordHash: await hashPassword('ein langes Passwort'),
     secureCookie: false,
     trustProxy: true,
     webRoot: t.dir,
@@ -25,7 +27,7 @@ async function start(model?: AnswerModel) {
       'content-type': 'application/json',
       'x-forwarded-for': '10.0.0.1',
     },
-    body: JSON.stringify({ password: 'ein langes Passwort' }),
+    body: JSON.stringify({ name: 'lisa', password: 'ein langes Passwort' }),
   })
   const cookie = login.headers.get('set-cookie')?.split(';')[0] ?? ''
   const request = (method: string, path: string, json?: unknown) =>

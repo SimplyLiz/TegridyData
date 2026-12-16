@@ -443,4 +443,33 @@ export const MIGRATIONS: string[] = [
   ALTER TABLE usage_event_neu RENAME TO usage_event;
   CREATE INDEX usage_event_at ON usage_event(at);
   `,
+  // Konten. Alte Sitzungen gehören zu keinem Konto und enden, alte Notebooks haben zunächst keinen Besitzer.
+  `
+  CREATE TABLE user (
+    id TEXT PRIMARY KEY,
+    name TEXT NOT NULL UNIQUE COLLATE NOCASE,
+    password_hash TEXT NOT NULL,
+    admin INTEGER NOT NULL CHECK (admin IN (0, 1)),
+    created_at TEXT NOT NULL
+  ) STRICT;
+
+  -- NULL: Das Notebook sieht niemand, bis das erste Admin-Konto es übernimmt.
+  ALTER TABLE notebook ADD COLUMN owner_id TEXT REFERENCES user(id) ON DELETE CASCADE;
+  CREATE INDEX notebook_owner ON notebook(owner_id);
+
+  DROP TABLE admin_session;
+  DROP TABLE session;
+  CREATE TABLE session (
+    token_hash TEXT PRIMARY KEY,
+    user_id TEXT NOT NULL REFERENCES user(id) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+  ) STRICT;
+  CREATE INDEX session_user ON session(user_id);
+  -- Hängt an der normalen Session: Deren Abmelden beendet auch diese.
+  CREATE TABLE admin_session (
+    token_hash TEXT PRIMARY KEY,
+    session_hash TEXT NOT NULL UNIQUE REFERENCES session(token_hash) ON DELETE CASCADE,
+    expires_at INTEGER NOT NULL
+  ) STRICT;
+  `,
 ]

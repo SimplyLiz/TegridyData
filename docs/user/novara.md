@@ -113,12 +113,12 @@ pnpm exec vitest run evals/novara.test.ts   # checks the suite, no model require
 
 `pnpm novara:live` plays all eight steps through the real app in a browser: it uploads, selects, asks and reads like a user, and compares the result with the suite. At the end it deselects 08, decides the open conflict by hand, revokes the decision and selects 08 again.
 
-1. Build the web client with `pnpm web:build`. Start the server with a language model ([Setup](setup.md)) and an **empty** `ANCS_DATA_DIR`. Without HTTPS it needs `ANCS_INSECURE_COOKIE=1`.
+1. Build the web client with `pnpm web:build`. Start the server with a language model ([Setup](setup.md)) and an `ANCS_DATA_DIR` that holds nothing but a new account (`pnpm konto anlegen <name>`). Without HTTPS it needs `ANCS_INSECURE_COOKIE=1`.
 2. Start the run in a second terminal:
 
    ```sh
-   read -rs E2E_PASSWORD && export E2E_PASSWORD   # the app password, it is never written down
-   E2E_BASE_URL=http://127.0.0.1:4173 pnpm novara:live
+   read -rs E2E_PASSWORD && export E2E_PASSWORD   # password of the account, it is never written down
+   E2E_USER=<name> E2E_BASE_URL=http://127.0.0.1:4173 pnpm novara:live
    ```
 
 | Setting | Default | Effect |

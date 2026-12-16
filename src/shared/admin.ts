@@ -3,7 +3,7 @@
 export type KeyProvider = 'anthropic' | 'openai'
 
 export interface AdminSessionView {
-  /** false: Auf dem Server fehlt ANCS_ADMIN_PASSWORD_HASH. */
+  /** false: Das angemeldete Konto ist kein Admin. */
   enabled: boolean
   loggedIn: boolean
 }

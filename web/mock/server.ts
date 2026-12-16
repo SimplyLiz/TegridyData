@@ -10,6 +10,7 @@ import type {
   FileKind,
   ImportStep,
   NotebookView,
+  SessionView,
   SourceView,
   VersionView,
 } from '../../src/shared/api.ts'
@@ -29,6 +30,10 @@ import { KnowledgeMock } from './knowledge.ts'
  * !langsam und !ohne-wissen (Server ohne Wissensfunktionen).
  */
 const password = process.env.ANCS_MOCK_PASSWORD ?? 'mock'
+const sessionView = (name: string | undefined): SessionView => ({
+  loggedIn: name !== undefined,
+  user: name === undefined ? null : { name, admin: process.env.ANCS_MOCK_ADMIN !== 'aus' },
+})
 const steps: ImportStep[] = ['registrieren', 'lesen', 'zerlegen', 'indexieren']
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -85,7 +90,8 @@ export function createMock() {
   let shelves = [newShelf('Norvelt Kältetechnik')]
   const files = new Map<string, Stored>()
   const texts = new Map<string, DocumentTextView>()
-  const sessions = new Set<string>()
+  /** Token zum Namen. Jeder Name geht, alle sehen dieselben Notebooks. */
+  const sessions = new Map<string, string>()
   const admin = createAdminMock()
   const knowledge = new KnowledgeMock(texts)
   const withoutKnowledge = (notebook: NotebookView) => notebook.name.includes('!ohne-wissen')
@@ -375,14 +381,15 @@ export function createMock() {
       body: await readBody(request),
     })
 
-    if (route === 'GET /session') return reply(200, { loggedIn: sessions.has(token) })
+    if (route === 'GET /session') return reply(200, sessionView(sessions.get(token)))
     if (route === 'POST /login') {
-      const input = (await body.json()) as { password?: string }
-      if (input.password !== password) return fail(401, 'Das Passwort stimmt nicht.')
+      const input = (await body.json()) as { name?: string; password?: string }
+      if (!input.name || input.password !== password)
+        return fail(401, 'Name oder Passwort ist falsch.')
       const next = randomUUID()
-      sessions.add(next)
+      sessions.set(next, input.name)
       const cookie = `ancs_mock=${next}; Path=/; HttpOnly; SameSite=Strict`
-      return reply(200, { loggedIn: true }, { 'Set-Cookie': cookie })
+      return reply(200, sessionView(input.name), { 'Set-Cookie': cookie })
     }
     const { origin, host } = request.headers
     if (request.method !== 'GET' && (!origin || new URL(origin).host !== host))
@@ -396,7 +403,7 @@ export function createMock() {
     switch (route) {
       case 'POST /logout':
         sessions.delete(token)
-        return reply(200, { loggedIn: false })
+        return reply(200, sessionView(undefined))
       case 'GET /notebooks':
         return reply(
           200,

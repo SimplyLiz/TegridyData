@@ -10,7 +10,7 @@ import { hashPassword } from './password.ts'
 import { setup } from './test-setup.ts'
 
 const ORIGIN = 'http://ancs.test'
-const PASSWORD = 'ein langes Passwort'
+export const PASSWORD = 'ein langes Passwort'
 
 export async function start(
   options: { before?: (kind: Kind) => void; off?: boolean; model?: AnswerModel } = {},
@@ -20,13 +20,13 @@ export async function start(
     return read(user)
   })
   const t = setup({
+    passwordHash: await hashPassword(PASSWORD),
     ...(options.off ? {} : { knowledgeModel: model }),
     ...(options.model && { model: options.model }),
   })
   const app = createApp({
     ...t,
     kinds: ['txt'],
-    passwordHash: await hashPassword(PASSWORD),
     secureCookie: false,
     trustProxy: true,
     webRoot: t.dir,
@@ -48,8 +48,13 @@ export async function start(
     expect(response.ok, `${method} ${path}: ${response.status}`).toBe(true)
     return (await response.json()) as T
   }
-  const login = await request('POST', '/login', { password: PASSWORD })
-  cookie = login.headers.get('set-cookie')?.split(';')[0] ?? ''
+  /** Meldet um. Alle weiteren Anfragen laufen unter diesem Konto. */
+  async function loginAs(name: string, password = PASSWORD) {
+    const login = await request('POST', '/login', { name, password })
+    cookie = login.headers.get('set-cookie')?.split(';')[0] ?? ''
+    return login
+  }
+  await loginAs('lisa')
 
   const idle = async () => {
     await t.imports.idle()
@@ -73,6 +78,8 @@ export async function start(
   }
   return {
     ...t,
+    app,
+    loginAs,
     request,
     ok,
     idle,

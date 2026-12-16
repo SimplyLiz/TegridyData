@@ -14,7 +14,7 @@
     "test": "vitest run",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "server": "node src/server/main.ts",
-    "passwort": "node scripts/passwort.ts",
+    "konto": "node --env-file-if-exists=.env scripts/konto.ts",
     "claude:freigeben": "node scripts/claude-freigeben.ts",
     "claude:kosten": "node scripts/claude-kosten.ts",
     "demo:datenbank": "node scripts/demo-datenbank.ts",

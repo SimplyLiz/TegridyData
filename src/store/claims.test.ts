@@ -487,7 +487,7 @@ describe('Löschen', () => {
       reason: null,
       knownRelationIds: [],
     })
-    t.store.createNotebook('Zwei')
+    t.store.createNotebook('Zwei', t.user.id)
     expect(t.store.deleteNotebook(t.notebookId)).toHaveLength(2)
     expect(t.claims.stateInput(t.notebookId)).toMatchObject({ claims: [], decisions: [] })
   })
@@ -572,7 +572,7 @@ describe('Entscheidungen', () => {
     const t = open()
     const a = await t.add('a')
     const b = await t.add('b')
-    const other = t.store.createNotebook('Zwei').id
+    const other = t.store.createNotebook('Zwei', t.user.id).id
     const decision = {
       kind: 'verworfen',
       claimIds: [a.claimId, b.claimId],

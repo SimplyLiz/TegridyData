@@ -2,7 +2,7 @@ import { defineConfig } from '@playwright/test'
 
 /**
  * Ohne E2E_BASE_URL läuft der Produktionsbuild gegen den Mock. Gegen einen echten Server:
- * E2E_BASE_URL=http://127.0.0.1:4173 E2E_PASSWORD=… pnpm e2e
+ * E2E_BASE_URL=http://127.0.0.1:4173 E2E_USER=… E2E_PASSWORD=… pnpm e2e
  */
 const external = process.env.E2E_BASE_URL
 const baseURL = external ?? 'http://127.0.0.1:5183'

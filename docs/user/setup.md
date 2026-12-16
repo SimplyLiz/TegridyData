@@ -28,7 +28,7 @@ LISAPC_API_KEY=…
 ## Language model: Claude
 **Tried against the real API only for the contradiction check on fixed test pairs.** Evaluating a whole document and answering questions with Claude have so far only been tested against a simulated API. Claude is off until you switch it on.
 
-1. Enable the admin area as described below for OpenAI and enter the Anthropic key there.
+1. Set `ANCS_MASTER_KEY` as described below for OpenAI, open the admin area and enter the Anthropic key there.
 2. Add to `.env` and restart:
    ```
    ANCS_KNOWLEDGE_MODEL=claude-sonnet-5-5
@@ -46,23 +46,34 @@ A fixed limit of $3 applies to everything together, also across restarts. When i
 ## Embeddings: OpenAI instead of Ollama
 The OpenAI key does not go into `.env`. You enter it in the admin area, where it is stored encrypted.
 
-1. Enable the admin area:
+1. Create the key that encrypts the API keys:
    ```sh
-   printf 'ANCS_ADMIN_PASSWORD_HASH=%s\n' "$(pnpm --silent passwort)" >> .env
    printf 'ANCS_MASTER_KEY=%s\n' "$(openssl rand -base64 32)" >> .env
    ```
-2. Start the server, open `/admin` and enter the key.
+2. Start the server, log in with an admin account, open `/admin` and enter the key.
 3. Add `ANCS_EMBEDDINGS=text-embedding-3-small` to `.env` and restart.
 
 The order matters: after the switch, ANCS Demo embeds all sources again and needs the key to do so. Keep the master key separate from your backups. If you lose it, you have to enter the API keys again.
 
 The OpenAI path is covered by tests, but we have not measured its search quality yet.
 
+## Accounts
+Each account sees only its own notebooks. Accounts live in the database, so your own data and the demo each have their own; add `--demo` for the demo. The commands also work while the server is running.
+
+| Command | Effect |
+|---|---|
+| `pnpm konto anlegen <name>` | Creates an account. `--admin` gives access to `/admin`: API keys, usage, costs |
+| `pnpm konto passwort <name>` | Sets a new password and ends all sessions of the account |
+| `pnpm konto liste` | Shows accounts and their notebooks |
+
+Passwords need at least 12 characters. `--kurz` lifts that, for local use only.
+
+The first admin account takes over all notebooks without an owner: the demo, or data from the time before accounts. Until then nobody sees them.
+
 ## All settings
 
 | Variable | Default | Effect |
 |---|---|---|
-| `ANCS_PASSWORD_HASH` | required | Hash of the app password, created with `pnpm passwort` (at least 12 characters) |
 | `ANCS_INSECURE_COOKIE` | off | `1` allows login without HTTPS, for local use only |
 | `ANCS_TRUST_PROXY` | off | Set to `1` behind your own reverse proxy, otherwise all users share one login limit |
 | `ANCS_DATA_DIR` | `data` | Folder for the database and original files |
@@ -77,7 +88,6 @@ The OpenAI path is covered by tests, but we have not measured its search quality
 | `ANCS_CLAUDE_RUN` | start time | Name of the run in the list of `pnpm claude:kosten` |
 | `LISAPC_URL` | address of our test machine | OpenAI-compatible endpoint, including `/v1` |
 | `LISAPC_API_KEY` | none | Required once `ANCS_DEV_MODEL` is set |
-| `ANCS_ADMIN_PASSWORD_HASH` | off | Enables `/admin`: API keys, usage, costs |
 | `ANCS_MASTER_KEY` | none | 32 bytes in Base64, encrypts the API keys |
 
 ## Own data or demo
@@ -106,7 +116,7 @@ There is no ready-made server package yet. If you run your own server:
 
 | Message or behaviour | Cause |
 |---|---|
-| `ANCS_PASSWORD_HASH fehlt` (missing) | The server was started without `--env-file=.env` |
+| "Noch kein Konto" (no account yet) in the log | Create one with `pnpm konto anlegen`, with `--demo` if the server runs the demo |
 | The login page comes back after logging in (depends on the browser) | `ANCS_INSECURE_COOKIE=1` is missing for local use without HTTPS |
 | Import fails while indexing | Ollama is not running, `bge-m3` is missing, or the OpenAI key is missing |
 | "Noch ist kein Sprachmodell angeschlossen" (no language model connected) | Neither `ANCS_ANSWER_MODEL` nor `ANCS_DEV_MODEL` is set |

@@ -189,11 +189,11 @@ The requirements are those of the original assignment, received on 2026-12-16. I
 | 4 | Jump from the citation to the passage | `e2e/belege`, `e2e/quellen` (mock), Novara run | Met. Same quote twice in one document (M11) open |
 | 5 | Follow-up questions in the same thread | `e2e/chat`, `e2e/chats` (mock) | Run against the real server open |
 | 6 | Everything still there after a reload | Reload in `e2e` (mock), resuming after a restart in the queue tests | Restart of the real server open |
-| 7 | **Login, so that each user sees only their own notebooks** | Login only: without a session the API is locked (`src/server/app.test.ts`) | **Login done, user separation open.** Decided as multi-user on 2026-12-16, not built yet: today there is one password and everyone sees all notebooks |
+| 7 | **Login, so that each user sees only their own notebooks** | A second account gets 404 on every route with an ID and changes nothing; the test fails if a new route is missing from it (`src/server/multi-user.test.ts`) | Met |
 | 8 | Understandable errors | `e2e/wissen-fehler`, `e2e/quellen` (mock) | Broken file and "no matching passage" against the real server open |
 | 9 | Usable on a phone | Width 390 px: the chat does not overflow (mock) | Whole flow at 390 px open |
 
-**On 7:** The product gets several users, each with their own notebooks (decision by the owner, 2026-12-16). Until that is built and tested, the requirement counts as open. Separation between notebooks is not separation between users and is not presented as such.
+**On 7:** The product gets several users, each with their own notebooks (decision by the owner, 2026-12-16). Built and tested the same day. Separation between notebooks is not separation between users and is not presented as such.
 
 ## 8. Report
 

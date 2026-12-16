@@ -85,8 +85,8 @@ pnpm install
 pnpm web:build
 
 touch .env && chmod 600 .env
-printf 'ANCS_PASSWORD_HASH=%s\n' "$(pnpm --silent passwort)" >> .env   # asks for a password
-printf 'ANCS_INSECURE_COOKIE=1\n' >> .env                              # local use only, without HTTPS
+printf 'ANCS_INSECURE_COOKIE=1\n' >> .env   # local use only, without HTTPS
+pnpm konto anlegen <name> --admin          # asks for a password; add --demo for the demo database
 
 node --env-file=.env src/server/main.ts
 ```

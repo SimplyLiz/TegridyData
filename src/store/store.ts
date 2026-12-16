@@ -112,6 +112,22 @@ function toPassage(row: Row): StoredPassage {
   }
 }
 
+export interface User {
+  id: string
+  name: string
+  passwordHash: string
+  admin: boolean
+}
+
+function toUser(row: Row): User {
+  return {
+    id: row.id as string,
+    name: row.name as string,
+    passwordHash: row.password_hash as string,
+    admin: row.admin === 1,
+  }
+}
+
 function toChat(row: Row): ChatView {
   return {
     id: row.id as string,
@@ -138,9 +154,6 @@ export class Store {
     this.#migrate()
     this.#db.exec('PRAGMA foreign_keys = ON')
     this.#transaction(() => this.#indexMissingWords())
-    if (!this.#get('SELECT 1 FROM notebook')) {
-      this.createNotebook('Mein Notebook')
-    }
   }
 
   close(): void {
@@ -185,10 +198,36 @@ export class Store {
 
   // --- Notebooks und Quellen ---
 
+  /** Alle Notebooks aller Konten, nur für Hintergrundarbeit und Skripte. */
   notebooks(): NotebookView[] {
     return this.#all('SELECT id FROM notebook ORDER BY rowid').map(
       (row) => this.notebook(row.id as string) as NotebookView,
     )
+  }
+
+  notebooksOf(userId: string): NotebookView[] {
+    return this.#all('SELECT id FROM notebook WHERE owner_id = ? ORDER BY rowid', userId).map(
+      (row) => this.notebook(row.id as string) as NotebookView,
+    )
+  }
+
+  isOwner(userId: string, notebookId: string): boolean {
+    return !!this.#get('SELECT 1 FROM notebook WHERE id = ? AND owner_id = ?', notebookId, userId)
+  }
+
+  notebookOfSource(id: string): string | null {
+    const row = this.#get('SELECT notebook_id FROM source WHERE id = ?', id)
+    return (row?.notebook_id as string | undefined) ?? null
+  }
+
+  notebookOfText(id: string): string | null {
+    const row = this.#get(
+      `SELECT s.notebook_id FROM document_text d
+       JOIN source_version v ON v.id = d.version_id
+       JOIN source s ON s.id = v.source_id WHERE d.id = ?`,
+      id,
+    )
+    return (row?.notebook_id as string | undefined) ?? null
   }
 
   notebook(id: string): NotebookView | null {
@@ -254,13 +293,16 @@ export class Store {
     }
   }
 
-  createNotebook(name: string): NotebookView {
+  /** Ohne Besitzer (null) ist es über HTTP nicht erreichbar, das ist nur für Skripte gedacht. */
+  createNotebook(name: string, ownerId: string | null): NotebookView {
+    return this.#transaction(() => this.#insertNotebook(name, ownerId))
+  }
+
+  #insertNotebook(name: string, ownerId: string | null): NotebookView {
     const id = randomUUID()
-    return this.#transaction(() => {
-      this.#run('INSERT INTO notebook (id, name) VALUES (?, ?)', id, name)
-      this.createChat(id)
-      return this.notebook(id) as NotebookView
-    })
+    this.#run('INSERT INTO notebook (id, name, owner_id) VALUES (?, ?, ?)', id, name, ownerId)
+    this.createChat(id)
+    return this.notebook(id) as NotebookView
   }
 
   /** Ohne neue Revision: Der Name ändert keine Antwort. */
@@ -268,10 +310,15 @@ export class Store {
     this.#run('UPDATE notebook SET name = ? WHERE id = ?', name, id)
   }
 
-  /** Gibt die Hashes zurück, die keine Fassung mehr nutzt; null beim letzten Notebook, das bleibt. */
+  /** Gibt die Hashes zurück, die keine Fassung mehr nutzt; null beim letzten Notebook des Besitzers, das bleibt. */
   deleteNotebook(id: string): string[] | null {
     return this.#transaction(() => {
-      if (!this.#get('SELECT 1 FROM notebook WHERE id <> ?', id)) return null
+      const other = this.#get(
+        `SELECT 1 FROM notebook o JOIN notebook n ON n.owner_id IS o.owner_id
+         WHERE n.id = ? AND o.id <> n.id`,
+        id,
+      )
+      if (!other) return null
       const hashes = this.#all(
         `SELECT DISTINCT v.hash FROM source_version v JOIN source s ON s.id = v.source_id
          WHERE s.notebook_id = ?`,
@@ -1078,19 +1125,69 @@ export class Store {
     )
   }
 
-  // --- Sitzungen ---
+  // --- Konten und Sitzungen ---
 
-  createSession(tokenHash: string, expiresAt: number): void {
-    this.#run('DELETE FROM session WHERE expires_at <= ?', Date.now())
-    this.#run('INSERT INTO session (token_hash, expires_at) VALUES (?, ?)', tokenHash, expiresAt)
+  users(): User[] {
+    return this.#all('SELECT * FROM user ORDER BY rowid').map(toUser)
   }
 
-  hasSession(tokenHash: string): boolean {
-    return !!this.#get(
-      'SELECT 1 FROM session WHERE token_hash = ? AND expires_at > ?',
+  /** Groß- und Kleinschreibung zählt nicht. */
+  userByName(name: string): User | null {
+    const row = this.#get('SELECT * FROM user WHERE name = ?', name)
+    return row ? toUser(row) : null
+  }
+
+  /**
+   * Jedes Konto hat mindestens ein Notebook. Das erste Admin-Konto übernimmt die Notebooks ohne
+   * Besitzer: den Bestand aus der Zeit vor den Konten oder die Demo. null: Der Name ist vergeben.
+   */
+  createUser(input: { name: string; passwordHash: string; admin: boolean }): User | null {
+    return this.#transaction(() => {
+      if (this.userByName(input.name)) return null
+      const firstAdmin = input.admin && !this.#get('SELECT 1 FROM user WHERE admin = 1')
+      const id = randomUUID()
+      this.#run(
+        'INSERT INTO user (id, name, password_hash, admin, created_at) VALUES (?, ?, ?, ?, ?)',
+        id,
+        input.name,
+        input.passwordHash,
+        Number(input.admin),
+        new Date().toISOString(),
+      )
+      if (firstAdmin) this.#run('UPDATE notebook SET owner_id = ? WHERE owner_id IS NULL', id)
+      if (!this.#get('SELECT 1 FROM notebook WHERE owner_id = ?', id)) {
+        this.#insertNotebook('Mein Notebook', id)
+      }
+      return { id, ...input }
+    })
+  }
+
+  /** Beendet alle Sitzungen des Kontos. */
+  setPassword(userId: string, passwordHash: string): void {
+    this.#transaction(() => {
+      this.#run('UPDATE user SET password_hash = ? WHERE id = ?', passwordHash, userId)
+      this.#run('DELETE FROM session WHERE user_id = ?', userId)
+    })
+  }
+
+  createSession(tokenHash: string, userId: string, expiresAt: number): void {
+    this.#run('DELETE FROM session WHERE expires_at <= ?', Date.now())
+    this.#run(
+      'INSERT INTO session (token_hash, user_id, expires_at) VALUES (?, ?, ?)',
+      tokenHash,
+      userId,
+      expiresAt,
+    )
+  }
+
+  sessionUser(tokenHash: string): User | null {
+    const row = this.#get(
+      `SELECT u.* FROM session s JOIN user u ON u.id = s.user_id
+       WHERE s.token_hash = ? AND s.expires_at > ?`,
       tokenHash,
       Date.now(),
     )
+    return row ? toUser(row) : null
   }
 
   deleteSession(tokenHash: string): void {

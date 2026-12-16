@@ -30,7 +30,7 @@ async function start(
     loggedOut?: boolean
   } = {},
 ) {
-  const t = setup({ extractors: [txtExtractor, pdfExtractor], ...options })
+  const t = setup({ extractors: [txtExtractor, pdfExtractor], passwordHash, ...options })
   const webRoot = join(t.dir, 'dist')
   if (options.web) {
     mkdirSync(join(webRoot, 'assets'), { recursive: true })
@@ -40,7 +40,6 @@ async function start(
   const app = createApp({
     ...t,
     kinds: t.extractors.map((e) => e.kind),
-    passwordHash,
     secureCookie: options.secureCookie ?? true,
     trustProxy: options.trustProxy ?? false,
     webRoot,
@@ -69,7 +68,7 @@ async function start(
   const login = (
     password = PASSWORD,
     init: { headers?: Record<string, string>; ip?: string } = {},
-  ) => request('POST', '/api/login', { json: { password }, ...init })
+  ) => request('POST', '/api/login', { json: { name: 'lisa', password }, ...init })
   if (!options.loggedOut) {
     cookie = (await login()).headers.get('set-cookie')?.split(';')[0] ?? ''
   }
@@ -119,7 +118,10 @@ describe('Passwort', () => {
 describe('Login', () => {
   it('ohne Cookie ist alles außer Session und Login gesperrt', async () => {
     const t = await start({ loggedOut: true })
-    expect(await (await t.request('GET', '/api/session')).json()).toEqual({ loggedIn: false })
+    expect(await (await t.request('GET', '/api/session')).json()).toEqual({
+      loggedIn: false,
+      user: null,
+    })
     for (const [method, path] of [
       ['GET', '/api/notebooks'],
       ['GET', `/api/notebooks/${t.notebookId}`],
@@ -139,15 +141,21 @@ describe('Login', () => {
   it('setzt ein geschütztes Cookie und speichert das Token nur gehasht', async () => {
     const t = await start({ loggedOut: true })
     const response = await t.login()
-    expect(await response.json()).toEqual({ loggedIn: true })
+    expect(await response.json()).toEqual({
+      loggedIn: true,
+      user: { name: 'lisa', admin: true },
+    })
     const header = response.headers.get('set-cookie') ?? ''
     for (const part of ['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/']) {
       expect(header).toContain(part)
     }
     const token = header.split(';')[0]?.split('=')[1] as string
-    expect(t.store.hasSession(token)).toBe(false)
+    expect(t.store.sessionUser(token)).toBeNull()
     t.setCookie(`ancs_session=${token}`)
-    expect(await (await t.request('GET', '/api/session')).json()).toEqual({ loggedIn: true })
+    expect(await (await t.request('GET', '/api/session')).json()).toEqual({
+      loggedIn: true,
+      user: { name: 'lisa', admin: true },
+    })
 
     const insecure = await start({ loggedOut: true, secureCookie: false })
     expect((await insecure.login()).headers.get('set-cookie')).not.toContain('Secure')
@@ -156,7 +164,10 @@ describe('Login', () => {
   it('Abmelden beendet die Sitzung auf dem Server', async () => {
     const t = await start()
     const old = t.cookie()
-    expect(await (await t.request('POST', '/api/logout')).json()).toEqual({ loggedIn: false })
+    expect(await (await t.request('POST', '/api/logout')).json()).toEqual({
+      loggedIn: false,
+      user: null,
+    })
     t.setCookie(old)
     await expectError(await t.request('GET', '/api/notebooks'), 401)
   })
@@ -209,7 +220,10 @@ describe('Schutz der Schnittstelle', () => {
       const headers = { origin }
       await expectError(await t.request('DELETE', `/api/sources/${source}`, { headers }), 403)
       await expectError(
-        await t.request('POST', '/api/login', { json: { password: PASSWORD }, headers }),
+        await t.request('POST', '/api/login', {
+          json: { name: 'lisa', password: PASSWORD },
+          headers,
+        }),
         403,
       )
     }
@@ -311,7 +325,7 @@ describe('Quellen', () => {
 
   it('404 ohne Dateirest, wenn das Notebook während der Übertragung gelöscht wird', async () => {
     const t = await start()
-    const { id } = t.store.createNotebook('Kurz')
+    const { id } = t.store.createNotebook('Kurz', t.user.id)
     const part = '--x\r\nContent-Disposition: form-data; name="file"; filename="a.txt"\r\n\r\nHallo'
     let reads = 0
     const body = new ReadableStream(

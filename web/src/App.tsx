@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import type { SessionView } from '../../src/shared/api.ts'
 import { api, messageOf, setSessionLostHandler } from './api.ts'
 import { Admin } from './components/admin/Admin.tsx'
 import { Login } from './components/Login.tsx'
@@ -11,6 +12,7 @@ type Session = 'prueft' | 'an' | 'aus' | 'abgelaufen' | 'fehler'
 
 export function App() {
   const [session, setSession] = useState<Session>('prueft')
+  const [user, setUser] = useState<SessionView['user']>(null)
   const [error, setError] = useState('')
   // Liegt über dem Login, damit eine abgelaufene Session die Entwürfe nicht mitnimmt.
   const drafts = useDrafts()
@@ -27,16 +29,17 @@ export function App() {
     }
   }, [admin])
 
+  const enter = useCallback((view: SessionView) => {
+    setUser(view.user)
+    setSession(view.loggedIn ? 'an' : 'aus')
+  }, [])
   const check = useCallback(() => {
     setSession('prueft')
-    api.session().then(
-      (view) => setSession(view.loggedIn ? 'an' : 'aus'),
-      (reason) => {
-        setError(messageOf(reason))
-        setSession('fehler')
-      },
-    )
-  }, [])
+    api.session().then(enter, (reason) => {
+      setError(messageOf(reason))
+      setSession('fehler')
+    })
+  }, [enter])
 
   useEffect(() => {
     setSessionLostHandler(() => setSession('abgelaufen'))
@@ -58,6 +61,7 @@ export function App() {
   if (session === 'an') {
     return (
       <Notebooks
+        user={user}
         drafts={drafts}
         path={path}
         navigate={navigate}
@@ -67,16 +71,12 @@ export function App() {
         }}
         onLoggedOut={() => {
           drafts.keepOnly([])
+          // Das nächste Konto soll nicht nach einem fremden Notebook suchen.
+          navigate('/', 'replace')
           setSession('aus')
         }}
       />
     )
   }
-  return (
-    <Login
-      expired={session === 'abgelaufen'}
-      hasDraft={drafts.any}
-      onLoggedIn={() => setSession('an')}
-    />
-  )
+  return <Login expired={session === 'abgelaufen'} hasDraft={drafts.any} onLoggedIn={enter} />
 }

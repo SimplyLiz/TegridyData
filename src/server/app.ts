@@ -1,4 +1,4 @@
-import { createHmac, randomBytes } from 'node:crypto'
+import { createHash, randomBytes } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import type { HttpBindings } from '@hono/node-server'
@@ -27,12 +27,12 @@ import type {
 import type { KnowledgeDiffView, KnowledgeRunView, KnowledgeView } from '../shared/knowledge.ts'
 import { fileTitle } from '../shared/title.ts'
 import { hashBytes, type OriginalFiles } from '../store/files.ts'
-import type { Store } from '../store/store.ts'
+import type { Store, User } from '../store/store.ts'
 import { type AdminDeps, adminRoutes } from './admin-routes.ts'
 import { detectKind } from './file-kind.ts'
 import { type ErrorCode, fail, readJson, refuse } from './http.ts'
 import { LoginLimit } from './login-limit.ts'
-import { passwordCheck } from './password.ts'
+import { NO_PASSWORD, passwordCheck } from './password.ts'
 
 export const MAX_FILE_BYTES = 20 * 1024 * 1024
 /** Platz für die Multipart-Hülle um die Datei. */
@@ -50,7 +50,6 @@ export interface AppDeps {
   knowledge: KnowledgeQueue | null
   /** Dateitypen, für die es einen Extractor gibt. */
   kinds: FileKind[]
-  passwordHash: string
   admin: AdminDeps
   /** false nur für http ohne TLS, siehe ANCS_INSECURE_COOKIE. */
   secureCookie: boolean
@@ -61,9 +60,13 @@ export interface AppDeps {
   log: Log
 }
 
-type Env = { Bindings: HttpBindings }
+/** `user` setzt der Schutz unter /api. Offene Routen lesen ihn nicht. */
+export type Env = { Bindings: HttpBindings; Variables: { user: User } }
 
-const loginBody = z.object({ password: z.string().min(1).max(1024) })
+const loginBody = z.object({
+  name: z.string().trim().min(1).max(100),
+  password: z.string().min(1).max(1024),
+})
 const selectBody = z.object({ selected: z.boolean() })
 const questionBody = z.object({ question: z.string().trim().min(1).max(4000) })
 const suggestionBody = z.object({ accept: z.boolean() })
@@ -128,27 +131,40 @@ function displayName(raw: string): string {
 
 export function createApp(deps: AppDeps): Hono<Env> {
   const { store, log } = deps
-  const checkPassword = passwordCheck(deps.passwordHash)
   const limit = new LoginLimit()
   const app = new Hono<Env>()
 
-  // Mit dem Passwort-Hash als Schlüssel: Ein neues Passwort beendet alle Sitzungen.
-  const tokenHash = (token: string) =>
-    createHmac('sha256', deps.passwordHash).update(token).digest('hex')
-  const loggedIn = (c: Context<Env>) => {
+  // Das Token ist zufällig und lang, ein einfacher Hash genügt.
+  const tokenHash = (token: string) => createHash('sha256').update(token).digest('hex')
+  const userOf = (c: Context<Env>): User | null => {
     const token = getCookie(c, COOKIE)
-    return token !== undefined && store.hasSession(tokenHash(token))
+    return token === undefined ? null : store.sessionUser(tokenHash(token))
   }
+  const sessionView = (user: User | null): SessionView => ({
+    loggedIn: user !== null,
+    user: user && { name: user.name, admin: user.admin },
+  })
   const clientAddress = (c: Context<Env>) => {
     const forwarded = deps.trustProxy && c.req.header('x-forwarded-for')?.split(',').at(-1)?.trim()
     return forwarded || (getConnInfo(c).remote.address ?? 'unbekannt')
   }
-  const notebookOr404 = (id: string): NotebookView =>
-    store.notebook(id) ?? refuse(404, 'Dieses Notebook gibt es nicht.')
-  const chatOr404 = (id: string): ChatView =>
-    store.chat(id) ?? refuse(404, 'Diesen Chat gibt es nicht.')
-  const versionOr404 = (id: string) =>
-    store.version(id) ?? refuse(404, 'Diese Fassung gibt es nicht.')
+  // Jede ID aus einer Anfrage geht durch eine dieser Funktionen. Fremdes und Fehlendes sehen gleich aus.
+  const isMine = (c: Context<Env>, notebookId: string | null | undefined) =>
+    typeof notebookId === 'string' && store.isOwner(c.get('user').id, notebookId)
+  const notebookOr404 = (c: Context<Env>, id: string): NotebookView =>
+    (isMine(c, id) ? store.notebook(id) : null) ?? refuse(404, 'Dieses Notebook gibt es nicht.')
+  const chatOr404 = (c: Context<Env>, id: string): ChatView => {
+    const chat = store.chat(id)
+    return chat && isMine(c, chat.notebookId) ? chat : refuse(404, 'Diesen Chat gibt es nicht.')
+  }
+  const versionOr404 = (c: Context<Env>, id: string) => {
+    const version = store.version(id)
+    return version && isMine(c, version.notebookId)
+      ? version
+      : refuse(404, 'Diese Fassung gibt es nicht.')
+  }
+  const sourceOr404 = (c: Context<Env>, id: string): string =>
+    isMine(c, store.notebookOfSource(id)) ? id : refuse(404, 'Diese Quelle gibt es nicht.')
 
   app.onError((error, c) => {
     if (error instanceof HTTPException) return fail(c, error.status as ErrorCode, error.message)
@@ -190,7 +206,11 @@ export function createApp(deps: AppDeps): Hono<Env> {
       }
     }
     const open = ['/api/session', '/api/login'].includes(c.req.path)
-    if (!open && !loggedIn(c)) return fail(c, 401, 'Bitte anmelden.')
+    if (!open) {
+      const user = userOf(c)
+      if (!user) return fail(c, 401, 'Bitte anmelden.')
+      c.set('user', user)
+    }
     return next()
   })
 
@@ -205,20 +225,22 @@ export function createApp(deps: AppDeps): Hono<Env> {
 
   // --- Login ---
 
-  app.get('/api/session', (c) => c.json<SessionView>({ loggedIn: loggedIn(c) }))
+  app.get('/api/session', (c) => c.json<SessionView>(sessionView(userOf(c))))
 
   app.post('/api/login', async (c) => {
-    const { password } = await readJson(c, loginBody)
+    const { name, password } = await readJson(c, loginBody)
     const address = clientAddress(c)
     const wait = limit.attempt(address)
     if (wait > 0) {
       c.header('Retry-After', String(wait))
       return fail(c, 429, 'Zu viele Fehlversuche. Bitte später erneut versuchen.')
     }
-    if (!(await checkPassword(password))) return fail(c, 401, 'Das Passwort ist falsch.')
+    const user = store.userByName(name)
+    const matches = await passwordCheck(user?.passwordHash ?? NO_PASSWORD)(password)
+    if (!user || !matches) return fail(c, 401, 'Name oder Passwort ist falsch.')
     limit.success(address)
     const token = randomBytes(32).toString('base64url')
-    store.createSession(tokenHash(token), Date.now() + SESSION_SECONDS * 1000)
+    store.createSession(tokenHash(token), user.id, Date.now() + SESSION_SECONDS * 1000)
     setCookie(c, COOKIE, token, {
       httpOnly: true,
       sameSite: 'Strict',
@@ -226,43 +248,43 @@ export function createApp(deps: AppDeps): Hono<Env> {
       path: '/',
       maxAge: SESSION_SECONDS,
     })
-    return c.json<SessionView>({ loggedIn: true })
+    return c.json<SessionView>(sessionView(user))
   })
 
   app.post('/api/logout', (c) => {
     store.deleteSession(tokenHash(getCookie(c, COOKIE) ?? ''))
     deleteCookie(c, COOKIE, { path: '/', secure: deps.secureCookie })
-    return c.json<SessionView>({ loggedIn: false })
+    return c.json<SessionView>(sessionView(null))
   })
 
   // --- Notebooks und Quellen ---
 
-  app.get('/api/notebooks', (c) => c.json<NotebookView[]>(store.notebooks()))
+  app.get('/api/notebooks', (c) => c.json<NotebookView[]>(store.notebooksOf(c.get('user').id)))
 
   app.post('/api/notebooks', async (c) => {
     const { name } = await readJson(c, nameBody)
-    return c.json<NotebookView>(store.createNotebook(name), 201)
+    return c.json<NotebookView>(store.createNotebook(name, c.get('user').id), 201)
   })
 
   app.patch('/api/notebooks/:id', async (c) => {
     const { name } = await readJson(c, nameBody)
-    const { id } = notebookOr404(c.req.param('id'))
+    const { id } = notebookOr404(c, c.req.param('id'))
     store.renameNotebook(id, name)
-    return c.json<NotebookView>(notebookOr404(id))
+    return c.json<NotebookView>(notebookOr404(c, id))
   })
 
   app.delete('/api/notebooks/:id', (c) => {
-    const unused = store.deleteNotebook(notebookOr404(c.req.param('id')).id)
+    const unused = store.deleteNotebook(notebookOr404(c, c.req.param('id')).id)
     if (!unused) return fail(c, 409, 'Das letzte Notebook lässt sich nicht löschen.')
     for (const hash of unused) deps.files.remove(hash)
     deps.knowledge?.sourcesChanged()
-    return c.json<NotebookView[]>(store.notebooks())
+    return c.json<NotebookView[]>(store.notebooksOf(c.get('user').id))
   })
 
-  app.get('/api/notebooks/:id', (c) => c.json<NotebookView>(notebookOr404(c.req.param('id'))))
+  app.get('/api/notebooks/:id', (c) => c.json<NotebookView>(notebookOr404(c, c.req.param('id'))))
 
   app.post('/api/notebooks/:id/sources', async (c) => {
-    const notebook = notebookOr404(c.req.param('id'))
+    const notebook = notebookOr404(c, c.req.param('id'))
     if (!/^multipart\/form-data\b/i.test(c.req.header('content-type') ?? '')) {
       return fail(c, 415, 'Erwartet wird multipart/form-data.')
     }
@@ -288,7 +310,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
 
     // Ab hier bis zum Eintrag ohne await, sonst könnte ein Löschen die Datei dazwischen entfernen.
     // Während der Übertragung kann das Notebook selbst gelöscht worden sein.
-    notebookOr404(notebook.id)
+    notebookOr404(c, notebook.id)
     const hash = hashBytes(bytes)
     deps.files.write(hash, bytes)
     const result = store.registerVersion({
@@ -306,24 +328,24 @@ export function createApp(deps: AppDeps): Hono<Env> {
         : fail(c, 404, 'Diese Quelle gibt es nicht.')
     }
     deps.imports.wake(notebook.id)
-    return c.json<NotebookView>(notebookOr404(notebook.id), 202)
+    return c.json<NotebookView>(notebookOr404(c, notebook.id), 202)
   })
 
   app.delete('/api/sources/:id', (c) => {
-    const deleted = store.deleteSource(c.req.param('id'))
+    const deleted = store.deleteSource(sourceOr404(c, c.req.param('id')))
     if (!deleted) return fail(c, 404, 'Diese Quelle gibt es nicht.')
     for (const hash of deleted.unusedHashes) deps.files.remove(hash)
     deps.knowledge?.sourcesChanged()
-    return c.json<NotebookView>(notebookOr404(deleted.notebookId))
+    return c.json<NotebookView>(notebookOr404(c, deleted.notebookId))
   })
 
   app.post('/api/sources/:id/suggestion', async (c) => {
     const { accept } = await readJson(c, suggestionBody)
-    const result = store.resolveSuggestion(c.req.param('id'), accept)
+    const result = store.resolveSuggestion(sourceOr404(c, c.req.param('id')), accept)
     if (result.ok) {
       // Mit anderer Vorgängerin stimmen Übernahme und Prüfung des alten Laufs nicht mehr.
       for (const versionId of result.versionIds) deps.knowledge?.enqueue(versionId, true)
-      return c.json<NotebookView>(notebookOr404(result.notebookId))
+      return c.json<NotebookView>(notebookOr404(c, result.notebookId))
     }
     return result.reason === 'quelle_fehlt'
       ? fail(c, 404, 'Diese Quelle gibt es nicht.')
@@ -331,24 +353,24 @@ export function createApp(deps: AppDeps): Hono<Env> {
   })
 
   app.post('/api/versions/:id/retry', (c) => {
-    const version = versionOr404(c.req.param('id'))
+    const version = versionOr404(c, c.req.param('id'))
     if (!store.retryImport(version.id)) return fail(c, 409, 'Dieser Import ist nicht gescheitert.')
     deps.imports.wake(version.notebookId)
-    return c.json<NotebookView>(notebookOr404(version.notebookId), 202)
+    return c.json<NotebookView>(notebookOr404(c, version.notebookId), 202)
   })
 
   app.patch('/api/versions/:id', async (c) => {
     const { selected } = await readJson(c, selectBody)
-    const version = versionOr404(c.req.param('id'))
+    const version = versionOr404(c, c.req.param('id'))
     if (selected && !version.published) {
       return fail(c, 409, 'Diese Fassung ist noch nicht durchsuchbar.')
     }
     store.setSelected(version, selected)
-    return c.json<NotebookView>(notebookOr404(version.notebookId))
+    return c.json<NotebookView>(notebookOr404(c, version.notebookId))
   })
 
   app.get('/api/versions/:id/original', async (c) => {
-    const version = versionOr404(c.req.param('id'))
+    const version = versionOr404(c, c.req.param('id'))
     const bytes = await deps.files.read(version.hash)
     c.header('Content-Type', MIME_TYPES[version.kind])
     const encoded = encodeURIComponent(version.fileName.toWellFormed()).replace(
@@ -359,26 +381,28 @@ export function createApp(deps: AppDeps): Hono<Env> {
     return c.body(new Uint8Array(bytes))
   })
 
-  app.get('/api/texts/:id', (c) =>
-    c.json<DocumentTextView>(
-      store.documentText(c.req.param('id')) ?? refuse(404, 'Diesen Text gibt es nicht.'),
-    ),
-  )
+  app.get('/api/texts/:id', (c) => {
+    const id = c.req.param('id')
+    const text = isMine(c, store.notebookOfText(id)) ? store.documentText(id) : null
+    return c.json<DocumentTextView>(text ?? refuse(404, 'Diesen Text gibt es nicht.'))
+  })
 
   // --- Wissen ---
 
   const available = deps.knowledge !== null
 
   app.get('/api/notebooks/:id/knowledge', (c) =>
-    c.json<KnowledgeView>(knowledgeView(store, notebookOr404(c.req.param('id')), available)),
+    c.json<KnowledgeView>(knowledgeView(store, notebookOr404(c, c.req.param('id')), available)),
   )
 
   app.get('/api/versions/:id/diff', (c) =>
-    c.json<KnowledgeDiffView>(knowledgeDiffView(store, versionOr404(c.req.param('id')), available)),
+    c.json<KnowledgeDiffView>(
+      knowledgeDiffView(store, versionOr404(c, c.req.param('id')), available),
+    ),
   )
 
   app.post('/api/versions/:id/knowledge/retry', (c) => {
-    const { id } = versionOr404(c.req.param('id'))
+    const { id } = versionOr404(c, c.req.param('id'))
     const run = deps.knowledge?.retry(id) ? runView(store, id, available) : null
     if (!run) return fail(c, 409, 'Für diese Fassung gibt es nichts zu wiederholen.')
     return c.json<KnowledgeRunView>(run, 202)
@@ -386,72 +410,76 @@ export function createApp(deps: AppDeps): Hono<Env> {
 
   /** Gibt das Notebook zurück. Danach ohne await schreiben, sonst gilt die Prüfung nicht mehr. */
   const requireOpenDecision = (
+    c: Context<Env>,
     id: string,
-    notebookId = store.claims.notebookOfDecision(id) ?? '',
+    notebookId = store.claims.notebookOfDecision(id),
   ): string => {
-    const decision = store.claims.decisions(notebookId).find((d) => d.id === id)
-    if (!decision) return refuse(404, 'Diese Entscheidung gibt es nicht.')
+    const decision =
+      notebookId !== null && isMine(c, notebookId)
+        ? store.claims.decisions(notebookId).find((d) => d.id === id)
+        : null
+    if (!decision || notebookId === null) return refuse(404, 'Diese Entscheidung gibt es nicht.')
     if (decision.revoked) return refuse(409, 'Diese Entscheidung ist schon widerrufen.')
     return notebookId
   }
-  const knowledgeOf = (notebookId: string) =>
-    knowledgeView(store, notebookOr404(notebookId), available)
+  const knowledgeOf = (c: Context<Env>, notebookId: string) =>
+    knowledgeView(store, notebookOr404(c, notebookId), available)
 
   app.post('/api/notebooks/:id/decisions', async (c) => {
     const { replaces = null, ...decision } = await readJson(c, decisionBody)
-    const { id } = notebookOr404(c.req.param('id'))
-    if (replaces !== null) requireOpenDecision(replaces, id)
+    const { id } = notebookOr404(c, c.req.param('id'))
+    if (replaces !== null) requireOpenDecision(c, replaces, id)
     if (store.claims.createDecision(id, decision, replaces) === null) {
       return fail(c, 404, 'Eine der beiden Aussagen gibt es nicht mehr.')
     }
-    return c.json<KnowledgeView>(knowledgeOf(id), 201)
+    return c.json<KnowledgeView>(knowledgeOf(c, id), 201)
   })
 
   app.post('/api/decisions/:id/confirm', async (c) => {
     const { knownRelationIds } = await readJson(c, confirmBody)
     const id = c.req.param('id')
-    const notebookId = requireOpenDecision(id)
+    const notebookId = requireOpenDecision(c, id)
     store.claims.confirmDecision(id, knownRelationIds)
-    return c.json<KnowledgeView>(knowledgeOf(notebookId))
+    return c.json<KnowledgeView>(knowledgeOf(c, notebookId))
   })
 
   app.delete('/api/decisions/:id', (c) => {
     const id = c.req.param('id')
-    const notebookId = requireOpenDecision(id)
+    const notebookId = requireOpenDecision(c, id)
     store.claims.revokeDecision(id)
-    return c.json<KnowledgeView>(knowledgeOf(notebookId))
+    return c.json<KnowledgeView>(knowledgeOf(c, notebookId))
   })
 
   // --- Chats und Fragen ---
 
   app.get('/api/notebooks/:id/chats', (c) =>
-    c.json<ChatView[]>(store.chats(notebookOr404(c.req.param('id')).id)),
+    c.json<ChatView[]>(store.chats(notebookOr404(c, c.req.param('id')).id)),
   )
 
   app.post('/api/notebooks/:id/chats', (c) =>
-    c.json<ChatView>(store.createChat(notebookOr404(c.req.param('id')).id), 201),
+    c.json<ChatView>(store.createChat(notebookOr404(c, c.req.param('id')).id), 201),
   )
 
   app.patch('/api/chats/:id', async (c) => {
     const { name } = await readJson(c, nameBody)
-    const { id } = chatOr404(c.req.param('id'))
+    const { id } = chatOr404(c, c.req.param('id'))
     store.renameChat(id, name)
-    return c.json<ChatView>(chatOr404(id))
+    return c.json<ChatView>(chatOr404(c, id))
   })
 
   app.delete('/api/chats/:id', (c) => {
-    const chat = chatOr404(c.req.param('id'))
+    const chat = chatOr404(c, c.req.param('id'))
     store.deleteChat(chat)
     return c.json<ChatView[]>(store.chats(chat.notebookId))
   })
 
   app.get('/api/chats/:id/answers', (c) =>
-    c.json<AnswerView[]>(deps.answers.list(chatOr404(c.req.param('id')))),
+    c.json<AnswerView[]>(deps.answers.list(chatOr404(c, c.req.param('id')))),
   )
 
   app.post('/api/chats/:id/questions', async (c) => {
     const { question } = await readJson(c, questionBody)
-    const chat = chatOr404(c.req.param('id'))
+    const chat = chatOr404(c, c.req.param('id'))
     const client = new AbortController()
     const request = c.req.raw.signal
     if (request.aborted) client.abort()

@@ -115,7 +115,7 @@ async function importAll(
         versions: [string, string][]
       })
     : null
-  const notebookId = before?.notebookId ?? store.createNotebook('Messung').id
+  const notebookId = before?.notebookId ?? store.createNotebook('Messung', null).id
   const titles = documentTitles(split)
   const versions = new Map(before?.versions)
   for (const [path, text] of [...split.documents].sort(([a], [b]) => (a < b ? -1 : 1))) {

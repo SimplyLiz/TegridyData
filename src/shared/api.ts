@@ -142,6 +142,8 @@ export type AnswerStreamEvent =
 
 export interface SessionView {
   loggedIn: boolean
+  /** null, wenn niemand angemeldet ist. */
+  user: { name: string; admin: boolean } | null
 }
 
 /** Jede Antwort mit Status ab 400. */

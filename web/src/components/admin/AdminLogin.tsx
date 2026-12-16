@@ -2,7 +2,6 @@ import { type FormEvent, useRef, useState } from 'react'
 import type { AdminSessionView } from '../../../../src/shared/admin.ts'
 import { adminApi } from '../../adminApi.ts'
 import { messageOf } from '../../api.ts'
-import { appName } from '../../lib/app.ts'
 
 interface Props {
   reason: 'aus' | 'abgelaufen' | 'abgemeldet'
@@ -23,7 +22,7 @@ export function AdminLogin({ reason, onSession }: Props) {
     try {
       const view = await adminApi.login(password)
       if (view.loggedIn || !view.enabled) return onSession(view)
-      setError('Das Admin-Passwort stimmt nicht.')
+      setError('Das Passwort stimmt nicht.')
     } catch (failure) {
       setError(messageOf(failure))
     }
@@ -44,9 +43,9 @@ export function AdminLogin({ reason, onSession }: Props) {
         </p>
       )}
       <div className="field">
-        <label htmlFor="admin-password">Admin-Passwort</label>
+        <label htmlFor="admin-password">Passwort bestätigen</label>
         <p id="admin-password-hint" className="muted">
-          Nicht das Passwort, mit dem du dich bei {appName} anmeldest.
+          Hier liegen API-Schlüssel. Gib deshalb das Passwort deines Kontos noch einmal ein.
         </p>
         <div className="field-row">
           <input

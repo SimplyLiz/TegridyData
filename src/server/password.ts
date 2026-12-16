@@ -25,15 +25,20 @@ export async function hashPassword(password: string): Promise<string> {
   return `scrypt:${parts.join(':')}`
 }
 
+/** Gleicher Aufwand, nie ein Treffer: Die Dauer verrät so nicht, ob es einen Namen gibt. */
+export const NO_PASSWORD = `scrypt:${COST.N}:${COST.r}:${COST.p}:${'A'.repeat(22)}:${'A'.repeat(43)}`
+
 export type PasswordCheck = (password: string) => Promise<boolean>
 
-/** Wirft bei ungültigem Format, damit der Server damit gar nicht erst startet. */
+/** Wirft bei ungültigem Format. */
 export function passwordCheck(hash: string): PasswordCheck {
   const match = /^scrypt:(\d+):(\d+):(\d+):([\w-]+):([\w-]+)$/.exec(hash)
   const salt = Buffer.from(match?.[4] ?? '', 'base64url')
   const expected = Buffer.from(match?.[5] ?? '', 'base64url')
   if (!match || salt.length < 16 || expected.length !== KEY_LENGTH) {
-    throw new Error('Passwort-Hash hat ein unbekanntes Format. Neu erzeugen mit: pnpm passwort')
+    throw new Error(
+      'Passwort-Hash hat ein unbekanntes Format. Neu setzen mit: pnpm konto passwort <Name>',
+    )
   }
   const cost = { N: Number(match[1]), r: Number(match[2]), p: Number(match[3]) }
   return async (password) => timingSafeEqual(await derive(password, salt, cost), expected)

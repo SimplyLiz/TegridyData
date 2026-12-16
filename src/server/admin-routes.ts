@@ -1,5 +1,4 @@
-import { createHmac, randomBytes } from 'node:crypto'
-import type { HttpBindings } from '@hono/node-server'
+import { createHash, randomBytes } from 'node:crypto'
 import { type Context, Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { z } from 'zod'
@@ -13,6 +12,7 @@ import type {
   UsageView,
 } from '../shared/admin.ts'
 import type { AdminStore } from '../store/admin.ts'
+import type { Env } from './app.ts'
 import { fail, readJson } from './http.ts'
 import { LoginLimit } from './login-limit.ts'
 import { passwordCheck } from './password.ts'
@@ -21,12 +21,8 @@ const COOKIE = 'ancs_admin'
 const SESSION_SECONDS = 60 * 60
 
 export interface AdminDeps {
-  /** null: ANCS_ADMIN_PASSWORD_HASH fehlt, der Bereich ist aus. */
-  passwordHash: string | null
   keys: ApiKeys
 }
-
-type Env = { Bindings: HttpBindings }
 
 export interface AdminRouteDeps extends AdminDeps {
   store: AdminStore
@@ -46,24 +42,21 @@ const USAGE_DAYS = new Map<string | undefined, UsageDays>([
 
 /** Alles unter /api/admin. Herkunft, Größe und normale Session prüft `app.ts` davor. */
 export function adminRoutes(deps: AdminRouteDeps): Hono<Env> {
-  const { store, keys, passwordHash, sessionHash, clientAddress } = deps
-  const checkPassword = passwordHash ? passwordCheck(passwordHash) : null
+  const { store, keys, sessionHash, clientAddress } = deps
   const loginLimit = new LoginLimit()
   const testLimit = new LoginLimit()
   const cookie = { path: '/api/admin', secure: deps.secureCookie }
   const app = new Hono<Env>()
 
-  // Mit dem Admin-Hash als Schlüssel: Ein neues Admin-Passwort beendet alle Admin-Sitzungen.
-  const tokenHash = (token: string, hash: string) =>
-    createHmac('sha256', hash).update(token).digest('hex')
+  const tokenHash = (token: string) => createHash('sha256').update(token).digest('hex')
   const sessionView = (c: Context<Env>): AdminSessionView => {
     const token = getCookie(c, COOKIE)
     return {
-      enabled: passwordHash !== null,
+      enabled: c.get('user').admin,
       loggedIn:
-        passwordHash !== null &&
+        c.get('user').admin &&
         token !== undefined &&
-        store.hasSession(tokenHash(token, passwordHash), sessionHash(c)),
+        store.hasSession(tokenHash(token), sessionHash(c)),
     }
   }
   const tooMany = (c: Context<Env>, wait: number, message: string) => {
@@ -73,22 +66,23 @@ export function adminRoutes(deps: AdminRouteDeps): Hono<Env> {
 
   app.get('/session', (c) => c.json<AdminSessionView>(sessionView(c)))
 
+  /** Das eigene Passwort noch einmal: Eine offen gelassene Sitzung gibt keine Schlüssel frei. */
   app.post('/login', async (c) => {
     const { password } = await readJson(c, loginBody)
-    if (!checkPassword || !passwordHash) {
-      return fail(c, 403, 'Der Admin-Bereich ist auf diesem Server abgeschaltet.')
-    }
+    const user = c.get('user')
+    if (!user.admin) return fail(c, 403, 'Dieses Konto hat keinen Zugang zum Admin-Bereich.')
     const address = clientAddress(c)
     const wait = loginLimit.attempt(address)
     if (wait > 0) {
       return tooMany(c, wait, 'Zu viele Fehlversuche. Bitte später erneut versuchen.')
     }
-    if (!(await checkPassword(password))) return fail(c, 403, 'Das Passwort ist falsch.')
+    if (!(await passwordCheck(user.passwordHash)(password)))
+      return fail(c, 403, 'Das Passwort ist falsch.')
     loginLimit.success(address)
     const token = randomBytes(32).toString('base64url')
     const expiresAt = Date.now() + SESSION_SECONDS * 1000
     // Die normale Session kann während der Prüfung geendet haben.
-    if (!store.createSession(tokenHash(token, passwordHash), sessionHash(c), expiresAt)) {
+    if (!store.createSession(tokenHash(token), sessionHash(c), expiresAt)) {
       return fail(c, 401, 'Bitte anmelden.')
     }
     setCookie(c, COOKIE, token, {
@@ -103,7 +97,7 @@ export function adminRoutes(deps: AdminRouteDeps): Hono<Env> {
   app.post('/logout', (c) => {
     store.deleteSession(sessionHash(c))
     deleteCookie(c, COOKIE, cookie)
-    return c.json<AdminSessionView>({ enabled: passwordHash !== null, loggedIn: false })
+    return c.json<AdminSessionView>({ enabled: c.get('user').admin, loggedIn: false })
   })
 
   // --- Ab hier nur mit Admin-Session ---

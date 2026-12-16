@@ -109,7 +109,7 @@ it('löscht ein Notebook samt Originalen, aber nie das letzte und nichts Geteilt
   if (!own || !shared) throw new Error()
   expect(t.store.deleteNotebook(t.notebookId)).toBeNull()
 
-  const other = t.store.createNotebook('Zweites')
+  const other = t.store.createNotebook('Zweites', t.user.id)
   t.store.registerVersion({ ...shared, notebookId: other.id, sourceId: null })
   expect(t.store.deleteNotebook(t.notebookId)).toEqual([own.hash])
   expect(t.store.notebooks().map((n) => n.name)).toEqual(['Zweites'])
@@ -129,7 +129,7 @@ it('übersteht, dass das Notebook während einer Frage gelöscht wird', async ()
   })
   const t = setup({ embedder })
   await t.importText('a.txt', ALT)
-  t.store.createNotebook('Zweites')
+  t.store.createNotebook('Zweites', t.user.id)
   hold = true
   const asked = t.answers.ask(t.chat, 'Preis?', new AbortController().signal, async () => {})
   await reached.promise
@@ -192,7 +192,9 @@ it('findet Stichwörter nur in ausgewählten Fassungen des Notebooks und vergiss
   const id = await t.importText('a.txt', 'Die Wartungen des KZ-12 übernimmt die Werkstatt.')
   const found = () => t.store.keywordHits(t.notebookId, 'Wer macht die Wartung am KZ12?').length
   expect(found()).toBe(1)
-  expect(t.store.keywordHits(t.store.createNotebook('Zweites').id, 'Wartung')).toEqual([])
+  expect(t.store.keywordHits(t.store.createNotebook('Zweites', t.user.id).id, 'Wartung')).toEqual(
+    [],
+  )
   expect(t.store.keywordHits(t.notebookId, '" OR * 🙂')).toEqual([])
   const version = t.store.version(id)
   if (!version) throw new Error()

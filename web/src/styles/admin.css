@@ -439,3 +439,19 @@
 .usage-table tbody .muted {
   display: block;
 }
+
+.topbar-user {
+  overflow: hidden;
+  max-width: 10rem;
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Schmal bleibt nur Platz für das Menü und die Links. */
+@media (max-width: 759.98px) {
+  .topbar-user {
+    display: none;
+  }
+}

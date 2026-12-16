@@ -28,14 +28,14 @@ As of 2026-12-15. Supplements section 4 of the plan with what the code fixes.
 - **Revision** increases with every change to sources or selection.
 
 ## HTTP
-Everything under `/api`, except login and session only with a valid cookie. Errors are `ApiError`.
+Everything under `/api`, except login and session only with a valid cookie. Errors are `ApiError`. IDs that belong to another account give the same 404 as unknown ones.
 
 | Method and path | Input | Result |
 |---|---|---|
 | `GET /session` | | `SessionView` |
-| `POST /login` | `{ password }` | 200 `SessionView`, 401, 429 |
+| `POST /login` | `{ name, password }` | 200 `SessionView`, 401, 429 |
 | `POST /logout` | | `SessionView` |
-| `GET /notebooks` | | `NotebookView[]`, one exists on first start |
+| `GET /notebooks` | | `NotebookView[]` of the account, at least one |
 | `GET /notebooks/:id` | | `NotebookView`, polled during an import |
 | `POST /notebooks/:id/sources` | multipart `file`, optional `sourceId` for a new version | 202 `NotebookView`, 409 for identical content, 413, 415 |
 | `POST /versions/:id/retry` | | 202 `NotebookView` |

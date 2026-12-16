@@ -41,7 +41,7 @@ async function send(path: string, init: RequestInit = {}): Promise<Response> {
     throw new ApiFailure(0, 'Der Server ist nicht erreichbar.')
   }
   if (response.ok) return response
-  // Ein 401 beim Login heißt „falsches Passwort“, überall sonst „Session abgelaufen“.
+  // Ein 401 beim Login heißt „Name oder Passwort falsch“, überall sonst „Session abgelaufen“.
   if (response.status === 401 && path !== '/login') onSessionLost()
   const body = (await response.json().catch(() => null)) as Partial<ApiError> | null
   throw new ApiFailure(
@@ -69,7 +69,8 @@ const id = encodeURIComponent
 
 export const api = {
   session: () => json<SessionView>('/session'),
-  login: (password: string) => json<SessionView>('/login', withBody('POST', { password })),
+  login: (name: string, password: string) =>
+    json<SessionView>('/login', withBody('POST', { name, password })),
   logout: () => json<SessionView>('/logout', { method: 'POST' }),
   notebooks: () => json<NotebookView[]>('/notebooks'),
   notebook: (notebookId: string) => json<NotebookView>(`/notebooks/${id(notebookId)}`),

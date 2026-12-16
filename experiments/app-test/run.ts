@@ -11,11 +11,16 @@ import type { KnowledgeView } from '../../src/shared/knowledge.ts'
 
 const NAME = 'App-Test 03 04 08'
 const DOCUMENTS = ['03', '04', '08']
-const { E2E_BASE_URL: base, E2E_PASSWORD: password, APP_TEST_OUT: out } = process.env
+const {
+  E2E_BASE_URL: base,
+  E2E_USER: name,
+  E2E_PASSWORD: password,
+  APP_TEST_OUT: out,
+} = process.env
 const [command, ...numbers] = process.argv.slice(2)
-if (!base || !password || !out || !['laden', 'auswerten'].includes(command ?? '')) {
+if (!base || !name || !password || !out || !['laden', 'auswerten'].includes(command ?? '')) {
   throw new Error(
-    'Aufruf: E2E_BASE_URL, E2E_PASSWORD, APP_TEST_OUT, dann laden | auswerten 03 04 …',
+    'Aufruf: E2E_BASE_URL, E2E_USER, E2E_PASSWORD, APP_TEST_OUT, dann laden | auswerten 03 04 …',
   )
 }
 mkdirSync(out, { recursive: true })
@@ -44,7 +49,7 @@ async function until<T>(read: () => Promise<T>, done: (value: T) => boolean): Pr
   }
 }
 
-await call('/login', { password })
+await call('/login', { name, password })
 const suite = loadNovara()
 const fileOf = (number: string) => suite.documents[number] ?? ''
 let notebook = (await call<NotebookView[]>('/notebooks')).find(({ name }) => name === NAME)

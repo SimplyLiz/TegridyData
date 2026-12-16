@@ -42,6 +42,7 @@ test('vom Upload über die Frage zur markierten Stelle', async ({ page }) => {
   const pdf = await pdfFile(page)
 
   await page.goto('/')
+  await page.getByLabel('Name', { exact: true }).fill(process.env.E2E_USER ?? 'mock')
   await page.getByLabel('Passwort').fill(password)
   await page.getByRole('button', { name: 'Anmelden' }).click()
 

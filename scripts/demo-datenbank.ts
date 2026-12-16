@@ -1,6 +1,6 @@
 /**
  * Erzeugt demo/datenbank aus dem Datenordner eines Novara-Laufs (docs/user/novara.md):
- * `pnpm demo:datenbank <Datenordner>`. Der Ordner bleibt unverändert. Sitzungen, Schlüssel,
+ * `pnpm demo:datenbank <Datenordner>`. Der Ordner bleibt unverändert. Konten, Sitzungen, Schlüssel,
  * Verbrauch, zurückgenommene Testentscheidungen und andere Notebooks kommen nicht mit.
  */
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs'
@@ -41,7 +41,8 @@ try {
 
   const db = new DatabaseSync(copy)
   db.exec(`PRAGMA foreign_keys = ON;
-    DELETE FROM session; DELETE FROM admin_session; DELETE FROM api_key; DELETE FROM usage_event;
+    UPDATE notebook SET owner_id = NULL; DELETE FROM user;
+    DELETE FROM api_key; DELETE FROM usage_event;
     DELETE FROM decision_known
       WHERE decision_id IN (SELECT id FROM decision WHERE revoked_at IS NOT NULL);
     DELETE FROM decision WHERE revoked_at IS NOT NULL;`)

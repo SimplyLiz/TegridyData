@@ -8,10 +8,10 @@ import { AdminLogin } from './AdminLogin.tsx'
 import { ApiKeys } from './ApiKeys.tsx'
 import { Usage } from './Usage.tsx'
 
-type State = 'prueft' | 'fehler' | 'abgeschaltet' | 'aus' | 'abgelaufen' | 'abgemeldet' | 'an'
+type State = 'prueft' | 'fehler' | 'kein_zugang' | 'aus' | 'abgelaufen' | 'abgemeldet' | 'an'
 
 const stateOf = (view: AdminSessionView): State =>
-  !view.enabled ? 'abgeschaltet' : view.loggedIn ? 'an' : 'aus'
+  !view.enabled ? 'kein_zugang' : view.loggedIn ? 'an' : 'aus'
 
 export function Admin({ onLeave }: { onLeave: () => void }) {
   const [state, setState] = useState<State>('prueft')
@@ -38,7 +38,7 @@ export function Admin({ onLeave }: { onLeave: () => void }) {
 
   // Das Anmeldeformular holt sich den Fokus selbst.
   useEffect(() => {
-    if (state === 'an' || state === 'abgeschaltet') heading.current?.focus()
+    if (state === 'an' || state === 'kein_zugang') heading.current?.focus()
   }, [state])
 
   const logout = async () => {
@@ -78,20 +78,8 @@ export function Admin({ onLeave }: { onLeave: () => void }) {
             Erneut verbinden
           </button>
         )}
-        {state === 'abgeschaltet' && (
-          <div className="notice admin-off">
-            <p>
-              Der Admin-Bereich ist ausgeschaltet. Auf dem Server fehlt{' '}
-              <code>ANCS_ADMIN_PASSWORD_HASH</code>.
-            </p>
-            <p>
-              <code>pnpm passwort</code> erzeugt den Hash. Trag ihn in die Umgebung des Servers ein
-              und starte den Server neu.
-            </p>
-            <button type="button" className="button" onClick={check}>
-              Erneut prüfen
-            </button>
-          </div>
+        {state === 'kein_zugang' && (
+          <p className="notice admin-off">Dein Konto hat keinen Zugang zum Admin-Bereich.</p>
         )}
         {(state === 'aus' || state === 'abgelaufen' || state === 'abgemeldet') && (
           <AdminLogin reason={state} onSession={(view) => setState(stateOf(view))} />

@@ -2,21 +2,21 @@ import { expect, type Page, test } from '@playwright/test'
 import type { UsageView } from '../src/shared/admin.ts'
 
 test.skip(
-  Boolean(process.env.E2E_BASE_URL) && !process.env.E2E_ADMIN_PASSWORD,
-  'Gegen einen echten Server braucht es E2E_ADMIN_PASSWORD.',
+  Boolean(process.env.E2E_BASE_URL) && process.env.E2E_ADMIN !== '1',
+  'Gegen einen echten Server braucht es ein Admin-Konto in E2E_USER und E2E_ADMIN=1.',
 )
 
 const password = process.env.E2E_PASSWORD ?? 'mock'
-const adminPassword = process.env.E2E_ADMIN_PASSWORD ?? 'mock-admin'
 const mock = !process.env.E2E_BASE_URL
 
 async function login(page: Page) {
+  await page.getByLabel('Name', { exact: true }).fill(process.env.E2E_USER ?? 'mock')
   await page.getByLabel('Passwort', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Anmelden' }).click()
 }
 
-async function adminLogin(page: Page, value = adminPassword) {
-  await page.getByLabel('Admin-Passwort').fill(value)
+async function adminLogin(page: Page, value = password) {
+  await page.getByLabel('Passwort bestätigen').fill(value)
   await page.getByRole('button', { name: 'Anmelden' }).click()
 }
 
@@ -42,7 +42,7 @@ test('eigener Login, Entwurf bleibt beim Wechsel erhalten', async ({ page }) => 
 
   await adminLogin(page, 'falsch')
   await expect(page.getByRole('alert')).toBeVisible()
-  await expect(page.getByLabel('Admin-Passwort')).toBeFocused()
+  await expect(page.getByLabel('Passwort bestätigen')).toBeFocused()
   await adminLogin(page)
   await expect(page.getByRole('heading', { name: 'Token-Verbrauch' })).toBeVisible()
 
@@ -52,9 +52,9 @@ test('eigener Login, Entwurf bleibt beim Wechsel erhalten', async ({ page }) => 
   await expect(page.getByRole('heading', { name: 'API-Schlüssel' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Admin abmelden' }).click()
-  await expect(page.getByLabel('Admin-Passwort')).toBeFocused()
+  await expect(page.getByLabel('Passwort bestätigen')).toBeFocused()
   await page.reload()
-  await expect(page.getByLabel('Admin-Passwort')).toBeVisible()
+  await expect(page.getByLabel('Passwort bestätigen')).toBeVisible()
 })
 
 test('Schlüssel anlegen, testen, nicht bearbeiten, löschen', async ({ page }) => {
@@ -102,17 +102,17 @@ test('abgelaufene Admin-Session führt zurück zum Admin-Login', async ({ page }
   await card.getByLabel('Schlüssel für OpenAI').fill('attrappe-ablauf-attrappe')
   await card.getByRole('button', { name: 'Speichern' }).click()
   await expect(page.getByText('Die Admin-Sitzung ist abgelaufen.')).toBeVisible()
-  await expect(page.getByLabel('Admin-Passwort')).toBeFocused()
+  await expect(page.getByLabel('Passwort bestätigen')).toBeFocused()
 })
 
-test('abgeschalteter Bereich nennt die fehlende Einstellung', async ({ page }) => {
+test('ein Konto ohne Admin-Recht kommt nicht hinein', async ({ page }) => {
   await page.route('**/api/admin/session', (route) =>
     route.fulfill({ json: { enabled: false, loggedIn: false } }),
   )
   await page.goto('/admin')
   await login(page)
-  await expect(page.getByText('ANCS_ADMIN_PASSWORD_HASH')).toBeVisible()
-  await expect(page.getByLabel('Admin-Passwort')).toHaveCount(0)
+  await expect(page.getByText('Dein Konto hat keinen Zugang')).toBeVisible()
+  await expect(page.getByLabel('Passwort bestätigen')).toHaveCount(0)
 })
 
 test('fehlender Hauptschlüssel und nicht lesbarer Schlüssel', async ({ page }) => {
@@ -218,6 +218,6 @@ test('Zurück und Vor wechseln zwischen Notebook und Admin', async ({ page }) =>
   await page.goBack()
   await expect(page).toHaveURL(notebook)
   await page.goForward()
-  await expect(page.getByLabel('Admin-Passwort')).toBeVisible()
+  await expect(page.getByLabel('Passwort bestätigen')).toBeVisible()
   await expect(page).toHaveURL(/\/admin$/)
 })

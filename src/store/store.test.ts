@@ -6,7 +6,7 @@ import { expect, it, onTestFinished } from 'vitest'
 import { setup } from '../server/test-setup.ts'
 import { hashBytes, originalFiles } from './files.ts'
 import { MIGRATIONS } from './schema.ts'
-import { Store } from './store.ts'
+import { Store, type User } from './store.ts'
 
 function tempDir(): string {
   const dir = mkdtempSync(join(tmpdir(), 'ancs-store-'))
@@ -14,10 +14,14 @@ function tempDir(): string {
   return dir
 }
 
-it('migriert einmal und legt genau ein Notebook an', () => {
+it('migriert einmal, ein Konto beginnt mit genau einem Notebook', () => {
   const path = join(tempDir(), 'db')
   const first = new Store(path)
-  const [notebook] = first.notebooks()
+  expect(first.notebooks()).toEqual([])
+  const lisa = first.createUser({ name: 'lisa', passwordHash: 'x', admin: false }) as User
+  const [notebook, ...rest] = first.notebooksOf(lisa.id)
+  expect(notebook?.name).toBe('Mein Notebook')
+  expect(rest).toEqual([])
   first.close()
   const second = new Store(path)
   expect(second.notebooks()).toEqual([notebook])

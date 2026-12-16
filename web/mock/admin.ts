@@ -15,12 +15,12 @@ import type {
 } from '../../src/shared/admin.ts'
 
 /**
- * Admin-Attrappe. Passwort: `mock-admin`, Passwort `limit` führt zu 429.
+ * Admin-Attrappe. Passwort wie beim Login: `mock`, Passwort `limit` führt zu 429.
  * Wörter im Schlüssel: abgelehnt, limit, timeout, offline, unerwartet bestimmen das Testergebnis,
  * `unlesbar` legt einen nicht entschlüsselbaren an, `ablauf` beendet die Admin-Session.
  * Zustände des Servers: ANCS_MOCK_ADMIN=aus, ANCS_MOCK_MASTER_KEY=aus, ANCS_MOCK_USAGE=leer.
  */
-const password = process.env.ANCS_MOCK_ADMIN_PASSWORD ?? 'mock-admin'
+const password = process.env.ANCS_MOCK_PASSWORD ?? 'mock'
 const enabled = process.env.ANCS_MOCK_ADMIN !== 'aus'
 const storable = process.env.ANCS_MOCK_MASTER_KEY !== 'aus'
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
@@ -63,8 +63,8 @@ export function createAdminMock() {
     if (route === 'POST /login') {
       const given = ((await input()) as { password?: string }).password
       if (given === 'limit') return fail(429, 'Zu viele Versuche. Warte einige Minuten.')
-      if (!enabled) return fail(403, 'Der Admin-Bereich ist ausgeschaltet.')
-      if (given !== password) return fail(403, 'Das Admin-Passwort stimmt nicht.')
+      if (!enabled) return fail(403, 'Dieses Konto hat keinen Zugang zum Admin-Bereich.')
+      if (given !== password) return fail(403, 'Das Passwort stimmt nicht.')
       sessions.add(token)
       return session()
     }

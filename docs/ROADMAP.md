@@ -13,7 +13,6 @@ Someone at Everlast opens a link and finds a small, finished product: a notebook
 ## Next
 
 - Real Claude calls: documents 03, 04 and 08 in the app with Sonnet. Single calls and fixed pairs are done
-- Multi-user: accounts and an owner per notebook, so that each user sees only their own notebooks. Built locally
 - Deployment on the Hetzner server, once everything runs locally
 - Acceptance on the real server, including restart and phone width
 - README and documentation, then the hand-in
@@ -37,7 +36,7 @@ On the Hetzner server, with OpenAI embeddings ([decision](decisions/0001-embeddi
 
 ### 3. Requirements of the assignment
 The nine requirements and their evidence are in [PROTOCOL.md, section 7](evaluation/PROTOCOL.md#7-product-requirements). Open against the real server:
-- [ ] Requirement 7, each user sees only their own notebooks: **multi-user, decided by Lisa on 2026-12-16**. Every route checks the owner, a test proves that a second user gets nothing
+- [x] Requirement 7, each user sees only their own notebooks: **multi-user, decided by Lisa on 2026-12-16**. Every route checks the owner, a test proves that a second user gets nothing
 - [ ] Notebooks, follow-up questions, reload and restart (1, 5, 6, T20)
 - [ ] Broken file, no matching passage and Claude not reachable give an understandable message (8)
 - [ ] The whole flow at 390 px (9, T20)

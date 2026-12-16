@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import type { SessionView } from '../../../src/shared/api.ts'
 import { api, messageOf } from '../api.ts'
 import type { Drafts } from '../hooks/useDrafts.ts'
 import { useNotebooks } from '../hooks/useNotebooks.ts'
@@ -11,6 +12,7 @@ import { PathLink } from './PathLink.tsx'
 import { Room } from './Room.tsx'
 
 interface Props {
+  user: SessionView['user']
   drafts: Drafts
   path: string
   navigate: Navigate
@@ -18,7 +20,7 @@ interface Props {
   onLoggedOut: () => void
 }
 
-export function Notebooks({ drafts, path, navigate, onOpenAdmin, onLoggedOut }: Props) {
+export function Notebooks({ user, drafts, path, navigate, onOpenAdmin, onLoggedOut }: Props) {
   const { notebooks, error, refresh, create, rename, remove } = useNotebooks()
   // Notebook, das statt eines unbekannten geöffnet wurde.
   const [fallback, setFallback] = useState<string | null>(null)
@@ -117,9 +119,12 @@ export function Notebooks({ drafts, path, navigate, onOpenAdmin, onLoggedOut }: 
             {logoutError}
           </p>
         )}
-        <PathLink href="/admin" className="topbar-link" onOpen={onOpenAdmin}>
-          Admin
-        </PathLink>
+        {user?.admin && (
+          <PathLink href="/admin" className="topbar-link" onOpen={onOpenAdmin}>
+            Admin
+          </PathLink>
+        )}
+        {user && <span className="topbar-user">{user.name}</span>}
         <button type="button" className="topbar-link" onClick={logout}>
           Abmelden
         </button>
