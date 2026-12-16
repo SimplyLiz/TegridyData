@@ -161,3 +161,18 @@ Since 2026-12-16 on branch `evaluation`: V1 is the prompt of the second check fo
 - **One model does everything.** `ANCS_KNOWLEDGE_MODEL` sets extraction, comparison and second check together. Sonnet for the second check alone, with a cheaper model for the rest, needs a small change and is not built.
 - **Old verdicts.** With a local model, a new `RELATE_VERSION` repeats extraction as well, because both versions share one hash. With Claude, finished documents are **not** repeated and old verdicts stay. For the hand-in, a fresh import of the demo documents is enough.
 - **Qwen and Haiku still make false replacements.** `docs/user/setup.md` now recommends Sonnet and names this limit. Not built: a rule that shows "replaces" as "unclear" unless subject and attribute have literally the same names. It would also turn 3 of the 4 real replacements among the 15 stored pairs into "unclear".
+
+## Qwen: V2 with thinking, fixed in advance
+
+Added on 2026-12-16, 22:40, before the first call. No Claude calls. LisaPC, at most 40 minutes.
+
+**Why.** The committed demo database holds verdicts from before the change. Two of its four conflicts shown as resolved are wrong (`97fdd570`, and `42725097` with `e2d8d44f`). Without Claude only Qwen can judge them again, and with V1 and thinking it still reports two false replacements (`5f13ab47`, `97fdd570`), both with `sameAttribute: true`. V2 changes exactly that field and never ran with Qwen.
+
+| Step | Pairs | Variants | Calls |
+|---|---|---|---|
+| 1 | all 37 | V2, once | 37 |
+| 2 | the 9 stored pairs of the demo | V1 and V2, twice | 36 |
+
+The comparison for step 1 is the V1 run of 20:34 on the same 37 pairs.
+
+**V2 is better** only if it has fewer false conflicts than V1 and loses no real one, resolves no open one and has no wrong direction, in any pass. Otherwise V1 stays. No further variant after this.
