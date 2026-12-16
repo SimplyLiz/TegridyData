@@ -72,6 +72,7 @@ export function read(user: string): unknown {
         return {
           supported1: true,
           supported2: true,
+          sameAttribute: true,
           evidence: [{ place: dated + 1, quote: line }],
           verdict: 'vereinbar',
           current: null,
@@ -84,6 +85,7 @@ export function read(user: string): unknown {
       return {
         supported1: true,
         supported2: true,
+        sameAttribute: true,
         evidence: loser < 0 ? [] : [{ place: at + 1, quote }],
         verdict: loser < 0 ? 'widerspricht' : 'löst ab',
         current: loser < 0 ? null : (labelsIn(user)[1 - loser] ?? null),

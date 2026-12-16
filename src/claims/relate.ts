@@ -8,7 +8,6 @@ import {
   NO_TOKENS,
   type StructuredModel,
   StructuredModelError,
-  type StructuredRequest,
 } from '../model/structured.ts'
 import type { TokenCounts } from '../shared/admin.ts'
 import type { Evidence, NewRelation, Reconciliation } from '../store/claims.ts'
@@ -99,6 +98,8 @@ ${COMMON_RULES}`
 const CHECK_PROMPT = `Du prüfst, ob sich zwei Aussagen aus Dokumenten wirklich widersprechen. Die Stellen 1 und 2 sind die Umgebung der Aussagen 1 und 2. Weitere Stellen hat eine grobe Suche ausgewählt: Sie können den Fall klären, oft haben sie nichts damit zu tun.
 
 supported1 und supported2: true, wenn die eigene Stelle die Aussage wirklich stützt. false, wenn Gegenstand, Merkmal, Wert oder Modalität nicht aus ihr hervorgehen oder sie etwas anderes sagt. Bezugsgröße, Geltungsbereich und Zeitraum können aus einem anderen Teil des Dokuments stammen: Fehlen sie an der Stelle, ist das kein Grund für false.
+
+sameAttribute: true, wenn beide Aussagen dasselbe Merkmal desselben Gegenstands betreffen. Entscheide nach der Bedeutung, nicht nach den Namen: Dasselbe Merkmal heißt oft verschieden, mal allgemein, mal ausführlich, und derselbe Gegenstand kann anders benannt oder nur umschrieben sein. Verschiedene Werte, Bezugsgrößen, Geltungsbereiche oder Zeiträume sind kein Grund für false. Sagt eine Aussage, dass die Regelung der anderen ersetzt, geändert oder aufgehoben wird, gilt ebenfalls true. false nur, wenn die Aussagen sicher verschiedene Fragen beantworten, sodass beide Angaben ohnehin nebeneinander stehen. Im Zweifel true.
 
 Suche dann ernsthaft nach einer Lesart, in der beide Aussagen stimmen, und nach einer ausdrücklichen Ablösung.
 
@@ -197,6 +198,7 @@ const checkSchema = (labels: readonly [string, string]) =>
   z.strictObject({
     supported1: z.boolean(),
     supported2: z.boolean(),
+    sameAttribute: z.boolean(),
     evidence: evidenceSchema,
     verdict: z.enum(['löst ab', 'vereinbar', 'hinweis', 'widerspricht']),
     current: z.enum(labels).nullable(),
@@ -486,6 +488,118 @@ function settle(
   return { ...pair, kind: 'widerspricht', question, evidence: [] }
 }
 
+/**
+ * Wörter, die denselben Wert ins Gegenteil drehen: Grenzen, Richtung, Anfang und Ende, Ausschluss,
+ * Erlaubnis, Verhältnis zu einer anderen Regelung. Sie stehen im Wert, im Merkmal, im Gegenstand oder
+ * nur im Zitat. Ein Treffer zu viel schadet nicht, dann entscheidet weiter das Modell.
+ */
+const QUALIFIER = new RegExp(
+  [
+    'mindest|wenigstens|minim|höchst|maxim|limit|grenz|spätest|frühest|läng(?:er|st)|kürze(?:r|st)',
+    'erhöh|steig|zusätzlich|zuschlag|aufschlag|senk|sink|reduzier|verringer|rabatt|abzug|abschlag|nachlass',
+    'beginn|anfang|start|ende[nt]?(?!\\p{L})|endet|ablauf|eintritt|austritt|überschr|unterschr',
+    'ersetz|ablös|abgelöst|änder|ergänz|aufheb|aufgehob|hebt|unberührt|besteh|bleib|widerruf',
+    'verbot|verbiet|untersag|unzulässig|zulässig|erlaub|gestatte|pflicht|muss|müssen|darf|dürfen|kann|können|soll',
+    'nicht|kein|ohne|außer|ausgenommen|ausschließ|einschließ|inklusiv|exklusiv|netto|brutto|meist|regel(?!ung|t)',
+    '(?<!\\p{L})(?:ab|bis|von|vom|vor|nach|seit|über|unter|mehr|weniger|nur|erst|nie|je|pro|plus|minus)(?!\\p{L})',
+    '[<>≤≥±+]',
+  ].join('|'),
+  'giu',
+)
+
+const plain = (text: string | null) =>
+  text === null ? null : text.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase()
+
+/**
+ * Zwei Aussagen mit demselben Wert widersprechen sich nicht. Das gilt nur, wenn sonst nichts sie
+ * trennt: „5 % ab 10 Stück“ und „5 % ab 20 Stück“ sind ein echter Widerspruch. Deshalb müssen auch
+ * Bezugsgröße, Geltungsbereich und Zeitraum übereinstimmen, dazu Merkmal oder Wortlaut, und keine
+ * Seite darf ein einschränkendes Wort oder im Zitat eine Zahl haben, die der anderen fehlt. Der
+ * Gegenstand darf verschieden heißen. Im Zweifel false.
+ */
+function saysSameValue(documents: RelateDocuments, [a, b]: Sides): boolean {
+  const same = (x: string | null, y: string | null) => plain(x) === plain(y)
+  const quoteOf = (claim: RelateClaim) =>
+    documentOf(documents, claim).text.slice(claim.start, claim.end)
+  const marksOf = (claim: RelateClaim) => {
+    const quote = plain(quoteOf(claim)) ?? ''
+    const text = `${plain(claim.subject)}\n${plain(claim.attribute)}\n${quote}`
+    const marks = [...(text.match(QUALIFIER) ?? []), ...(quote.match(/\d+/g) ?? [])]
+    return [...new Set(marks)].sort().join(' ')
+  }
+  return (
+    a.negated === b.negated &&
+    a.modality === b.modality &&
+    (['value', 'unit', 'basis', 'scope', 'period'] as const).every((key) => same(a[key], b[key])) &&
+    (same(a.attribute, b.attribute) || same(quoteOf(a), quoteOf(b))) &&
+    marksOf(a) === marksOf(b)
+  )
+}
+
+/**
+ * Zwei Regeln gegen Scheinkonflikte. Das Ergebnis ist `ohne Bezug` und nicht `gleich`: Dass beide
+ * dasselbe sagen, hat niemand festgestellt, oft geht es um verschiedene Gegenstände.
+ *
+ * - Gleicher Wert: kein `widerspricht` und kein `unklar`. Die Gegenprüfung läuft trotzdem, denn auch
+ *   eine Regelung mit gleichem Wert kann eine andere ausdrücklich ablösen. Belegtes bleibt.
+ * - Verschiedene Merkmale: auch kein `löst ab`, denn ein Preis löst keinen Zeitraum ab. Ein belegtes
+ *   `vereinbar` bleibt: Es ist kein Konflikt und wird bei neuen Dokumenten wieder geprüft. Heißen
+ *   Gegenstand und Merkmal wörtlich gleich, zählt ein Nein nicht, sonst verdeckte es einen Konflikt.
+ */
+function withoutFalseConflict(
+  documents: RelateDocuments,
+  sides: Sides,
+  relation: NewRelation,
+  sameAttribute: boolean,
+): NewRelation {
+  if (relation.kind === 'vereinbar') return relation
+  const [a, b] = sides
+  const sameNames =
+    plain(a.subject) === plain(b.subject) && plain(a.attribute) === plain(b.attribute)
+  const open = relation.kind === 'widerspricht' || relation.kind === 'unklar'
+  if ((sameAttribute || sameNames) && !(open && saysSameValue(documents, sides))) return relation
+  return { a: a.id, b: b.id, kind: 'ohne Bezug', question: null, evidence: [] }
+}
+
+export interface PairCheck {
+  /** Stand beider Seiten danach. Einmal geprüft bleibt geprüft. */
+  supported: [Supported, Supported]
+  /** null: Eine Seite ist nicht gestützt, sie löst nichts aus. */
+  relation: NewRelation | null
+  /** Dasselbe vor den Regeln gegen Scheinkonflikte, für den Modellvergleich. */
+  beforeRules: NewRelation | null
+  usage: TokenCounts
+}
+
+/**
+ * Gegenprüfung eines Paars: ein Aufruf samt Auswertung. `a` und `b` dürfen in beliebiger Reihenfolge
+ * stehen, `supported` gehört zu ihnen.
+ */
+export async function checkPair(
+  model: StructuredModel,
+  documents: RelateDocuments,
+  [a, b]: readonly [RelateClaim, RelateClaim],
+  refs: readonly PassageRef[],
+  signal: AbortSignal,
+): Promise<PairCheck> {
+  const sides = ordered(documents, a, b)
+  const { user, places, labels } = checkInput(documents, sides, refs)
+  const { value: check, usage } = await model.generate(
+    { purpose: 'abgleichen', system: CHECK_PROMPT, user, schema: checkSchema(labels) },
+    signal,
+  )
+  const supportOf = (claim: RelateClaim): Supported => {
+    // Einmal geprüft bleibt geprüft, sonst hinge das Ergebnis von der Zahl der Paare ab.
+    if (claim.supported !== 'ungeprüft') return claim.supported
+    return (claim === sides[0] ? check.supported1 : check.supported2) ? 'ja' : 'nein'
+  }
+  const supported: [Supported, Supported] = [supportOf(a), supportOf(b)]
+  if (supported.includes('nein')) return { supported, relation: null, beforeRules: null, usage }
+  const beforeRules = settle(documents, sides, check, places, labels)
+  const relation = withoutFalseConflict(documents, sides, beforeRules, check.sameAttribute)
+  return { supported, relation, beforeRules, usage }
+}
+
 const isProven = ({ kind }: { kind: RelationKind }) => kind === 'löst ab' || kind === 'vereinbar'
 
 /** Zeigen schon die eigenen Dokumente, dass beide Aussagen zugleich stimmen, gab es nie einen Konflikt. */
@@ -554,19 +668,23 @@ export async function reconcileClaim(
   const supported = new Map<string, Supported>()
   const supportOf = (c: RelateClaim) => supported.get(c.id) ?? c.supported
 
-  async function ask<T>(request: StructuredRequest<T>): Promise<T> {
-    if (signal.aborted) {
-      throw new StructuredModelError('abgebrochen', `${model.name}: abgebrochen`, usage)
-    }
-    try {
-      const result = await model.generate(request, signal)
-      usage = addTokens(usage, result.usage)
-      return result.value
-    } catch (error) {
-      if (!(error instanceof StructuredModelError)) throw error
-      const total = addTokens(usage, error.usage)
-      throw new StructuredModelError(error.failure, error.message, total, { cause: error.cause })
-    }
+  /** Zählt den Verbrauch aller Aufrufe mit, auch wenn einer scheitert. */
+  const counted: StructuredModel = {
+    name: model.name,
+    async generate(request, signal) {
+      if (signal.aborted) {
+        throw new StructuredModelError('abgebrochen', `${model.name}: abgebrochen`, usage)
+      }
+      try {
+        const result = await model.generate(request, signal)
+        usage = addTokens(usage, result.usage)
+        return result
+      } catch (error) {
+        if (!(error instanceof StructuredModelError)) throw error
+        const total = addTokens(usage, error.usage)
+        throw new StructuredModelError(error.failure, error.message, total, { cause: error.cause })
+      }
+    },
   }
 
   /** null: Eine Seite ist nicht gestützt, sie löst nichts aus. */
@@ -574,21 +692,14 @@ export async function reconcileClaim(
     sides: Sides,
     refs: readonly PassageRef[] = selectPlaces(sides, documents, similarity),
   ): Promise<NewRelation | null> {
-    if (sides.some((side) => supportOf(side) === 'nein')) return null
-    const { user, places, labels } = checkInput(documents, sides, refs)
-    const check = await ask({
-      purpose: 'abgleichen',
-      system: CHECK_PROMPT,
-      user,
-      schema: checkSchema(labels),
-    })
-    for (const [i, side] of sides.entries()) {
-      // Einmal geprüft bleibt geprüft, sonst hinge das Ergebnis von der Zahl der Paare ab.
-      if (supportOf(side) !== 'ungeprüft') continue
-      supported.set(side.id, (i === 0 ? check.supported1 : check.supported2) ? 'ja' : 'nein')
+    const [a, b] = sides.map((side) => ({ ...side, supported: supportOf(side) }))
+    if (!a || !b || a.supported === 'nein' || b.supported === 'nein') return null
+    const checked = await checkPair(counted, documents, [a, b], refs, signal)
+    for (const [i, side] of [a, b].entries()) {
+      const after = checked.supported[i]
+      if (after && side.supported === 'ungeprüft') supported.set(side.id, after)
     }
-    if (sides.some((side) => supportOf(side) === 'nein')) return null
-    return settle(documents, sides, check, places, labels)
+    return checked.relation
   }
 
   const relations: NewRelation[] = []
@@ -603,7 +714,10 @@ export async function reconcileClaim(
   if (candidates.length > 0) {
     const { user, places } = classifyInput(documents, claim, candidates)
     const schema = classifySchema(candidates.length)
-    const reply = await ask({ purpose: 'abgleichen', system: CLASSIFY_PROMPT, user, schema })
+    const { value: reply } = await counted.generate(
+      { purpose: 'abgleichen', system: CLASSIFY_PROMPT, user, schema },
+      signal,
+    )
     const { results } = reply
     for (const number of withoutRelation(reply)) {
       const candidate = candidates[number - 1]
@@ -653,7 +767,8 @@ export async function reconcileClaim(
       else if (kind === 'unklar' || kind === 'vereinbar') {
         // Die Gegenprüfung darf klären, aber aus einer offenen Frage keinen Widerspruch machen.
         const open: NewRelation = { ...pair, kind: 'unklar', question, evidence: [] }
-        relations.push(isProven(checked) ? checked : open)
+        const isOpen = checked.kind === 'widerspricht' || checked.kind === 'unklar'
+        relations.push(isOpen ? open : checked)
       } else relations.push(checked)
     }
   }

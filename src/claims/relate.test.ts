@@ -3,7 +3,7 @@ import { jsonSchemaOf, type StructuredModel, StructuredModelError } from '../mod
 import { FAKE_USAGE, fakeStructuredModel } from '../model/structured-fixture.ts'
 import type { NewRelation, StoredClaim } from '../store/claims.ts'
 import type { RelateClaim } from './candidates.ts'
-import { type KnownRelation, RELATE_VERSION, reconcileClaim } from './relate.ts'
+import { checkPair, type KnownRelation, RELATE_VERSION, reconcileClaim } from './relate.ts'
 import {
   classified,
   documentsOf,
@@ -35,6 +35,7 @@ const isCheck = (user: string) => user.includes('### Aussagen ')
 const check = (fields: Reply = {}) => ({
   supported1: true,
   supported2: true,
+  sameAttribute: true,
   evidence: [],
   verdict: 'widerspricht',
   current: null,
@@ -376,6 +377,130 @@ describe('Gegenprüfung', () => {
       expect.objectContaining({ a: 'n1', b: 'v1', kind: 'löst ab', extent: 'teilweise' }),
     )
     expect(relations).toContainEqual(expect.objectContaining({ b: 'v2', kind: 'ohne Bezug' }))
+  })
+})
+
+describe('Regeln gegen Scheinkonflikte', () => {
+  /** Zwei Dokumente mit je einer Aussage, deren Zitat der ganze Satz ist. */
+  const pair = (
+    [x, y]: [string, string],
+    both: Partial<RelateClaim>,
+    [first, second]: [Partial<RelateClaim>, Partial<RelateClaim>] = [{}, {}],
+  ) => [
+    testDocument('a', x, [{ quote: x, ...both, ...first }], { date: '2000-01-01' }),
+    testDocument('b', y, [{ quote: y, ...both, ...second }], { date: '2001-01-01' }),
+  ]
+  const same = 'Das Blatt beschreibt nur die Lampe.'
+  const twins = pair([same, same], { attribute: 'Inhalt', value: 'nur die Lampe' }, [
+    { subject: 'Blatt LX-01' },
+    { subject: 'Blatt LX-02', attribute: 'Thema des Blatts' },
+  ])
+  const kindsOf = async (documents: TestDocument[], fields: Reply = {}) => {
+    const kinds = []
+    for (const kind of ['widerspricht', 'unklar', 'löst Kandidat ab']) {
+      const { relations } = await reconcile(replies(kind, check(fields)), documents)
+      expect(relations).toHaveLength(1)
+      kinds.push(relations[0]?.kind)
+    }
+    return kinds
+  }
+  const FREE = ['ohne Bezug', 'ohne Bezug', 'ohne Bezug']
+  const OPEN = ['widerspricht', 'unklar', 'widerspricht']
+
+  test('gleicher Wert bei sonst gleichen Angaben ist nie ein Konflikt', async () => {
+    expect(await kindsOf(twins)).toEqual(FREE)
+    const evidence = [{ place: 1, quote: same }]
+    expect(await kindsOf(twins, { verdict: 'hinweis', evidence })).toEqual(FREE)
+    const reworded = pair(['Die Lampe hat 40 Watt.', 'Leistung der Lampe: 40 Watt'], {
+      value: '40',
+      unit: 'Watt',
+    })
+    expect(await kindsOf(reworded)).toEqual(FREE)
+  })
+
+  test('bei gleichem Wert bleibt eine belegte Ablösung oder Vereinbarkeit', async () => {
+    const evidence = [{ place: 2, quote: same }]
+    const replaced = { verdict: 'löst ab', current: 2, evidence }
+    expect(await kindsOf(twins, replaced)).toEqual(['löst ab', 'löst ab', 'löst ab'])
+    const compatible = { verdict: 'vereinbar', evidence }
+    expect(await kindsOf(twins, compatible)).toEqual(['vereinbar', 'vereinbar', 'vereinbar'])
+  })
+
+  const five = { subject: 'Team', attribute: 'Anzahl', value: '5' }
+  const limits: [string, string] = [
+    'Es sind mindestens 5 Personen.',
+    'Es sind höchstens 5 Personen.',
+  ]
+  const plainFive: [string, string] = ['Es sind 5 Personen.', 'Es sind 5 Personen.']
+  test.each<[string, TestDocument[]]>([
+    ['im Wert', pair(limits, five, [{ value: 'mindestens 5' }, { value: 'höchstens 5' }])],
+    [
+      'im Merkmal',
+      pair(plainFive, five, [{ attribute: 'Mindestzahl' }, { attribute: 'Höchstzahl' }]),
+    ],
+    ['nur im Zitat', pair(limits, five)],
+    [
+      'in der Bezugsgröße',
+      pair(plainFive, five, [{ basis: 'mindestens' }, { basis: 'höchstens' }]),
+    ],
+    ['in der Einheit', pair(plainFive, five, [{ unit: 'Personen' }, { unit: 'Teams' }])],
+    ['im Gegenstand', pair(plainFive, five, [{ subject: 'Mindestteam' }, { subject: 'Team' }])],
+    [
+      'im Geltungsbereich',
+      pair(plainFive, five, [{ scope: 'ab 10 Gästen' }, { scope: 'ab 20 Gästen' }]),
+    ],
+    ['im Zeitraum', pair(plainFive, five, [{ period: 'bis Juni' }, { period: null }])],
+    ['als weitere Zahl', pair(['5 Personen, 10 Gäste', '5 Personen, 20 Gäste'], five)],
+    ['in der Verneinung', pair(plainFive, five, [{ negated: true }, {}])],
+    [
+      'im Verhältnis zweier Regelungen',
+      pair(['Blatt 2 ersetzt Blatt 1.', 'Blatt 2 lässt Blatt 1 unberührt.'], {
+        subject: 'Blatt 2',
+        attribute: 'Verhältnis',
+        value: 'Blatt 1',
+      }),
+    ],
+    [
+      'in Merkmal und Wortlaut zugleich',
+      pair(['Das Team wächst um 5.', 'Das Team schrumpft um 5.'], five, [
+        { attribute: 'Wachstum' },
+        { attribute: 'Schrumpfung' },
+      ]),
+    ],
+  ])('gleiche Zahl, aber ein Unterschied %s: Der Widerspruch bleibt', async (_, documents) => {
+    expect(await kindsOf(documents)).toEqual(OPEN)
+  })
+
+  test('verschiedene Merkmale sind kein Konflikt und keine Ablösung, belegt vereinbar bleibt', async () => {
+    const documents = [a, change(b, { attribute: 'Baujahr' })]
+    const evidence = [{ place: 2, quote: 'nur im Keller' }]
+    const other = { sameAttribute: false, evidence }
+    expect(await kindsOf(documents, other)).toEqual(FREE)
+    expect(await kindsOf(documents, { ...other, verdict: 'hinweis' })).toEqual(FREE)
+    const replaced = { ...other, verdict: 'löst ab', current: 2 }
+    expect(await kindsOf(documents, replaced)).toEqual(FREE)
+    expect(await kindsOf(documents, { ...other, verdict: 'vereinbar' })).toEqual([
+      'vereinbar',
+      'vereinbar',
+      'vereinbar',
+    ])
+  })
+
+  test('heißen Gegenstand und Merkmal gleich, verdeckt ein falsches Nein keinen Konflikt', async () => {
+    expect(await kindsOf([a, b], { sameAttribute: false })).toEqual(OPEN)
+  })
+
+  test('die Gegenprüfung nennt auch das Ergebnis vor den Regeln', async () => {
+    const [first, second] = twins.flatMap((d) => d.claims)
+    if (!first || !second) throw new Error('Aussagen fehlen')
+    const model = replies('widerspricht')
+    const result = await checkPair(model, documentsOf(twins), [second, first], [], never)
+    expect(result).toMatchObject({
+      supported: ['ja', 'ja'],
+      relation: { kind: 'ohne Bezug' },
+      beforeRules: { kind: 'widerspricht' },
+      usage: FAKE_USAGE,
+    })
   })
 })
 
