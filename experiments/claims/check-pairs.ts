@@ -111,7 +111,7 @@ export function labelledPairs(
  * Urteil über die neun Konfliktrelationen aus Lauf 3, siehe docs/checks/2026-12-16-novara-problems.md.
  * Schlüssel ist die ID der Relation. Einige Paare kommen zweimal vor, vor und nach der Klarstellung.
  */
-const RUN3: Record<string, { kind: ExpectedKind; note: string }> = {
+export const RUN3: Record<string, { kind: ExpectedKind; note: string }> = {
   '5fdb78b2-3e6d-4003-9421-78bbf06f60e2': { kind: 'ohne Bezug', note: 'Betrag gegen Zeitraum' },
   '031fc5e3-c2da-452c-a1f9-10463166e52e': { kind: 'widerspricht', note: '54 gegen 62 Euro, offen' },
   '42725097-db2b-4a21-91c2-ca084a51b4e6': { kind: 'ohne Bezug', note: 'gleicher Wert' },
@@ -210,7 +210,7 @@ export function run3Pairs(path: string, expectations = RUN3): Pairs {
   }
 }
 
-function storedSimilarity(db: DatabaseSync): Similarity {
+export function storedSimilarity(db: DatabaseSync): Similarity {
   const vectors = new Map(
     db
       .prepare(

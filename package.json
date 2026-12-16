@@ -32,7 +32,8 @@
     "versuch:aussagen": "node experiments/claims/run.ts",
     "versuch:aussagen:auswerten": "node experiments/claims/auswerten.ts",
     "versuch:paare": "node experiments/claims/relate-run.ts",
-    "versuch:gegenpruefung": "node experiments/claims/check-run.ts"
+    "versuch:gegenpruefung": "node experiments/claims/check-run.ts",
+    "versuch:buendel": "node experiments/claims/bundle-run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

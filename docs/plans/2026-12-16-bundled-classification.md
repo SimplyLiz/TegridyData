@@ -31,6 +31,12 @@ Expected for bundles of 3: about 40 % less input for the whole knowledge layer, 
 
 **Correction of an earlier number.** The reports say that 2,305 of 2,666 compared pairs (86 %) were unrelated. 483 of those relations were only copied when document version 2 took over 19 unchanged statements, without a model call. 2,183 relations came from the model, 1,894 of them unrelated (87 %). The conclusion does not change. The table covers 2,180 of them: three came from re-checking earlier conflicts, not from classification.
 
+**Reproduced on 2026-12-16** by `pnpm versuch:buendel`, every row of the bundle sizes to the character. Two additions:
+- One of the 2,180 pairs was assigned to the wrong statement, because the second check had put its sides in a fixed order. Assigned correctly, the most pairs in one call are 10 today and 30 for bundles of 3. The sizes change by less than 0.03 %.
+- The real bundled input needs a longer prompt and a candidate list per statement: 1,566,740 characters for bundles of 3, 48.6 % of today instead of 46.7 %.
+
+The current candidate selection returns exactly the stored candidates for all 219 statements, so both variants see them in the original order.
+
 ## Decisions
 
 | Question | Decision | Reason |
@@ -74,7 +80,7 @@ Expected for bundles of 3: about 40 % less input for the whole knowledge layer, 
 4. Pairs on which the variants disagree are compared with the disagreement of today's variant with itself. Clearly more disagreement is a reason to stop, even without a missed conflict.
 5. If bundles of 3 fail, try 2. If 2 fails, the idea is dropped and documented.
 
-**What this cannot show.** Only 15 pairs test for missed conflicts: 2 from run 3 (€54 against €62, and the replacement in document 08) and 13 labelled ones. The third correct relation of run 3 came from the re-check after the clarification and does not pass through classification. Even with no miss, a true miss rate of up to about 18 % remains possible (95 %, treating the pairs as independent). Run 3 has no independent labels either, all its other judgements are Qwen's own.
+**What this cannot show.** Only 13 pairs test for missed conflicts: 2 from run 3 (€54 against €62, and the replacement in document 08) and 11 labelled ones. Two more labelled conflicts, `homeoffice-tage-kassel` and `reise-bahnklasse`, never reach classification, because the candidate selection does not offer them. That is a gap of the selection, not of bundling. The third correct relation of run 3 came from the re-check after the clarification and does not pass through classification. Even with no miss, a true miss rate of up to about 21 % remains possible (95 %, treating the pairs as independent). Run 3 has no independent labels either, all its other judgements are Qwen's own.
 
 ## Before it goes into the app
 
