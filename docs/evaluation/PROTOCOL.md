@@ -171,7 +171,7 @@ Both Novara sets are known during development, so they are regression tests and 
 | Persistence | Reload in `e2e` (mock); resuming import and extraction after a restart in the queue tests | **Restart of the real server:** notebooks, chats, citations and decisions unchanged |
 | Mobile use | Width 390 px: the chat does not overflow | **Whole flow at 390 px:** upload, question, citation, viewer, back |
 | Login | `src/server/app.test.ts`: without a session everything except login is locked | – |
-| **Separation of two users** | **None. The app has one login and no accounts** (plan, section 1) | Decision by Lisa |
+| Separation of two users | Not applicable: one login, no accounts, by design (plan, section 1) | – |
 
 Separation between notebooks is not separation between users and is not presented as such. The wording of the original assignment is not in the repository, so this list still has to be checked against it.
 
