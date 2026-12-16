@@ -20,8 +20,8 @@ All variants use the same answer model, system prompt, documents, temperature an
 |---|---|---|---|
 | **A** Long context | All active documents in full | No | Runs |
 | **B** Hybrid RAG | The app's search, `TOP_K` | No | Runs |
-| **C** Counterparts only | B, plus the passages of known conflicts that the search missed | No | To build: D without `notes` |
-| **D** Full app | As C | Yes: both sides, state, precedence, evidence | To build: extraction and comparison in the measurement corpus |
+| **C** Counterparts only | B, plus the passages of known conflicts that the search missed | No | Built, not measured |
+| **D** Full app | As C | Yes: both sides, state, precedence, evidence | Built, not measured |
 
 - **B against D is the primary comparison.** B is the app's own search, not a weakened one.
 - C separates two possible causes: D is better because the model *sees* more evidence (C also improves), or because it is *told* the state (only D improves). C is diagnostic and runs on the development cases only.
@@ -91,7 +91,7 @@ Also read by a person: every false supersession, every invalid citation, and all
 
 Blinding has a limit: conflict notes can influence the wording of D. Labels from the interface are removed, the style stays.
 
-**State of the judge, 2026-12-16:** prompt `e03ed6af` is not frozen and is not used for C and D. Measured against reference verdicts for 120 calibration answers, it rejects 18 correct answers and accepts 4 of 12 wrong ones. The reference verdicts come from a Claude session, not from a person. A third version is being built and has not been measured yet: it checks against the documents, uses a fixed list of essential facts per case and has "unsure" as a verdict of its own. It is validated on 20 other development cases, without the holdout. "Unsure" counts as neither right nor wrong, is listed separately and goes to a person.
+**State of the judge, 2026-12-16:** prompt `e03ed6af` is not frozen and is not used for C and D. Measured against reference verdicts for 120 calibration answers, it rejects 18 correct answers and accepts 4 of 12 wrong ones. The reference verdicts come from a Claude session, not from a person. A third version is being built and has not been measured yet: it checks against the documents, uses a fixed list of essential facts per case and has "unsure" as a verdict of its own. It is validated on 20 other development cases, without the holdout. "Unsure" counts as neither right nor wrong, is listed separately and goes to a person. That validation covers answers of A and B only. Before the freeze the judge is also checked on development answers of D that were given conflict notes, because their wording differs.
 
 The judge prompt is frozen before the holdout is opened. Changing it afterwards means grading all variants again and reporting both versions.
 
@@ -180,7 +180,7 @@ Separation between notebooks is not separation between users and is not presente
 `docs/user/benchmarks.md` shows one table (A, B, D) with the primary metrics, tokens and median duration, the paired comparison of B and D, and three to five example answers with at least one in which D is worse, if there is one. Open values stay marked as open. If D does not beat B, the README says so.
 
 Release checklist:
-- [ ] C and D in the harness, holdout selectable in `run.ts`, `bewerten.ts` and `auswerten.ts`
+- [x] C and D in the harness, holdout selectable in `run.ts`, `bewerten.ts` and `auswerten.ts`
 - [ ] Development run with A, B, C, D
 - [ ] New judge validated, checked against the manual sample and frozen
 - [ ] Challenge pack: smoke set, then all cases

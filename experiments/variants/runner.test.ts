@@ -113,6 +113,15 @@ test('nur B ergänzt Stichworttreffer, die der Vektorsuche fehlen', async () => 
   expect(await found('B-ohne-stichworte')).toHaveLength(10)
 })
 
+test.each(['C', 'D'])(
+  '%s scheitert ohne erschlossene Dokumente, statt wie B zu antworten',
+  async (variant) => {
+    const split = testSplit()
+    const corpus = await corpusOf(split)
+    await expect(passagesOf(split, corpus, 'preis', variant)).rejects.toThrow('nicht erschlossen')
+  },
+)
+
 test('Importfehler und abweichender Text brechen ab und hinterlassen keinen Ordner', async () => {
   const folders = () => readdirSync(tmpdir()).filter((f) => f.startsWith('ancs-messung-')).length
   const broken = fakeEmbedder({

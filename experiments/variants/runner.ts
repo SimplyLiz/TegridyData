@@ -2,7 +2,7 @@ import { existsSync, writeFileSync } from 'node:fs'
 import type { Split } from '../../evals/load.ts'
 import type { EvalCase } from '../../evals/schema.ts'
 import type { UsageRecorder } from '../../src/admin/usage.ts'
-import type { AnswerModel } from '../../src/answer/model.ts'
+import type { AnswerModel, AnswerRequest } from '../../src/answer/model.ts'
 import { isExactQuote } from '../../src/citations/verify.ts'
 import type { Corpus } from './corpus.ts'
 import {
@@ -85,6 +85,8 @@ async function answerCase(
     row.searchMs = elapsed()
     row.searchStatus = found.searchStatus
     row.passages = found.passages.map(({ document, start, end }) => ({ document, start, end }))
+    if (found.added !== undefined) row.added = found.added
+    if (found.notes) row.notes = found.notes
     // Alle Vektoren sind da. `teilweise` heißt hier also: Ein Suchweg fiel aus, gemessen würde der Ausfall.
     if (found.searchStatus !== null && found.searchStatus !== 'ok') {
       throw new Error(`Suche ${found.searchStatus}: ${found.problems.join('; ')}`)
@@ -95,10 +97,18 @@ async function answerCase(
         usage.inputTokens + (usage.cacheReadTokens ?? 0) + (usage.cacheWriteTokens ?? 0)
       row.outputTokens = usage.outputTokens ?? null
     })
-    const request = {
+    const passages = found.passages.map(({ title, headings, text }) => ({ title, headings, text }))
+    // Mit Hinweisen dieselbe Anfrage wie in der App, sonst stehen alle Passagen gleichrangig.
+    const own = passages.length - (found.added ?? 0)
+    const request: AnswerRequest = {
       question: c.question,
       history: [],
-      passages: found.passages.map(({ title, headings, text }) => ({ title, headings, text })),
+      ...(found.notes
+        ? {
+            passages: passages.slice(0, own),
+            conflicts: { passages: passages.slice(own), notes: found.notes },
+          }
+        : { passages }),
     }
     const signal = AbortSignal.any([deps.signal, AbortSignal.timeout(ANSWER_MS)])
     for await (const event of model.answer(request, signal)) {
@@ -137,8 +147,13 @@ export function openRun(path: string, meta: AnswerMeta, resume: boolean): Set<st
     topK: 'TOP_K',
     embedder: 'Embedding-Modell',
     inputHash: 'Dokumente oder Fragen',
-  } as const
-  for (const [key, name] of Object.entries(same) as [keyof typeof same, string][]) {
+    // Ohne C und D ist der Wissensstand egal.
+    ...(meta.knowledgeHash !== undefined && { knowledgeHash: 'Erschließen oder Hinweise' }),
+  }
+  for (const [key, name] of Object.entries(same) as [
+    keyof typeof same & keyof AnswerMeta,
+    string,
+  ][]) {
     if (log.meta[key] !== meta[key]) {
       throw new Error(`Fortsetzen nicht möglich, ${name} anders: ${log.meta[key]} → ${meta[key]}`)
     }
@@ -151,7 +166,7 @@ export function openRun(path: string, meta: AnswerMeta, resume: boolean): Set<st
 
 /**
  * Nacheinander, weil LisaPC einen Slot hat. Die Varianten wechseln sich je Fall ab: Bricht der Lauf
- * ab, fehlt beiden gleich viel.
+ * ab, fehlt allen gleich viel. Die Reihenfolge rotiert, damit der Prompt-Cache keine bevorzugt.
  */
 export async function runVariants(deps: {
   split: Split
@@ -166,10 +181,11 @@ export async function runVariants(deps: {
   const byId = new Map(allCases(deps.split).map((c) => [c.id, c]))
   const { variants, runs, caseIds } = deps.options
   for (let run = 1; run <= runs; run++) {
-    for (const caseId of caseIds) {
+    for (const [index, caseId] of caseIds.entries()) {
       const c = byId.get(caseId)
       if (!c) throw new Error(`Unbekannter Fall ${caseId}`)
-      for (const variant of variants) {
+      const first = (index + run - 1) % variants.length
+      for (const variant of [...variants.slice(first), ...variants.slice(0, first)]) {
         if (deps.done.has(rowKey({ caseId, variant, run }))) continue
         const row = await answerCase(deps, c, variant, run)
         // Von Hand abgebrochen ist kein Messergebnis, `--weiter` holt die Antwort nach.
