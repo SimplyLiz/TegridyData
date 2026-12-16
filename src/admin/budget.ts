@@ -5,10 +5,14 @@ import { dirname, join } from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import { NO_TOKENS } from '../model/structured.ts'
 import type { TokenCounts, UsagePurpose } from '../shared/admin.ts'
+import { currentAccount } from './account.ts'
 import { costUsd } from './prices.ts'
 
 /** Für alle Läufe, Skripte und Datenordner auf diesem Rechner zusammen. Erhöhen heißt: hier ändern. */
 export const LIMIT_USD = 3
+
+/** Je Konto, insgesamt und nicht je Monat. Gilt zusätzlich zu `LIMIT_USD` und den Freigaben. */
+export const ACCOUNT_LIMIT_USD = 5
 
 /** Wofür Lisa Geld einzeln freigibt. Ohne Freigabe geht kein Aufruf hinaus. */
 export const USE_CASES = ['antworten', 'wissen', 'gegenpruefung'] as const
@@ -21,6 +25,11 @@ const PROVIDER = 'anthropic'
 
 export class BudgetError extends Error {
   override name = 'BudgetError'
+}
+
+/** Das Konto hat seinen Betrag verbraucht. Eine Freigabe ändert daran nichts. */
+export class AccountLimitError extends BudgetError {
+  override name = 'AccountLimitError'
 }
 
 export interface PlannedCall {
@@ -72,9 +81,17 @@ export interface Reservation {
 export class Budget {
   readonly limitUsd: number
   readonly run: string
+  readonly #accountLimitUsd: number | null
   readonly #db: DatabaseSync
 
-  constructor(options: { path: string; run: string; limitUsd?: number }) {
+  /** Mit `accountLimitUsd` geht ohne Konto nichts hinaus. Skripte arbeiten für niemanden und lassen es weg. */
+  constructor(options: {
+    path: string
+    run: string
+    limitUsd?: number
+    accountLimitUsd?: number
+  }) {
+    this.#accountLimitUsd = options.accountLimitUsd ?? null
     this.run = options.run
     this.limitUsd = options.limitUsd ?? LIMIT_USD
     if (options.path !== ':memory:') mkdirSync(dirname(options.path), { recursive: true })
@@ -103,6 +120,30 @@ export class Budget {
         cache_write_tokens INTEGER NOT NULL DEFAULT 0
       ) STRICT;
     `)
+    this.#addAccountColumn()
+  }
+
+  /** Dateien von vor den Grenzen je Konto haben die Spalte nicht. Alte Aufrufe gehören zu keinem Konto. */
+  #addAccountColumn(): void {
+    this.#db.exec('BEGIN IMMEDIATE')
+    try {
+      const columns = this.#db.prepare('PRAGMA table_info(call)').all()
+      if (!columns.some((column) => column.name === 'account')) {
+        this.#db.exec('ALTER TABLE call ADD COLUMN account TEXT')
+      }
+      this.#db.exec('COMMIT')
+    } catch (error) {
+      this.#db.exec('ROLLBACK')
+      throw error
+    }
+  }
+
+  /** Einschließlich offener Reservierungen. */
+  accountSpentUsd(account: string): number {
+    const row = this.#db
+      .prepare('SELECT coalesce(sum(cost_usd), 0) AS spent FROM call WHERE account = ?')
+      .get(account)
+    return Number(row?.spent)
   }
 
   /** Einschließlich offener Reservierungen. */
@@ -140,10 +181,12 @@ export class Budget {
       throw new BudgetError(`Für ${model} ist kein Preis hinterlegt, der Aufruf unterbleibt.`)
     }
     const reserved = single * attempts
+    const account = currentAccount()
     // Prüfen und Eintragen in einem Zug, sonst passten zwei Prozesse zugleich in denselben Rest.
     this.#db.exec('BEGIN IMMEDIATE')
     let id: number | bigint
     try {
+      this.#checkAccount(account, reserved)
       const release = this.released(useCase)
       if (!release || release.spentUsd + reserved > release.usd) {
         throw new BudgetError(
@@ -158,10 +201,10 @@ export class Budget {
       }
       id = this.#db
         .prepare(
-          `INSERT INTO call (release_id, at, run, purpose, model, status, cost_usd)
-           VALUES (?, ?, ?, ?, ?, 'offen', ?)`,
+          `INSERT INTO call (release_id, at, run, purpose, model, status, cost_usd, account)
+           VALUES (?, ?, ?, ?, ?, 'offen', ?, ?)`,
         )
-        .run(release.id, Date.now(), this.run, purpose, model, reserved).lastInsertRowid
+        .run(release.id, Date.now(), this.run, purpose, model, reserved, account).lastInsertRowid
       this.#db.exec('COMMIT')
     } catch (error) {
       this.#db.exec('ROLLBACK')
@@ -186,6 +229,19 @@ export class Budget {
             id,
           )
       },
+    }
+  }
+
+  #checkAccount(account: string | null, reserved: number): void {
+    const limit = this.#accountLimitUsd
+    if (limit === null) return
+    if (account === null)
+      throw new BudgetError('Der Aufruf gehört zu keinem Konto und unterbleibt.')
+    const spent = this.accountSpentUsd(account)
+    if (spent + reserved > limit) {
+      throw new AccountLimitError(
+        `Konto ${account}: ${usd(spent)} von ${usd(limit)} sind verbraucht oder reserviert, der Aufruf könnte ${usd(reserved)} kosten.`,
+      )
     }
   }
 

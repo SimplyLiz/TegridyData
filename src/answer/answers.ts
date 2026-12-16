@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
-import { BudgetError } from '../admin/budget.ts'
+import { forAccount } from '../admin/account.ts'
+import { AccountLimitError, BudgetError } from '../admin/budget.ts'
 import { isExactQuote } from '../citations/verify.ts'
 import { type KnowledgeState, knowledgeState } from '../claims/knowledge-state.ts'
 import type { Embedder } from '../embeddings/embedder.ts'
@@ -113,7 +114,8 @@ export class Answers {
 
   /** Das letzte Ereignis ist `final`. `client` bricht ab, wenn niemand mehr zuhört. */
   ask(chat: ChatView, question: string, client: AbortSignal, emit: Emit): Promise<void> {
-    const work = this.#ask(chat, question, client, emit)
+    const owner = this.#store.ownerOf(chat.notebookId)
+    const work = forAccount(owner, () => this.#ask(chat, question, client, emit))
     this.#running.add(work)
     return work.finally(() => this.#running.delete(work))
   }
@@ -272,9 +274,11 @@ export class Answers {
       } else {
         this.#log(`Antwortmodell ${this.#model.name} gescheitert`, cause)
         error =
-          cause instanceof BudgetError
-            ? 'Für Antworten von Claude ist kein ausreichender Betrag freigegeben.'
-            : 'Das Antwortmodell ist ausgefallen.'
+          cause instanceof AccountLimitError
+            ? 'Das Kostenlimit deines Kontos ist erreicht.'
+            : cause instanceof BudgetError
+              ? 'Für Antworten von Claude ist kein ausreichender Betrag freigegeben.'
+              : 'Das Antwortmodell ist ausgefallen.'
       }
     }
     // Nicht warten: Ein hängendes Modell beendet sich vielleicht nie.

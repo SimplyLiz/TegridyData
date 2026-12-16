@@ -215,6 +215,12 @@ export class Store {
     return !!this.#get('SELECT 1 FROM notebook WHERE id = ? AND owner_id = ?', notebookId, userId)
   }
 
+  /** null: kein Notebook oder noch ohne Konto. */
+  ownerOf(notebookId: string): string | null {
+    const row = this.#get('SELECT owner_id AS owner FROM notebook WHERE id = ?', notebookId)
+    return (row?.owner as string | null | undefined) ?? null
+  }
+
   notebookOfSource(id: string): string | null {
     const row = this.#get('SELECT notebook_id FROM source WHERE id = ?', id)
     return (row?.notebook_id as string | undefined) ?? null

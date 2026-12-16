@@ -12,6 +12,12 @@ import { findPrevious } from './similar.ts'
 
 const BATCH_SIZE = 16
 
+/**
+ * Grob 40 Seiten. Kosten und Dauer der Auswertung wachsen mit dem Text, nicht mit der Dateigröße.
+ * Schon importierte Dokumente bleiben.
+ */
+export const MAX_TEXT_CHARS = 100_000
+
 /** Ohne Interna. Extraktionsfehler bringen ihre Meldung selbst mit. */
 const STEP_ERRORS: Record<ImportStep, string> = {
   registrieren: 'Die Datei konnte nicht gespeichert werden.',
@@ -149,6 +155,14 @@ export class ImportQueue {
     if (this.#stopped) return
     if (extracted.text.trim() === '') {
       throw new ExtractError('Das Dokument enthält keinen lesbaren Text.')
+    }
+    if (extracted.text.length > MAX_TEXT_CHARS) {
+      const [length, most] = [extracted.text.length, MAX_TEXT_CHARS].map((n) =>
+        n.toLocaleString('de-DE'),
+      )
+      throw new ExtractError(
+        `Das Dokument ist zu lang: ${length} Zeichen Text, möglich sind ${most}. Teile es auf.`,
+      )
     }
     this.#store.saveDocumentText(version.id, extractor.parser, extracted)
   }

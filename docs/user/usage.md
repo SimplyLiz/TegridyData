@@ -5,7 +5,7 @@
 The interface is in German. This page gives the German labels where you need them.
 
 ## Adding sources
-Click **Hinzufügen** (Add) to upload PDF, DOCX, Markdown or TXT files, up to 20 MB each and up to 300 pages for PDFs. You can ask questions about a source as soon as it is searchable.
+Click **Hinzufügen** (Add) to upload PDF, DOCX, Markdown or TXT files, up to 20 MB and 100,000 characters of text each (roughly 40 pages), and up to 300 pages for PDFs. You can ask questions about a source as soon as it is searchable.
 
 ANCS Demo rejects scans that contain no text. It has no text recognition (OCR).
 

@@ -1,5 +1,7 @@
 /** Hintergrundlauf für Schritt 5 und 6 aus 5.3: erschließt und gleicht ab, was durchsuchbar ist. */
 import { setImmediate } from 'node:timers/promises'
+import { forAccount } from '../admin/account.ts'
+import { AccountLimitError } from '../admin/budget.ts'
 import { runningLines } from '../import/running-lines.ts'
 import type { Log } from '../log.ts'
 import { NO_TOKENS, type StructuredModel, StructuredModelError } from '../model/structured.ts'
@@ -19,6 +21,7 @@ export const KNOWLEDGE_VERSION = hash(JSON.stringify([EXTRACT_VERSION, RELATE_VE
 const RETRY = '„Wiederholen“ macht an derselben Stelle weiter.'
 const UNREACHABLE = `Das Modell ist nicht erreichbar. ${RETRY}`
 const LIMIT = `Für die Auswertung mit Claude ist kein ausreichender Betrag freigegeben. ${RETRY}`
+const ACCOUNT_LIMIT = 'Das Kostenlimit deines Kontos ist erreicht.'
 const HELD = 'Noch nicht ausgewertet, denn das kostet Geld. „Wiederholen“ startet die Auswertung.'
 const UNUSABLE = `Das Modell lieferte kein brauchbares Ergebnis. ${RETRY}`
 const FAILED = `Das Dokument konnte nicht ausgewertet werden. ${RETRY}`
@@ -180,7 +183,8 @@ export class KnowledgeQueue {
         this.#loop = null
         return
       }
-      await this.#process(run)
+      const owner = this.#store.ownerOf(run.notebookId)
+      await forAccount(owner, () => this.#process(run))
     }
   }
 
@@ -210,7 +214,9 @@ export class KnowledgeQueue {
       : error.failure === 'anfrage'
         ? UNREACHABLE
         : error.failure === 'limit'
-          ? LIMIT
+          ? error.cause instanceof AccountLimitError
+            ? ACCOUNT_LIMIT
+            : LIMIT
           : UNUSABLE
     this.#store.claims.addUsage(run.id, spent())
     this.#store.claims.failRun(run.id, message, true)

@@ -6,7 +6,7 @@ import { ExtractError, type Extractor } from '../extract/extract.ts'
 import { txtExtractor } from '../extract/txt.ts'
 import { searchInput } from '../passages/input.ts'
 import { fakeEmbedder, setup } from '../server/test-setup.ts'
-import { passageHash } from './queue.ts'
+import { MAX_TEXT_CHARS, passageHash } from './queue.ts'
 
 /** Jeder Absatz eine eigene Passage. */
 const long = (count: number) =>
@@ -131,6 +131,21 @@ describe('Fehler und Wiederaufnahme', () => {
     expect(t.versionView(a).import.error).toBe('Das PDF ist verschlüsselt.')
     expect(t.versionView(b).import.error).toBe('Die Datei konnte nicht gelesen werden.')
     expect(t.logs.join()).toMatch(/geheim/)
+  })
+
+  it('lehnt zu langen Text ab, bevor etwas eingebettet wird', async () => {
+    const t = setup()
+    const fits = await t.importText('a.txt', 'wort '.repeat(MAX_TEXT_CHARS / 5 - 1))
+    expect(t.versionView(fits).import.status).toBe('durchsuchbar')
+    const { calls } = t.embedder as ReturnType<typeof fakeEmbedder>
+    const before = calls.length
+    const tooLong = await t.importText('b.txt', 'x'.repeat(MAX_TEXT_CHARS + 1))
+    expect(t.versionView(tooLong).import).toMatchObject({
+      status: 'fehler',
+      retryable: false,
+      error: 'Das Dokument ist zu lang: 100.001 Zeichen Text, möglich sind 100.000. Teile es auf.',
+    })
+    expect(calls).toHaveLength(before)
   })
 
   it('meldet Dokumente ohne Text und blockiert den nächsten Import nicht', async () => {

@@ -3,7 +3,7 @@ import { mkdirSync } from 'node:fs'
 import type { Server } from 'node:http'
 import { join, resolve } from 'node:path'
 import { serve } from '@hono/node-server'
-import { Budget, budgetPath, usd } from '../admin/budget.ts'
+import { ACCOUNT_LIMIT_USD, Budget, budgetPath, usd } from '../admin/budget.ts'
 import { parseMasterKey } from '../admin/crypto.ts'
 import { ApiKeys } from '../admin/keys.ts'
 import { usageRecorder } from '../admin/usage.ts'
@@ -108,6 +108,7 @@ const claude = (claudeAnswers || claudeKnowledge) && {
   apiKey: () => keys.reveal('anthropic') ?? (env.ANTHROPIC_API_KEY || null),
   budget: new Budget({
     path: budgetPath(),
+    accountLimitUsd: ACCOUNT_LIMIT_USD,
     run: env.ANCS_CLAUDE_RUN || `server ${new Date().toISOString()}`,
   }),
   recordUsage,

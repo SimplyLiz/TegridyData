@@ -50,6 +50,10 @@ Order: read the key, reserve the worst case, send, count. All calls are streamed
 ## Cost limit
 `LIMIT_USD = 3` in `src/admin/budget.ts`. It covers everything together: server, scripts, all data folders, all restarts. The count is in `~/.ancs/claude-budget.db`, deliberately outside the data folder, because an empty app would otherwise start at zero. There is no variable to raise it; that takes a change in the code. Deleting the file resets the count.
 
+**Per account:** `ACCOUNT_LIMIT_USD = 5` in the same file, in total and not per month, on top of the limits above. As long as `LIMIT_USD` is lower, the total stops calls first. Answers and document evaluation count for the owner of the notebook (`src/admin/account.ts`). On the server, a call without an account is refused. Scripts work for nobody and only have the total limit. Calls from before this limit belong to no account.
+
+**Document length:** `MAX_TEXT_CHARS = 100,000` in `src/import/queue.ts`, checked after reading and before anything is embedded or evaluated. The file size says little about the cost: a 20 MB text file would otherwise pass.
+
 1. Before a call, the worst case is reserved: every byte of the request as one token at the most expensive input price, plus 2,000 tokens for what the API adds, plus `max_tokens`, times three because the SDK may retry twice.
 2. If that does not fit into the release of the use case or into the total, or the model has no price, nothing is sent. The knowledge view and the answer then say that not enough money is released.
 3. After the call, the real cost replaces the reservation. Attempts rejected with an HTTP error count 0. Attempts without any reply count in full, because it is unknown whether they are billed. If a stream breaks off, the output counts up to `max_tokens`.
