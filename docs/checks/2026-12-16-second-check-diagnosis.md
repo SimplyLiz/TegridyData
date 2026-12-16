@@ -134,7 +134,7 @@ Raw data: `experiments/claims/results/diagnose-*.jsonl`. The stress pairs need t
 
 ## Claude
 
-Haiku 5.5 with V0 and V1 on all 37 pairs, Sonnet 5.5 with V0 and V1 on the 17 stored pairs, one pass each. V1 for Sonnet was added to the original plan so that both settings can be compared. Thinking was off, as in the app (`THINKING` in `src/model/claude.ts`), and the app sets no temperature for Claude. All 108 calls succeeded on the first attempt. One pair (`stress-792`, Haiku, V0) also ran once before as a test, with the same result, and is counted once.
+Haiku 5.5 with V0 and V1 on all 37 pairs, Sonnet 5.5 with V0 and V1 on the 17 stored pairs, one pass each. V1 for Sonnet was added to the original plan so that both settings can be compared. Thinking was off, as in the app (`THINKING` in `src/model/claude.ts`), and the app sets no temperature for Claude. Effort was not sent either, so Haiku ran at its default `medium` and Sonnet at `high`. Checked against Anthropic's documentation: without tools, Sonnet's `between_tools` really means no thinking, but Anthropic advises against it for tasks like this one, see [causes](2026-12-16-second-check-causes.md). All 108 calls succeeded on the first attempt. One pair (`stress-792`, Haiku, V0) also ran once before as a test, with the same result, and is counted once.
 
 **False and lost conflicts**, after the rules:
 
