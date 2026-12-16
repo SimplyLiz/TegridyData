@@ -298,6 +298,26 @@ Report: [baseline A versus B](checks/2026-12-16-baseline-a-versus-b.md). Tag: `b
 
 Reports: [judge calibration](checks/2026-12-16-judge-calibration.md), [retrieval audit](checks/2026-12-16-retrieval-audit.md). Commits: `3e67d28`, `0771a06`, `fa6f097`, `ec9c59a`.
 
+### 22. Claude is connected, but only to a simulated API (16 Dec, afternoon)
+
+**Set out to:** repair cost tracking, connect Claude, build the two rules against false conflicts, and then start a small paid run. Lisa then decided to build and document everything first, without the run, and to evaluate and plan again afterwards.
+
+**What happened.**
+
+- The cost view had never counted the knowledge layer, about 95 % of the input tokens in Novara run 3. Every model call now records its own usage. Earlier calls stay missing.
+- Haiku 5.5 costs five times as much for prompts over 100,000 tokens. The view added up tokens first and priced them afterwards, so many small calls would have been billed at the high price. The price level is now decided per call.
+- Claude can do the knowledge layer and the answers. A limit of $1 applies across all processes and restarts: the worst case is reserved before each call, and nothing is sent if it does not fit.
+- Two rules against false conflicts: the same value is never a contradiction, and the second check asks whether both statements concern the same attribute. The first is stricter than proposed. Scope, period and reference must match as well, because "5 % from 10 pieces" and "5 % from 20 pieces" share a value and still contradict each other.
+- A script runs only the second check on 29 fixed pairs, to compare models cheaply.
+
+**Found on the way:** the second check has its own schema for each pair, so Claude's prompt cache cannot help there. And a changed prompt or model made the server extract all documents again at the start, which would now cost money.
+
+**Corrected the same day:** Lisa did not accept a warning in the documentation for that. With Claude, no document is extracted by itself any more, not after an upload and not after a restart. Every use case needs its own released amount, and the default is zero.
+
+**Not shown:** whether any of it works with the real Claude, and whether the second rule hides real conflicts. One correct replacement from run 3 depends on the model not answering "different attribute".
+
+Details: [Claude connection](architecture/claude.md). Commits: `63e0773`, `7fef71f`, `127a5e7`, `9b19645`, `c03b3ff`.
+
 ## Turning points
 
 1. **Reciprocal Rank Fusion was dropped for a supplement** (entry 4, `30d949e`). Equal-weight fusion lost evidence (68 instead of 75 of 76 at k = 10, interim, bge-m3). Vector hits stay, and up to 3 keyword hits are added. [decision 0002](decisions/0002-keyword-search.md).
@@ -311,9 +331,9 @@ Reports: [judge calibration](checks/2026-12-16-judge-calibration.md), [retrieval
 
 ## Open at this point
 
-State after entry 21. Plans and priorities are in the [roadmap](ROADMAP.md). Sources: [user/novara.md](user/novara.md), [checks/2026-12-16-novara-problems.md](checks/2026-12-16-novara-problems.md), [checks/2026-12-16-claim-extraction.md](checks/2026-12-16-claim-extraction.md), and the repository. [HANDOFF.md](HANDOFF.md) was last updated in `3446910` and does not cover entries 15 to 19.
+State after entry 22. Plans and priorities are in the [roadmap](ROADMAP.md). Sources: [user/novara.md](user/novara.md), [checks/2026-12-16-novara-problems.md](checks/2026-12-16-novara-problems.md), [checks/2026-12-16-claim-extraction.md](checks/2026-12-16-claim-extraction.md), and the repository. [HANDOFF.md](HANDOFF.md) was last updated in `3446910` and does not cover entries 15 to 19.
 
-- **Claude is not connected.** There is no run with Claude as answer model, judge or extractor. The measurement needs a judge that is not the same model as the answer model. All Novara runs and both extraction runs used Qwen only.
+- **Claude is connected, but has never been called** (entry 22). There is no run with Claude as answer model, judge or extractor. The measurement needs a judge that is not the same model as the answer model. All Novara runs and both extraction runs used Qwen only.
 - **Experiment 1 (character positions) has not run against the real API,** and the OpenAI embeddings are built but not measured. The choice between the small and the large OpenAI model is open, and so is the question whether the keyword supplement and the word-stem choice hold with OpenAI embeddings.
 - **A versus B:** the baseline is frozen and was graded by a judge that is too strict (entry 20). The rebuilt judge is not frozen (entry 21). Not done: the validation sample, the held-out cases, the individual comparison without keyword search, costs in money and import costs.
 - **Phase 3 is built and runs in the app.** Done: extraction of statements, storage, state function, version matching without running headers, `relate.ts` (the pair comparison with a second check), queue, knowledge view, knowledge diff, decisions, answers that know their conflicts. Missing:
@@ -323,6 +343,6 @@ State after entry 21. Plans and priorities are in the [roadmap](ROADMAP.md). Sou
   - Measurement C (variant C in the A versus B set-up). The answer prompt takes known contradictions (`e140e07`), but no measurement of it exists.
   - The second extraction run (T11, 519 claims) has not been read against the text.
 - **Novara suite:** run through the real app three times, run 3 passed 148 of 162 checks with 14 deviations judged by hand. Open problems with proposed solutions: [checks/2026-12-16-novara-problems.md](checks/2026-12-16-novara-problems.md). The main ones are false conflicts next to the real one, about 2 minutes per document, one quote failing verification, the end of the contract missing in one answer, and variation between runs. Nothing proposed there is decided.
-- **Branch state:** everything up to entry 21 is merged into `main`. Nothing is pushed.
-- **Not done from the plan:** deployment, the demo on a server, the one-time held-out run, phase 4 (polish, final README), a project name and the rights to the result.
+- **Branch state:** everything up to entry 22 is merged into `main`. Nothing is pushed.
+- **Not done from the plan:** deployment, the demo on a server, the one-time held-out run, phase 4 (polish, final README) and the rights to the result.
 - **Known gaps** (from the handoff): long sections cut off at 12 passages without telling the model (two sections of the collective agreement), different contracts from one template suggested as new versions, vectors of an accepted version keep the old title until re-embedded, an answer in progress is aborted by reloading, vertical text in PDFs, only Chromium tested. New: the knowledge diff ignores user decisions without saying so (session handoff and the Novara problem list).

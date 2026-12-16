@@ -74,6 +74,7 @@ const conflicting = () =>
       ? {
           supported1: true,
           supported2: true,
+          sameAttribute: true,
           evidence: [],
           verdict: 'widerspricht',
           current: null,

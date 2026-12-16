@@ -1,6 +1,6 @@
 # Roadmap
 
-As of 16 December 2026, 13:30. All runs are stopped. What follows is discussed with Lisa before anything starts again.
+As of 16 December 2026, afternoon. All runs are stopped. What follows is discussed with Lisa before anything starts again.
 
 This page says what exists and what is planned. How we got here is in the [journal](journal.md), details for the next session are in [HANDOFF.md](HANDOFF.md) (product) and [evaluation/HANDOFF.md](evaluation/HANDOFF.md) (evaluation). rubik reads the sections "Next" and "Later" and every open checkbox on this page, at most five bullets per section.
 
@@ -15,10 +15,11 @@ A notebook for company documents whose answers can be checked against the origin
 | Import, versions, citations with highlighting | done, runs locally | [phase 1](architecture/phase-1.md) |
 | Notebooks, chats, follow-up questions, hybrid search | done | [phase 2](architecture/phase-2.md) |
 | Answers with a local model (Qwen) | done, for development | [quotes](checks/2026-12-15-qwen-quotes.md) |
-| Statements, conflicts, decisions, knowledge diff in the app | built, false conflicts remain | [Novara problems](checks/2026-12-16-novara-problems.md) |
+| Statements, conflicts, decisions, knowledge diff in the app | built. Two rules against false conflicts added, their effect not measured | [Novara problems](checks/2026-12-16-novara-problems.md) |
 | Measurement A versus B | answers frozen, no reliable judge yet | [baseline](checks/2026-12-16-baseline-a-versus-b.md), [judge](checks/2026-12-16-judge-calibration.md) |
 | Measurement of C and D (with the knowledge layer) | harness built, nothing measured | [protocol](evaluation/PROTOCOL.md) |
-| Claude for answers and knowledge, OpenAI embeddings | decided, not measured | [decision](checks/2026-12-16-novara-problems.md#decided-on-16-december-2026) |
+| Claude for answers and knowledge | built against a simulated API, never called | [Claude connection](architecture/claude.md) |
+| OpenAI embeddings | built, not measured | [decision](checks/2026-12-16-novara-problems.md#decided-on-16-december-2026) |
 | Server, public demo, release | open | [plan](plans/2026-12-15-plan.md) |
 
 ## What we have measured
@@ -32,23 +33,20 @@ All numbers are interim, from development cases, with Qwen only.
 
 ## In progress
 
-On `wissen-ui`, not in `main` yet, no real API call so far:
-
-- Claude connection, tested against a simulated API: Haiku 5.5 for the knowledge layer, Sonnet 5.5 for answers
-- Cost tracking for the knowledge layer, and a hard limit of $1 across all processes
-- Two rules against false conflicts (Novara problems 1 and 2)
-- A script that runs only the second check of the pair comparison
+Nothing is running. Lisa evaluates the state and plans again before anything starts.
 
 ## Next
 
+Every paid run needs its own release by Lisa, per use case (`pnpm claude:freigeben`). The default is zero.
+
 - Finish the judge: grade the last 50 calibration answers, apply the acceptance rule, freeze it (about 13 minutes on LisaPC)
 - Check the frozen judge on the independent validation sample of 40 answers
-- Finish the branch `wissen-ui` and merge it (see "In progress")
-- Real Claude run in three steps: single calls checked against reported usage, pairs, then documents 03, 04 and 08 in the app. Estimated $0.15 to $0.30, approved budget $5 in total
+- Real Claude run in three steps: single calls checked against reported usage, pairs (`versuch:gegenpruefung`), then documents 03, 04 and 08 in the app. Estimated $0.15 to $0.30. The code stops at $1 in total
 - Audit what the knowledge layer adds on the stress pack (C/D, estimated 20 to 30 minutes, not measured)
 
 ## Open questions for Lisa
 
+- The total limit of $1 reserves the worst case, so Sonnet calls are refused well before $1 is spent. Keep it for the first run, or raise it for measurement A versus B?
 - Which comes first: the judge, the C/D audit, or the real Claude run?
 - Run the original judge on 40 answers, on all 240, or not at all? We recommend 40.
 - Does the C/D audit get a new go-ahead?
@@ -83,5 +81,5 @@ On `wissen-ui`, not in `main` yet, no real API call so far:
 
 - `evals/holdout/` stays closed until the holdout run.
 - The baseline `baseline-ab-qwen` is never changed.
-- No external API calls beyond the approved budget.
+- No external API calls without a release for that use case. Knowledge extraction with a paid model never starts by itself.
 - One run at a time on LisaPC, agreed between the sessions.

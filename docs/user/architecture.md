@@ -20,7 +20,7 @@ One Node process, one SQLite file, one folder of originals. That is enough for a
 | `evals/`, `experiments/` | Test cases and benchmarks |
 
 ## Swapping models
-- **`AnswerModel`** receives the question, chat history and passages, and returns text and quotes. There are two implementations: an OpenAI-compatible model and a mode that only shows passages. Claude will be the third.
+- **`AnswerModel`** receives the question, chat history and passages, and returns text and quotes. There are three implementations: Claude, an OpenAI-compatible model and a mode that only shows passages. Claude has only been tested against a simulated API so far.
 - **`Embedder`** turns text into vectors. Ollama and OpenAI are implemented.
 
 Vectors are stored with the name of their model and never compared across models. Tests replace the models with fakes.

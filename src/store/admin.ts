@@ -1,4 +1,5 @@
 import type { DatabaseSync } from 'node:sqlite'
+import { LONG_PROMPT_TOKENS } from '../admin/prices.ts'
 import type { KeyProvider, TokenCounts, UsageGroup, UsagePurpose } from '../shared/admin.ts'
 
 export interface ApiKeyRow {
@@ -15,6 +16,9 @@ export interface UsageRow extends Omit<TokenCounts, 'calls'> {
   provider: string
   model: string
 }
+
+/** Summe von Anfragen derselben Preisstufe. */
+export type UsageSlice = Omit<UsageGroup, 'costUsd'> & { long: boolean }
 
 /** SQL des Admin-Bereichs, auf der Verbindung des Store. */
 export class AdminStore {
@@ -98,15 +102,21 @@ export class AdminStore {
       )
   }
 
-  /** Summen ab `from` bis vor `to`, in Millisekunden. */
-  usageBetween(from: number, to: number): UsageGroup[] {
+  /**
+   * Summen ab `from` bis vor `to`, in Millisekunden. Je Anbieter, Modell und Zweck zwei Zeilen
+   * möglich: `long` trennt Anfragen über der Preisschwelle von den übrigen, denn die Stufe gilt je Anfrage.
+   */
+  usageBetween(from: number, to: number): UsageSlice[] {
     return this.#db
       .prepare(
-        `SELECT provider, model, purpose, count(*) AS calls,
+        `SELECT provider, model, purpose,
+           input_tokens + cache_read_tokens + cache_write_tokens > ${LONG_PROMPT_TOKENS} AS long,
+           count(*) AS calls,
            sum(input_tokens) AS inputTokens, sum(output_tokens) AS outputTokens,
            sum(cache_read_tokens) AS cacheReadTokens, sum(cache_write_tokens) AS cacheWriteTokens
-         FROM usage_event WHERE at >= ? AND at < ? GROUP BY provider, model, purpose`,
+         FROM usage_event WHERE at >= ? AND at < ? GROUP BY provider, model, purpose, long`,
       )
-      .all(from, to) as unknown as UsageGroup[]
+      .all(from, to)
+      .map((r) => ({ ...r, long: r.long === 1 })) as unknown as UsageSlice[]
   }
 }

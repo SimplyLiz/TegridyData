@@ -30,7 +30,7 @@ function overlap(a: TextRange, b: TextRange): number {
  * Abgedeckt: Die Überlappung macht mindestens die halbe kürzere Stelle aus. So zählt ein knappes
  * Zitat im längeren Beleg und umgekehrt, ein zufällig angeschnittener Rand aber nicht.
  */
-function covers(claim: TextRange, spot: TextRange): boolean {
+export function covers(claim: TextRange, spot: TextRange): boolean {
   const shorter = Math.min(claim.end - claim.start, spot.end - spot.start)
   return overlap(claim, spot) * 2 >= shorter
 }

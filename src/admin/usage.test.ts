@@ -4,6 +4,8 @@ import { expect, it } from 'vitest'
 import { ollamaEmbedder } from '../embeddings/ollama.ts'
 import { setup } from '../server/test-setup.ts'
 import type { UsageRow } from '../store/admin.ts'
+import { MIGRATIONS } from '../store/schema.ts'
+import { costUsd } from './prices.ts'
 import { usageRecorder, usageView } from './usage.ts'
 
 const row = (inputTokens: number, more: Partial<UsageRow> = {}): UsageRow => ({
@@ -178,4 +180,76 @@ it('trennt nach Anbieter: lokal kostenlos, bezahlt mit Preis, unbekannt nie als 
   expect(unknown.groups.find((g) => g.model === 'claude-neu')?.costUsd).toBeNull()
   expect(unknown.total.incomplete).toBe(true)
   expect(unknown.providers.map((p) => p.incomplete)).toEqual([true, false, false])
+})
+
+it('bestimmt die Haiku-Stufe je Anfrage, nicht je Summe', () => {
+  const { store } = setup()
+  const now = Date.now()
+  const haiku = {
+    provider: 'anthropic',
+    model: 'claude-haiku-5-5',
+    purpose: 'erschliessen',
+  } as const
+  for (let i = 0; i < 50; i++)
+    store.admin.addUsage(now, row(5_000, { ...haiku, outputTokens: 1_000 }))
+  // Genau 100.000 Prompt-Tokens zählt noch zur niedrigen Stufe.
+  store.admin.addUsage(now, row(60_000, { ...haiku, cacheReadTokens: 40_000 }))
+  store.admin.addUsage(now, row(150_000, { ...haiku, outputTokens: 2_000 }))
+  const view = usageView(store.admin, 7, now)
+  expect(view.groups).toHaveLength(1)
+  expect(view.groups[0]).toMatchObject({ calls: 52, inputTokens: 460_000 })
+  // niedrig: 50 * (0,0005 + 0,0005) + (0,006 + 0,0004); hoch: 0,075 + 0,005
+  expect(view.groups[0]?.costUsd).toBeCloseTo(0.05 + 0.0064 + 0.08)
+  expect(view.total.costUsd).toBeCloseTo(0.1364)
+})
+
+it('rechnet Sonnet und lisapc', () => {
+  expect(
+    costUsd('anthropic', 'claude-sonnet-5-5', {
+      calls: 1,
+      inputTokens: 1e6,
+      outputTokens: 1e6,
+      cacheReadTokens: 1e6,
+      cacheWriteTokens: 1e6,
+    }),
+  ).toBeCloseTo(14.6)
+  expect(
+    costUsd('lisapc', 'qwen', {
+      calls: 1,
+      inputTokens: 5,
+      outputTokens: 5,
+      cacheReadTokens: 0,
+      cacheWriteTokens: 0,
+    }),
+  ).toBe(0)
+})
+
+it('nimmt die neuen Zwecke an und behält alte Zeilen bei der Migration', () => {
+  const raw = new DatabaseSync(':memory:')
+  const at = MIGRATIONS.findIndex((sql) => sql.includes('usage_event_neu'))
+  for (const sql of MIGRATIONS.slice(0, at)) raw.exec(sql)
+  raw.exec(`INSERT INTO usage_event (at, purpose, provider, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens)
+    VALUES (1, 'import', 'ollama', 'bge-m3', 7, 0, 0, 0)`)
+  expect(() =>
+    raw.exec(
+      `INSERT INTO usage_event (at, purpose, provider, model, input_tokens, output_tokens, cache_read_tokens, cache_write_tokens) VALUES (2, 'abgleichen', 'x', 'y', 1, 0, 0, 0)`,
+    ),
+  ).toThrow()
+  raw.exec(MIGRATIONS[at] ?? '')
+  expect(raw.prepare('SELECT at, purpose, input_tokens FROM usage_event').all()).toEqual([
+    { at: 1, purpose: 'import', input_tokens: 7 },
+  ])
+  expect(
+    raw.prepare("SELECT name FROM sqlite_master WHERE name = 'usage_event_at'").all(),
+  ).toHaveLength(1)
+  raw.close()
+  const { store } = setup()
+  for (const purpose of ['erschliessen', 'abgleichen'] as const)
+    store.admin.addUsage(5, row(3, { purpose }))
+  expect(
+    store.admin
+      .usageBetween(0, 10)
+      .map((r) => r.purpose)
+      .sort(),
+  ).toEqual(['abgleichen', 'erschliessen'])
 })

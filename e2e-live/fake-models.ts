@@ -70,6 +70,7 @@ function check(user: string) {
   return {
     supported1: true,
     supported2: true,
+    sameAttribute: true,
     evidence: hit
       ? [{ place: Number(/\d+/.exec(hit)?.[0]), quote: clause.exec(hit)?.[0] ?? '' }]
       : [],

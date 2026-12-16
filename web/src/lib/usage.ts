@@ -7,6 +7,8 @@ export const purposeLabels: Record<UsagePurpose, string> = {
   import: 'Quellen einlesen',
   suche: 'Suche',
   antwort: 'Antwort',
+  erschliessen: 'Aussagen erschließen',
+  abgleichen: 'Aussagen abgleichen',
 }
 
 const numberFormat = new Intl.NumberFormat('de-DE')
@@ -28,6 +30,7 @@ export const formatCostSum = ({ costUsd, incomplete }: CostSum): string =>
 
 const providerNames: Record<string, string> = {
   ollama: 'Ollama',
+  lisapc: 'LisaPC',
   openai: 'OpenAI',
   anthropic: 'Anthropic',
 }

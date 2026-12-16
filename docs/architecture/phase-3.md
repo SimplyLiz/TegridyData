@@ -19,7 +19,7 @@ As of 2026-12-15, under construction. Implements 5.3 and 5.4 of the plan. Develo
 If step 5 or 6 fails, the document stays searchable. That is why the extraction (`erschliessen`, "open up") has its own run (`knowledge_run`) and changes nothing in `import_run`.
 
 ## In the running app
-`src/server/main.ts` creates the queue only when `ANCS_DEV_MODEL` is set. It uses the same model and endpoint as the answers, there is no separate variable. Without it, `KnowledgeView.available` is false, retry answers 409, and documents, search and answers work as before. Runs left waiting from an earlier start with a model are then not shown, because nobody works on them.
+`src/server/main.ts` creates the queue when `ANCS_KNOWLEDGE_MODEL` (Claude, see [claude.md](claude.md)) or `ANCS_DEV_MODEL` is set; Claude takes precedence. With Claude nothing starts by itself: every document waits for "Wiederholen", also after a restart, so the rows "server start" and "searchable" below only apply to a local model. Without either, `KnowledgeView.available` is false, retry answers 409, and documents, search and answers work as before. Runs left waiting from an earlier start with a model are then not shown, because nobody works on them.
 
 | Event | Effect on the queue |
 |---|---|

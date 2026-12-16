@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto'
+import { BudgetError } from '../admin/budget.ts'
 import { isExactQuote } from '../citations/verify.ts'
 import { type KnowledgeState, knowledgeState } from '../claims/knowledge-state.ts'
 import type { Embedder } from '../embeddings/embedder.ts'
@@ -270,7 +271,10 @@ export class Answers {
         error = this.#abortReason()
       } else {
         this.#log(`Antwortmodell ${this.#model.name} gescheitert`, cause)
-        error = 'Das Antwortmodell ist ausgefallen.'
+        error =
+          cause instanceof BudgetError
+            ? 'Für Antworten von Claude ist kein ausreichender Betrag freigegeben.'
+            : 'Das Antwortmodell ist ausgefallen.'
       }
     }
     // Nicht warten: Ein hängendes Modell beendet sich vielleicht nie.

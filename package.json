@@ -15,6 +15,8 @@
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "server": "node src/server/main.ts",
     "passwort": "node scripts/passwort.ts",
+    "claude:freigeben": "node scripts/claude-freigeben.ts",
+    "claude:kosten": "node scripts/claude-kosten.ts",
     "web:dev": "vite",
     "web:build": "vite build",
     "e2e": "playwright test",
@@ -29,7 +31,8 @@
     "versuch:varianten:auswerten": "node experiments/variants/auswerten.ts",
     "versuch:aussagen": "node experiments/claims/run.ts",
     "versuch:aussagen:auswerten": "node experiments/claims/auswerten.ts",
-    "versuch:paare": "node experiments/claims/relate-run.ts"
+    "versuch:paare": "node experiments/claims/relate-run.ts",
+    "versuch:gegenpruefung": "node experiments/claims/check-run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

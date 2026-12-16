@@ -1,7 +1,10 @@
 import * as z from 'zod'
-import type { TokenCounts } from '../shared/admin.ts'
+import type { UsageRecorder } from '../admin/usage.ts'
+import type { KnowledgePurpose, TokenCounts } from '../shared/admin.ts'
 
 export interface StructuredRequest<T> {
+  /** Wofür die Kostenansicht den Verbrauch zählt. */
+  purpose: KnowledgePurpose
   system: string
   user: string
   /** Objekte als `z.strictObject`: Nur dann verbietet auch das JSON-Schema fremde Felder. */
@@ -26,9 +29,11 @@ export interface StructuredModel {
  * - `abgeschnitten`: die Ausgabe stieß an die Längengrenze
  * - `abgelehnt`: das Modell verweigert die Ausgabe
  * - `abgebrochen`: das Signal des Aufrufers
+ * - `limit`: das Kostenlimit lässt den Aufruf nicht zu, es ging nichts hinaus
  * - `anfrage`: Netz, HTTP-Status oder unlesbare Antwort
  */
-export type StructuredFailure = 'form' | 'abgeschnitten' | 'abgelehnt' | 'abgebrochen' | 'anfrage'
+export type StructuredFailure =
+  'form' | 'abgeschnitten' | 'abgelehnt' | 'abgebrochen' | 'limit' | 'anfrage'
 
 /** Die Meldung enthält nie Inhalte aus Prompt oder Ausgabe. */
 export class StructuredModelError extends Error {
@@ -80,22 +85,24 @@ export interface OpenAiStructuredOptions {
   model: string
   maxTokens?: number
   fetch?: typeof fetch
+  recordUsage?: UsageRecorder
 }
 
-const MAX_TOKENS = 8000
-const ATTEMPTS = 2
+export const MAX_TOKENS = 8000
+export const ATTEMPTS = 2
 
 interface Message {
   role: 'system' | 'user' | 'assistant'
   content: string
 }
+type CorrectionMessage = Message & { role: 'user' | 'assistant' }
 
 interface Completion {
   choices?: { message?: { content?: string | null }; finish_reason?: string | null }[]
   usage?: { prompt_tokens?: number; completion_tokens?: number } | null
 }
 
-type Checked<T> =
+export type Checked<T> =
   | { ok: true; value: T }
   /**
    * `hint` geht ans Modell, `problem` in die Fehlermeldung und nennt deshalb keine Inhalte. Eigene
@@ -103,7 +110,7 @@ type Checked<T> =
    */
   | { ok: false; hint: string; problem: string }
 
-function check<T>(content: string, schema: z.ZodType<T>): Checked<T> {
+export function checkOutput<T>(content: string, schema: z.ZodType<T>): Checked<T> {
   let json: unknown
   try {
     json = JSON.parse(content)
@@ -135,7 +142,7 @@ async function rejectedOutput(response: Response): Promise<string | null> {
   return String(body.error.message ?? '').slice(0, 500)
 }
 
-function correction(output: string, hint: string): Message[] {
+export function correction(output: string, hint: string): CorrectionMessage[] {
   return [
     { role: 'assistant', content: output || '(leer)' },
     {
@@ -184,7 +191,10 @@ export function openAiStructuredModel(options: OpenAiStructuredOptions): Structu
 
   return {
     name: model,
-    async generate<T>({ system, user, schema }: StructuredRequest<T>, signal: AbortSignal) {
+    async generate<T>(
+      { purpose, system, user, schema }: StructuredRequest<T>,
+      signal: AbortSignal,
+    ) {
       const jsonSchema = jsonSchemaOf(schema)
       const messages: Message[] = [
         { role: 'system', content: system },
@@ -208,12 +218,12 @@ export function openAiStructuredModel(options: OpenAiStructuredOptions): Structu
           messages.push(...correction('', completion.rejected))
           continue
         }
-        usage = addTokens(usage, {
-          ...NO_TOKENS,
-          calls: 1,
+        const spent = {
           inputTokens: completion.usage?.prompt_tokens ?? 0,
           outputTokens: completion.usage?.completion_tokens ?? 0,
-        })
+        }
+        usage = addTokens(usage, { ...NO_TOKENS, calls: 1, ...spent })
+        options.recordUsage?.({ purpose, provider: 'lisapc', model, ...spent })
         const choice = completion.choices?.[0]
         // Ein zweiter Versuch liefe in dieselbe Grenze.
         if (choice?.finish_reason === 'length') {
@@ -223,7 +233,7 @@ export function openAiStructuredModel(options: OpenAiStructuredOptions): Structu
           throw new StructuredModelError('abgelehnt', `${model}: Ausgabe abgelehnt`, usage)
         }
         const content = choice?.message?.content ?? ''
-        const checked = check(content, schema)
+        const checked = checkOutput(content, schema)
         if (checked.ok) return { value: checked.value, usage }
         problem = checked.problem
         messages.push(...correction(content, checked.hint))
