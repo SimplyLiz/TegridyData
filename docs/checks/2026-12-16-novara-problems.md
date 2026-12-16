@@ -6,6 +6,15 @@ This is a basis for discussion. Nothing proposed here has been built or decided.
 
 **Summary:** The workflow works. The two things that hurt most are false conflicts next to the real one and the waiting time after an upload. Two general rules address five of the six wrong or questionable conflict relations from run 3.
 
+## Decided on 16 December 2026
+
+- Claude (answers and knowledge layer) and OpenAI (embeddings) run in the final version. Qwen stays the development model, to save money.
+- Speed work that only helps LisaPC (4A and 4B below) is dropped for now. Parallel calls (4C) come after Claude is connected.
+- The rules for problems 1 and 2 are to be built.
+- A test against the real APIs is approved with a total budget of $5. Starting point: Claude Haiku 5.5 for the knowledge layer, Claude Sonnet 5.5 for answers, `text-embedding-3-small` for embeddings.
+
+The sections below show the state before these decisions.
+
 ## Overview
 
 | # | Problem | Effect | Cause known? | Proposed next step |
