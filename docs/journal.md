@@ -196,6 +196,20 @@ Commits: `45cf5e0`, `149841b`, `3237b05`, `789cf9b`, `6c62d4e`. Raw data: [exper
 
 Commits: `42485ea`, `08b4bff`, `50143f7`.
 
+### 15. The baseline is graded and frozen, the judge is now too strict (16 Dec, morning)
+
+**Set out to:** check the stricter judge against the four known misjudgments, grade the baseline with it, and freeze it.
+
+**What happened.**
+
+- Before the run, a bug in the judge was fixed (`f91f24e`): the server reports broken JSON from the model as HTTP 502, and the judge took that for a connection error. It would have repeated the same request unchanged, and grading could have stayed open for good.
+- All four known misjudgments were gone, so the judge graded all 240 answers. Ten requests failed because LisaPC was briefly unreachable, and were repeated.
+- Checked by code, B names 106 of 108 fact groups (A: 103) and needs 18 % of the input tokens.
+- **What went wrong:** reading twelve rejected answers by hand showed that the judge now rejects correct answers too. One verdict lists an error and adds "no error" in the same sentence. Its "Correct" row is therefore not reported as a result.
+- **Decision:** the answers are frozen, the judge is not. It is adjusted only after the blind sample has been filled in by hand, so that it follows human verdicts and not our impression.
+
+Report: [baseline A versus B](checks/2026-12-16-baseline-a-versus-b.md). Tag: `baseline-ab-qwen`.
+
 ## Turning points
 
 1. **Reciprocal Rank Fusion was dropped for a supplement** (entry 4, `30d949e`). Equal-weight fusion lost evidence (68 instead of 75 of 76 at k = 10, interim, bge-m3). Vector hits stay, and up to 3 keyword hits are added. [decision 0002](decisions/0002-keyword-search.md).
@@ -213,7 +227,7 @@ State at `6c62d4e`, as recorded in [HANDOFF.md](HANDOFF.md) (last updated in `a6
 
 - **Claude is not connected.** There is no run with Claude as answer model, judge or extractor. The measurement needs a judge that is not the same model as the answer model.
 - **Experiment 1 (character positions) has not run against the real API,** and the OpenAI embeddings are built but not measured. The choice between the small and the large OpenAI model is open, and so is the question whether the keyword supplement and the word-stem choice hold with OpenAI embeddings.
-- **A versus B:** the new baseline (240 answers, three runs, `3237b05`) is ungraded. The hand-check sample has not been filled in. The held-out cases have not been run. The individual comparison without keyword search is built but never run, and costs in money and import costs are not measured.
+- **A versus B:** the new baseline (240 answers, three runs) is frozen and graded, but the judge is too strict (entry 15). The hand-check sample has not been filled in. The held-out cases have not been run. The individual comparison without keyword search is built but never run, and costs in money and import costs are not measured.
 - **Phase 3 is partly built.** Done: extraction of statements, storage, state function, version matching, the contract for routes and types. Missing: `relate.ts` (the pair comparison, with scope and period still missing from the relation schema), connection to the queue, the knowledge diff, the knowledge view, variant C, the stop rule check for apparent contradictions. No test run of the extraction against a real model exists.
 - **Novara suite:** defined, expected evidence verified, not run through the app. The page-header problem in version matching is not fixed as of the last commit.
 - **Not done from the plan:** deployment, the demo on a server, measurement C, the one-time held-out run, phase 4 (polish, final README) and the rights to the result.
