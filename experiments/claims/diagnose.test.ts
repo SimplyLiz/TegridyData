@@ -74,27 +74,28 @@ const verdict = {
 }
 
 // Der Versuch darf die App nicht ändern. Ändert sie sich gewollt, gehört der Wert hier angepasst.
-// Bis 2026-12-16, mit V0: e910e394…, so steht es in den Rohdaten der Diagnose.
-test('der Stand des Abgleichs ist der mit V1', () => {
-  expect(RELATE_VERSION).toBe('65611f66172f7b5fdb0ba0e581a46b002863185ff0e4c9e2545ac73083bf6312')
+// Frühere Werte in den Rohdaten der Diagnose: V0 e910e394…, V1 65611f66…
+test('der Stand des Abgleichs ist der mit V2', () => {
+  expect(RELATE_VERSION).toBe('9741d49473b4edd71d7d8914ef3e342b99d07b1c625163282e448a7485d931fa')
 })
 
-test('V1 ist die Anfrage der App, V0 ändert nur die Zeile zu „löst ab“', async () => {
+test('V2 ist die Anfrage der App, V0 ändert nur die Zeilen zu `sameAttribute` und „löst ab“', async () => {
   const request = await requestOf(pair)
-  const sent = async (variant: 'V0' | 'V1') => {
+  const sent = async (variant: 'V0' | 'V2') => {
     const model = fakeStructuredModel(() => verdict)
     const deps = { pairs: [pair], write: () => {}, signal: never }
     await runChecks({ ...deps, model: withVariant(model, variant) })
     return model.requests[0]
   }
-  const [v0, v1] = [await sent('V0'), await sent('V1')]
-  expect([v1?.system, v1?.user]).toEqual([request.system, request.user])
+  const [v0, v2] = [await sent('V0'), await sent('V2')]
+  expect([v2?.system, v2?.user]).toEqual([request.system, request.user])
   expect(v0?.user).toBe(request.user)
-  expect(v1?.think).toBe(true)
+  expect(v2?.think).toBe(true)
   const lines = request.system.split('\n')
   const changed = (v0?.system ?? '').split('\n').filter((line, i) => line !== lines[i])
-  expect(changed).toHaveLength(1)
-  expect(changed[0]).toMatch(/^- löst ab: eine Stelle sagt ausdrücklich/)
+  expect(changed).toHaveLength(2)
+  expect(changed[0]).toMatch(/^sameAttribute: .*gilt ebenfalls true/)
+  expect(changed[1]).toMatch(/^- löst ab: eine Stelle sagt ausdrücklich/)
   expect(() => promptOf('V0', 'ein anderer Prompt')).toThrow('nicht genau einmal')
 })
 

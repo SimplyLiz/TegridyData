@@ -4,7 +4,7 @@ As of 2026-12-16 · branch `evaluation` · causes read from existing raw data an
 
 **Result.** Extraction and source text are fine in all 9 pairs. The error is in the second check: it lets "document B replaces document A" count as "these two statements answer the same question". Our own instruction for `sameAttribute` says so. The rule that should stop this depends on `sameAttribute`, so it never fires.
 
-**The last test passed.** Sonnet 5.5 with thinking and the narrower definition (V1) reports 0 of 10 harmless pairs as a conflict, without thinking it was 3. None of 18 real conflicts was lost. V2 is not needed. One pass on known pairs, so this is a reason to adopt it, not a quality figure. [Result](#result-of-the-last-test).
+**The last test passed.** Sonnet 5.5 with thinking and the narrower definition (V1) reports 0 of 10 harmless pairs as a conflict, without thinking it was 3. None of 18 real conflicts was lost. With Sonnet V2 was not needed; it was adopted later because of [Qwen](#qwen-v2-with-thinking-fixed-in-advance). One pass on known pairs, so this is a reason to adopt it, not a quality figure. [Result](#result-of-the-last-test).
 
 ## Proven
 
@@ -152,6 +152,8 @@ Raw data: `experiments/claims/results/diagnose-pruefung-claude-sonnet-5-5-thinki
 
 ## Adopted in the app
 
+**Superseded the same evening:** V2 is now the prompt, see the [last section](#adopted-v2). The text below describes the state with V1.
+
 Since 2026-12-16 on branch `evaluation`: V1 is the prompt of the second check for all models, and Sonnet thinks in the second check. Compared offline for one pair, the app's request is identical to the measured one, apart from the random block markers. Comparison and extraction are unchanged. **Not yet tried in the app with real documents.**
 
 `pnpm versuch:diagnose` follows the app: V1 is now the app's prompt and V0 restores the old one. Sonnet runs only with `--thinking`. The numbers without thinking need commit `f506365` or earlier.
@@ -211,4 +213,10 @@ All three real pairs were right in all six passes.
 - The pairs are known, and V2 was written knowing the errors. Some GPU load during the run came from elsewhere, so the times are rough.
 - With Sonnet, V2 ran on 15 pairs only, with 5 real conflicts. V1 ran on 18 real ones.
 
-The app and the demo database are unchanged.
+### Adopted: V2
+
+Decided by Lisa on 2026-12-16. V2 is the prompt of the second check for all models, on branch `evaluation`. `pnpm versuch:diagnose` follows: V2 is the app's prompt, V1 and V0 restore the earlier ones.
+
+- **Risk with Sonnet:** V2 was checked on 5 real conflicts only, V1 on 18. No error in either.
+- **Old verdicts:** a local instance evaluates its documents again at the next start. With Claude they stay as they are.
+- **Demo database, still the old verdicts.** The night run judges its 9 pairs three times with V2. Only unanimous verdicts are taken over, the rest becomes "unclear". The replacement itself follows after Lisa has seen the result.
