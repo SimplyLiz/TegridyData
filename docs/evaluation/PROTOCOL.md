@@ -91,6 +91,8 @@ Also read by a person: every false supersession, every invalid citation, and all
 
 Blinding has a limit: conflict notes can influence the wording of D. Labels from the interface are removed, the style stays.
 
+**State of the judge, 2026-12-16:** prompt `e03ed6af` is not frozen and is not used for C and D. Measured against reference verdicts for 120 calibration answers, it rejects 18 correct answers and accepts 4 of 12 wrong ones. The reference verdicts come from a Claude session, not from a person. A third version is being built and has not been measured yet: it checks against the documents, uses a fixed list of essential facts per case and has "unsure" as a verdict of its own. It is validated on 20 other development cases, without the holdout. "Unsure" counts as neither right nor wrong, is listed separately and goes to a person.
+
 The judge prompt is frozen before the holdout is opened. Changing it afterwards means grading all variants again and reporting both versions.
 
 ## 5. Test material
@@ -138,7 +140,7 @@ Both Novara sets are known during development, so they are regression tests and 
 **Order**
 1. Build C and D, run all variants on the development cases.
 2. Fix general errors. No rules for individual test documents.
-3. Adjust the judge using the manual sample, then freeze it.
+3. Validate the new judge on development cases that were not used to calibrate it, compare it with the manual sample, then freeze it. Only then grade C and D.
 4. Freeze: tag the commit, record prompts, models and configuration.
 5. Run the holdout once. Grade blind, only then open the key.
 6. Publish everything. A fix after this point is not measured on the holdout again.
@@ -180,7 +182,7 @@ Separation between notebooks is not separation between users and is not presente
 Release checklist:
 - [ ] C and D in the harness, holdout selectable in `run.ts`, `bewerten.ts` and `auswerten.ts`
 - [ ] Development run with A, B, C, D
-- [ ] Judge checked against the manual sample and frozen
+- [ ] New judge validated, checked against the manual sample and frozen
 - [ ] Challenge pack: smoke set, then all cases
 - [ ] Novara demo complete in the real app
 - [ ] Section 7: restart and mobile flow tested, browser tests against the real server
