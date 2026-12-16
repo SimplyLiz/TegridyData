@@ -153,6 +153,18 @@ describe('Einordnung', () => {
     ])
   })
 
+  test('ein Zitat nur aus dem Dokument eines anderen Kandidaten belegt „vereinbar“ nicht', async () => {
+    const third = testDocument('d', 'Die Lampe hat 70 Watt.', [{ quote: '70 Watt' }], {
+      date: '2000-06-01',
+    })
+    const cited = { evidence: [{ place: 3, quote: 'Die Lampe hat 70 Watt.' }], question: 'Wo?' }
+    const model = replies('vereinbar', check(), cited)
+    const { relations } = await reconcile(model, [a, third, b])
+    const kinds = Object.fromEntries(relations.map((r) => [r.b, r.kind]))
+    expect(kinds).toEqual({ a1: 'unklar', d1: 'vereinbar' })
+    expect(model.requests.filter(({ user }) => isCheck(user))).toHaveLength(1)
+  })
+
   test.each(['vorgeschlagen', 'abgelehnt', 'hypothetisch'] as const)(
     '%s widerspricht nicht und löst nicht ab',
     async (modality) => {
@@ -200,20 +212,26 @@ describe('Einordnung', () => {
     expect(schema && jsonSchemaOf(schema)).toMatchObject({ additionalProperties: false })
   })
 
-  test('„ohne Bezug“ in results zählt wie eine Nummer in unrelated, auch doppelt', async () => {
-    const entry = { candidate: 1, evidence: [], kind: 'ohne Bezug', question: null }
-    for (const unrelated of [[], [1]]) {
-      const model = fakeStructuredModel(() => ({ unrelated, results: [entry] }))
-      const { relations } = await reconcile(model, [a, b])
-      expect(relations.map((r) => r.kind)).toEqual(['ohne Bezug'])
-      expect(model.requests).toHaveLength(1)
-    }
-  })
+  test.each(['ohne Bezug', 'unrelated'])(
+    '„%s“ in results zählt wie eine Nummer in unrelated, auch doppelt',
+    async (kind) => {
+      const entry = { candidate: 1, evidence: [], kind, question: null }
+      for (const unrelated of [[], [1]]) {
+        const model = fakeStructuredModel(() => ({ unrelated, results: [entry] }))
+        const { relations } = await reconcile(model, [a, b])
+        expect(relations.map((r) => r.kind)).toEqual(['ohne Bezug'])
+        expect(model.requests).toHaveLength(1)
+      }
+    },
+  )
 
-  test('ohne Bezug und zugleich anders eingeordnet lehnt das Schema ab', async () => {
-    const entry = { candidate: 1, evidence: [], kind: 'gleich', question: null }
-    const model = fakeStructuredModel(() => ({ unrelated: [1], results: [entry] }))
-    await expect(reconcile(model, [a, b])).rejects.toThrow('mehrfach eingeordnet')
+  test('ohne Bezug und zugleich anders eingeordnet: Die Einordnung gilt', async () => {
+    const entry = { candidate: 1, evidence: [], kind: 'widerspricht', question: null }
+    const model = fakeStructuredModel(({ user }) =>
+      isCheck(user) ? check() : { unrelated: [1], results: [entry] },
+    )
+    const { relations } = await reconcile(model, [a, b])
+    expect(relations.map((r) => r.kind)).toEqual(['widerspricht'])
   })
 })
 

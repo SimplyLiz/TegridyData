@@ -125,22 +125,30 @@ const CLASSIFIED = [
   'löst Kandidat ab',
   'wird von Kandidat abgelöst',
   'unklar',
-  // Gehört nach `unrelated`. Das Modell schreibt es trotzdem hierher, und gemeint ist dasselbe.
+  // Gehört nach `unrelated`. Das Modell schreibt es trotzdem hierher, manchmal mit dem Namen der
+  // Liste, und gemeint ist dasselbe.
   'ohne Bezug',
+  'unrelated',
 ] as const
+const isUnrelated = (kind: (typeof CLASSIFIED)[number]) =>
+  kind === 'ohne Bezug' || kind === 'unrelated'
 
 const evidenceSchema = z.array(z.strictObject({ place: z.number().int(), quote: z.string() }))
 type Cited = z.infer<typeof evidenceSchema>
 
-/** Nummern ohne Bezug, gleich in welcher der beiden Listen und wie oft sie dort stehen. */
-const withoutRelation = (reply: {
+/**
+ * Nummern ohne Bezug, gleich in welcher der beiden Listen und wie oft sie dort stehen. Ist ein
+ * Kandidat zugleich eingeordnet, gilt die Einordnung, sonst ginge ein Widerspruch still verloren.
+ */
+function withoutRelation(reply: {
   unrelated: number[]
   results: { candidate: number; kind: (typeof CLASSIFIED)[number] }[]
-}) =>
-  new Set([
-    ...reply.unrelated,
-    ...reply.results.filter((r) => r.kind === 'ohne Bezug').map((r) => r.candidate),
-  ])
+}): Set<number> {
+  const numbersOf = (entries: typeof reply.results) => entries.map((r) => r.candidate)
+  const related = new Set(numbersOf(reply.results.filter((r) => !isUnrelated(r.kind))))
+  const unrelated = numbersOf(reply.results.filter((r) => isUnrelated(r.kind)))
+  return new Set([...reply.unrelated, ...unrelated].filter((n) => !related.has(n)))
+}
 
 /**
  * Fehlt ein Kandidat, fragt das Modell einmal nach. Still weglassen hieße, ihn für erledigt zu halten.
@@ -162,7 +170,7 @@ const classifySchema = (count: number) =>
       ),
     })
     .superRefine((reply, context) => {
-      const related = reply.results.filter((r) => r.kind !== 'ohne Bezug')
+      const related = reply.results.filter((r) => !isUnrelated(r.kind))
       const numbers = [...withoutRelation(reply), ...related.map((r) => r.candidate)]
       const all = Array.from({ length: count }, (_, i) => i + 1)
       const report = (found: number[], problem: string) => {
@@ -605,7 +613,7 @@ export async function reconcileClaim(
     }
     results.sort((a, b) => a.candidate - b.candidate)
     for (const { candidate: number, kind, question, evidence: cited } of results) {
-      if (kind === 'ohne Bezug') continue
+      if (kind === 'ohne Bezug' || kind === 'unrelated') continue
       const candidate = candidates[number - 1]
       if (!candidate) throw new Error(`Kandidat ${number} fehlt`)
       const pair = { a: claim.id, b: candidate.id }
@@ -615,7 +623,12 @@ export async function reconcileClaim(
         continue
       }
       const evidence = kind === 'vereinbar' ? locateEvidence(documents, places, cited) : []
-      if (kind === 'vereinbar' && evidence.length > 0) {
+      // Hier liegen auch die Stellen der anderen Kandidaten vor. Ein Zitat nur aus ihnen belegt nichts
+      // über dieses Paar, das entscheidet erst die Gegenprüfung.
+      const ownEvidence = evidence.some(
+        ({ documentTextId: id }) => id === claim.documentTextId || id === candidate.documentTextId,
+      )
+      if (kind === 'vereinbar' && ownEvidence) {
         relations.push({ ...pair, kind, question: null, evidence })
         continue
       }
