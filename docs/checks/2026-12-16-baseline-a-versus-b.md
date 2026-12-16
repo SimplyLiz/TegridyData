@@ -39,6 +39,9 @@ Other programs were running on the Mac during the measurement.
 - Support could not be assessed for 8 answers from A and 7 from B, because the output had the wrong form twice.
 
 ## What follows
+
+Update, 16 December, 13:30: for the current state see the [judge calibration](2026-12-16-judge-calibration.md). The list below is the original plan.
+
 1. The blind sample (`….stichprobe.md` next to the raw data) is filled in by hand, the key is opened afterwards.
 2. Only then is the judge adjusted, and the same answers are graded again. The answers themselves stay frozen.
 3. The sample was drawn without looking at the verdicts. Measuring the strictness additionally needs a look at the rejected answers.

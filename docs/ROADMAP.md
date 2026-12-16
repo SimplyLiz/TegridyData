@@ -1,0 +1,78 @@
+# Roadmap
+
+As of 16 December 2026, 13:30. All runs are stopped. What follows is discussed with Lisa before anything starts again.
+
+This page says what exists and what is planned. How we got here is in the [journal](journal.md), details for the next session are in [HANDOFF.md](HANDOFF.md) (product) and [evaluation/HANDOFF.md](evaluation/HANDOFF.md) (evaluation). rubik reads the sections "Next" and "Later" and every open checkbox on this page, at most five bullets per section.
+
+## Goal
+
+A notebook for company documents whose answers can be checked against the original, and which shows contradictions between documents instead of guessing. The evaluation must be trustworthy even if our own approach comes out worse.
+
+## Stages
+
+| Stage | Status | Evidence |
+|---|---|---|
+| Import, versions, citations with highlighting | done, runs locally | [phase 1](architecture/phase-1.md) |
+| Notebooks, chats, follow-up questions, hybrid search | done | [phase 2](architecture/phase-2.md) |
+| Answers with a local model (Qwen) | done, for development | [quotes](checks/2026-12-15-qwen-quotes.md) |
+| Statements, conflicts, decisions, knowledge diff in the app | built, false conflicts remain | [Novara problems](checks/2026-12-16-novara-problems.md) |
+| Measurement A versus B | answers frozen, no reliable judge yet | [baseline](checks/2026-12-16-baseline-a-versus-b.md), [judge](checks/2026-12-16-judge-calibration.md) |
+| Measurement of C and D (with the knowledge layer) | harness built, nothing measured | [protocol](evaluation/PROTOCOL.md) |
+| Claude for answers and knowledge, OpenAI embeddings | decided, not measured | [decision](checks/2026-12-16-novara-problems.md#decided-on-16-december-2026) |
+| Server, public demo, release | open | [plan](plans/2026-12-15-plan.md) |
+
+## What we have measured
+
+All numbers are interim, from development cases, with Qwen only.
+
+- **Novara acceptance:** 148 of 162 checks in run 3. Most deviations are extra conflicts that are not real.
+- **A versus B, checked by code:** B names 106 of 108 expected facts, A 103, and B needs 18 % of the input tokens.
+- **Judge:** version 3 rejects all 12 wrong calibration answers and 2 of 99 correct ones, on the cases it was developed on. Its citation verdict changed for 12 of 70 answers in a repeat. Not frozen.
+- **Retrieval with B:** the challenge is complete at 67 of 67 passages. The stress pack has 38 of 54, counterevidence 7 of 18, precedence evidence 1 of 6. This is the gap the knowledge layer is meant to close.
+
+## Next
+
+- Finish the judge: grade the last 50 calibration answers, apply the acceptance rule, freeze it (about 13 minutes on LisaPC)
+- Check the frozen judge on the independent validation sample of 40 answers
+- Fix the false conflicts: same value, and different attributes (Novara problems 1 and 2)
+- Test Claude and OpenAI embeddings on the real APIs, total budget $5
+- Audit what the knowledge layer adds on the stress pack (C/D, estimated 20 to 30 minutes, not measured)
+
+## Open questions for Lisa
+
+- Which comes first: the judge, the false conflicts, or the Claude test?
+- Run the original judge on 40 answers, on all 240, or not at all? We recommend 40.
+- Does the C/D audit get a new go-ahead?
+- Does Claude become the final judge, so that judge and answer model differ? This needs a key and a budget.
+
+## To do
+
+- [ ] T6: evaluate the filled-in validation sample, only after the judge is frozen
+- [ ] T7: measure A versus B with Claude, independent judge, three runs
+- [ ] T8: finish and freeze the judge
+- [ ] T9: change the default LisaPC address, `lisa-linux.local` does not resolve from the Mac, `lisapc.lan` does
+- [ ] T16: fill the `TBD before release` placeholders in README and benchmarks
+- [ ] T17: closing part of the journal before hand-in
+- [ ] T20: end-to-end test against the real server, with restart and at 390 px
+- [ ] T21: blinded holdout sample, 20 questions with B and D
+
+## Later
+
+- Trial of C and D on six development cases, after the audit result
+- Development benchmark of A, B, C and D with repetitions
+- Holdout, exactly once, when everything is frozen
+- Server, public demo, final README and report
+- Research question: does structured knowledge narrow the gap between small and large models?
+
+## Not planned
+
+- User separation. This is a single-user prototype.
+- Speed work that only helps LisaPC.
+- Pair comparison (T12) as a separate run on LisaPC.
+
+## Fixed rules
+
+- `evals/holdout/` stays closed until the holdout run.
+- The baseline `baseline-ab-qwen` is never changed.
+- No external API calls beyond the approved budget.
+- One run at a time on LisaPC, agreed between the sessions.

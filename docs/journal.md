@@ -15,6 +15,7 @@ Started on 15 December 2026. Times are commit times (UTC+1).
 | Topic | Path |
 |---|---|
 | Plan (goal, rules, architecture, measurement design, phases) | [plans/2026-12-15-plan.md](plans/2026-12-15-plan.md) |
+| Roadmap: what exists, what comes next | [ROADMAP.md](ROADMAP.md) |
 | Current state and next steps | [HANDOFF.md](HANDOFF.md) |
 | Decisions | [decisions/0001-embeddings.md](decisions/0001-embeddings.md), [decisions/0002-keyword-search.md](decisions/0002-keyword-search.md) |
 | Architecture, per phase | [architecture/phase-1.md](architecture/phase-1.md), [phase-2.md](architecture/phase-2.md), [admin.md](architecture/admin.md), [phase-3.md](architecture/phase-3.md) |
@@ -279,6 +280,24 @@ Commits: `bba06b3`, `99b6420`, `820a9b5`, `57ba0fe`, `72dd15c`, `51c3a49`, `849e
 
 Report: [baseline A versus B](checks/2026-12-16-baseline-a-versus-b.md). Tag: `baseline-ab-qwen`.
 
+### 21. The judge is rebuilt, a run is stopped, everything goes to main (16 Dec, until 13:30)
+
+**Set out to:** compare the judge with an independent rating, find out why it rejects correct answers, improve it by general rules, and grade the frozen answers again.
+
+**What happened.**
+
+- ChatGPT graded the blinded sample of 20 answers. On the 18 blind ones it agreed with the judge on 15 of 17 overall verdicts and 37 of 48 citation verdicts. Each disagreement was checked against the documents. Neither rater was always right.
+- The main cause was in the design: the judge did not see the documents, so it could not tell a true addition from an invented one, and it demanded details the question did not ask for.
+- The rebuilt judge reads the documents and grades sentence by sentence. "Contradicted" counts only with a verbatim passage found by code. On 120 calibration answers it rejected all 12 wrong ones and 2 of 99 correct ones (before: 8 of 12, and 18 of 99). The reference is our own and not blind.
+- **Found on the way:** at temperature 0 and with identical input, the citation verdict changed for 12 of 70 answers.
+- **Wrong turn:** the rerun for one changed sentence repeated all four model calls per answer, although only one had changed. It would have taken about a third less time with the unchanged parts reused.
+- Lisa stopped the rerun after 70 of 120 answers, and the C/D audit after 35 seconds, to review the whole state first. The audit produced nothing, because the default address of LisaPC did not resolve.
+- In parallel, the evaluation branch added variants C and D to the harness, a protocol, the retrieval audit and the fix for two-column PDFs (`fc458fd`). All branches were merged, and the [roadmap](ROADMAP.md) was created.
+
+**Decision:** no judge version is frozen. The acceptance rule was written before the rerun and cannot be applied to a partial result.
+
+Reports: [judge calibration](checks/2026-12-16-judge-calibration.md), [retrieval audit](checks/2026-12-16-retrieval-audit.md). Commits: `3e67d28`, `0771a06`, `fa6f097`, `ec9c59a`.
+
 ## Turning points
 
 1. **Reciprocal Rank Fusion was dropped for a supplement** (entry 4, `30d949e`). Equal-weight fusion lost evidence (68 instead of 75 of 76 at k = 10, interim, bge-m3). Vector hits stay, and up to 3 keyword hits are added. [decision 0002](decisions/0002-keyword-search.md).
@@ -292,11 +311,11 @@ Report: [baseline A versus B](checks/2026-12-16-baseline-a-versus-b.md). Tag: `b
 
 ## Open at this point
 
-State at `07cc86c`. Sources: [user/novara.md](user/novara.md), [checks/2026-12-16-novara-problems.md](checks/2026-12-16-novara-problems.md), [checks/2026-12-16-claim-extraction.md](checks/2026-12-16-claim-extraction.md), and the repository. [HANDOFF.md](HANDOFF.md) was last updated in `3446910` and does not cover entries 15 to 19.
+State after entry 21. Plans and priorities are in the [roadmap](ROADMAP.md). Sources: [user/novara.md](user/novara.md), [checks/2026-12-16-novara-problems.md](checks/2026-12-16-novara-problems.md), [checks/2026-12-16-claim-extraction.md](checks/2026-12-16-claim-extraction.md), and the repository. [HANDOFF.md](HANDOFF.md) was last updated in `3446910` and does not cover entries 15 to 19.
 
 - **Claude is not connected.** There is no run with Claude as answer model, judge or extractor. The measurement needs a judge that is not the same model as the answer model. All Novara runs and both extraction runs used Qwen only.
 - **Experiment 1 (character positions) has not run against the real API,** and the OpenAI embeddings are built but not measured. The choice between the small and the large OpenAI model is open, and so is the question whether the keyword supplement and the word-stem choice hold with OpenAI embeddings.
-- **A versus B:** in this branch the baseline (240 answers, three runs, `3237b05`) is still ungraded. The branch `phase-2` has a later commit that is not in this branch and was not read here: `e76931d` ("baseline A graded against B, judge still too strict", with its own report `docs/checks/2026-12-16-baseline-a-versus-b.md`). Not done or not recorded here: the hand-check sample, the held-out cases, the individual comparison without keyword search, costs in money and import costs.
+- **A versus B:** the baseline is frozen and was graded by a judge that is too strict (entry 20). The rebuilt judge is not frozen (entry 21). Not done: the validation sample, the held-out cases, the individual comparison without keyword search, costs in money and import costs.
 - **Phase 3 is built and runs in the app.** Done: extraction of statements, storage, state function, version matching without running headers, `relate.ts` (the pair comparison with a second check), queue, knowledge view, knowledge diff, decisions, answers that know their conflicts. Missing:
   - Scope and period in the relation schema: the `relation` table in `src/store/schema.ts` has neither.
   - T12, the pair comparison as its own measurement. The experiment `versuch:paare` exists (`b9fcffd`), but it has not been run to a result. Two partial runs were aborted and not committed (session handoff).
@@ -304,6 +323,6 @@ State at `07cc86c`. Sources: [user/novara.md](user/novara.md), [checks/2026-12-1
   - Measurement C (variant C in the A versus B set-up). The answer prompt takes known contradictions (`e140e07`), but no measurement of it exists.
   - The second extraction run (T11, 519 claims) has not been read against the text.
 - **Novara suite:** run through the real app three times, run 3 passed 148 of 162 checks with 14 deviations judged by hand. Open problems with proposed solutions: [checks/2026-12-16-novara-problems.md](checks/2026-12-16-novara-problems.md). The main ones are false conflicts next to the real one, about 2 minutes per document, one quote failing verification, the end of the contract missing in one answer, and variation between runs. Nothing proposed there is decided.
-- **Branch state:** all work in entries 15 to 19 is on `wissen-ui` and not pushed. It is not merged into `phase-2` (session handoff).
+- **Branch state:** everything up to entry 21 is merged into `main`. Nothing is pushed.
 - **Not done from the plan:** deployment, the demo on a server, the one-time held-out run, phase 4 (polish, final README), a project name and the rights to the result.
 - **Known gaps** (from the handoff): long sections cut off at 12 passages without telling the model (two sections of the collective agreement), different contracts from one template suggested as new versions, vectors of an accepted version keep the old title until re-embedded, an answer in progress is aborted by reloading, vertical text in PDFs, only Chromium tested. New: the knowledge diff ignores user decisions without saying so (session handoff and the Novara problem list).

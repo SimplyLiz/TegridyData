@@ -12,7 +12,7 @@ It also takes on a problem that ordinary document search handles badly: **compan
 
 ## Status
 
-Prototype in development, as of 15 December 2026.
+Prototype in development, as of 16 December 2026.
 
 | Area | Status |
 |---|---|
@@ -23,7 +23,7 @@ Prototype in development, as of 15 December 2026.
 | Written answers with a local Qwen4 | works, for development |
 | Embeddings, local (bge-m3) or via OpenAI | both built, only bge-m3 measured |
 | Answers with Claude | planned, not connected yet |
-| Conflicts, superseded statements and knowledge diff | in progress, not visible in the app yet |
+| Conflicts, superseded statements and knowledge diff | work in the app, still report some false conflicts |
 | Public demo | planned |
 
 ## What sets ANCS Demo apart
@@ -102,6 +102,7 @@ Then open <http://127.0.0.1:4173>. You will find sample documents in `evals/docu
 | [How it works](docs/user/how-it-works.md) | From document to cited answer |
 | [Architecture](docs/user/architecture.md) | Modules, data storage, decisions, security |
 | [Tests and benchmarks](docs/user/benchmarks.md) | What is tested, results, limits, how to reproduce |
+| [Roadmap](docs/ROADMAP.md) | What exists, what comes next, open questions |
 | [Development journal](docs/journal.md) | How the project developed, with decisions, wrong turns and interim results |
 | [Novara acceptance suite](docs/user/novara.md) | The complete workflow on eleven documents, expected results, how we test |
 | [Research question](docs/user/research.md) | What we want to study after the prototype |
@@ -110,6 +111,6 @@ All documentation is in English. Code comments, the user interface and the test 
 
 ## What comes next
 
-Before submission: conflicts and the knowledge diff in the app, Claude as the answer model, a public demo and the final evaluation.
+Before submission: fewer false conflicts, Claude as the answer model, a public demo and the final evaluation. Details: [Roadmap](docs/ROADMAP.md).
 
 After that, we are interested in a bigger question: **does well-structured knowledge narrow the gap between small and large language models?** ANCS Demo is a good test bed because the model and the way knowledge is prepared can be swapped independently. Hypothesis and study design: [Research question](docs/user/research.md).

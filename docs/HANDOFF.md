@@ -1,5 +1,7 @@
 # Handoff: start of the build
 
+> Current state and order of work: [ROADMAP.md](ROADMAP.md). This file was last fully updated before the journal entries 15 to 21 and is kept for the technical details.
+
 As of 2026-12-15 · Next step: phase 3 with a local model. Claude gets connected as soon as Lisa releases the key. Claude and OpenAI come later at Lisa's request, OpenAI at the very end
 
 ## Status
