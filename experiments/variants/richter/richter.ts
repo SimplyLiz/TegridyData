@@ -39,7 +39,7 @@ export const POINTS_PROMPT = `Du zerlegst die Sollantwort auf eine Frage in einz
 Rollen:
 - "kern": Ohne diese Angabe ist die Frage nicht beantwortet. Dazu gehört jeder erfragte Wert, jede Voraussetzung, nach der gefragt ist, und bei widersprüchlichen Angaben jede der Seiten sowie dass sie sich widersprechen. Steht die Auskunft nicht in den Unterlagen, ist genau das der Kern.
 - "bedingung": Eine Bedingung, Ausnahme oder Einheit, ohne die jemand die Auskunft im gefragten Fall falsch anwenden würde.
-- "beiwerk": Alles andere. Dazu gehören Namen und Daten von Dokumenten, Herkunft, frühere Werte, Begründungen, und was für andere Fälle gilt als den gefragten.
+- "beiwerk": Alles andere. Dazu gehören Namen und Daten von Dokumenten, Herkunft, frühere Werte, Begründungen, was für andere Fälle gilt als den gefragten, und was eine andere Angabe nur betont, wiederholt oder schon aus ihr folgt.
 
 Was die Frage schon festlegt, ist keine eigene Angabe. Fasse jede Angabe so kurz, dass sie einzeln verständlich ist. Keine Angabe doppelt, nichts hinzufügen.
 
