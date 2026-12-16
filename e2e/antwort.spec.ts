@@ -28,9 +28,8 @@ test('eine formulierte Antwort ist gestaltet und ihre Belege lassen sich öffnen
   await expect(page.getByTestId('mark').first()).toBeInViewport()
   if (process.env.SHOTS) {
     await page.screenshot({ path: `${process.env.SHOTS}/hell.png` })
-    await page.emulateMedia({ colorScheme: 'dark' })
     await page.getByRole('button', { name: 'Schließen' }).click()
-    await page.screenshot({ path: `${process.env.SHOTS}/dunkel.png` })
+    await page.screenshot({ path: `${process.env.SHOTS}/lesen.png` })
     await verbatim.scrollIntoViewIfNeeded()
     await page.setViewportSize({ width: 390, height: 1100 })
     await page.screenshot({ path: `${process.env.SHOTS}/schmal.png` })

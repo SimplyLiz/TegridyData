@@ -39,31 +39,31 @@
  * Die Varianten mit `-text` halten auf jeder Fläche der App mindestens 4.5:1.
  */
 :root {
-  color-scheme: light dark;
-  --canvas: light-dark(#faf9f7, #1c1a22);
-  --sidebar: light-dark(#f0efec, #16141b);
-  --hover: light-dark(#e5e3de, #2d2a36);
-  --paper: light-dark(#ffffff, #25222d);
-  --ink: light-dark(#292632, #eceaf1);
-  --ink-soft: light-dark(#625d6d, #aca6b8);
-  --line: light-dark(#dfdcd6, #37333f);
-  --line-strong: light-dark(#8b8693, #7d7789);
+  color-scheme: only light;
+  --canvas: #faf9f7;
+  --sidebar: #f0efec;
+  --hover: #e5e3de;
+  --paper: #ffffff;
+  --ink: #292632;
+  --ink-soft: #625d6d;
+  --line: #dfdcd6;
+  --line-strong: #8b8693;
 
-  --accent: light-dark(#7753bd, #b79cf0);
-  --accent-text: light-dark(#6a46b0, #c3adf3);
-  --accent-wash: light-dark(#eee8f9, #322a48);
-  --on-accent: light-dark(#ffffff, #1f1535);
-  --marker: light-dark(#ddcff6, #56448a);
-  --on-marker: light-dark(#292632, #f6f3fc);
+  --accent: #7753bd;
+  --accent-text: #6a46b0;
+  --accent-wash: #eee8f9;
+  --on-accent: #ffffff;
+  --marker: #ddcff6;
+  --on-marker: #292632;
 
-  --conflict: light-dark(#b7791f, #dfa44a);
-  --conflict-text: light-dark(#845310, #ebb766);
-  --conflict-wash: light-dark(#faf0de, #362b1a);
-  --resolved: light-dark(#438873, #6dbb9f);
-  --resolved-text: light-dark(#2d6a57, #86cdb3);
-  --resolved-wash: light-dark(#e6f1ec, #1d332c);
-  --alarm: light-dark(#a3271b, #ffa596);
-  --alarm-wash: light-dark(#f8e4e0, #43261f);
+  --conflict: #b7791f;
+  --conflict-text: #845310;
+  --conflict-wash: #faf0de;
+  --resolved: #438873;
+  --resolved-text: #2d6a57;
+  --resolved-wash: #e6f1ec;
+  --alarm: #a3271b;
+  --alarm-wash: #f8e4e0;
 
   --ui: "Inter", system-ui, sans-serif;
   --original: "Source Serif 4", Georgia, serif;

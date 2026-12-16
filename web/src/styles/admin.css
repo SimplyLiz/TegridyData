@@ -13,11 +13,11 @@
 
 .admin {
   /* Reihenfolge und Werte mit dem Farbprüfer des Skills dataviz geprüft. Gelb bleibt den Belegen. */
-  --series-0: light-dark(#257de0, #338ced);
-  --series-1: light-dark(#f47230, #e76624);
-  --series-2: light-dark(#00b894, #00a888);
-  --series-3: light-dark(#6a4ce2, #9887ef);
-  --series-4: light-dark(#ee7fac, #e24d8b);
+  --series-0: #257de0;
+  --series-1: #f47230;
+  --series-2: #00b894;
+  --series-3: #6a4ce2;
+  --series-4: #ee7fac;
   --series-5: var(--line-strong);
   width: min(62rem, 100%);
   min-height: 100dvh;
