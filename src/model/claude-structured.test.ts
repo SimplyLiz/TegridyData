@@ -25,7 +25,15 @@ function setup(
   const recordUsage = vi.fn()
   const log = vi.fn()
   const apiKey = () => 'schluessel'
-  const options = { model, apiKey, budget, recordUsage, log, fetch: api.fetch }
+  const options = {
+    model,
+    apiKey,
+    budget,
+    useCase: 'wissen' as const,
+    recordUsage,
+    log,
+    fetch: api.fetch,
+  }
   return { ...api, budget, recordUsage, log, model: claudeStructuredModel(options) }
 }
 

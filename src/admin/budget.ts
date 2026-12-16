@@ -10,6 +10,10 @@ import { costUsd } from './prices.ts'
 /** Für alle Läufe, Skripte und Datenordner auf diesem Rechner zusammen. Erhöhen heißt: hier ändern. */
 export const LIMIT_USD = 1
 
+/** Wofür Lisa Geld einzeln freigibt. Ohne Freigabe geht kein Aufruf hinaus. */
+export const USE_CASES = ['antworten', 'wissen', 'gegenpruefung'] as const
+export type UseCase = (typeof USE_CASES)[number]
+
 /** Absichtlich nicht im Datenordner: Eine leere App finge sonst wieder bei null an. */
 export const budgetPath = (): string => join(homedir(), '.ancs', 'claude-budget.db')
 
@@ -20,6 +24,7 @@ export class BudgetError extends Error {
 }
 
 export interface PlannedCall {
+  useCase: UseCase
   purpose: UsagePurpose
   model: string
   /** Obergrenze für einen einzelnen Versuch. */
@@ -49,6 +54,13 @@ export interface RunSum {
   costUsd: number
 }
 
+export interface Release {
+  id: number
+  usd: number
+  /** Einschließlich offener Reservierungen. */
+  spentUsd: number
+}
+
 export interface Reservation {
   /**
    * Ersetzt die Reservierung durch die Kosten. `unanswered` sind Versuche ohne Antwort: Ob sie
@@ -70,8 +82,15 @@ export class Budget {
     // Server und Skripte schreiben in dieselbe Datei.
     this.#db.exec(`
       PRAGMA busy_timeout = 5000;
+      CREATE TABLE IF NOT EXISTS release (
+        id INTEGER PRIMARY KEY,
+        at INTEGER NOT NULL,
+        use_case TEXT NOT NULL,
+        usd REAL NOT NULL CHECK (usd >= 0)
+      ) STRICT;
       CREATE TABLE IF NOT EXISTS call (
         id INTEGER PRIMARY KEY,
+        release_id INTEGER NOT NULL REFERENCES release(id),
         at INTEGER NOT NULL,
         run TEXT NOT NULL,
         purpose TEXT NOT NULL,
@@ -92,8 +111,30 @@ export class Budget {
     return Number(row?.spent)
   }
 
+  /** Der Betrag gilt ab jetzt und ersetzt den Rest der vorigen Freigabe. 0 nimmt sie zurück. */
+  release(useCase: UseCase, amount: number): void {
+    if (!(amount >= 0 && amount <= this.limitUsd)) {
+      throw new BudgetError(`Möglich sind 0 bis ${usd(this.limitUsd)}.`)
+    }
+    this.#db
+      .prepare('INSERT INTO release (at, use_case, usd) VALUES (?, ?, ?)')
+      .run(Date.now(), useCase, amount)
+  }
+
+  /** Letzte Freigabe, null ohne eine. */
+  released(useCase: UseCase): Release | null {
+    const row = this.#db
+      .prepare(
+        `SELECT r.id, r.usd, (SELECT coalesce(sum(cost_usd), 0) FROM call WHERE release_id = r.id)
+           AS spentUsd
+         FROM release r WHERE use_case = ? ORDER BY id DESC LIMIT 1`,
+      )
+      .get(useCase)
+    return (row as unknown as Release | undefined) ?? null
+  }
+
   /** Wirft `BudgetError`, wenn der schlimmste Fall nicht mehr passt. Dann darf nichts hinausgehen. */
-  reserve({ purpose, model, worst, attempts }: PlannedCall): Reservation {
+  reserve({ useCase, purpose, model, worst, attempts }: PlannedCall): Reservation {
     const single = costUsd(PROVIDER, model, worst)
     if (single === null) {
       throw new BudgetError(`Für ${model} ist kein Preis hinterlegt, der Aufruf unterbleibt.`)
@@ -103,6 +144,12 @@ export class Budget {
     this.#db.exec('BEGIN IMMEDIATE')
     let id: number | bigint
     try {
+      const release = this.released(useCase)
+      if (!release || release.spentUsd + reserved > release.usd) {
+        throw new BudgetError(
+          `Für „${useCase}“ sind ${usd(release?.usd ?? 0)} freigegeben und ${usd(release?.spentUsd ?? 0)} davon verbraucht oder reserviert, der Aufruf könnte ${usd(reserved)} kosten.`,
+        )
+      }
       const spent = this.spentUsd()
       if (spent + reserved > this.limitUsd) {
         throw new BudgetError(
@@ -111,10 +158,10 @@ export class Budget {
       }
       id = this.#db
         .prepare(
-          `INSERT INTO call (at, run, purpose, model, status, cost_usd)
-           VALUES (?, ?, ?, ?, 'offen', ?)`,
+          `INSERT INTO call (release_id, at, run, purpose, model, status, cost_usd)
+           VALUES (?, ?, ?, ?, ?, 'offen', ?)`,
         )
-        .run(Date.now(), this.run, purpose, model, reserved).lastInsertRowid
+        .run(release.id, Date.now(), this.run, purpose, model, reserved).lastInsertRowid
       this.#db.exec('COMMIT')
     } catch (error) {
       this.#db.exec('ROLLBACK')

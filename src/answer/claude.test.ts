@@ -19,6 +19,7 @@ function setup(...replies: Parameters<typeof fakeClaude>) {
     model: 'claude-sonnet-5-5',
     apiKey: () => 'k',
     budget,
+    useCase: 'antworten',
     recordUsage,
     fetch: api.fetch,
   })

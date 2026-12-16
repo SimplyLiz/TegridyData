@@ -15,7 +15,22 @@ Intended: Haiku for knowledge, Sonnet for answers. Where a variable is missing, 
 
 The key comes from the admin area (`/admin`). If none is stored there, `ANTHROPIC_API_KEY` from the environment is used, for example through `keymaster exec`.
 
-**Before switching on the knowledge layer in an existing data folder:** a different model or a changed prompt makes all earlier runs outdated. The server then extracts every document again right after the start, which costs money without anyone clicking. For a trial, use an empty `ANCS_DATA_DIR`.
+## Safeguards against a cost explosion
+**Where the money goes.** A question never sends all documents: only the passages the search finds (10, plus a few keyword hits and, for questions about a section number, that section), known conflicts and at most 10 earlier turns. The expensive part is the knowledge layer. It reads every passage once and then compares every statement with up to 10 candidates, about 95 % of the input tokens in Novara run 3. That is a one-time cost per document, but it used to start by itself.
+
+1. **Nothing is released by default.** Switching Claude on is not enough. Each use case needs its own amount: `antworten` (answers), `wissen` (knowledge layer), `gegenpruefung` (pair script). Without it, nothing is sent.
+   ```sh
+   pnpm claude:freigeben wissen 0.10    # replaces what is left of the previous release
+   pnpm claude:freigeben wissen 0       # takes it back
+   ```
+   Only Lisa decides this. No script or server calls it.
+2. **Each document is started by hand.** With Claude as the knowledge model, an uploaded document becomes searchable as usual, but is not extracted. It shows "Noch nicht ausgewertet, denn das kostet Geld", and "Wiederholen" starts exactly this document. New versions work the same way.
+3. **A restart starts nothing.** Interrupted runs wait for a click. If the model or a prompt changes, finished documents keep their old results instead of being extracted again. To renew one, delete the source and upload it again.
+4. **$1 in total**, see "Cost limit".
+
+The app does not estimate the price of a document before the start. For orientation: with Qwen's token counts, a Novara document of about 70,000 tokens in and 6,000 out costs about $0.01 with Haiku and $0.20 with Sonnet.
+
+A local model (`ANCS_DEV_MODEL`) costs nothing and still extracts by itself.
 
 ## Path of a call
 `src/model/claude.ts` is the only place that talks to the API. Both adapters use it:
@@ -36,7 +51,7 @@ Order: read the key, reserve the worst case, send, count. All calls are streamed
 `LIMIT_USD = 1` in `src/admin/budget.ts`. It covers everything together: server, scripts, all data folders, all restarts. The count is in `~/.ancs/claude-budget.db`, deliberately outside the data folder, because an empty app would otherwise start at zero. There is no variable to raise it; that takes a change in the code. Deleting the file resets the count.
 
 1. Before a call, the worst case is reserved: every byte of the request as one token at the most expensive input price, plus 2,000 tokens for what the API adds, plus `max_tokens`, times three because the SDK may retry twice.
-2. If that no longer fits, or the model has no price, nothing is sent. The knowledge view and the answer then say that the cost limit is reached.
+2. If that does not fit into the release of the use case or into the total, or the model has no price, nothing is sent. The knowledge view and the answer then say that not enough money is released.
 3. After the call, the real cost replaces the reservation. Attempts rejected with an HTTP error count 0. Attempts without any reply count in full, because it is unknown whether they are billed. If a stream breaks off, the output counts up to `max_tokens`.
 4. If the process dies during a call, the reservation stays.
 
@@ -45,7 +60,7 @@ So the count is never too low as long as the prices are right, and the limit can
 Two counts exist on purpose: `usage_event` feeds the cost view in `/admin` with the tokens the API reported, per installation. The budget file is the brake and also contains assumed costs. After broken calls, the budget shows more.
 
 ```sh
-pnpm claude:kosten                 # sum per run and in total
+pnpm claude:kosten                 # sum per run, releases, and total
 pnpm claude:kosten --lauf NAME     # every call of one run
 ```
 
@@ -55,11 +70,12 @@ Prices and their source: [admin.md](admin.md).
 `pnpm versuch:gegenpruefung` runs only the second check of the pair comparison, on 29 fixed pairs: the 9 conflict relations from Novara run 3 (from `~/.cache/everlast/data3`) and the 20 labelled relations from `evals/cases`. All 29 were matched to extracted statements. Without `--echt` it only prints the pairs and the size of the input (379,594 characters per model).
 
 ```sh
+pnpm claude:freigeben gegenpruefung 0.10
 pnpm versuch:gegenpruefung --echt --modell claude-haiku-5-5              # costs money
 pnpm versuch:gegenpruefung --echt --modell claude-sonnet-5-5 --nur lauf3
 ```
 
-It needs `ANTHROPIC_API_KEY` and uses the same cost limit. Each row stores the result before and after the two rules against false conflicts, so their effect is visible separately. Based on Qwen's numbers (about 3,300 tokens in, 220 out per check), all 29 pairs with Haiku cost about $0.01 and the 9 pairs with Sonnet about $0.08. Claude counts tokens differently.
+It needs `ANTHROPIC_API_KEY` and a release for `gegenpruefung`. One check with Sonnet reserves about $0.36, so the Sonnet run needs a release of about $0.50 although it costs far less. Each row stores the result before and after the two rules against false conflicts, so their effect is visible separately. Based on Qwen's numbers (about 3,300 tokens in, 220 out per check), all 29 pairs with Haiku cost about $0.01 and the 9 pairs with Sonnet about $0.08. Claude counts tokens differently.
 
 ## Not checked yet
 - Whether the real API accepts the schemas. `src/claims/claude-schemas.test.ts` checks them against the documented limits; the undocumented limits on complexity remain.

@@ -59,6 +59,7 @@ test('alle Schemas passen in die Grenzen', async () => {
     model: 'claude-haiku-5-5',
     apiKey: () => 'k',
     budget: testBudget(),
+    useCase: 'wissen',
     fetch: api.fetch,
   })
   const signal = new AbortController().signal

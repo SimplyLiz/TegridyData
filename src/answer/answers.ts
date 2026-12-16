@@ -273,7 +273,7 @@ export class Answers {
         this.#log(`Antwortmodell ${this.#model.name} gescheitert`, cause)
         error =
           cause instanceof BudgetError
-            ? 'Das Kostenlimit für Claude ist erreicht.'
+            ? 'Für Antworten von Claude ist kein ausreichender Betrag freigegeben.'
             : 'Das Antwortmodell ist ausgefallen.'
       }
     }

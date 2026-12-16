@@ -310,7 +310,9 @@ Reports: [judge calibration](checks/2026-12-16-judge-calibration.md), [retrieval
 - Two rules against false conflicts: the same value is never a contradiction, and the second check asks whether both statements concern the same attribute. The first is stricter than proposed. Scope, period and reference must match as well, because "5 % from 10 pieces" and "5 % from 20 pieces" share a value and still contradict each other.
 - A script runs only the second check on 29 fixed pairs, to compare models cheaply.
 
-**Found on the way:** the second check has its own schema for each pair, so Claude's prompt cache cannot help there. And a changed prompt or model makes the server extract all documents again at the start, which now costs money.
+**Found on the way:** the second check has its own schema for each pair, so Claude's prompt cache cannot help there. And a changed prompt or model made the server extract all documents again at the start, which would now cost money.
+
+**Corrected the same day:** Lisa did not accept a warning in the documentation for that. With Claude, no document is extracted by itself any more, not after an upload and not after a restart. Every use case needs its own released amount, and the default is zero.
 
 **Not shown:** whether any of it works with the real Claude, and whether the second rule hides real conflicts. One correct replacement from run 3 depends on the model not answering "different attribute".
 

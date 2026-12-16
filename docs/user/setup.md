@@ -35,7 +35,9 @@ LISAPC_API_KEY=…
    ANCS_ANSWER_MODEL=claude-sonnet-5-5
    ```
 
-Switching the knowledge model makes ANCS Demo extract all existing documents again right after the start, which costs money. Start with an empty data folder for a trial.
+3. Release an amount in dollars for each use, otherwise nothing is sent: `pnpm claude:freigeben antworten 0.30` and `pnpm claude:freigeben wissen 0.10`.
+
+With Claude, the contradiction check does not start by itself. Each document shows "Noch nicht ausgewertet" (not evaluated yet) until you start it with "Wiederholen" (retry).
 
 A fixed limit of $1 applies to everything together, also across restarts. When it is reached, no more requests are sent. `pnpm claude:kosten` shows what has been used. Details: [Claude connection](../architecture/claude.md).
 

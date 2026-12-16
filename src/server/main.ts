@@ -125,13 +125,13 @@ if (claude) {
 }
 const knowledgeModel =
   claude && claudeKnowledge
-    ? claudeStructuredModel({ ...claude, model: claudeKnowledge })
+    ? claudeStructuredModel({ ...claude, useCase: 'wissen', model: claudeKnowledge })
     : endpoint
       ? openAiStructuredModel(endpoint)
       : null
 const model =
   claude && claudeAnswers
-    ? claudeAnswerModel({ ...claude, model: claudeAnswers })
+    ? claudeAnswerModel({ ...claude, useCase: 'antworten', model: claudeAnswers })
     : endpoint
       ? openAiCompatibleModel(endpoint)
       : passagesOnlyModel
@@ -141,6 +141,7 @@ const knowledge = knowledgeModel
   ? new KnowledgeQueue({
       store,
       model: knowledgeModel,
+      paid: claudeKnowledge !== null,
       embeddingModel: embedder.model,
       waitForQuiet: (signal) => answers.quiet(signal),
       log,

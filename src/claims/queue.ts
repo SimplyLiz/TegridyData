@@ -18,8 +18,8 @@ export const KNOWLEDGE_VERSION = hash(JSON.stringify([EXTRACT_VERSION, RELATE_VE
 
 const RETRY = '„Wiederholen“ macht an derselben Stelle weiter.'
 const UNREACHABLE = `Das Modell ist nicht erreichbar. ${RETRY}`
-const LIMIT =
-  'Das Kostenlimit für Claude ist erreicht. Das Dokument wurde nicht weiter ausgewertet.'
+const LIMIT = `Für die Auswertung mit Claude ist kein ausreichender Betrag freigegeben. ${RETRY}`
+const HELD = 'Noch nicht ausgewertet, denn das kostet Geld. „Wiederholen“ startet die Auswertung.'
 const UNUSABLE = `Das Modell lieferte kein brauchbares Ergebnis. ${RETRY}`
 const FAILED = `Das Dokument konnte nicht ausgewertet werden. ${RETRY}`
 
@@ -52,6 +52,7 @@ interface Work {
 export class KnowledgeQueue {
   readonly #store: Store
   readonly #model: StructuredModel
+  readonly #paid: boolean
   readonly #embeddingModel: string
   readonly #waitForQuiet: (signal: AbortSignal) => Promise<void>
   readonly #log: Log
@@ -62,6 +63,8 @@ export class KnowledgeQueue {
   constructor(deps: {
     store: Store
     model: StructuredModel
+    /** Kostet Geld: Jedes Dokument wird erst ausgewertet, wenn der Nutzer es einzeln startet. */
+    paid?: boolean
     /** Modell der gespeicherten Passagenvektoren. */
     embeddingModel: string
     /** Wartet, bis keine Frage des Nutzers läuft. Wird vor jedem Modellaufruf abgewartet. */
@@ -70,6 +73,7 @@ export class KnowledgeQueue {
   }) {
     this.#store = deps.store
     this.#model = deps.model
+    this.#paid = deps.paid ?? false
     this.#embeddingModel = deps.embeddingModel
     this.#waitForQuiet = deps.waitForQuiet
     this.#log = deps.log
@@ -79,9 +83,19 @@ export class KnowledgeQueue {
     return { model: this.#model.name, prompt: KNOWLEDGE_VERSION }
   }
 
-  /** Nach dem Serverstart: Offene Läufe gehen weiter, fehlende und veraltete beginnen. */
+  /**
+   * Nach dem Serverstart: Offene Läufe gehen weiter, fehlende und veraltete beginnen. Mit einem
+   * bezahlten Modell beginnt nichts von selbst, und veraltete Ergebnisse bleiben, wie sie sind.
+   */
   resume(): void {
     this.#store.claims.requeueRuns()
+    if (this.#paid) {
+      for (const versionId of this.#store.claims.searchableVersions()) {
+        const status = this.#store.claims.latestRun(versionId)?.status
+        if (status !== 'fertig' && status !== 'fehler') this.#hold(versionId)
+      }
+      return
+    }
     for (const versionId of this.#store.claims.searchableVersions()) this.#start(versionId)
     this.#wake()
   }
@@ -92,7 +106,7 @@ export class KnowledgeQueue {
    */
   enqueue(versionId: string, fresh = false): void {
     if (this.#stopped) return
-    this.#start(versionId, fresh)
+    this.#begins(versionId, fresh)
     this.sourcesChanged()
     this.#wake()
   }
@@ -129,6 +143,20 @@ export class KnowledgeQueue {
   #start(versionId: string, fresh = false): void {
     const text = this.#store.textOfVersion(versionId)
     if (text) this.#store.claims.startRun(text.id, this.#stand, fresh)
+  }
+
+  /** Ein neuer Lauf ohne Auftrag des Nutzers. Ein schon gestarteter läuft weiter. */
+  #begins(versionId: string, fresh = false): void {
+    const before = this.#store.claims.latestRun(versionId)?.id
+    this.#start(versionId, fresh)
+    const isNew = this.#store.claims.latestRun(versionId)?.id !== before
+    if (this.#paid && isNew) this.#hold(versionId)
+  }
+
+  #hold(versionId: string): void {
+    this.#start(versionId)
+    const run = this.#store.claims.latestRun(versionId)
+    if (run) this.#store.claims.failRun(run.id, HELD, true)
   }
 
   #isRunning(runId: string): boolean {
@@ -196,7 +224,7 @@ export class KnowledgeQueue {
     const status = this.#store.claims.run(id)?.status
     if (status !== 'wartet' && status !== 'laeuft') return
     this.#log(`Wissen: Lauf ${id} passt nicht mehr zum Text und beginnt neu`)
-    this.#start(versionId, true)
+    this.#begins(versionId, true)
   }
 
   #begin(run: KnowledgeRun, controller: AbortController): Work {

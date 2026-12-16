@@ -1,5 +1,5 @@
 /** Nachgeahmte Claude-API für Tests: antwortet als Ereignisstrom und merkt sich die Anfragen. */
-import { Budget } from '../admin/budget.ts'
+import { Budget, LIMIT_USD, USE_CASES } from '../admin/budget.ts'
 
 export interface FakeReply {
   /** Textstücke. */
@@ -77,5 +77,8 @@ export function fakeClaude(...replies: (FakeReply | Error | number)[]) {
   return { fetch: fake as typeof fetch, bodies, requests }
 }
 
-export const testBudget = (limitUsd?: number) =>
-  new Budget({ path: ':memory:', run: 'test', ...(limitUsd !== undefined && { limitUsd }) })
+export function testBudget(limitUsd = LIMIT_USD): Budget {
+  const budget = new Budget({ path: ':memory:', run: 'test', limitUsd })
+  for (const useCase of USE_CASES) budget.release(useCase, limitUsd)
+  return budget
+}

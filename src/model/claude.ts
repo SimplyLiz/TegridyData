@@ -1,6 +1,6 @@
 /** Einziger Weg zur Claude-API: reserviert, sendet, zählt. Vertrag: docs/architecture/claude.md */
 import Anthropic from '@anthropic-ai/sdk'
-import { type Budget, usd } from '../admin/budget.ts'
+import { type Budget, type UseCase, usd } from '../admin/budget.ts'
 import type { UsageRecorder } from '../admin/usage.ts'
 import type { Log } from '../log.ts'
 import type { TokenCounts, UsagePurpose } from '../shared/admin.ts'
@@ -22,6 +22,7 @@ export interface ClaudeOptions {
   /** Vor jedem Aufruf gelesen: Der Schlüssel lässt sich im Betrieb austauschen. */
   apiKey: () => string | null
   budget: Budget
+  useCase: UseCase
   recordUsage?: UsageRecorder
   log?: Log
   fetch?: typeof fetch
@@ -84,6 +85,7 @@ export async function* streamClaude(
   // Ein Token umfasst mindestens ein Byte. Am teuersten ist Input, der in den Cache geschrieben wird.
   const inputBound = Buffer.byteLength(JSON.stringify(body)) + HIDDEN_TOKENS
   const reservation = budget.reserve({
+    useCase: options.useCase,
     purpose,
     model,
     worst: { ...NO_TOKENS, calls: 1, cacheWriteTokens: inputBound, outputTokens: maxTokens },

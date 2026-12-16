@@ -1,7 +1,7 @@
-import { mkdtempSync } from 'node:fs'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, onTestFinished } from 'vitest'
 import { ImportQueue } from '../import/queue.ts'
 import { type StructuredModel, StructuredModelError } from '../model/structured.ts'
 import { FAKE_USAGE, fakeStructuredModel } from '../model/structured-fixture.ts'
@@ -18,6 +18,7 @@ function open(
     waitForQuiet?: (signal: AbortSignal) => Promise<void>
     dbPath?: string
     modelName?: string
+    paid?: boolean
   } = {},
 ) {
   const t = setup(options.dbPath ? { dbPath: options.dbPath } : {})
@@ -41,6 +42,7 @@ function open(
   const knowledge = new KnowledgeQueue({
     store: t.store,
     model,
+    paid: options.paid ?? false,
     embeddingModel: t.embedder.model,
     waitForQuiet: options.waitForQuiet ?? (async () => {}),
     log: t.log,
@@ -449,5 +451,61 @@ describe('Neue Fassung', () => {
     expect(t.calls).toHaveLength(calls)
     expect(t.runOf(after)).toMatchObject({ status: 'fertig', basisId: t.runOf(before).id })
     expect(t.runOf(after).id).not.toBe(first)
+  })
+
+  it('wertet mit einem bezahlten Modell nichts von selbst aus, nur einzeln auf Auftrag', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ancs-bezahlt-'))
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
+    const dbPath = join(dir, 'db')
+    const t = open({ dbPath, paid: true })
+    const id = await t.add('Vertrag', CONTRACT)
+    const other = await t.add('Anderer', '# Ort\n\nSitz: Bonn')
+    expect(t.calls).toEqual([])
+    expect(t.runOf(id)).toMatchObject({ status: 'fehler', retryable: true })
+    expect(t.runOf(id).error).toContain('kostet Geld')
+
+    expect(t.knowledge.retry(id)).toBe(true)
+    // Wer dasselbe Dokument noch einmal meldet, hält den gestarteten Lauf nicht an.
+    t.knowledge.enqueue(id)
+    await t.knowledge.idle()
+    expect(t.runOf(id).status).toBe('fertig')
+    expect(t.runOf(other).status).toBe('fehler')
+    t.store.close()
+
+    // Ein anderes Modell macht alle Läufe veraltet. Früher begann dann alles neu.
+    const restarted = open({ dbPath, paid: true, modelName: 'anderes' })
+    restarted.knowledge.resume()
+    await restarted.knowledge.idle()
+    expect(restarted.calls).toEqual([])
+    expect(restarted.runOf(id)).toMatchObject({ status: 'fertig', model: 'attrappe' })
+  })
+
+  it('setzt einen unterbrochenen bezahlten Lauf nach dem Neustart nicht von selbst fort', async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ancs-bezahlt-'))
+    onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
+    const dbPath = join(dir, 'db')
+    const t = open({
+      dbPath,
+      paid: true,
+      before: (kind, _, signal) => {
+        if (kind !== 'erschliessen') return
+        t.knowledge.stop()
+        signal.throwIfAborted()
+      },
+    })
+    const id = await t.add('Vertrag', CONTRACT)
+    t.knowledge.retry(id)
+    await t.knowledge.idle()
+    expect(t.runOf(id).status).toBe('laeuft')
+    t.store.close()
+
+    const restarted = open({ dbPath, paid: true })
+    restarted.knowledge.resume()
+    await restarted.knowledge.idle()
+    expect(restarted.calls).toEqual([])
+    expect(restarted.runOf(id)).toMatchObject({ status: 'fehler', retryable: true })
+    expect(restarted.knowledge.retry(id)).toBe(true)
+    await restarted.knowledge.idle()
+    expect(restarted.runOf(id).status).toBe('fertig')
   })
 })

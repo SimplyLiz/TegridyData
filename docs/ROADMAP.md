@@ -37,6 +37,8 @@ Nothing is running. Lisa evaluates the state and plans again before anything sta
 
 ## Next
 
+Every paid run needs its own release by Lisa, per use case (`pnpm claude:freigeben`). The default is zero.
+
 - Finish the judge: grade the last 50 calibration answers, apply the acceptance rule, freeze it (about 13 minutes on LisaPC)
 - Check the frozen judge on the independent validation sample of 40 answers
 - Real Claude run in three steps: single calls checked against reported usage, pairs (`versuch:gegenpruefung`), then documents 03, 04 and 08 in the app. Estimated $0.15 to $0.30. The code stops at $1 in total
@@ -44,7 +46,7 @@ Nothing is running. Lisa evaluates the state and plans again before anything sta
 
 ## Open questions for Lisa
 
-- The limit of $1 reserves the worst case, so Sonnet calls are refused well before $1 is spent. Keep it for the first run, or raise it for measurement A versus B?
+- The total limit of $1 reserves the worst case, so Sonnet calls are refused well before $1 is spent. Keep it for the first run, or raise it for measurement A versus B?
 - Which comes first: the judge, the C/D audit, or the real Claude run?
 - Run the original judge on 40 answers, on all 240, or not at all? We recommend 40.
 - Does the C/D audit get a new go-ahead?
@@ -79,5 +81,5 @@ Nothing is running. Lisa evaluates the state and plans again before anything sta
 
 - `evals/holdout/` stays closed until the holdout run.
 - The baseline `baseline-ab-qwen` is never changed.
-- No external API calls beyond the approved budget.
+- No external API calls without a release for that use case. Knowledge extraction with a paid model never starts by itself.
 - One run at a time on LisaPC, agreed between the sessions.

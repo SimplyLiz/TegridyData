@@ -5,7 +5,7 @@
 As of 2026-12-15, the first two points below added on 2026-12-16 · Current plan: [ROADMAP.md](ROADMAP.md)
 
 ## Status
-- **Claude is connected, but has never been called** (2026-12-16). Read `docs/architecture/claude.md` first: how to switch it on, the $1 limit, what is unchecked. No real call without Lisa's go-ahead.
+- **Claude is connected, but has never been called** (2026-12-16). Read `docs/architecture/claude.md` first: how to switch it on, the releases per use case, the $1 limit, what is unchecked. No real call without Lisa's go-ahead.
 - Phase 3 runs in the app. The section "Phase 3" below describes an older state, see journal entries 14 to 22.
 - The authoritative document is `docs/plans/2026-12-15-plan.md`. Two external reviews are worked in. No further planning round, only fixing concrete errors.
 - Step 1 is done: scaffolding, tests and CI. The CI has never run, there is no remote. Node 24 via `fnm use`, check with `pnpm check`.

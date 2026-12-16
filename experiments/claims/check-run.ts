@@ -42,7 +42,13 @@ function modelFor(name: string, run: string): StructuredModel {
   const apiKey = process.env.ANTHROPIC_API_KEY
   if (!apiKey) throw new Error('ANTHROPIC_API_KEY fehlt')
   const budget = new Budget({ path: budgetPath(), run })
-  return claudeStructuredModel({ model: name, apiKey: () => apiKey, budget, log: consoleLog })
+  return claudeStructuredModel({
+    model: name,
+    apiKey: () => apiKey,
+    budget,
+    useCase: 'gegenpruefung',
+    log: consoleLog,
+  })
 }
 
 const ORIGINS = ['lauf3', 'gelabelt'] as const
