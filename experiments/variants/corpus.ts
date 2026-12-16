@@ -186,13 +186,25 @@ async function importAll(
   }
 }
 
-/** Erschließt und vergleicht wie die App. Scheitert ein Dokument, gibt es keine Messung. */
+/**
+ * Erschließt und vergleicht wie die App. Gescheiterte Dokumente kommen am Ende noch einmal dran:
+ * Dann sind mehr Dokumente erschlossen, und das Modell bekommt oft andere Kandidaten. Das geht so
+ * lange weiter, wie eine Runde etwas fertig bekommt. Fehlt danach eines, gibt es keine Messung.
+ */
 async function extractAll(
   { store, notebookId, embedder }: Corpus,
   { model, signal, log }: KnowledgeOptions,
 ): Promise<void> {
   const { claims } = store
-  const finished = () => claims.latestRuns(notebookId).filter((r) => r.status === 'fertig').length
+  const versionIds = claims.searchableVersions()
+  const runs = () => claims.latestRuns(notebookId)
+  const finished = () => runs().filter((r) => r.status === 'fertig').length
+  const titleOf = (versionId: string) => store.version(versionId)?.title ?? versionId
+  // Die Warteschlange nennt nur die ID des Laufs.
+  const named = (message: string) => {
+    const run = runs().find((r) => message.includes(r.id))
+    return run ? message.replace(`Lauf ${run.id}`, `„${titleOf(run.versionId)}“`) : message
+  }
   let reported = -1
   const queue = new KnowledgeQueue({
     store,
@@ -202,7 +214,10 @@ async function extractAll(
         const done = finished()
         if (done !== reported) {
           reported = done
-          log(`Wissen: ${done} Dokumente fertig`)
+          const failed = runs().filter((r) => r.status === 'fehler').length
+          log(
+            `Wissen: ${done} von ${versionIds.length} Dokumenten fertig${failed > 0 ? `, ${failed} gescheitert` : ''}`,
+          )
         }
         return model.generate(request, requestSignal)
       },
@@ -210,21 +225,28 @@ async function extractAll(
     embeddingModel: embedder.model,
     waitForQuiet: async () => {},
     log: (message, error) =>
-      log(error === undefined ? message : `${message}: ${describeError(error)}`),
+      log(error === undefined ? named(message) : `${named(message)}: ${describeError(error)}`),
   })
   const stop = () => queue.stop()
   signal.addEventListener('abort', stop, { once: true })
   if (signal.aborted) stop()
   try {
-    const versionIds = claims.searchableVersions()
+    const unfinished = () => versionIds.filter((id) => claims.latestRun(id)?.status !== 'fertig')
     // Vor `resume`, das sonst nur Offenes und Fehlendes angeht.
     for (const id of versionIds) queue.retry(id)
     queue.resume()
     await queue.idle()
+    let open = unfinished()
+    for (let before = Infinity; !signal.aborted && open.length > 0 && open.length < before; ) {
+      before = open.length
+      log(`Wissen: neuer Versuch für ${open.map((id) => `„${titleOf(id)}“`).join(', ')}`)
+      for (const id of open) queue.retry(id)
+      await queue.idle()
+      open = unfinished()
+    }
     signal.throwIfAborted()
-    const open = versionIds.map((id) => claims.latestRun(id)).filter((r) => r?.status !== 'fertig')
     if (open.length > 0) {
-      const reasons = open.map((r) => `${store.version(r?.versionId ?? '')?.title}: ${r?.error}`)
+      const reasons = open.map((id) => `${titleOf(id)}: ${claims.latestRun(id)?.error}`)
       throw new Error(`${open.length} Dokumente nicht erschlossen. ${reasons.join('; ')}`)
     }
   } finally {

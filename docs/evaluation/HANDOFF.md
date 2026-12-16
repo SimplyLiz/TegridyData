@@ -31,6 +31,8 @@ LISAPC_URL=https://lisapc.lan:8080/v1 NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt k
 
 Rough estimate 20 to 30 minutes, derived from the Novara run (178 claims, 23 minutes) and an assumed 150 to 250 claims. The knowledge is stored in `experiments/variants/results/` and reused. No compatible snapshot exists yet.
 
+The script checks that the server is reachable before it starts. Documents that fail are retried at the end of the same run, for as long as a round completes at least one more. If any are still missing after that, there is no measurement, but the finished knowledge is kept and the same command continues from there. Progress with times, document titles and the exact validation error is in `results/audit-….wissen.log`.
+
 To report: which of the 11 missing counterevidence passages C adds; for the rest, the stage at which they were lost (extraction, candidate selection, comparison); added passages that are irrelevant or redundant, read by hand; interventions on the 12 controls; displaced evidence; the 18 expected relations and 6 state sequences. Context size is currently counted in characters, tokens are still missing. A pair without a stored relation was never a candidate; compared pairs are always stored, including "ohne Bezug".
 
 ### 3. C/D trial on six development cases (LisaPC; on hold)

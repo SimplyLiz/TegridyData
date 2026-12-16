@@ -97,7 +97,10 @@ interface Completion {
 
 type Checked<T> =
   | { ok: true; value: T }
-  /** `hint` geht ans Modell, `problem` in die Fehlermeldung und nennt deshalb keine Inhalte. */
+  /**
+   * `hint` geht ans Modell, `problem` in die Fehlermeldung und nennt deshalb keine Inhalte. Eigene
+   * Prüfungen (`custom`) stehen dort im Wortlaut, ihre Meldungen dürfen also keine Inhalte nennen.
+   */
   | { ok: false; hint: string; problem: string }
 
 function check<T>(content: string, schema: z.ZodType<T>): Checked<T> {
@@ -116,7 +119,7 @@ function check<T>(content: string, schema: z.ZodType<T>): Checked<T> {
   return {
     ok: false,
     hint: lines((issue) => issue.message).join('\n'),
-    problem: lines((issue) => issue.code).join(', '),
+    problem: lines((i) => (i.code === 'custom' ? i.message : i.code)).join(', '),
   }
 }
 

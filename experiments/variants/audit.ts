@@ -1,11 +1,12 @@
 /**
  * Retrieval Audit ohne Antworten: Welche Belege findet B, welche ergänzt C, welche Hinweise gibt D?
+ * Der Verlauf mit Uhrzeit steht auch in `results/audit-….wissen.log`, ohne den Puffer einer Pipe.
  *
  * node experiments/variants/audit.ts <challenge|stress>            nur B, braucht nur Ollama
  * node experiments/variants/audit.ts <challenge|stress> --wissen   auch C und D, erschließt auf LisaPC
  */
 import { execFileSync } from 'node:child_process'
-import { mkdirSync, writeFileSync } from 'node:fs'
+import { appendFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { parseArgs } from 'node:util'
 import { TOP_K } from '../../src/answer/answers.ts'
@@ -15,7 +16,7 @@ import { openAiStructuredModel } from '../../src/model/structured.ts'
 import { main } from './cli.ts'
 import { type Corpus, prepareCorpus } from './corpus.ts'
 import { allCases, inputHash } from './format.ts'
-import { lisaPc } from './lisapc.ts'
+import { lisaPc, requireReachable } from './lisapc.ts'
 import { loadPack, PACKS, type Pack, type PackCase, type PackName, type Target } from './pack.ts'
 import { type Found, VARIANTS } from './variants.ts'
 
@@ -137,19 +138,33 @@ if (import.meta.main) {
     const dir = join(import.meta.dirname, 'results')
     mkdirSync(dir, { recursive: true })
     const access = values.wissen ? lisaPc() : null
+    if (access) await requireReachable(access, signal)
+    // Jetzt lesen: Am Ende eines langen Laufs kann der Code im Ordner schon ein anderer sein.
+    const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
+    const code = {
+      gitSha: git('rev-parse', 'HEAD'),
+      changed: git('status', '--porcelain', '--untracked-files=no') !== '',
+      startedAt: new Date().toISOString(),
+    }
+    // Andere Prompts oder Dokumente ergeben einen anderen Ordner, nie einen gemischten Stand.
+    const knowledgeDir = join(
+      dir,
+      `audit-${name}-${KNOWLEDGE_VERSION.slice(0, 8)}-${inputHash(pack.split).slice(0, 8)}.wissen`,
+    )
+    const log = (message: string) => {
+      const line = `${new Date().toLocaleTimeString('de-AT')} ${message}`
+      console.log(line)
+      appendFileSync(`${knowledgeDir}.log`, `${line}\n`)
+    }
     const corpus = await prepareCorpus(
       pack.split,
       embedder,
       access
         ? {
             model: openAiStructuredModel(access),
-            // Andere Prompts oder Dokumente ergeben einen anderen Ordner, nie einen gemischten Stand.
-            dir: join(
-              dir,
-              `audit-${name}-${KNOWLEDGE_VERSION.slice(0, 8)}-${inputHash(pack.split).slice(0, 8)}.wissen`,
-            ),
+            dir: knowledgeDir,
             signal,
-            log: console.log,
+            log,
           }
         : undefined,
       pack.originals,
@@ -160,7 +175,6 @@ if (import.meta.main) {
         rows.push(await auditCase(pack, corpus, gold, values.wissen))
       }
       const path = join(dir, `audit-${name}-${values.wissen ? 'BCD' : 'B'}.json`)
-      const git = (...args: string[]) => execFileSync('git', args, { encoding: 'utf8' }).trim()
       const meta = {
         pack: name,
         topK: TOP_K,
@@ -168,8 +182,7 @@ if (import.meta.main) {
         model: access?.model ?? null,
         knowledgeVersion: values.wissen ? KNOWLEDGE_VERSION : null,
         inputHash: inputHash(pack.split),
-        gitSha: git('rev-parse', 'HEAD'),
-        changed: git('status', '--porcelain', '--untracked-files=no') !== '',
+        ...code,
         at: new Date().toISOString(),
         passages: corpus.snapshot().passages.length,
       }

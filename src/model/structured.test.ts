@@ -94,6 +94,13 @@ test('gibt nach zwei falschen Ausgaben auf, ohne Inhalte zu nennen', async () =>
   expect(bodies).toHaveLength(2)
 })
 
+test('nennt bei eigenen Prüfungen, welche anschlug', async () => {
+  const { model } = setup(completion('{"name":"Anna"}'), completion('{"name":"Anna"}'))
+  const schema = z.object({ name: z.string().refine(() => false, 'Kandidat fehlt: 3') })
+  const error = await failure(model.generate({ ...request, schema }, never))
+  expect(error.message).toContain('name: Kandidat fehlt: 3')
+})
+
 test('wiederholt abgeschnittene Ausgaben nicht, auch wenn sie gültig aussehen', async () => {
   const { model, bodies } = setup(completion('{"name":"Anna"}', 'length'))
   const error = await failure(model.generate(request, never))

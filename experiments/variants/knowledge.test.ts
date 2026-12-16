@@ -16,7 +16,7 @@ import { prepareCorpus } from './corpus.ts'
 import { testMeta, testSplit } from './fixture.ts'
 import { allCases, appendLine, readAnswers } from './format.ts'
 import { chain, intervention } from './kette.ts'
-import { requestBody } from './lisapc.ts'
+import { requestBody, requireReachable } from './lisapc.ts'
 import { openRun, runVariants } from './runner.ts'
 
 /** Die Suche findet `alt`, zehn Füller verdrängen das widersprechende `neu`. */
@@ -168,6 +168,42 @@ test('der Wissensstand bleibt liegen, ein gescheitertes Dokument wird beim Forts
   onTestFinished(() => third.close())
   expect(reader.requests).toHaveLength(calls)
   expect(third.snapshot().texts.size).toBe(split.documents.size)
+})
+
+test('ein gescheitertes Dokument kommt am Ende desselben Laufs noch einmal dran', async () => {
+  const split = conflictSplit()
+  let failures = 1
+  const reader = fakeStructuredModel(({ user }) => read(user))
+  const lines: string[] = []
+  const stand = knowledge({
+    name: reader.name,
+    async generate(request, signal) {
+      if (request.user.includes('62 Euro') && failures-- > 0) {
+        throw new StructuredModelError('form', 'falsche Form', NO_TOKENS)
+      }
+      return reader.generate(request, signal)
+    },
+  })
+  const corpus = await prepareCorpus(split, embedder, { ...stand, log: (m) => lines.push(m) })
+  onTestFinished(() => corpus.close())
+  const { claims } = corpus.store
+  const states = claims.searchableVersions().map((id) => claims.latestRun(id)?.status)
+  expect(new Set(states)).toEqual(new Set(['fertig']))
+  // Das Dokument steht mit Titel da, nicht mit der ID des Laufs.
+  expect(lines.filter((l) => /gescheitert: falsche Form/.test(l))).toEqual([
+    expect.stringMatching(/^Wissen: „.+“ gescheitert: falsche Form$/),
+  ])
+  expect(lines.filter((l) => l.includes('neuer Versuch'))).toHaveLength(1)
+})
+
+test('ein nicht erreichbarer Server fällt vor dem Lauf auf', async () => {
+  const access = { baseUrl: 'https://weg/v1', apiKey: 'k', model: 'm' }
+  const { signal } = new AbortController()
+  const answer = (status: number) => async () => new Response('', { status })
+  await expect(requireReachable(access, signal, answer(200))).resolves.toBeUndefined()
+  await expect(requireReachable(access, signal, answer(401))).rejects.toThrow('LISAPC_URL prüfen')
+  const down = async () => Promise.reject(new TypeError('fetch failed'))
+  await expect(requireReachable(access, signal, down)).rejects.toThrow('nicht erreichbar')
 })
 
 test('ein Abbruch beim Erschließen beendet die Vorbereitung', async () => {

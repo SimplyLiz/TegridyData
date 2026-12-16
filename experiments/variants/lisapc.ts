@@ -14,6 +14,29 @@ export function lisaPc() {
   }
 }
 
+/** Vor einem langen Lauf: Ein falscher Hostname fiele sonst erst nach vielen Anfragen auf. */
+export async function requireReachable(
+  { baseUrl, apiKey, model }: ReturnType<typeof lisaPc>,
+  signal: AbortSignal,
+  doFetch = fetch,
+): Promise<void> {
+  let problem: unknown
+  try {
+    const response = await doFetch(`${baseUrl}/models`, {
+      headers: { authorization: `Bearer ${apiKey}` },
+      signal: AbortSignal.any([signal, AbortSignal.timeout(10_000)]),
+    })
+    if (response.ok) return
+    problem = new Error(`HTTP ${response.status}`)
+  } catch (error) {
+    signal.throwIfAborted()
+    problem = error
+  }
+  throw new Error(`${model} unter ${baseUrl} nicht erreichbar, LISAPC_URL prüfen`, {
+    cause: problem,
+  })
+}
+
 const EXAMPLE: AnswerRequest = {
   question: 'Frage',
   history: [],
