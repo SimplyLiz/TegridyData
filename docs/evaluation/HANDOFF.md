@@ -1,27 +1,29 @@
 # Handoff: evaluation
 
-As of 2026-12-16, 12:40. `docs/HANDOFF.md` covers the product build, this file only the evaluation. Rules and metrics: [PROTOCOL.md](PROTOCOL.md). Audit result: [retrieval audit](../checks/2026-12-16-retrieval-audit.md). Harness: [measurement.md](../architecture/measurement.md).
+As of 2026-12-16, 13:30. `docs/HANDOFF.md` covers the product build, this file only the evaluation. Rules and metrics: [PROTOCOL.md](PROTOCOL.md). Audit result: [retrieval audit](../checks/2026-12-16-retrieval-audit.md). Harness: [measurement.md](../architecture/measurement.md).
 
 ## Status
 
-- Worktree `/Users/lisa/Projects/Everlast-evaluation`, branch `evaluation`. Everything is committed, nothing is pushed. `pnpm check` was green on `d533937` (955 passed, 1 expected fail); since then only documentation has changed.
+- Worktree `/Users/lisa/Projects/Everlast-evaluation`, branch `evaluation`. `pnpm check` was green for the T18 fix `fc458fd` (959 passed); since then only documentation has changed.
 - **Retrieval audit, B only, no language model:** the challenge has 67/67 evidence passages in B's context (after T18), so C has nothing to add there. The stress pack has 38/54, counterevidence 7/18, precedence evidence 1/6, and no gaps in the 12 controls.
-- **Nothing has been measured on C or D yet.** `audit.ts --wissen` has not been run, and `kette.ts` has only been tested with fake models.
+- **Nothing has been measured on C or D yet.** `audit.ts --wissen` was started once and stopped after 35 seconds without a usable result (see step 2), and `kette.ts` has only been tested with fake models.
 - **Novara fix** (`3edbc3c`) is merged. Acceptance run 3: 148/162, exit 1. No comparison failed. What remains is mostly unexpected extra conflicts, which are a risk for D.
-- **Judge:** branch `richter` at `3e67d28`, not merged. The last saved trial has 12 answers. Session `everlast-qwen` has claimed LisaPC for a calibration with 120 answers, until 13:30. The worktree `Everlast-richter` holds two uncommitted result files that are not ours.
+- **Judge:** branch `richter`. The calibration rerun was stopped after 70 of 120 answers, and the partial result is saved there (`ec9c59a`). No judge version is frozen.
 
-## Approved by Lisa on 2026-12-16
+## Steps from 2026-12-16
 
-Steps 1 to 3, in this order. Steps 2 and 3 start only once the judge calibration has released LisaPC.
+Lisa paused the LisaPC work on 2026-12-16: evaluate what exists, merge to main, document, then discuss the rest. Step 1 is done. Steps 2 and 3 need a new go-ahead. The last agreed order was step 2 first, and step 3 only after Lisa has seen the result of step 2.
 
 ### 1. T18: two-column PDF (done)
 
 Short paragraphs with headings had too many short lines to count as prose, and the large gap between the sections split the columns into even smaller parts. Column detection now also accepts wrapped lines as evidence and bridges a gap when both columns continue at the same edges. The challenge audit is at 67/67, and only Q34 changed. The parser version is now `ancs-2`. Documents that are already imported keep their old text until they are uploaded again.
 
-### 2. C/D audit on the stress pack (LisaPC, no answers)
+### 2. C/D audit on the stress pack (LisaPC, no answers; paused)
+
+The only attempt ran for 35 seconds and finished 0 documents. Every logged request failed because the Mac could not resolve `lisa-linux.local`, the default host. `lisapc.lan` answered at the same time, so the commands below set `LISAPC_URL`.
 
 ```
-NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt keymaster exec LISAPC_API_KEY --reason "C/D audit, stress pack" -- \
+LISAPC_URL=https://lisapc.lan:8080/v1 NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt keymaster exec LISAPC_API_KEY --reason "C/D audit, stress pack" -- \
   node experiments/variants/audit.ts stress --wissen
 ```
 
@@ -29,10 +31,10 @@ Rough estimate 20 to 30 minutes, derived from the Novara run (178 claims, 23 min
 
 To report: which of the 11 missing counterevidence passages C adds; for the rest, the stage at which they were lost (extraction, candidate selection, comparison); added passages that are irrelevant or redundant, read by hand; interventions on the 12 controls; displaced evidence; the 18 expected relations and 6 state sequences. Context size is currently counted in characters, tokens are still missing. A pair without a stored relation was never a candidate; compared pairs are always stored, including "ohne Bezug".
 
-### 3. C/D trial on six development cases (LisaPC)
+### 3. C/D trial on six development cases (LisaPC; on hold)
 
 ```
-NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt keymaster exec LISAPC_API_KEY --reason "C/D trial, dev cases" -- \
+LISAPC_URL=https://lisapc.lan:8080/v1 NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt keymaster exec LISAPC_API_KEY --reason "C/D trial, dev cases" -- \
   pnpm versuch:varianten --teil dev --varianten B,C,D --laeufe 1 \
   --faelle service-premium-anfahrt,preise-standardpreis-geklaert,preise-neukunde,homeoffice-erreichbarkeit-linz,reise-hotel-teilabloesung,produkt-kaeltemittel
 node experiments/variants/kette.ts <answers.jsonl>
@@ -42,7 +44,7 @@ Check every case from claim to citation. Do not continue silently with incomplet
 
 ## After that
 
-1. Merge `richter` once its session has finished. Check the judge on real D answers with conflict notes, then freeze it (prompt hash, model configuration, schema, limits).
+1. Check the judge on real D answers with conflict notes, then freeze it (prompt hash, model configuration, schema, limits).
 2. Development benchmark A/B/C/D with the repetitions and rotating order from the protocol. Do not overwrite the frozen baseline.
 3. T21: blinded holdout sample, 20 questions × B and D, run 1, 40 answers, key kept separately.
 4. Holdout exactly once with A, B and D, when all preconditions are met.
