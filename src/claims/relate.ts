@@ -568,6 +568,8 @@ export interface PairCheck {
   relation: NewRelation | null
   /** Dasselbe vor den Regeln gegen Scheinkonflikte, für den Modellvergleich. */
   beforeRules: NewRelation | null
+  /** Antwort des Modells auf die Frage nach demselben Merkmal, auch wenn sie nicht zählte. */
+  sameAttribute: boolean
   usage: TokenCounts
 }
 
@@ -594,10 +596,13 @@ export async function checkPair(
     return (claim === sides[0] ? check.supported1 : check.supported2) ? 'ja' : 'nein'
   }
   const supported: [Supported, Supported] = [supportOf(a), supportOf(b)]
-  if (supported.includes('nein')) return { supported, relation: null, beforeRules: null, usage }
+  const { sameAttribute } = check
+  if (supported.includes('nein')) {
+    return { supported, relation: null, beforeRules: null, sameAttribute, usage }
+  }
   const beforeRules = settle(documents, sides, check, places, labels)
-  const relation = withoutFalseConflict(documents, sides, beforeRules, check.sameAttribute)
-  return { supported, relation, beforeRules, usage }
+  const relation = withoutFalseConflict(documents, sides, beforeRules, sameAttribute)
+  return { supported, relation, beforeRules, sameAttribute, usage }
 }
 
 const isProven = ({ kind }: { kind: RelationKind }) => kind === 'löst ab' || kind === 'vereinbar'
