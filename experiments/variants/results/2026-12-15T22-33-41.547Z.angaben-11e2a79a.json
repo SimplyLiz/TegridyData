@@ -1,0 +1,314 @@
+{
+  "homeoffice-tage-kassel": [
+    {
+      "angabe": "Widersprüchliche Angaben zur Frage",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Richtlinie vom 15. Januar 2024 erlaubt höchstens zwei Tage Homeoffice pro Woche",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Rundmail der Personalabteilung vom 21. April 2026 nennt drei Tage pro Woche",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Die Rundmail sagt nicht, dass sie die Richtlinie ändert",
+      "rolle": "beiwerk"
+    }
+  ],
+  "homeoffice-monitor": [
+    {
+      "angabe": "Die Unterlagen widersprechen sich",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Laut Homeoffice-Richtlinie stellt die IT auf Antrag einen zweiten Monitor für zu Hause bereit",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Laut IT-FAQ werden Monitore für zu Hause nicht ausgegeben",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Laut IT-FAQ gilt das auch für leihweise Ausgabe",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Auskunft bezieht sich auf die Homeoffice-Richtlinie",
+      "rolle": "beiwerk"
+    },
+    {
+      "angabe": "Auskunft bezieht sich auf die IT-FAQ",
+      "rolle": "beiwerk"
+    }
+  ],
+  "homeoffice-erreichbarkeit-linz": [
+    {
+      "angabe": "Erreichbarkeit von 8 bis 14 Uhr",
+      "rolle": "kern"
+    }
+  ],
+  "homeoffice-internetzuschuss": [
+    {
+      "angabe": "Ein Zuschuss der Firma zum Internetanschluss zu Hause ist nicht angegeben",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Die Unterlagen nennen nur eine empfohlene Geschwindigkeit des Anschlusses",
+      "rolle": "beiwerk"
+    }
+  ],
+  "homeoffice-erster-tag": [
+    {
+      "angabe": "Formular HO-1 muss vor dem ersten Homeoffice-Tag ausgefüllt sein",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Formular HO-1 muss von der Teamleitung unterschrieben sein",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Für den Laufwerkszugriff wird das VPN benötigt",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Die IT schaltet das VPN erst nach der Online-Unterweisung frei",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Die Unterweisung heißt Sicher unterwegs",
+      "rolle": "beiwerk"
+    },
+    {
+      "angabe": "Die Unterweisung ist eine Online-Unterweisung",
+      "rolle": "beiwerk"
+    }
+  ],
+  "preise-standardpreis-offen": [
+    {
+      "angabe": "Beschluss vom 18. März 2025 nennt 54 € netto je Kühlstelle und Monat als Standardpreis",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Beschluss vom 10. Februar 2026 nennt 62 € netto",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Die beiden Preise widersprechen sich",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Keiner der beiden Texte sagt, welcher Preis den anderen ersetzt",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Preis bezieht sich auf je Kühlstelle und Monat",
+      "rolle": "bedingung"
+    },
+    {
+      "angabe": "Beträge sind Netto-Preise",
+      "rolle": "bedingung"
+    }
+  ],
+  "preise-neukunde": [
+    {
+      "angabe": "Für Neukunden gilt der Preis der ersten zwölf Monate",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "49 € pro Monat",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Nettobetrag",
+      "rolle": "bedingung"
+    },
+    {
+      "angabe": "Bezugseinheit je Kühlstelle",
+      "rolle": "bedingung"
+    }
+  ],
+  "preise-mindestlaufzeit": [
+    {
+      "angabe": "Mindestlaufzeit des Vertrags für Norvelt Monitor beträgt 24 Monate",
+      "rolle": "kern"
+    }
+  ],
+  "produkt-anzugsmoment": [
+    {
+      "angabe": "Anzugsmoment 9 Nm",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Serviceinfo 03/2026 ersetzt die 12 Nm aus der Wartungsanleitung",
+      "rolle": "beiwerk"
+    }
+  ],
+  "produkt-dichtung-temperatur": [
+    {
+      "angabe": "Temperaturbeständigkeit von -40 bis +110 °C",
+      "rolle": "kern"
+    }
+  ],
+  "produkt-lautstaerke": [
+    {
+      "angabe": "Ein Schallpegel für die KZ-12 wird in den Unterlagen nicht genannt",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Weder Datenblatt noch Wartungsanleitung enthalten einen Schallpegel",
+      "rolle": "beiwerk"
+    }
+  ],
+  "produkt-kaeltemittel": [
+    {
+      "angabe": "Kältemittel R290",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "R290 ist Propan",
+      "rolle": "beiwerk"
+    }
+  ],
+  "reise-hotel-teilabloesung": [
+    {
+      "angabe": "Höchstens 150 € pro Nacht in Hamburg",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Höchstens 110 € pro Nacht in Leipzig",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Grenze in Leipzig gilt ohne Frühstück",
+      "rolle": "bedingung"
+    },
+    {
+      "angabe": "Die höhere Grenze gilt nur in Hamburg, München und Frankfurt am Main",
+      "rolle": "beiwerk"
+    }
+  ],
+  "reise-hotel-besucher": [
+    {
+      "angabe": "Preis eines Einzelzimmers im Hotel Fuldablick: 89 € pro Nacht",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Frühstück ist im Preis enthalten",
+      "rolle": "bedingung"
+    }
+  ],
+  "service-hotline-juli": [
+    {
+      "angabe": "Ja, am Mittwoch um 19:30 Uhr ist jemand erreichbar",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Die Hotline ist vom 1. Juni bis 31. August 2026 besetzt",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Besetzt ist die Hotline montags bis freitags",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Besetzt ist die Hotline bis 20 Uhr",
+      "rolle": "kern"
+    }
+  ],
+  "service-terminabsage-kosten": [
+    {
+      "angabe": "Steht nicht in den Unterlagen",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Leitfaden beschreibt nur das Eintragen abgesagter Termine",
+      "rolle": "beiwerk"
+    },
+    {
+      "angabe": "Leitfaden beschreibt nur das Neu-Anbieten abgesagter Termine",
+      "rolle": "beiwerk"
+    },
+    {
+      "angabe": "Leitfaden nennt keine Gebühr",
+      "rolle": "beiwerk"
+    }
+  ],
+  "service-premium-sonntag": [
+    {
+      "angabe": "Anruf beim Notdienst",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Notdienst rund um die Uhr erreichbar",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Durchwahl 77",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Kein Zuschlag für den Einsatz",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Bezug auf den Wochenendeinsatz",
+      "rolle": "beiwerk"
+    }
+  ],
+  "urlaub-tage-2026": [
+    {
+      "angabe": "30 Arbeitstage in Kassel im Jahr 2026",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "frühere Regelung von 28 Arbeitstagen",
+      "rolle": "beiwerk"
+    },
+    {
+      "angabe": "die frühere Regelung ist durch den Nachtrag abgelöst",
+      "rolle": "beiwerk"
+    }
+  ],
+  "urlaub-uebertragung": [
+    {
+      "angabe": "Übertrag von übrigem Urlaub ins neue Jahr ist in Kassel möglich",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Voraussetzung: dringende betriebliche oder persönliche Gründe rechtfertigen die Übertragung",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Antrag auf Übertragung muss bei der Personalabteilung gestellt werden",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Frist für den Antrag: 10. Dezember",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Der Antrag muss begründet werden",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Urlaub muss in den ersten drei Monaten des neuen Jahres genommen werden",
+      "rolle": "kern"
+    }
+  ],
+  "urlaub-krank": [
+    {
+      "angabe": "Nein, die Tage fallen nicht weg",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Tage der Arbeitsunfähigkeit werden nicht auf den Jahresurlaub angerechnet",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Voraussetzung: Nachweis durch ärztliches Zeugnis",
+      "rolle": "bedingung"
+    }
+  ]
+}
