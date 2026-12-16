@@ -29,9 +29,11 @@ export interface StructuredModel {
  * - `abgeschnitten`: die Ausgabe stieß an die Längengrenze
  * - `abgelehnt`: das Modell verweigert die Ausgabe
  * - `abgebrochen`: das Signal des Aufrufers
+ * - `limit`: das Kostenlimit lässt den Aufruf nicht zu, es ging nichts hinaus
  * - `anfrage`: Netz, HTTP-Status oder unlesbare Antwort
  */
-export type StructuredFailure = 'form' | 'abgeschnitten' | 'abgelehnt' | 'abgebrochen' | 'anfrage'
+export type StructuredFailure =
+  'form' | 'abgeschnitten' | 'abgelehnt' | 'abgebrochen' | 'limit' | 'anfrage'
 
 /** Die Meldung enthält nie Inhalte aus Prompt oder Ausgabe. */
 export class StructuredModelError extends Error {

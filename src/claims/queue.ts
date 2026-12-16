@@ -18,6 +18,8 @@ export const KNOWLEDGE_VERSION = hash(JSON.stringify([EXTRACT_VERSION, RELATE_VE
 
 const RETRY = '„Wiederholen“ macht an derselben Stelle weiter.'
 const UNREACHABLE = `Das Modell ist nicht erreichbar. ${RETRY}`
+const LIMIT =
+  'Das Kostenlimit für Claude ist erreicht. Das Dokument wurde nicht weiter ausgewertet.'
 const UNUSABLE = `Das Modell lieferte kein brauchbares Ergebnis. ${RETRY}`
 const FAILED = `Das Dokument konnte nicht ausgewertet werden. ${RETRY}`
 
@@ -179,7 +181,9 @@ export class KnowledgeQueue {
       ? FAILED
       : error.failure === 'anfrage'
         ? UNREACHABLE
-        : UNUSABLE
+        : error.failure === 'limit'
+          ? LIMIT
+          : UNUSABLE
     this.#store.claims.addUsage(run.id, spent())
     this.#store.claims.failRun(run.id, message, true)
   }

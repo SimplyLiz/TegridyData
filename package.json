@@ -15,6 +15,7 @@
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "server": "node src/server/main.ts",
     "passwort": "node scripts/passwort.ts",
+    "claude:kosten": "node scripts/claude-kosten.ts",
     "web:dev": "vite",
     "web:build": "vite build",
     "e2e": "playwright test",

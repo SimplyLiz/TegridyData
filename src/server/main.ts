@@ -3,10 +3,12 @@ import { mkdirSync } from 'node:fs'
 import type { Server } from 'node:http'
 import { join, resolve } from 'node:path'
 import { serve } from '@hono/node-server'
+import { Budget, budgetPath, usd } from '../admin/budget.ts'
 import { parseMasterKey } from '../admin/crypto.ts'
 import { ApiKeys } from '../admin/keys.ts'
 import { usageRecorder } from '../admin/usage.ts'
 import { Answers } from '../answer/answers.ts'
+import { claudeAnswerModel } from '../answer/claude.ts'
 import { openAiCompatibleModel } from '../answer/openai-compatible.ts'
 import { passagesOnlyModel } from '../answer/passages-only.ts'
 import { KnowledgeQueue } from '../claims/queue.ts'
@@ -19,6 +21,8 @@ import { pdfExtractor } from '../extract/pdf.ts'
 import { txtExtractor } from '../extract/txt.ts'
 import { ImportQueue } from '../import/queue.ts'
 import { consoleLog as log } from '../log.ts'
+import { CLAUDE_MODELS, isClaudeModel } from '../model/claude.ts'
+import { claudeStructuredModel } from '../model/claude-structured.ts'
 import { openAiStructuredModel } from '../model/structured.ts'
 import { originalFiles } from '../store/files.ts'
 import { Store } from '../store/store.ts'
@@ -81,25 +85,62 @@ const extractors = [
   isolated(docxExtractor, new URL('../extract/docx.ts', import.meta.url), 'docxExtractor'),
   isolated(pdfExtractor, new URL('../extract/pdf.ts', import.meta.url), 'pdfExtractor'),
 ]
-// Nur zum Entwickeln, bis Claude angebunden ist: ein Modell auf LisaPC statt der wörtlichen Passagen.
 const devModel = env.ANCS_DEV_MODEL
 if (devModel && !env.LISAPC_API_KEY) {
   exitWith('ANCS_DEV_MODEL braucht LISAPC_API_KEY, siehe docs/architecture/phase-2.md')
 }
+// Nur zum Entwickeln: ein Modell auf LisaPC für alles, wofür Claude nicht eingestellt ist.
 const endpoint = devModel && {
   baseUrl: env.LISAPC_URL || 'https://lisa-linux.local:8080/v1',
   apiKey: env.LISAPC_API_KEY ?? '',
   model: devModel,
+  recordUsage,
 }
-const model = endpoint
-  ? openAiCompatibleModel({ ...endpoint, recordUsage: usageRecorder(store.admin, log) })
-  : passagesOnlyModel
-const answers = new Answers({ store, embedder, model, log, knowledge: Boolean(endpoint) })
-// Ohne Entwicklungsmodell wird nichts erschlossen; Dokumente, Suche und Antworten gehen trotzdem.
-const knowledge = endpoint
+/** Claude kostet Geld und ist deshalb nur an, wenn es ausdrücklich eingestellt ist. */
+function claudeModelFrom(name: 'ANCS_ANSWER_MODEL' | 'ANCS_KNOWLEDGE_MODEL') {
+  const value = env[name]
+  if (!value) return null
+  if (!isClaudeModel(value)) {
+    exitWith(`${name} ist ungültig. Möglich: ${CLAUDE_MODELS.join(', ')}`)
+  }
+  return value
+}
+const claudeAnswers = claudeModelFrom('ANCS_ANSWER_MODEL')
+const claudeKnowledge = claudeModelFrom('ANCS_KNOWLEDGE_MODEL')
+const claude = (claudeAnswers || claudeKnowledge) && {
+  apiKey: () => keys.reveal('anthropic') ?? (env.ANTHROPIC_API_KEY || null),
+  budget: new Budget({
+    path: budgetPath(),
+    run: env.ANCS_CLAUDE_RUN || `server ${new Date().toISOString()}`,
+  }),
+  recordUsage,
+  log,
+}
+if (claude) {
+  const { budget } = claude
+  log(
+    `Claude ist an: Antworten ${claudeAnswers ?? 'nein'}, Wissensebene ${claudeKnowledge ?? 'nein'}; verbraucht ${usd(budget.spentUsd())} von ${usd(budget.limitUsd)}`,
+  )
+  if (!claude.apiKey()) log('Kein lesbarer Anthropic-Schlüssel: Aufrufe an Claude scheitern')
+}
+const knowledgeModel =
+  claude && claudeKnowledge
+    ? claudeStructuredModel({ ...claude, model: claudeKnowledge })
+    : endpoint
+      ? openAiStructuredModel(endpoint)
+      : null
+const model =
+  claude && claudeAnswers
+    ? claudeAnswerModel({ ...claude, model: claudeAnswers })
+    : endpoint
+      ? openAiCompatibleModel(endpoint)
+      : passagesOnlyModel
+const answers = new Answers({ store, embedder, model, log, knowledge: knowledgeModel !== null })
+// Ohne Modell wird nichts erschlossen; Dokumente, Suche und Antworten gehen trotzdem.
+const knowledge = knowledgeModel
   ? new KnowledgeQueue({
       store,
-      model: openAiStructuredModel(endpoint),
+      model: knowledgeModel,
       embeddingModel: embedder.model,
       waitForQuiet: (signal) => answers.quiet(signal),
       log,
