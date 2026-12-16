@@ -1,14 +1,14 @@
-# Axiom
+# ANCS Demo
 
 **Ask questions about your own documents and check every answer against the original.**
 
-Axiom is a notebook for company knowledge, similar in principle to NotebookLM: upload documents, ask questions, get answers with sources. Clicking a citation opens the original and highlights the quoted passage.
+ANCS Demo is a notebook for company knowledge, similar in principle to NotebookLM: upload documents, ask questions, get answers with sources. Clicking a citation opens the original and highlights the quoted passage.
 
-It also takes on a problem that ordinary document search handles badly: **company knowledge contradicts itself.** One decision says €54, a later one says €62, and neither says whether it replaces the other. Axiom should not guess a price here. It should show the conflict, say what is missing to resolve it, and change its answer as soon as a document settles the question.
+It also takes on a problem that ordinary document search handles badly: **company knowledge contradicts itself.** One decision says €54, a later one says €62, and neither says whether it replaces the other. ANCS Demo should not guess a price here. It should show the conflict, say what is missing to resolve it, and change its answer as soon as a document settles the question.
 
-![Axiom: sources on the left, the question with its citation in the middle, the original with the highlighted passage on the right](docs/user/images/app.png)
+![ANCS Demo: sources on the left, the question with its citation in the middle, the original with the highlighted passage on the right](docs/user/images/app.png)
 
-*A real run with test documents from the fictional company Norvelt, shown without a language model: Axiom then displays verbatim passages. The interface is in German.*
+*A real run with test documents from the fictional company Norvelt, shown without a language model: ANCS Demo then displays verbatim passages. The interface is in German.*
 
 ## Status
 
@@ -26,7 +26,7 @@ Prototype in development, as of 15 December 2026.
 | Conflicts, superseded statements and knowledge diff | in progress, not visible in the app yet |
 | Public demo | planned |
 
-## What sets Axiom apart
+## What sets ANCS Demo apart
 
 - **Citations are verified, not trusted.** Code compares every quote with the original, character by character. If it doesn't match, it is not shown as a citation.
 - **An outage is not "nothing found".** If one of the search methods fails, the app says so.
@@ -49,7 +49,7 @@ Everything is written in TypeScript: React in the browser, a lean Node server, a
 
 ## Built locally, ready for the cloud
 
-We developed and measured Axiom on our own hardware, with no API costs:
+We developed and measured ANCS Demo on our own hardware, with no API costs:
 
 | Task | Local | Planned for the prototype |
 |---|---|---|
@@ -60,9 +60,9 @@ The language model and the embeddings each sit behind a small interface. Search,
 
 ## Results
 
-40 development cases. The final figures follow before the release. We compare giving the model **all documents** with giving it only what **Axiom's search** finds.
+40 development cases. The final figures follow before the release. We compare giving the model **all documents** with giving it only what **the app's search** finds.
 
-| | All documents | Axiom's search |
+| | All documents | App search |
 |---|---|---|
 | All expected facts stated | TBD before release | TBD before release |
 | Expected evidence cited | TBD before release | TBD before release |
@@ -85,20 +85,20 @@ pnpm install
 pnpm web:build
 
 touch .env && chmod 600 .env
-printf 'EVERLAST_PASSWORD_HASH=%s\n' "$(pnpm --silent passwort)" >> .env   # asks for a password
-printf 'EVERLAST_INSECURE_COOKIE=1\n' >> .env                              # local use only, without HTTPS
+printf 'ANCS_PASSWORD_HASH=%s\n' "$(pnpm --silent passwort)" >> .env   # asks for a password
+printf 'ANCS_INSECURE_COOKIE=1\n' >> .env                              # local use only, without HTTPS
 
 node --env-file=.env src/server/main.ts
 ```
 
-Then open <http://127.0.0.1:4173>. You will find sample documents in `evals/documents/`. Without a language model, Axiom shows verbatim passages. [Setup](docs/user/setup.md) explains how to add written answers and OpenAI embeddings.
+Then open <http://127.0.0.1:4173>. You will find sample documents in `evals/documents/`. Without a language model, ANCS Demo shows verbatim passages. [Setup](docs/user/setup.md) explains how to add written answers and OpenAI embeddings.
 
 ## Documentation
 
 | Page | Contents |
 |---|---|
 | [Setup](docs/user/setup.md) | Installation, models, all settings, operation |
-| [Using Axiom](docs/user/usage.md) | Sources, questions, citations, versions |
+| [Using ANCS Demo](docs/user/usage.md) | Sources, questions, citations, versions |
 | [How it works](docs/user/how-it-works.md) | From document to cited answer |
 | [Architecture](docs/user/architecture.md) | Modules, data storage, decisions, security |
 | [Tests and benchmarks](docs/user/benchmarks.md) | What is tested, results, limits, how to reproduce |
@@ -112,8 +112,4 @@ All documentation is in English. Code comments, the user interface and the test 
 
 Before submission: conflicts and the knowledge diff in the app, Claude as the answer model, a public demo and the final evaluation.
 
-After that, we are interested in a bigger question: **does well-structured knowledge narrow the gap between small and large language models?** Axiom is a good test bed because the model and the way knowledge is prepared can be swapped independently. Hypothesis and study design: [Research question](docs/user/research.md).
-
----
-
-*The project is still called `everlast` internally, which is why settings start with `EVERLAST_`.*
+After that, we are interested in a bigger question: **does well-structured knowledge narrow the gap between small and large language models?** ANCS Demo is a good test bed because the model and the way knowledge is prepared can be swapped independently. Hypothesis and study design: [Research question](docs/user/research.md).

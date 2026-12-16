@@ -10,7 +10,7 @@ As of 2026-12-15 · Next step: phase 3 with a local model. Claude gets connected
 - Embeddings are decided: `docs/decisions/0001-embeddings.md`.
 - Step 4 is measured for bge-m3 (`pnpm versuch:embeddings`, result in the same document). The `Embedder` for OpenAI exists (`src/embeddings/openai.ts`), but it is not measured. The splitter `src/passages/split.ts` can be reused for phase 1.
 - **Phase 1 runs locally**, without Claude, OpenAI and deployment. Structure and HTTP contract: `docs/architecture/phase-1.md`. The answer model is `fundstellen` (verbatim passages). Connecting later means one `AnswerModel` and one `Embedder`, both plugged in at `src/server/main.ts`.
-- To start: `pnpm passwort` prints the hash, then `pnpm web:build` and `EVERLAST_PASSWORD_HASH='…' EVERLAST_INSECURE_COOKIE=1 pnpm server`. Ollama with bge-m3 must be running. Tests: `pnpm check`, plus `pnpm e2e` (against the mock, with `E2E_BASE_URL` and `E2E_PASSWORD` against a server).
+- To start: `pnpm passwort` prints the hash, then `pnpm web:build` and `ANCS_PASSWORD_HASH='…' ANCS_INSECURE_COOKIE=1 pnpm server`. Ollama with bge-m3 must be running. Tests: `pnpm check`, plus `pnpm e2e` (against the mock, with `E2E_BASE_URL` and `E2E_PASSWORD` against a server).
 - Biome skips Markdown, `evals/documents` and `evals/holdout` so that character positions stay stable.
 - Checked against the Citations documentation: plain text returns character positions (start from 0, end exclusive), PDF only pages. Citations and structured outputs together produce a 400 error. Within one request, citations must be on for all documents or off for all.
 - Not documented and therefore to be tested: the unit the positions count in (UTF-16 or code points) and how sentences are split in tables.
@@ -27,7 +27,7 @@ Done when both experiments are decided and documented. Phase 1 was brought forwa
 Done on branch `phase-2`, without external APIs: DOCX and Markdown, "new version" suggestion, keyword search, multiple notebooks. Structure and new routes: `docs/architecture/phase-2.md`.
 
 - Keyword search supplements the vector search instead of being mixed in with equal weight. Why: `docs/decisions/0002-keyword-search.md`. Measure again with the OpenAI model (`pnpm versuch:stichworte`).
-- Browser test against the real server: empty `EVERLAST_DATA_DIR`, then `E2E_BASE_URL` and `E2E_PASSWORD`.
+- Browser test against the real server: empty `ANCS_DATA_DIR`, then `E2E_BASE_URL` and `E2E_PASSWORD`.
 
 For development there are formulated answers from Qwen on LisaPC (`docs/architecture/phase-2.md`), not part of the product. Rewriting follow-up questions runs on it (`docs/checks/2026-12-15-follow-up-questions.md`). The measurement setup A versus B is in place and ran once with Qwen (`docs/architecture/measurement.md`, `docs/checks/2026-12-15-a-versus-b.md`).
 
@@ -54,7 +54,7 @@ Still missing for the hand-in:
 - Vertical text in a PDF: the proportional highlight computes horizontally. PDF text cannot be selected with the mouse.
 - Multi-line table cells can get mixed line by line in the extraction.
 - Checked only in Chromium, not in Safari or Firefox. The hidden password entry in the terminal is untested.
-- Behind the reverse proxy set `EVERLAST_TRUST_PROXY=1`, otherwise everyone shares the login limit.
+- Behind the reverse proxy set `ANCS_TRUST_PROXY=1`, otherwise everyone shares the login limit.
 
 ## Easy to overlook
 - The state function is a pure module without a database and without a model call. The scenario table in 5.3 is its test list.
@@ -89,7 +89,7 @@ Test data: 6 document pairs for the knowledge diff in `evals/diff/`, rules in `e
 - **Before the real run of experiment 1:** approval, budget and which key. It comes through Keymaster, never through chat or a file.
 - **Before experiment 2:** approval for an OpenAI key. Keymaster holds two, which one stays active is unresolved.
 - **Before deployment:** server and domain.
-- **Before the hand-in:** name (suggestion from the review: "Axiom") and rights to the result.
+- **Before the hand-in:** rights to the result. The name is settled: ANCS Demo.
 - Push and PRs only after asking.
 
 ## Deliberately not building

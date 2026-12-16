@@ -1,4 +1,4 @@
-/** Liest ein Passwort ohne Echo und gibt nur dessen Hash für EVERLAST_PASSWORD_HASH aus. */
+/** Liest ein Passwort ohne Echo und gibt nur dessen Hash für ANCS_PASSWORD_HASH aus. */
 import { createInterface } from 'node:readline/promises'
 import { Writable } from 'node:stream'
 import { text } from 'node:stream/consumers'

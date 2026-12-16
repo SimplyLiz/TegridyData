@@ -164,7 +164,7 @@ test('vom Server verworfene Ausgabe ist falsche Form, ein anderer 502 eine gesch
 })
 
 test('alte Urteilsdateien scheitern mit verständlicher Meldung', () => {
-  const dir = mkdtempSync(join(tmpdir(), 'everlast-urteile-'))
+  const dir = mkdtempSync(join(tmpdir(), 'ancs-urteile-'))
   try {
     const path = join(dir, 'alt.jsonl')
     const meta = { type: 'meta', judge: 'r', promptHash: 'p', answers: 'a', startedAt: '' }

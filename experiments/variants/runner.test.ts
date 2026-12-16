@@ -114,8 +114,7 @@ test('nur B ergänzt Stichworttreffer, die der Vektorsuche fehlen', async () => 
 })
 
 test('Importfehler und abweichender Text brechen ab und hinterlassen keinen Ordner', async () => {
-  const folders = () =>
-    readdirSync(tmpdir()).filter((f) => f.startsWith('everlast-messung-')).length
+  const folders = () => readdirSync(tmpdir()).filter((f) => f.startsWith('ancs-messung-')).length
   const broken = fakeEmbedder({
     before: () => {
       throw new Error('fetch failed', { cause: new Error('ECONNREFUSED') })

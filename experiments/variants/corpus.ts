@@ -26,14 +26,14 @@ export interface Corpus {
 }
 
 export async function prepareCorpus(split: Split, embedder: Embedder): Promise<Corpus> {
-  const dir = mkdtempSync(join(tmpdir(), 'everlast-messung-'))
+  const dir = mkdtempSync(join(tmpdir(), 'ancs-messung-'))
   let store: Store | undefined
   const close = () => {
     store?.close()
     rmSync(dir, { recursive: true, force: true })
   }
   try {
-    store = new Store(join(dir, 'everlast.db'))
+    store = new Store(join(dir, 'ancs.db'))
     return await importAll(split, embedder, store, dir, close)
   } catch (error) {
     close()

@@ -82,7 +82,7 @@ export function Admin({ onLeave }: { onLeave: () => void }) {
           <div className="notice admin-off">
             <p>
               Der Admin-Bereich ist ausgeschaltet. Auf dem Server fehlt{' '}
-              <code>EVERLAST_ADMIN_PASSWORD_HASH</code>.
+              <code>ANCS_ADMIN_PASSWORD_HASH</code>.
             </p>
             <p>
               <code>pnpm passwort</code> erzeugt den Hash. Trag ihn in die Umgebung des Servers ein

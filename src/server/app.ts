@@ -39,7 +39,7 @@ export const MAX_FILE_BYTES = 20 * 1024 * 1024
 const MULTIPART_OVERHEAD = 64 * 1024
 const MAX_JSON_BYTES = 64 * 1024
 const SESSION_SECONDS = 30 * 24 * 60 * 60
-const COOKIE = 'everlast_session'
+const COOKIE = 'ancs_session'
 
 export interface AppDeps {
   store: Store
@@ -52,7 +52,7 @@ export interface AppDeps {
   kinds: FileKind[]
   passwordHash: string
   admin: AdminDeps
-  /** false nur für http ohne TLS, siehe EVERLAST_INSECURE_COOKIE. */
+  /** false nur für http ohne TLS, siehe ANCS_INSECURE_COOKIE. */
   secureCookie: boolean
   /** true nur hinter einem eigenen Reverse Proxy: Dann zählt der letzte Eintrag in X-Forwarded-For. */
   trustProxy: boolean

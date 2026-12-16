@@ -33,41 +33,39 @@ function exitWith(message: string): never {
 }
 
 const env = process.env
-const passwordHash = env.EVERLAST_PASSWORD_HASH
+const passwordHash = env.ANCS_PASSWORD_HASH
 if (!passwordHash) {
-  exitWith('EVERLAST_PASSWORD_HASH fehlt. Hash erzeugen mit: pnpm passwort')
+  exitWith('ANCS_PASSWORD_HASH fehlt. Hash erzeugen mit: pnpm passwort')
 }
-const adminPasswordHash = env.EVERLAST_ADMIN_PASSWORD_HASH || null
+const adminPasswordHash = env.ANCS_ADMIN_PASSWORD_HASH || null
 if (adminPasswordHash) {
   try {
     passwordCheck(adminPasswordHash)
   } catch (error) {
-    exitWith(`EVERLAST_ADMIN_PASSWORD_HASH: ${(error as Error).message}`)
+    exitWith(`ANCS_ADMIN_PASSWORD_HASH: ${(error as Error).message}`)
   }
 }
 let masterKey: KeyObject | null = null
 try {
-  if (env.EVERLAST_MASTER_KEY) masterKey = parseMasterKey(env.EVERLAST_MASTER_KEY)
+  if (env.ANCS_MASTER_KEY) masterKey = parseMasterKey(env.ANCS_MASTER_KEY)
 } catch (error) {
   exitWith((error as Error).message)
 }
-const embeddings = env.EVERLAST_EMBEDDINGS || 'bge-m3'
+const embeddings = env.ANCS_EMBEDDINGS || 'bge-m3'
 const openAiModel = OPENAI_MODELS.find((model) => model === embeddings)
 if (!openAiModel && embeddings !== 'bge-m3') {
-  exitWith(`EVERLAST_EMBEDDINGS ist ungültig. Möglich: bge-m3, ${OPENAI_MODELS.join(', ')}`)
+  exitWith(`ANCS_EMBEDDINGS ist ungültig. Möglich: bge-m3, ${OPENAI_MODELS.join(', ')}`)
 }
 if (openAiModel && !masterKey) {
-  exitWith(
-    `EVERLAST_EMBEDDINGS=${openAiModel} braucht EVERLAST_MASTER_KEY für den OpenAI-Schlüssel`,
-  )
+  exitWith(`ANCS_EMBEDDINGS=${openAiModel} braucht ANCS_MASTER_KEY für den OpenAI-Schlüssel`)
 }
 const port = Number(env.PORT || 4173)
 if (!Number.isInteger(port) || port < 1 || port > 65535) exitWith(`PORT ist ungültig: ${env.PORT}`)
 const hostname = env.HOST || '127.0.0.1'
-const dataDir = resolve(env.EVERLAST_DATA_DIR || 'data')
+const dataDir = resolve(env.ANCS_DATA_DIR || 'data')
 
 mkdirSync(dataDir, { recursive: true, mode: 0o700 })
-const store = new Store(join(dataDir, 'everlast.db'))
+const store = new Store(join(dataDir, 'ancs.db'))
 const files = originalFiles(join(dataDir, 'originals'))
 const keys = new ApiKeys({ store: store.admin, masterKey })
 const recordUsage = usageRecorder(store.admin, log)
@@ -84,9 +82,9 @@ const extractors = [
   isolated(pdfExtractor, new URL('../extract/pdf.ts', import.meta.url), 'pdfExtractor'),
 ]
 // Nur zum Entwickeln, bis Claude angebunden ist: ein Modell auf LisaPC statt der wörtlichen Passagen.
-const devModel = env.EVERLAST_DEV_MODEL
+const devModel = env.ANCS_DEV_MODEL
 if (devModel && !env.LISAPC_API_KEY) {
-  exitWith('EVERLAST_DEV_MODEL braucht LISAPC_API_KEY, siehe docs/architecture/phase-2.md')
+  exitWith('ANCS_DEV_MODEL braucht LISAPC_API_KEY, siehe docs/architecture/phase-2.md')
 }
 const endpoint = devModel && {
   baseUrl: env.LISAPC_URL || 'https://lisa-linux.local:8080/v1',
@@ -127,8 +125,8 @@ const app = createApp({
     passwordHash: adminPasswordHash,
     keys,
   },
-  secureCookie: env.EVERLAST_INSECURE_COOKIE !== '1',
-  trustProxy: env.EVERLAST_TRUST_PROXY === '1',
+  secureCookie: env.ANCS_INSECURE_COOKIE !== '1',
+  trustProxy: env.ANCS_TRUST_PROXY === '1',
   webRoot: resolve(import.meta.dirname, '../../web/dist'),
   log,
 })
@@ -140,7 +138,7 @@ const server = serve({ fetch: app.fetch, port, hostname }, () => {
   imports.resume()
   knowledge?.resume()
   log(
-    `Everlast läuft auf http://${hostname}:${port}, Daten in ${dataDir}, Embeddings: ${embedder.model}`,
+    `ANCS Demo läuft auf http://${hostname}:${port}, Daten in ${dataDir}, Embeddings: ${embedder.model}`,
   )
 }) as Server
 server.on('error', (error) => exitWith(`Server kann nicht starten: ${error.message}`))

@@ -21,7 +21,7 @@ export default defineConfig({
         webServer: {
           command: 'pnpm web:build && pnpm exec vite preview',
           url: baseURL,
-          env: { EV_MOCK: '1' },
+          env: { ANCS_MOCK: '1' },
           reuseExistingServer: false,
         },
       }),

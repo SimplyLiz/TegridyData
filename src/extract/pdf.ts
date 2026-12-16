@@ -27,7 +27,7 @@ type Matrix = readonly [number, number, number, number, number, number]
 
 export const pdfExtractor: Extractor = {
   kind: 'pdf',
-  parser: `pdfjs-${version}/everlast-${FORMAT_VERSION}`,
+  parser: `pdfjs-${version}/ancs-${FORMAT_VERSION}`,
   extract,
 }
 

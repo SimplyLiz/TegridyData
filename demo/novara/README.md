@@ -1,6 +1,6 @@
-# Axiom – Novara Systems Demo
+# ANCS Demo – Novara Systems
 
-All materials are entirely fictional. They serve as a controlled demo corpus, not as a holdout or as proof of Axiom's actual performance.
+All materials are entirely fictional. They serve as a controlled demo corpus, not as a holdout or as proof of the actual performance of ANCS Demo.
 
 ## Preparation
 
@@ -46,4 +46,4 @@ Upload as a standalone source. Ask again for the total monthly costs for Alpenbl
 - Ask for the 2026 operating results: €1.4 million as a forecast, not an audited actual value (01, p. 3).
 - Ask about the CSV import: planned, no guaranteed release (05, section 4; 07, limitations).
 
-The results above are expected target values, not executed Axiom tests. For a reliable evaluation, use additional, independently created document families and holdout questions.
+The results above are expected target values, not executed ANCS Demo tests. For a reliable evaluation, use additional, independently created document families and holdout questions.

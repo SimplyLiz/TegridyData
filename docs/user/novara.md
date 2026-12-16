@@ -2,7 +2,7 @@
 
 [← README](../../README.md)
 
-Novara Systems is a fictional company with eleven documents: annual report, price policies, board resolutions, meeting minutes, a customer contract and a product catalogue. The suite checks whether Axiom handles the complete workflow: upload, conflict, clarification, new versions and withdrawal of a source.
+Novara Systems is a fictional company with eleven documents: annual report, price policies, board resolutions, meeting minutes, a customer contract and a product catalogue. The suite checks whether ANCS Demo handles the complete workflow: upload, conflict, clarification, new versions and withdrawal of a source.
 
 **Status, 16 December 2026:** The suite is defined and its expected evidence is verified. It has not yet been run through the app. Results will be added here, including failures.
 
@@ -40,7 +40,7 @@ Some questions test for restraint: the rejected premium tariff, the budget for J
 ## How we test
 
 1. **Expected results come first.** Answers and evidence were committed before the first run through the app.
-2. **Evidence is checked by code.** Every expected quote must occur exactly once in the text that Axiom extracts from the original PDF, DOCX or Markdown file. Line breaks are ignored.
+2. **Evidence is checked by code.** Every expected quote must occur exactly once in the text that ANCS Demo extracts from the original PDF, DOCX or Markdown file. Line breaks are ignored.
 3. **The run uses the real app:** real files, real import, a real language model, an empty data directory. The automated integration tests use a simulated model and do not count as an acceptance run.
 4. **Each step is assessed separately:** the state of the conflict, the content of the diff, the required facts in the answer, and whether the citation leads to the expected passage. Answers are also read by a person, because matching strings do not prove that an answer is correct.
 5. **Every run is recorded** with date, commit, model, duration, and expected and actual result for each step. Failed runs stay in the record.
@@ -50,7 +50,7 @@ The suite adds checks to the guide: each of its "additional checks" that can be 
 
 ## What the suite does not show
 
-It is a controlled demo and was known during development. It shows whether the workflow works, not how well Axiom performs on unknown documents. Its results are therefore kept separate from the [benchmark](benchmarks.md) with its 40 development and 20 held-out cases.
+It is a controlled demo and was known during development. It shows whether the workflow works, not how well ANCS Demo performs on unknown documents. Its results are therefore kept separate from the [benchmark](benchmarks.md) with its 40 development and 20 held-out cases.
 
 ## What it has already revealed
 
@@ -66,7 +66,7 @@ pnpm exec vitest run evals/novara.test.ts   # checks the suite, no model require
 
 `pnpm novara:live` plays all eight steps through the real app in a browser: it uploads, selects, asks and reads like a user, and compares the result with the suite. At the end it deselects 08, decides the open conflict by hand, revokes the decision and selects 08 again.
 
-1. Build the web client with `pnpm web:build`. Start the server with a language model ([Setup](setup.md)) and an **empty** `EVERLAST_DATA_DIR`. Without HTTPS it needs `EVERLAST_INSECURE_COOKIE=1`.
+1. Build the web client with `pnpm web:build`. Start the server with a language model ([Setup](setup.md)) and an **empty** `ANCS_DATA_DIR`. Without HTTPS it needs `ANCS_INSECURE_COOKIE=1`.
 2. Start the run in a second terminal:
 
    ```sh

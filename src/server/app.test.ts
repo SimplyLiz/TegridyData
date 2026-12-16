@@ -34,7 +34,7 @@ async function start(
   const webRoot = join(t.dir, 'dist')
   if (options.web) {
     mkdirSync(join(webRoot, 'assets'), { recursive: true })
-    writeFileSync(join(webRoot, 'index.html'), '<title>Everlast</title>')
+    writeFileSync(join(webRoot, 'index.html'), '<title>ANCS Demo</title>')
     writeFileSync(join(webRoot, 'assets', 'pdf.worker-abc.mjs'), 'export {}')
   }
   const app = createApp({
@@ -132,7 +132,7 @@ describe('Login', () => {
     ] as const) {
       await expectError(await t.request(method, path), 401)
     }
-    t.setCookie('everlast_session=erfunden')
+    t.setCookie('ancs_session=erfunden')
     await expectError(await t.request('GET', '/api/notebooks'), 401)
   })
 
@@ -146,7 +146,7 @@ describe('Login', () => {
     }
     const token = header.split(';')[0]?.split('=')[1] as string
     expect(t.store.hasSession(token)).toBe(false)
-    t.setCookie(`everlast_session=${token}`)
+    t.setCookie(`ancs_session=${token}`)
     expect(await (await t.request('GET', '/api/session')).json()).toEqual({ loggedIn: true })
 
     const insecure = await start({ loggedOut: true, secureCookie: false })
@@ -533,7 +533,7 @@ describe('Oberfläche', () => {
     const t = await start({ web: true, loggedOut: true })
     for (const path of ['/', '/quelle/1']) {
       const response = await t.request('GET', path)
-      expect(await response.text()).toContain('Everlast')
+      expect(await response.text()).toContain('ANCS Demo')
       expect(response.headers.get('cache-control')).toBe('no-cache')
       const csp = response.headers.get('content-security-policy')
       expect(csp).toContain("default-src 'self'")

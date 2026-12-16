@@ -46,7 +46,7 @@ export function ApiKeys() {
       {view && !view.storable && (
         <p className="notice notice-error">
           Schlüssel lassen sich gerade nicht speichern. Auf dem Server fehlt der Hauptschlüssel{' '}
-          <code>EVERLAST_MASTER_KEY</code> (32 Byte, Base64), mit dem {appName} sie verschlüsselt.
+          <code>ANCS_MASTER_KEY</code> (32 Byte, Base64), mit dem {appName} sie verschlüsselt.
         </p>
       )}
       {view && (
