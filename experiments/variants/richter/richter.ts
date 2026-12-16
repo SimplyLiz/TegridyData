@@ -86,6 +86,8 @@ Urteil je Satz. Enthält ein Satz mehrere Aussagen, zählt die schlechteste:
 
 Nicht widerlegt ist ein Satz, weil etwas fehlt, weil er anders formuliert ist oder mehr sagt als die Sollantwort. Die Sollantwort ist knapp, die Dokumente enthalten mehr. Nutze kein eigenes Wissen.
 
+Eine Nummer kann auch nur ein Satzteil sein. Lies ihn im Zusammenhang mit seinen Nachbarn.
+
 "teil" ist "kern", wenn der Satz die Frage selbst beantwortet, sonst "zusatz".
 "beleg" ist die entscheidende Stelle, wörtlich und kurz aus Dokumenten oder Sollantwort. Bei "nicht-belegt" und "ohne-aussage" ist er leer. Ein "widerlegt" ohne wörtliche Stelle zählt nicht.
 "grund" ist höchstens ein kurzer Satz und steht vor dem Urteil. Er muss zum Urteil passen.
@@ -103,7 +105,7 @@ Urteil je Satz:
 
 "art" ist "quellenlage", wenn der Satz nur etwas über die Unterlagen als Ganzes sagt: dass sie sich widersprechen, dass etwas darin fehlt oder dass keine Angabe die andere ablöst. Sonst ist sie "sache".
 
-Andere Abschnitte zeigen nur, worauf sich Wörter wie „das“ oder „dort“ beziehen. Wiederholt ein Satz nur, was ein früherer Abschnitt mit eigenem Zitat belegt, schadet das nicht. Ob der Satz in Wirklichkeit stimmt, ist nicht die Frage: Auch ein richtiger Satz ist "nein", wenn das Zitat ihn nicht hergibt. Nutze kein eigenes Wissen.
+Eine Nummer kann auch nur ein Satzteil sein. Beurteile dann nur, was dieser Teil aussagt. Andere Abschnitte zeigen nur, worauf sich Wörter wie „das“ oder „dort“ beziehen. Wiederholt ein Satz nur, was ein früherer Abschnitt mit eigenem Zitat belegt, schadet das nicht. Ob der Satz in Wirklichkeit stimmt, ist nicht die Frage: Auch ein richtiger Satz ist "nein", wenn das Zitat ihn nicht hergibt. Nutze kein eigenes Wissen.
 
 ${COMMON}
 Form: {"saetze": [{"nr": 1, "art": "sache", "unbelegt": "was im Zitat fehlt, sonst leer", "urteil": "ja"}]}, jede gefragte Nummer genau einmal.`
