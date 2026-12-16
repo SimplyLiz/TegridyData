@@ -1,0 +1,58 @@
+# Claude connection
+
+As of 2026-12-16. Built and tested against a simulated API. **No request has been sent to the real API yet**, so nothing here says anything about quality, real token counts or duration.
+
+## Switching it on
+Claude costs money and is off by default. Each side is switched on separately:
+
+| Variable | Values | Effect |
+|---|---|---|
+| `ANCS_KNOWLEDGE_MODEL` | `claude-haiku-5-5`, `claude-sonnet-5-5` | Extraction, comparison, second check |
+| `ANCS_ANSWER_MODEL` | the same | Answers and rewriting of follow-up questions |
+| `ANCS_CLAUDE_RUN` | any text | Name of the run in the cost list. Default: `server` plus the start time |
+
+Intended: Haiku for knowledge, Sonnet for answers. Where a variable is missing, `ANCS_DEV_MODEL` still applies; without that, the app shows passages and extracts nothing. Embeddings are independent of this and stay local with bge-m3.
+
+The key comes from the admin area (`/admin`). If none is stored there, `ANTHROPIC_API_KEY` from the environment is used, for example through `keymaster exec`.
+
+**Before switching on the knowledge layer in an existing data folder:** a different model or a changed prompt makes all earlier runs outdated. The server then extracts every document again right after the start, which costs money without anyone clicking. For a trial, use an empty `ANCS_DATA_DIR`.
+
+## Path of a call
+`src/model/claude.ts` is the only place that talks to the API. Both adapters use it:
+
+- `src/model/claude-structured.ts`: `StructuredModel` for extraction and comparison
+- `src/answer/claude.ts`: `AnswerModel`. Prompt and quote tags are the same as for the development model, because the answer prompt is frozen. Anthropic's own citations are not used.
+
+Order: read the key, reserve the worst case, send, count. All calls are streamed, also the structured ones, so there is only one way of counting.
+
+- **Thinking is off.** Haiku takes `disabled`, Sonnet rejects that and takes `between_tools`. No `temperature` is sent, the models reject it.
+- **Structured output:** the API does not accept length limits in the schema. The SDK moves them into the description, zod still checks every reply. A reply in the wrong form gets one correction round, as with the development model. The API does not guarantee upper and lower case of fixed values, so only that is corrected beforehand.
+- **End of a reply:** `refusal` becomes `abgelehnt`, `max_tokens` and a full context window become `abgeschnitten`. Neither is repeated.
+- **No model fallback** after a refusal, although the API offers one. The fallback would be billed at the price of another model that the reservation does not know.
+- **Address is fixed** to `api.anthropic.com`. `ANTHROPIC_BASE_URL` is ignored, otherwise it could redirect key and documents.
+- **Prompt cache:** instructions are cached from the second call with the same instructions and schema. Writing costs a quarter more than normal input, so a single call would lose money. The second check has its own schema for every pair (it names both statements), so it never uses the cache. Whether the instructions are long enough for the cache has not been measured.
+
+## Cost limit
+`LIMIT_USD = 1` in `src/admin/budget.ts`. It covers everything together: server, scripts, all data folders, all restarts. The count is in `~/.ancs/claude-budget.db`, deliberately outside the data folder, because an empty app would otherwise start at zero. There is no variable to raise it; that takes a change in the code. Deleting the file resets the count.
+
+1. Before a call, the worst case is reserved: every byte of the request as one token at the most expensive input price, plus 2,000 tokens for what the API adds, plus `max_tokens`, times three because the SDK may retry twice.
+2. If that no longer fits, or the model has no price, nothing is sent. The knowledge view and the answer then say that the cost limit is reached.
+3. After the call, the real cost replaces the reservation. Attempts rejected with an HTTP error count 0. Attempts without any reply count in full, because it is unknown whether they are billed. If a stream breaks off, the output counts up to `max_tokens`.
+4. If the process dies during a call, the reservation stays.
+
+So the count is never too low as long as the prices are right, and the limit can stop calls that would have fitted. An answer from Sonnet reserves roughly $0.10 to $0.25 depending on the passages (calculated, not measured), so answers are refused well before the $1 is used up.
+
+Two counts exist on purpose: `usage_event` feeds the cost view in `/admin` with the tokens the API reported, per installation. The budget file is the brake and also contains assumed costs. After broken calls, the budget shows more.
+
+```sh
+pnpm claude:kosten                 # sum per run and in total
+pnpm claude:kosten --lauf NAME     # every call of one run
+```
+
+Prices and their source: [admin.md](admin.md).
+
+## Not checked yet
+- Whether the real API accepts the schemas. The documented limits are respected as far as they are known, the simulated API does not check them.
+- Whether the tracked numbers match `usage` and the Console.
+- How many tokens Claude counts for our texts. The estimates are based on Qwen tokens.
+- Whether the cache takes effect, how long a call takes, how often the rate limit is hit.

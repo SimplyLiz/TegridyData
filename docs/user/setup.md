@@ -26,7 +26,18 @@ LISAPC_API_KEY=…
 - If the server uses its own certificate, Node needs the certificate file via `NODE_EXTRA_CA_CERTS`. Set this variable in the shell before starting ANCS Demo.
 
 ## Language model: Claude
-**Not connected yet.** You can already store an Anthropic key in the admin area, but answers do not come from Claude yet.
+**Connected, but not yet tried against the real API.** So far it has only been tested against a simulated one. Claude is off until you switch it on.
+
+1. Enable the admin area as described below for OpenAI and enter the Anthropic key there.
+2. Add to `.env` and restart:
+   ```
+   ANCS_KNOWLEDGE_MODEL=claude-haiku-5-5
+   ANCS_ANSWER_MODEL=claude-sonnet-5-5
+   ```
+
+Switching the knowledge model makes ANCS Demo extract all existing documents again right after the start, which costs money. Start with an empty data folder for a trial.
+
+A fixed limit of $1 applies to everything together, also across restarts. When it is reached, no more requests are sent. `pnpm claude:kosten` shows what has been used. Details: [Claude connection](../architecture/claude.md).
 
 ## Embeddings: OpenAI instead of Ollama
 The OpenAI key does not go into `.env`. You enter it in the admin area, where it is stored encrypted.
@@ -55,6 +66,10 @@ The OpenAI path is covered by tests, but we have not measured its search quality
 | `ANCS_EMBEDDINGS` | `bge-m3` | Also `text-embedding-3-small` or `text-embedding-3-large` |
 | `OLLAMA_URL` | `http://localhost:11434` | Ollama address |
 | `ANCS_DEV_MODEL` | off | Name of the local language model. It writes the answers and extracts the claims for the contradiction check; without it, that check is off |
+| `ANCS_KNOWLEDGE_MODEL` | off | `claude-haiku-5-5` or `claude-sonnet-5-5` for the contradiction check. Takes precedence over `ANCS_DEV_MODEL` |
+| `ANCS_ANSWER_MODEL` | off | The same models, for the answers. Takes precedence over `ANCS_DEV_MODEL` |
+| `ANTHROPIC_API_KEY` | none | Used for Claude if no key is stored in the admin area |
+| `ANCS_CLAUDE_RUN` | start time | Name of the run in the list of `pnpm claude:kosten` |
 | `LISAPC_URL` | address of our test machine | OpenAI-compatible endpoint, including `/v1` |
 | `LISAPC_API_KEY` | none | Required once `ANCS_DEV_MODEL` is set |
 | `ANCS_ADMIN_PASSWORD_HASH` | off | Enables `/admin`: API keys, usage, costs |
@@ -63,7 +78,8 @@ The OpenAI path is covered by tests, but we have not measured its search quality
 ## Where your data goes
 - **bge-m3 and a local language model:** content stays on your own machines.
 - **OpenAI embeddings:** document text and search queries are sent to OpenAI.
-- **Claude, once connected:** questions, chat history and the passages used for the answer are sent to Anthropic.
+- **Claude for answers:** questions, chat history and the passages used for the answer are sent to Anthropic.
+- **Claude for the contradiction check:** the full text of every uploaded document is sent to Anthropic.
 
 ## Running it on a server
 There is no ready-made server package yet. If you run your own server:
@@ -77,4 +93,4 @@ There is no ready-made server package yet. If you run your own server:
 | `ANCS_PASSWORD_HASH fehlt` (missing) | The server was started without `--env-file=.env` |
 | The login page comes back after logging in (depends on the browser) | `ANCS_INSECURE_COOKIE=1` is missing for local use without HTTPS |
 | Import fails while indexing | Ollama is not running, `bge-m3` is missing, or the OpenAI key is missing |
-| "Noch ist kein Sprachmodell angeschlossen" (no language model connected) | `ANCS_DEV_MODEL` is not set |
+| "Noch ist kein Sprachmodell angeschlossen" (no language model connected) | Neither `ANCS_ANSWER_MODEL` nor `ANCS_DEV_MODEL` is set |

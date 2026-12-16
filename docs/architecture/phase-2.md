@@ -27,7 +27,7 @@ When an upload without `sourceId` becomes searchable for the first time, the ser
 - `parseMarkdown` parses long texts in parts, otherwise the time grows more than proportionally.
 
 ## Development model on LisaPC
-Only for development, until Claude is connected. Without `ANCS_DEV_MODEL`, it stays at `fundstellen`.
+Only for development. Claude is connected separately ([claude.md](claude.md)) and takes precedence where it is switched on. Without either, it stays at `fundstellen`.
 
 ```sh
 security find-certificate -a -c "Madison Heimnetz CA" -p > ~/.madison-ca/ca.crt   # once, Node does not read the keychain here
