@@ -22,7 +22,7 @@ Short paragraphs with headings had too many short lines to count as prose, and t
 
 ### 2. C/D audit on the stress pack (closed with an interim result)
 
-The run does not need to be completed before the next decision. The next useful step is fewer wrong conflicts: `main` already has newer conflict rules. Merging them invalidates this knowledge, so a new run then starts with all 42 documents. Without the merge, the command below continues with the remaining 18.
+The run does not need to be completed before the next decision. The next useful step is fewer wrong conflicts: the newer conflict rules from `main` are now merged here. They change the knowledge version, so the partial state below is not reused and the command starts with all 42 documents. That run shows whether the rules help.
 
 The first attempt ran for 35 seconds and finished 0 documents. Every logged request failed because the Mac could not resolve `lisa-linux.local`, the default host. `lisapc.lan` answered at the same time, so the commands below set `LISAPC_URL`.
 
