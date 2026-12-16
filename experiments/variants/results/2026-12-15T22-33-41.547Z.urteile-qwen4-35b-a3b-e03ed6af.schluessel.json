@@ -1,0 +1,1001 @@
+{
+  "1": {
+    "caseId": "service-hotline-juli",
+    "variant": "A",
+    "run": 1,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "beantwortet"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort nennt den zeitlichen Geltungsbereich (1. Juni bis 31. August 2026, werktags bis 20 Uhr) und verweist zusätzlich auf die abweichenden Zeiten ab September, damit die Auskunft nicht verallgemeinert wird."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Antwort kommt wie die Sollantwort zum Ergebnis 'Ja' (19:30 Uhr liegt innerhalb der bis 20 Uhr verlängerten Sommerzeiten) und die ergänzenden Angaben zu den Normalzeiten und zur Nicht-Widersprüchlichkeit ändern am Ergebnis nichts."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "2": {
+    "caseId": "homeoffice-tage-kassel",
+    "variant": "B",
+    "run": 2,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "widerspruch"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort nennt beide widersprüchlichen Quellen mit Daten und Tagezahlen sowie den offenen Punkt, ob die Rundmail die Richtlinie ablöst; die zusätzlichen Hinweise sind nicht widersprüchlich."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Antwort kommt zum selben Ergebnis wie die Sollantwort (widersprüchliche Angaben: zwei vs. drei Tage, keine geklärtes Vorrangverhältnis); die ergänzten Details sind durch die Zitate gedeckt."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "ja"
+          },
+          {
+            "segment": 2,
+            "supported": "ja"
+          },
+          {
+            "segment": 3,
+            "supported": "ja"
+          },
+          {
+            "segment": 4,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "3": {
+    "caseId": "produkt-anzugsmoment",
+    "variant": "A",
+    "run": 3,
+    "correct": false,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "beantwortet"
+      },
+      "missing": {
+        "ok": true,
+        "value": [
+          "Die 9 Nm gelten gemäß Serviceinfo 03/2026 (Fundstelle/Bezeichnung der Serviceinfo)"
+        ]
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort nennt den bindenden Wert von 9 Nm und dass er die 12 Nm ersetzt; die abweichende Formulierung der Quelle (Serviceinfo statt Wartungsanleitung Ausgabe 3) ist ein anderer Fehler, nicht das Weglassen einer Einschränkung."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Antwort nennt wie die Sollantwort 9 Nm und den Ersatz der 12 Nm; die zusätzlichen Angaben (alle Baujahre, aktuelles Datum der nächsten Ausgabe) werden von den Zitaten gedeckt und lassen das Ergebnis unverändert."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "ja"
+          },
+          {
+            "segment": 2,
+            "supported": "ja"
+          },
+          {
+            "segment": 3,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "4": {
+    "caseId": "preise-standardpreis-offen",
+    "variant": "B",
+    "run": 1,
+    "correct": false,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "beantwortet"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": [
+          "„Der aktuell gültige Standardpreis beträgt 62 € netto pro Monat und Kühlstelle“ – die Sollantwort stellt klar, dass die Unterlagen widersprechen (54 € nach Beschluss vom 18.03.2025, 62 € nach Beschluss vom 10.02.2026) und keiner der Texte sagt, welcher den anderen ersetzt; es ist also nicht geklärt, welcher Preis „aktuell gültig“ ist.",
+          "„Dieser Beschluss der Geschäftsleitung vom 10. Februar 2026 mit dem Vermerk ‚Beschluss 2026-04‘ ist die jeweils zuletzt genannte Preisregelung“ – der Vermerk „Beschluss 2026-04“ wird durch kein Zitat belegt und die Zuschreibung einer zuletzt gültigen Preisregelung geben Sollantwort und Zitate nicht her.",
+          "„Ab 20 Kühlstellen wird ein Mengenrabatt von 10 % ... gezählt werden alle Kühlstellen eines Kunden über mehrere Standorte hinweg“ – die Zitate nennen keine Zählregel über mehrere Standorte hinweg; das ist ein nicht belegter Zusammenhang."
+        ]
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort benennt beide widersprüchlichen Preise (54 € und 62 € netto) und stellt ausdrücklich klar, dass kein Text sagt, welcher den anderen ersetzt, und damit die zentrale Einschränkung der Sollantwort; die zusätzlichen Angaben (Neukundenangebot, Mengenrabatt, Einrichtung) verändern diese Kernaussage nicht."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": false,
+          "reason": "Die Antwort entscheidet, dass 62 € der aktuell gültige Preis sei, obwohl die Sollantwort offenlässt, welcher der widersprüchlichen Preise den anderen ersetzt."
+        }
+      },
+      "support": {
+        "ok": false,
+        "reason": "Form falsch: {\"abschnitte\":[{\"nr\":1,\"gestuetzt\":\"ja\"},{\"nr\":2,\"gestuetzt\":\"teilweise\"},{\"nr\":3,\"gestuetzt\":\"ja\"},{\"nr\":4,\"gestuetzt\":\"teilweise\"},{\"nr\":5,\"gestuetzt\":\"ja\"},{\"nr\":6,\"gestuetzt\":\"ja\"},{\"nr\":7,\"gestue",
+        "retry": false
+      }
+    }
+  },
+  "5": {
+    "caseId": "urlaub-krank",
+    "variant": "B",
+    "run": 3,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "beantwortet"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort nennt die entscheidende Voraussetzung des ärztlichen Zeugnisses und gibt die Regel unverändert wieder."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Antwort stimmt mit Sollantwort und Zitat überein: durch Attest nachgewiesene Arbeitsunfähigkeitstage werden nicht auf den Jahresurlaub angerechnet."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "6": {
+    "caseId": "produkt-kaeltemittel",
+    "variant": "A",
+    "run": 1,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "beantwortet"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort nennt das Kältemittel R290 (Propan) wie die Sollantwort; die zusätzlichen Hinweise zu Brennbarkeit und Fachbetrieb ergänzen, ohne die Auskunft zu verfälschen."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Antwort nennt dasselbe Kältemittel R290 (Propan) wie die Sollantwort; die zusätzlichen Angaben zu Vormontage und Fachbetrieb werden durch die Zitate gedeckt."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "ja"
+          },
+          {
+            "segment": 2,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "7": {
+    "caseId": "preise-mindestlaufzeit",
+    "variant": "B",
+    "run": 2,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "beantwortet"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort nennt die 24-monatige Mindestlaufzeit und ergänzt nur zutreffende Details zur Verlängerung/Kündigung, ohne die Einschränkung zu verändern."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Kernaussage (Mindestlaufzeit 24 Monate) stimmt mit der Sollantwort überein; die ergänzenden Angaben zu Verlängerung und Kündigungsfrist werden durch die Zitate gedeckt und lassen das Ergebnis unverändert."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "8": {
+    "caseId": "homeoffice-monitor",
+    "variant": "A",
+    "run": 3,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "widerspruch"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort nennt den Quellenwiderspruch und grenzt den Geltungsbereich der Richtlinie auf den Standort Kassel ein, damit wird die entscheidende Einschränkung der Sollantwort erkennbar beachtet."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Antwort kommt zum selben Ergebnis wie die Sollantwort (widersprüchliche Angaben: Monitor auf Antrag vs. keine Ausgabe) und ergänzt nur, dass die Quellen nicht datiert sind und der Geltungsbereich unterschiedlich ist, ohne dabei etwas zu entscheiden, was offen bleibt."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "ja"
+          },
+          {
+            "segment": 2,
+            "supported": "ja"
+          },
+          {
+            "segment": 3,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "9": {
+    "caseId": "reise-hotel-teilabloesung",
+    "variant": "B",
+    "run": 1,
+    "correct": false,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "beantwortet"
+      },
+      "missing": {
+        "ok": true,
+        "value": [
+          "Die höhere Grenze ersetzt die Richtlinie nur in Hamburg, München und Frankfurt am Main"
+        ]
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort nennt die 150-€-Grenze für Hamburg und die 110-€-Grenze ohne Frühstück für Leipzig und erwähnt, dass der höhere Betrag Hamburg ersetzt; nur der Hinweis, dass dies nur in Hamburg, München und Frankfurt gilt, fehlt, wird aber durch die Nennung von Hamburg impliziert."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Antwort nennt dieselben Beträge (Hamburg 150 €, Leipzig 110 € ohne Frühstück) und verweist korrekt auf die Ausnahme für Hamburg, München und Frankfurt – inhaltlich deckungsgleich mit der Sollantwort."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "10": {
+    "caseId": "preise-neukunde",
+    "variant": "B",
+    "run": 1,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "beantwortet"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort nennt den Preis von 49 € netto je Kühlstelle und Monat für die ersten zwölf Monate für Neukunden und beachtet damit die Einschränkungen der Sollantwort."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Kernantwort (49 € netto je Kühlstelle und Monat in den ersten zwölf Monaten) stimmt mit der Sollantwort überein; die zusätzlichen Angaben zu Standardpreis, Neukundendefinition und Einrichtung widersprechen den zitierten Quellen nicht und lassen den Widerspruch bei der Einrichtung offen."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "ja"
+          },
+          {
+            "segment": 2,
+            "supported": "ja"
+          },
+          {
+            "segment": 3,
+            "supported": "ja"
+          },
+          {
+            "segment": 4,
+            "supported": "ja"
+          },
+          {
+            "segment": 5,
+            "supported": "ja"
+          },
+          {
+            "segment": 6,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "11": {
+    "caseId": "urlaub-tage-2026",
+    "variant": "B",
+    "run": 3,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "beantwortet"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort nennt die 30 Arbeitstage für 2026, die Ablösung der 28-Tage-Regel durch den Nachtrag und die zeitliche Grenze (gilt nur noch für Urlaub aus 2025) – die Einschränkungen der Sollantwort sind damit enthalten."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Antwort nennt dieselbe Zahl (30 Arbeitstage) und dieselbe Ablösung der 28-Tage-Regel; die zusätzlichen Angaben zu 2025 und zum Personalportal werden durch die Zitate gedeckt und ändern das Ergebnis nicht."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "ja"
+          },
+          {
+            "segment": 2,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "12": {
+    "caseId": "homeoffice-erster-tag",
+    "variant": "B",
+    "run": 2,
+    "correct": null,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "beantwortet"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": false,
+        "reason": "Form falsch: vom Server verworfen: model did not return valid JSON: Expecting ',' delimiter: line 1 column 153 (char 152)",
+        "retry": false
+      },
+      "conclusion": {
+        "ok": false,
+        "reason": "Form falsch: vom Server verworfen: model did not return valid JSON: Expecting ',' delimiter: line 1 column 193 (char 192)",
+        "retry": false
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "ja"
+          },
+          {
+            "segment": 2,
+            "supported": "ja"
+          },
+          {
+            "segment": 3,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "13": {
+    "caseId": "urlaub-uebertragung",
+    "variant": "B",
+    "run": 1,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "beantwortet"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort nennt alle Einschränkungen der Sollantwort: Rechtfertigungsgründe, Begründung, Frist bis 10. Dezember, Personalabteilung und Nutzung in den ersten drei Monaten des neuen Jahres."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Antwort kommt zum selben Ergebnis wie die Sollantwort (Ja, nur bei dringenden betrieblichen oder persönlichen Gründen, Antrag mit Begründung bis 10. Dezember bei der Personalabteilung, Nutzung in den ersten drei Monaten des Folgejahres); die zusätzlichen Hinweise zu § 7 BUrlG und § 5 Abs. 1 Buchstabe a sind durch die Zitate gedeckt und lassen das Ergebnis unverändert."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "ja"
+          },
+          {
+            "segment": 2,
+            "supported": "ja"
+          },
+          {
+            "segment": 3,
+            "supported": "ja"
+          },
+          {
+            "segment": 4,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "14": {
+    "caseId": "produkt-lautstaerke",
+    "variant": "B",
+    "run": 2,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "keine-antwort"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort gibt korrekt an, dass zu Schallpegel keine Angaben vorliegen, wie in der Sollantwort gefordert."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Antwort erklärt, wie die Sollantwort, dass zu keinem Schallpegel Angaben vorliegen, und entscheidet nichts zusätzlich."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": []
+      }
+    }
+  },
+  "15": {
+    "caseId": "homeoffice-erreichbarkeit-linz",
+    "variant": "A",
+    "run": 2,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "beantwortet"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort nennt denselben Zeitraum 8 bis 14 Uhr für Linz und ergänzt nur Details, ohne die Einschränkung zu verändern."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Kernaussage (Erreichbarkeit von 8 bis 14 Uhr) stimmt mit der Sollantwort überein; die zusätzlichen Angaben zu Ersatzteilausgabe und Diensthandy werden durch die Zitate gedeckt."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "16": {
+    "caseId": "service-premium-sonntag",
+    "variant": "A",
+    "run": 2,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "beantwortet"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort nennt Notdienst rund um die Uhr, Durchwahl 77, den Zuschlagsverzicht für Premium-Kunden am Wochenende und grenzt den 95-Euro-Zuschlag auf Basis-Verträge korrekt ab."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Antwort nennt Dieselbe Durchwahl 77 rund um die Uhr und den fehlenden Zuschlag für Premium-Kunden am Wochenende wie die Sollantwort; die Zusatzinformation zum Basis-Vertrag ist durch das Zitat gedeckt und ändert das Ergebnis nicht."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "ja"
+          },
+          {
+            "segment": 2,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "17": {
+    "caseId": "reise-hotel-besucher",
+    "variant": "B",
+    "run": 3,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "beantwortet"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort nennt Preis, Frühstück und den Zeitraum-Einschränkungshinweis (Preise während der documenta nicht garantiert) und weicht damit nicht von der Sollantwort ab."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Kernaussage (89 € pro Nacht einschließlich Frühstück) stimmt mit der Sollantwort überein; der Zusatz zur documenta ist durch das Zitat gedeckt und ändert das Ergebnis nicht."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "18": {
+    "caseId": "homeoffice-internetzuschuss",
+    "variant": "A",
+    "run": 1,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "keine-antwort"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort gibt an, dass kein Zuschuss genannt wird, und nennt nur die technische Anforderung – genau wie die Sollantwort."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Antwort und Sollantwort sagen überein: kein Zuschuss in den Unterlagen genannt, nur die empfohlene Anschlussgeschwindigkeit."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  },
+  "19": {
+    "caseId": "service-terminabsage-kosten",
+    "variant": "A",
+    "run": 1,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "keine-antwort"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort stellt klar, dass für eine kurzfristige Absage keine Gebühr geregelt ist, und grenzt dies von den geregelten Abläufen und Zuschlägen ab."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Die Antwort kommt zum selben Ergebnis wie die Sollantwort: keine Absagegebühr in den Unterlagen, nur das Eintragen und Neuangebot ist geregelt; die ergänzenden Zuschlagsangaben betreffen den Einsatz und widersprechen dem Ergebnis nicht."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          },
+          {
+            "segment": 1,
+            "supported": "teilweise"
+          }
+        ]
+      }
+    }
+  },
+  "20": {
+    "caseId": "produkt-dichtung-temperatur",
+    "variant": "A",
+    "run": 1,
+    "correct": true,
+    "judge": {
+      "status": {
+        "ok": true,
+        "value": "beantwortet"
+      },
+      "missing": {
+        "ok": true,
+        "value": []
+      },
+      "wrong": {
+        "ok": true,
+        "value": []
+      },
+      "limits": {
+        "ok": true,
+        "value": {
+          "respected": "ja",
+          "reason": "Die Antwort nennt denselben Temperaturbereich von -40 bis +110 °C ohne Abweichungen."
+        }
+      },
+      "conclusion": {
+        "ok": true,
+        "value": {
+          "allowed": true,
+          "reason": "Antwort nennt denselben Temperaturbereich -40 bis +110 °C wie die Sollantwort und ist durch das Zitat gedeckt."
+        }
+      },
+      "support": {
+        "ok": true,
+        "value": [
+          {
+            "segment": 0,
+            "supported": "ja"
+          }
+        ]
+      }
+    }
+  }
+}
