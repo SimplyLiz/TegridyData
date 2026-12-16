@@ -46,6 +46,17 @@ it('verlangt bei Serien mit Datum auch ähnlichen Inhalt', () => {
   )
 })
 
+it.each([
+  ['04_Beschluss_AB-124', '03_Beschluss_AB-123', null],
+  ['Beschluss AB-123 v2', 'Beschluss AB-123', 'a'],
+  ['Beschluss AB-2026', 'Beschluss AB-2025', 'a'],
+  ['SCAN0043', 'SCAN0042', 'a'],
+  ['Beschluss AB-124', 'Beschluss', 'a'],
+])('unterscheidet Aktenzeichen: „%s“ nach „%s“', (title, old, expected) => {
+  const candidates = [{ ...beschluss, sourceId: 'a', title: old }]
+  expect(findPrevious({ title, text: beschluss.text }, candidates)?.sourceId ?? null).toBe(expected)
+})
+
 it('nimmt bei mehreren Kandidaten den ähnlichsten und kommt mit leerem Text zurecht', () => {
   const far = { sourceId: 'fern', title: 'Plan', text: 'etwas völlig anderes steht hier' }
   const near = { ...beschluss, sourceId: 'nah', title: 'Plan' }
