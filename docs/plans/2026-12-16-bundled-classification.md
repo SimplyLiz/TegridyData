@@ -2,6 +2,8 @@
 
 As of 2026-12-16 · Branch `buendeln`, from `main` at `1be4454` · Approved by Lisa: build it as an experiment and measure it with Qwen on LisaPC. **Not approved:** any paid call, and any change to how the app classifies.
 
+**Status: parked by Lisa on 2026-12-16.** The three parts under "What gets built" are done. The measurement has not started and needs a new go-ahead, see [roadmap](../ROADMAP.md#later).
+
 ## Why
 
 The knowledge layer compares every statement with up to 10 candidates, one model call per statement. In Novara run 3, about 18,000 characters of documents became 1,258,791 input tokens. About 75 % of that is this one step (219 calls of about 4,300 tokens).
@@ -69,7 +71,7 @@ The current candidate selection returns exactly the stored candidates for all 21
 - Run 3: all 2,180 pairs, as classified then.
 - The 20 labelled relations from `evals/cases` (7 contradictions, 5 replacements, 1 unclear, 7 compatible), matched to statements by `labelledPairs` in `experiments/claims/check-pairs.ts`. Classify the passages that contain them with their normal candidates. A labelled pair that the candidate selection does not offer is reported separately, it says nothing about bundling.
 
-**Runs.** Both variants three times, alternating, because results vary at temperature 0. One round on run 3 takes about 19 minutes today and, calculated, about 13 with bundles, so roughly 1.5 hours in total. The labelled pairs come on top.
+**Runs.** Both variants three times, alternating, because results vary at temperature 0. One round on run 3 takes about 19 minutes today and, calculated, about 13 with bundles, so roughly 1.5 hours in total. The labelled pairs come on top, calculated a good 2 hours together.
 
 **What counts as a miss.** A real conflict that the classification puts under "ohne Bezug", "gleich" or a proven "vereinbar", because then nothing checks it again. The kind before the second check is compared, so the second check does not blur the result.
 

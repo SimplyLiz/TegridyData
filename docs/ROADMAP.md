@@ -42,7 +42,6 @@ Every paid run needs its own release by Lisa, per use case (`pnpm claude:freigeb
 - Finish the judge: grade the last 50 calibration answers, apply the acceptance rule, freeze it (about 13 minutes on LisaPC)
 - Check the frozen judge on the independent validation sample of 40 answers
 - Real Claude run in three steps: single calls checked against reported usage, pairs (`versuch:gegenpruefung`), then documents 03, 04 and 08 in the app. Estimated $0.15 to $0.30. The code stops at $1 in total
-- Classify up to 3 statements per call, as an experiment with Qwen: about 40 % less input for the knowledge layer, calculated ([plan](plans/2026-12-16-bundled-classification.md)). Approved, not started
 - Audit what the knowledge layer adds on the stress pack (C/D, estimated 20 to 30 minutes, not measured)
 
 ## Open questions for Lisa
@@ -66,6 +65,8 @@ Every paid run needs its own release by Lisa, per use case (`pnpm claude:freigeb
 
 ## Later
 
+- Classify up to 3 statements per call ([plan](plans/2026-12-16-bundled-classification.md)). Parked by Lisa on 2026-12-16. Dry run and comparison script are built (`pnpm versuch:buendel`), no model has been called. The real input is 48.6 % of today's for this step. Measure only once the input of the classification is settled: a small run on the labelled passages first (one round, estimated 11 minutes on LisaPC), then three full rounds (estimated a good 2 hours). Each needs a go-ahead by Lisa
+- Candidate selection: in the replayed import it never offers two labelled conflicts (`homeoffice-tage-kassel`, `reise-bahnklasse`), so no model gets to judge them
 - Trial of C and D on six development cases, after the audit result
 - Development benchmark of A, B, C and D with repetitions
 - Holdout, exactly once, when everything is frozen

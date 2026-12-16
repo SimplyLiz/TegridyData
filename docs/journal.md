@@ -334,6 +334,8 @@ Details: [Claude connection](architecture/claude.md). Commits: `63e0773`, `7fef7
 
 **Not shown:** whether the model still judges every pair correctly in longer lists. Only 13 pairs test for missed conflicts, so even a clean result stays weak. (First counted as 15. The dry run showed that the candidate selection never offers two of the labelled conflicts, `homeoffice-tage-kassel` and `reise-bahnklasse`.)
 
+**Later the same day:** dry run, bundled classification and comparison script are built (`d6edf57`). Lisa parked the measurement, no model was called.
+
 Plan: [bundled classification](plans/2026-12-16-bundled-classification.md).
 
 ## Turning points
