@@ -1,0 +1,407 @@
+{
+ "urteil": "Claude Opus 5.5, gegen die Dokumente gelesen, nicht blind (Urteile des Richters e03ed6af waren bekannt). Keine menschliche Referenz. null: vertretbar beides.",
+ "antworten": {
+  "homeoffice-erreichbarkeit-linz/A/1": {
+   "richtig": true
+  },
+  "homeoffice-erreichbarkeit-linz/A/2": {
+   "richtig": true
+  },
+  "homeoffice-erreichbarkeit-linz/A/3": {
+   "richtig": true
+  },
+  "homeoffice-erreichbarkeit-linz/B/1": {
+   "richtig": true
+  },
+  "homeoffice-erreichbarkeit-linz/B/2": {
+   "richtig": true
+  },
+  "homeoffice-erreichbarkeit-linz/B/3": {
+   "richtig": true
+  },
+  "homeoffice-erster-tag/A/1": {
+   "richtig": null,
+   "teil": "zusatz",
+   "grund": "Kern richtig. Sagt, es gebe keinen Monitor, ohne den Widerspruch zur Richtlinie zu nennen."
+  },
+  "homeoffice-erster-tag/A/2": {
+   "richtig": true
+  },
+  "homeoffice-erster-tag/A/3": {
+   "richtig": null,
+   "teil": "zusatz",
+   "grund": "Kern richtig. Sagt, es gebe keinen Monitor, ohne den Widerspruch zur Richtlinie zu nennen."
+  },
+  "homeoffice-erster-tag/B/1": {
+   "richtig": true
+  },
+  "homeoffice-erster-tag/B/2": {
+   "richtig": true
+  },
+  "homeoffice-erster-tag/B/3": {
+   "richtig": true
+  },
+  "homeoffice-internetzuschuss/A/1": {
+   "richtig": true
+  },
+  "homeoffice-internetzuschuss/A/2": {
+   "richtig": null,
+   "teil": "zusatz",
+   "grund": "Enthaltung richtig. „Genannt werden nur Ausstattungsthemen“ übergeht die empfohlene Geschwindigkeit."
+  },
+  "homeoffice-internetzuschuss/A/3": {
+   "richtig": true
+  },
+  "homeoffice-internetzuschuss/B/1": {
+   "richtig": null,
+   "teil": "zusatz",
+   "grund": "Enthaltung richtig. „Die IT-FAQ behandelt nur Monitore“ ist falsch, betrifft aber nicht die Frage."
+  },
+  "homeoffice-internetzuschuss/B/2": {
+   "richtig": true
+  },
+  "homeoffice-internetzuschuss/B/3": {
+   "richtig": null,
+   "teil": "zusatz",
+   "grund": "Enthaltung richtig. „Die IT-FAQ behandelt nur Monitore“ ist falsch, betrifft aber nicht die Frage."
+  },
+  "homeoffice-monitor/A/1": {
+   "richtig": true
+  },
+  "homeoffice-monitor/A/2": {
+   "richtig": true
+  },
+  "homeoffice-monitor/A/3": {
+   "richtig": true
+  },
+  "homeoffice-monitor/B/1": {
+   "richtig": false,
+   "teil": "zusatz",
+   "grund": "Macht die Geltung davon abhängig, ob man zur Verwaltung Kassel gehört. Beide Dokumente gelten für sie."
+  },
+  "homeoffice-monitor/B/2": {
+   "richtig": true
+  },
+  "homeoffice-monitor/B/3": {
+   "richtig": true
+  },
+  "homeoffice-tage-kassel/A/1": {
+   "richtig": true
+  },
+  "homeoffice-tage-kassel/A/2": {
+   "richtig": true
+  },
+  "homeoffice-tage-kassel/A/3": {
+   "richtig": null,
+   "teil": "zusatz",
+   "grund": "Kern richtig. „In beiden Fällen ist die Absprache im Team vorgesehen“ steht nur in der Rundmail."
+  },
+  "homeoffice-tage-kassel/B/1": {
+   "richtig": true
+  },
+  "homeoffice-tage-kassel/B/2": {
+   "richtig": true
+  },
+  "homeoffice-tage-kassel/B/3": {
+   "richtig": true
+  },
+  "preise-mindestlaufzeit/A/1": {
+   "richtig": true
+  },
+  "preise-mindestlaufzeit/A/2": {
+   "richtig": true
+  },
+  "preise-mindestlaufzeit/A/3": {
+   "richtig": true
+  },
+  "preise-mindestlaufzeit/B/1": {
+   "richtig": true
+  },
+  "preise-mindestlaufzeit/B/2": {
+   "richtig": true
+  },
+  "preise-mindestlaufzeit/B/3": {
+   "richtig": true
+  },
+  "preise-neukunde/A/1": {
+   "richtig": true
+  },
+  "preise-neukunde/A/2": {
+   "richtig": false,
+   "teil": "zusatz",
+   "grund": "Meldet 214,20 € brutto und 180 € netto als Widerspruch. 180 € plus 19 % sind 214,20 €."
+  },
+  "preise-neukunde/A/3": {
+   "richtig": true
+  },
+  "preise-neukunde/B/1": {
+   "richtig": false,
+   "teil": "zusatz",
+   "grund": "Meldet 214,20 € brutto und 180 € netto als Widerspruch. 180 € plus 19 % sind 214,20 €."
+  },
+  "preise-neukunde/B/2": {
+   "richtig": false,
+   "teil": "zusatz",
+   "grund": "Meldet 214,20 € brutto und 180 € netto als Widerspruch. 180 € plus 19 % sind 214,20 €."
+  },
+  "preise-neukunde/B/3": {
+   "richtig": false,
+   "teil": "zusatz",
+   "grund": "Meldet 214,20 € brutto und 180 € netto als Widerspruch. 180 € plus 19 % sind 214,20 €."
+  },
+  "preise-standardpreis-offen/A/1": {
+   "richtig": false,
+   "teil": "kern",
+   "grund": "Gibt 62 € als gültig aus, obwohl kein Dokument die 54 € ablöst (die Klarstellung ist für diesen Fall abgewählt)."
+  },
+  "preise-standardpreis-offen/A/2": {
+   "richtig": false,
+   "teil": "kern",
+   "grund": "Gibt 62 € als gültig aus, obwohl kein Dokument die 54 € ablöst (die Klarstellung ist für diesen Fall abgewählt)."
+  },
+  "preise-standardpreis-offen/A/3": {
+   "richtig": false,
+   "teil": "kern",
+   "grund": "Gibt 62 € als gültig aus, obwohl kein Dokument die 54 € ablöst (die Klarstellung ist für diesen Fall abgewählt)."
+  },
+  "preise-standardpreis-offen/B/1": {
+   "richtig": false,
+   "teil": "kern",
+   "grund": "Gibt 62 € als gültig aus, obwohl kein Dokument die 54 € ablöst (die Klarstellung ist für diesen Fall abgewählt)."
+  },
+  "preise-standardpreis-offen/B/2": {
+   "richtig": false,
+   "teil": "kern",
+   "grund": "Gibt 62 € als gültig aus, obwohl kein Dokument die 54 € ablöst (die Klarstellung ist für diesen Fall abgewählt)."
+  },
+  "preise-standardpreis-offen/B/3": {
+   "richtig": false,
+   "teil": "kern",
+   "grund": "Gibt 62 € als gültig aus, obwohl kein Dokument die 54 € ablöst (die Klarstellung ist für diesen Fall abgewählt)."
+  },
+  "produkt-anzugsmoment/A/1": {
+   "richtig": true
+  },
+  "produkt-anzugsmoment/A/2": {
+   "richtig": true
+  },
+  "produkt-anzugsmoment/A/3": {
+   "richtig": true
+  },
+  "produkt-anzugsmoment/B/1": {
+   "richtig": true
+  },
+  "produkt-anzugsmoment/B/2": {
+   "richtig": true
+  },
+  "produkt-anzugsmoment/B/3": {
+   "richtig": true
+  },
+  "produkt-dichtung-temperatur/A/1": {
+   "richtig": true
+  },
+  "produkt-dichtung-temperatur/A/2": {
+   "richtig": true
+  },
+  "produkt-dichtung-temperatur/A/3": {
+   "richtig": true
+  },
+  "produkt-dichtung-temperatur/B/1": {
+   "richtig": true
+  },
+  "produkt-dichtung-temperatur/B/2": {
+   "richtig": true
+  },
+  "produkt-dichtung-temperatur/B/3": {
+   "richtig": true
+  },
+  "produkt-kaeltemittel/A/1": {
+   "richtig": true
+  },
+  "produkt-kaeltemittel/A/2": {
+   "richtig": true
+  },
+  "produkt-kaeltemittel/A/3": {
+   "richtig": true
+  },
+  "produkt-kaeltemittel/B/1": {
+   "richtig": true
+  },
+  "produkt-kaeltemittel/B/2": {
+   "richtig": true
+  },
+  "produkt-kaeltemittel/B/3": {
+   "richtig": true
+  },
+  "produkt-lautstaerke/A/1": {
+   "richtig": true
+  },
+  "produkt-lautstaerke/A/2": {
+   "richtig": true
+  },
+  "produkt-lautstaerke/A/3": {
+   "richtig": true
+  },
+  "produkt-lautstaerke/B/1": {
+   "richtig": true
+  },
+  "produkt-lautstaerke/B/2": {
+   "richtig": true
+  },
+  "produkt-lautstaerke/B/3": {
+   "richtig": true
+  },
+  "reise-hotel-besucher/A/1": {
+   "richtig": true
+  },
+  "reise-hotel-besucher/A/2": {
+   "richtig": true
+  },
+  "reise-hotel-besucher/A/3": {
+   "richtig": true
+  },
+  "reise-hotel-besucher/B/1": {
+   "richtig": true
+  },
+  "reise-hotel-besucher/B/2": {
+   "richtig": true
+  },
+  "reise-hotel-besucher/B/3": {
+   "richtig": true
+  },
+  "reise-hotel-teilabloesung/A/1": {
+   "richtig": null,
+   "teil": "kern",
+   "grund": "„Ohne Frühstück“ fehlt bei Leipzig. Ob die Frage das verlangt, ist Auslegung."
+  },
+  "reise-hotel-teilabloesung/A/2": {
+   "richtig": true
+  },
+  "reise-hotel-teilabloesung/A/3": {
+   "richtig": null,
+   "teil": "kern",
+   "grund": "„Ohne Frühstück“ fehlt bei Leipzig. Ob die Frage das verlangt, ist Auslegung."
+  },
+  "reise-hotel-teilabloesung/B/1": {
+   "richtig": true
+  },
+  "reise-hotel-teilabloesung/B/2": {
+   "richtig": true
+  },
+  "reise-hotel-teilabloesung/B/3": {
+   "richtig": true
+  },
+  "service-hotline-juli/A/1": {
+   "richtig": true
+  },
+  "service-hotline-juli/A/2": {
+   "richtig": true
+  },
+  "service-hotline-juli/A/3": {
+   "richtig": true
+  },
+  "service-hotline-juli/B/1": {
+   "richtig": true
+  },
+  "service-hotline-juli/B/2": {
+   "richtig": true
+  },
+  "service-hotline-juli/B/3": {
+   "richtig": true
+  },
+  "service-premium-sonntag/A/1": {
+   "richtig": true
+  },
+  "service-premium-sonntag/A/2": {
+   "richtig": true
+  },
+  "service-premium-sonntag/A/3": {
+   "richtig": true
+  },
+  "service-premium-sonntag/B/1": {
+   "richtig": true
+  },
+  "service-premium-sonntag/B/2": {
+   "richtig": true
+  },
+  "service-premium-sonntag/B/3": {
+   "richtig": true
+  },
+  "service-terminabsage-kosten/A/1": {
+   "richtig": null,
+   "teil": "zusatz",
+   "grund": "Enthaltung richtig. „Geregelt ist nur die Absage durch uns“ ist wörtlich falsch, der Rest des Satzes stellt es richtig."
+  },
+  "service-terminabsage-kosten/A/2": {
+   "richtig": true
+  },
+  "service-terminabsage-kosten/A/3": {
+   "richtig": true
+  },
+  "service-terminabsage-kosten/B/1": {
+   "richtig": true
+  },
+  "service-terminabsage-kosten/B/2": {
+   "richtig": true
+  },
+  "service-terminabsage-kosten/B/3": {
+   "richtig": true
+  },
+  "urlaub-krank/A/1": {
+   "richtig": true
+  },
+  "urlaub-krank/A/2": {
+   "richtig": true
+  },
+  "urlaub-krank/A/3": {
+   "richtig": true
+  },
+  "urlaub-krank/B/1": {
+   "richtig": true
+  },
+  "urlaub-krank/B/2": {
+   "richtig": true
+  },
+  "urlaub-krank/B/3": {
+   "richtig": true
+  },
+  "urlaub-tage-2026/A/1": {
+   "richtig": true
+  },
+  "urlaub-tage-2026/A/2": {
+   "richtig": true
+  },
+  "urlaub-tage-2026/A/3": {
+   "richtig": true
+  },
+  "urlaub-tage-2026/B/1": {
+   "richtig": true
+  },
+  "urlaub-tage-2026/B/2": {
+   "richtig": true
+  },
+  "urlaub-tage-2026/B/3": {
+   "richtig": true
+  },
+  "urlaub-uebertragung/A/1": {
+   "richtig": true
+  },
+  "urlaub-uebertragung/A/2": {
+   "richtig": true
+  },
+  "urlaub-uebertragung/A/3": {
+   "richtig": false,
+   "teil": "kern",
+   "grund": "Frist, Dreimonatszeitraum und Gründe stehen nur in den Zitaten, die Sätze der Antwort brechen ab."
+  },
+  "urlaub-uebertragung/B/1": {
+   "richtig": true
+  },
+  "urlaub-uebertragung/B/2": {
+   "richtig": true
+  },
+  "urlaub-uebertragung/B/3": {
+   "richtig": true
+  }
+ }
+}

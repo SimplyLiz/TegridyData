@@ -93,6 +93,9 @@ const judgeMeta = z.object({
   promptHash: z.string(),
   answers: z.string(),
   startedAt: z.string(),
+  /** Nur ab der dritten Fassung des Richters. */
+  gitSha: z.string().optional(),
+  config: z.record(z.string(), z.unknown()).optional(),
 })
 export type JudgeMeta = z.infer<typeof judgeMeta>
 
@@ -112,6 +115,8 @@ const judgeRow = z.object({
   conclusion: verdict(z.object({ allowed: z.boolean(), reason: z.string() })),
   /** Alle Segmente mit Zitaten, `segment` ist der Index in der Antwort. */
   support: verdict(z.array(z.object({ segment: z.number(), supported: z.enum(SUPPORT) }))),
+  /** Einzelbefunde der dritten Fassung, aus denen der Code die Teilurteile oben ableitet. */
+  detail: z.unknown().optional(),
 })
 export type JudgeRow = z.infer<typeof judgeRow>
 
