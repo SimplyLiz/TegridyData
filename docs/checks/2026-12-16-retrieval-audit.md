@@ -1,18 +1,18 @@
 # Retrieval audit: which evidence does B miss?
 
-As of 2026-12-16 · B side only, no language model involved · app search unchanged, `TOP_K` 10 plus keyword hits, bge-m3 · code `70f6210`
+As of 2026-12-16 · B side only, no language model involved · app search unchanged, `TOP_K` 10 plus keyword hits, bge-m3 · code `70f6210`, challenge rerun after the column fix
 
-**Result:** On the Novara challenge, B finds every readable piece of evidence, so C has nothing to recover there. On the counterevidence stress pack, B misses 11 of 18 counterevidence targets. Whether C recovers them is not measured yet, because that needs claims extracted by the real model.
+**Result:** On the Novara challenge, B finds every piece of evidence, so C has nothing to recover there. On the counterevidence stress pack, B misses 11 of 18 counterevidence targets. Whether C recovers them is not measured yet, because that needs claims extracted by the real model.
 
 | Evidence completely in B's context | Challenge | Stress pack |
 |---|---|---|
 | Documents, passages | 16, 38 | 42, 117 |
-| All evidence | 66/66 | 38/54 |
+| All evidence | 67/67 | 38/54 |
 | Counterevidence | not labelled | 7/18 |
 | Both conflict endpoints | not labelled | 25/36 |
 | Precedence evidence | not labelled | 1/6 |
 
-One further challenge target (Q34) is not in the extracted text at all, because the columns of D23 are mixed. That is a parsing failure, not a retrieval failure.
+The first run had 66/66 and one unreadable target: the evidence for Q34 was not in the extracted text, because the two columns of D23 were mixed line by line. That was a parsing failure, not a retrieval failure. It is fixed in `src/extract/pdf-layout.ts`. In the rerun only Q34 changed, the other 42 questions have the same scores.
 
 Stress pack by case type:
 

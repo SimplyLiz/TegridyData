@@ -245,6 +245,95 @@ describe('Lesereihenfolge', () => {
     expect((await extractPage(title + interleaved.join(''))).text).toMatch(expected)
   })
 
+  describe('kurze Paragrafen mit Überschriften in zwei Spalten', () => {
+    const sections = [
+      {
+        x: 50,
+        y: 690,
+        head: '1 Testumgebung',
+        body: [
+          'In der Testumgebung gilt: Die',
+          'Aufbewahrungsfrist beträgt 30 Tage. Der',
+          'Export ist auf JSON beschränkt.',
+        ],
+      },
+      {
+        x: 50,
+        y: 570,
+        head: '2 Kennungen',
+        body: [
+          'Die Kennung lautet 007. Der Grenzwert',
+          'für den Speicher beträgt 256 MiB in der',
+          'Nacht.',
+        ],
+      },
+      {
+        x: 300,
+        y: 690,
+        head: '3 Produktivumgebung',
+        body: [
+          'In der Produktivumgebung gilt: Die',
+          'Aufbewahrungsfrist beträgt 90 Tage. Der',
+          'Export ist in JSON und CSV möglich.',
+        ],
+      },
+      {
+        x: 300,
+        y: 570,
+        head: '4 Betrieb',
+        body: ['Der Grenzwert für den Speicher beträgt', '512 MiB.'],
+      },
+    ]
+    const draw = (order: number[]) =>
+      at(50, 770, 'NOVARA') +
+      at(450, 770, 'Dezember 2026', 8) +
+      at(50, 725, 'Betriebshandbuch', 20) +
+      order
+        .map((i) => sections[i] as (typeof sections)[number])
+        .map((s) => at(s.x, s.y, s.head, 12) + column(s.x, s.y - 26, s.body, 15))
+        .join('') +
+      at(50, 40, 'Fiktive Unterlage', 8) +
+      at(530, 40, '1/3', 8)
+    const block = (i: number) => {
+      const s = sections[i] as (typeof sections)[number]
+      return `${s.head}\n\n${s.body.join('\n')}`
+    }
+
+    it('liest sie spaltenweise, auch über große Lücken hinweg', async () => {
+      const { text } = await extractPage(draw([0, 1, 2, 3]))
+      expect(text).toBe(
+        [
+          'NOVARA Dezember 2026',
+          'Betriebshandbuch',
+          ...[0, 1, 2, 3].map(block),
+          'Fiktive Unterlage 1/3',
+        ].join('\n\n'),
+      )
+    })
+
+    it('mischt ihre Zeilen nicht, wenn die Datei sie abschnittsweise zeichnet', async () => {
+      const { text } = await extractPage(draw([0, 2, 1, 3]))
+      for (const i of sections.keys()) expect(text).toContain(block(i))
+    })
+  })
+
+  it('hält spaltenweise gezeichnete Tabellen mit mehreren Wörtern je Zelle zusammen', async () => {
+    const left = [
+      'Prüfung der gesamten Heizung im Keller',
+      'Wartung der Lüftung',
+      'Tausch der Filter',
+      'Pumpe im Hof',
+    ]
+    const right = [
+      'einmal im Jahr durch die beauftragte Firma',
+      'alle zwei Jahre',
+      'im Mai durch uns',
+      'nur bei Bedarf',
+    ]
+    const { text } = await extractPage(column(50, 700, left, 14) + column(300, 700, right, 14))
+    expect(text).toBe(left.map((cell, i) => `${cell} ${right[i]}`).join('\n'))
+  })
+
   it('führt einen Satz über den Spaltenwechsel ohne Absatz weiter', async () => {
     const left = [...LEFT.slice(0, 4), 'legt. Darüber erhält die Mieterin']
     const right = ['eine Bescheinigung des Vermieters.', ...RIGHT]

@@ -214,8 +214,7 @@ Release checklist:
 Changes before the holdout was opened and before any answer of C or D was measured:
 - 2026-12-16: retrieval audit and counterevidence stress pack added, C allowed on the stress pack. Reason: on the development cases and the challenge, B already finds nearly all evidence, so they cannot decide H2.
 - 2026-12-16: requirements in section 7 taken from the original assignment. User separation is recorded as a deliberate scope limit (single-user prototype).
-
-Known before the first challenge run: in `23_Betriebshandbuch_Relay.pdf` the extraction mixes the two columns line by line. Q34 and M11 will therefore fail at the parsing stage until this is fixed.
+- 2026-12-16: PDF column detection fixed, before any challenge answer was measured. In `23_Betriebshandbuch_Relay.pdf` the extraction had mixed the two columns line by line, so Q34 and M11 would have failed at the parsing stage. The rule is general: short paragraphs with headings count as columns when their lines are wrapped. Of the 26 PDFs in the repository only this one extracts differently.
 
 ## 10. After the release
 

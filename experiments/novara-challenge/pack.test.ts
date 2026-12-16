@@ -45,16 +45,7 @@ it.each(Object.entries(manifest))('%s ist unverändert', (_, { path, sha256 }) =
   expect(createHash('sha256').update(read(path)).digest('hex')).toBe(sha256)
 })
 
-it.each(cases.filter((c) => c.id !== 'Q34'))(
-  '$id: Sollbelege stehen genau einmal da',
-  checkEvidence,
-)
-
-// Bekannter Fehler: Die zwei Spalten auf Seite 1 von D23 werden zeilenweise vermischt.
-// Schlägt dieser Test fehl, ist er behoben: dann Q34 oben nicht mehr ausnehmen.
-it.fails('Q34: Sollbeleg aus der rechten Spalte', () => {
-  checkEvidence(cases.find((c) => c.id === 'Q34') as Case)
-})
+it.each(cases)('$id: Sollbelege stehen genau einmal da', checkEvidence)
 
 it('meldet nur die Bildseite von D23 als leer', () => {
   expect([...emptyPages].filter(([, pages]) => pages.length > 0)).toEqual([['D23', [3]]])

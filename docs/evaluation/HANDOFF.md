@@ -5,7 +5,7 @@ As of 2026-12-16, 12:40. `docs/HANDOFF.md` covers the product build, this file o
 ## Status
 
 - Worktree `/Users/lisa/Projects/Everlast-evaluation`, branch `evaluation`. Everything is committed, nothing is pushed. `pnpm check` was green on `d533937` (955 passed, 1 expected fail); since then only documentation has changed.
-- **Retrieval audit, B only, no language model:** the challenge has 66/66 readable evidence passages in B's context, so C has nothing to add there. The stress pack has 38/54, counterevidence 7/18, precedence evidence 1/6, and no gaps in the 12 controls.
+- **Retrieval audit, B only, no language model:** the challenge has 67/67 evidence passages in B's context (after T18), so C has nothing to add there. The stress pack has 38/54, counterevidence 7/18, precedence evidence 1/6, and no gaps in the 12 controls.
 - **Nothing has been measured on C or D yet.** `audit.ts --wissen` has not been run, and `kette.ts` has only been tested with fake models.
 - **Novara fix** (`3edbc3c`) is merged. Acceptance run 3: 148/162, exit 1. No comparison failed. What remains is mostly unexpected extra conflicts, which are a risk for D.
 - **Judge:** branch `richter` at `3e67d28`, not merged. The last saved trial has 12 answers. Session `everlast-qwen` has claimed LisaPC for a calibration with 120 answers, until 13:30. The worktree `Everlast-richter` holds two uncommitted result files that are not ours.
@@ -14,13 +14,9 @@ As of 2026-12-16, 12:40. `docs/HANDOFF.md` covers the product build, this file o
 
 Steps 1 to 3, in this order. Steps 2 and 3 start only once the judge calibration has released LisaPC.
 
-### 1. T18: two-column PDF (no LisaPC needed)
+### 1. T18: two-column PDF (done)
 
-In `experiments/novara-challenge/01_Initial/23_Betriebshandbuch_Relay.pdf` the extraction mixes the two columns line by line, so the evidence for Q34 is not in the text. Start at `findColumns` in `src/extract/pdf-layout.ts:156`. The cause has not been investigated yet.
-
-- Reproduce it first, then fix it in general, with no exception for this document.
-- Regression tests in `src/extract/pdf.test.ts`, fixtures in `pdf-fixture.ts`.
-- Afterwards run `node experiments/variants/audit.ts challenge` again (local Ollama with `bge-m3`) and check that Q34 is readable and nothing else got worse. Then update the audit page and the note on Q34 in section 9 of the protocol.
+Short paragraphs with headings had too many short lines to count as prose, and the large gap between the sections split the columns into even smaller parts. Column detection now also accepts wrapped lines as evidence and bridges a gap when both columns continue at the same edges. The challenge audit is at 67/67, and only Q34 changed. The parser version is now `ancs-2`. Documents that are already imported keep their old text until they are uploaded again.
 
 ### 2. C/D audit on the stress pack (LisaPC, no answers)
 

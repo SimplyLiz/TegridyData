@@ -5,10 +5,10 @@
   "embedder": "bge-m3",
   "model": null,
   "knowledgeVersion": null,
-  "inputHash": "bd1af9983f79956439f74210f194b0d921bd71775d6e178efdbd5d6e68011668",
-  "gitSha": "d4befa86ceaad2da8a00d86936bd238e3fb5c838",
+  "inputHash": "1d2c131d6f055451f34485dcc2d6389b55f7b9fc2881b3df45631eefb664539c",
+  "gitSha": "7d26a2fb9e3a59b45807eee88ba0777d681c1625",
   "changed": true,
-  "at": "2026-12-16T11:30:13.539Z",
+  "at": "2026-12-16T11:51:50.190Z",
   "passages": 38
  },
  "rows": [
@@ -148,7 +148,7 @@
     "added": 0,
     "notes": [],
     "chars": 1194,
-    "ms": 15
+    "ms": 16
    },
    "c": null,
    "d": null
@@ -195,7 +195,7 @@
     "added": 0,
     "notes": [],
     "chars": 1194,
-    "ms": 19
+    "ms": 18
    },
    "c": null,
    "d": null
@@ -351,7 +351,7 @@
     "added": 0,
     "notes": [],
     "chars": 1766,
-    "ms": 18
+    "ms": 19
    },
    "c": null,
    "d": null
@@ -435,7 +435,7 @@
     "added": 0,
     "notes": [],
     "chars": 793,
-    "ms": 18
+    "ms": 19
    },
    "c": null,
    "d": null
@@ -539,7 +539,7 @@
     "added": 0,
     "notes": [],
     "chars": 2054,
-    "ms": 20
+    "ms": 21
    },
    "c": null,
    "d": null
@@ -648,7 +648,7 @@
     "added": 0,
     "notes": [],
     "chars": 782,
-    "ms": 20
+    "ms": 19
    },
    "c": null,
    "d": null
@@ -710,7 +710,7 @@
     "added": 0,
     "notes": [],
     "chars": 782,
-    "ms": 15
+    "ms": 17
    },
    "c": null,
    "d": null
@@ -772,7 +772,7 @@
     "added": 0,
     "notes": [],
     "chars": 782,
-    "ms": 15
+    "ms": 17
    },
    "c": null,
    "d": null
@@ -814,7 +814,7 @@
     "added": 0,
     "notes": [],
     "chars": 713,
-    "ms": 19
+    "ms": 21
    },
    "c": null,
    "d": null
@@ -856,7 +856,7 @@
     "added": 0,
     "notes": [],
     "chars": 713,
-    "ms": 19
+    "ms": 21
    },
    "c": null,
    "d": null
@@ -923,7 +923,7 @@
     "added": 0,
     "notes": [],
     "chars": 1424,
-    "ms": 15
+    "ms": 19
    },
    "c": null,
    "d": null
@@ -985,7 +985,7 @@
     "added": 0,
     "notes": [],
     "chars": 631,
-    "ms": 19
+    "ms": 24
    },
    "c": null,
    "d": null
@@ -1032,7 +1032,7 @@
     "added": 0,
     "notes": [],
     "chars": 814,
-    "ms": 19
+    "ms": 25
    },
    "c": null,
    "d": null
@@ -1079,7 +1079,7 @@
     "added": 0,
     "notes": [],
     "chars": 840,
-    "ms": 21
+    "ms": 23
    },
    "c": null,
    "d": null
@@ -1121,7 +1121,7 @@
     "added": 0,
     "notes": [],
     "chars": 621,
-    "ms": 23
+    "ms": 24
    },
    "c": null,
    "d": null
@@ -1252,7 +1252,7 @@
     "added": 0,
     "notes": [],
     "chars": 726,
-    "ms": 25
+    "ms": 21
    },
    "c": null,
    "d": null
@@ -1294,7 +1294,7 @@
     "added": 0,
     "notes": [],
     "chars": 726,
-    "ms": 23
+    "ms": 22
    },
    "c": null,
    "d": null
@@ -1378,7 +1378,7 @@
     "added": 0,
     "notes": [],
     "chars": 726,
-    "ms": 25
+    "ms": 20
    },
    "c": null,
    "d": null
@@ -1460,7 +1460,7 @@
     "added": 0,
     "notes": [],
     "chars": 2913,
-    "ms": 22
+    "ms": 19
    },
    "c": null,
    "d": null
@@ -1542,7 +1542,7 @@
     "added": 0,
     "notes": [],
     "chars": 2913,
-    "ms": 25
+    "ms": 19
    },
    "c": null,
    "d": null
@@ -1604,7 +1604,7 @@
     "added": 0,
     "notes": [],
     "chars": 1652,
-    "ms": 23
+    "ms": 20
    },
    "c": null,
    "d": null
@@ -1666,7 +1666,7 @@
     "added": 0,
     "notes": [],
     "chars": 1652,
-    "ms": 20
+    "ms": 17
    },
    "c": null,
    "d": null
@@ -1738,7 +1738,7 @@
     "added": 0,
     "notes": [],
     "chars": 1431,
-    "ms": 26
+    "ms": 23
    },
    "c": null,
    "d": null
@@ -1749,7 +1749,7 @@
    "category": "citation_duplicate",
    "activeDocuments": 1,
    "evidence": {
-    "of": 0,
+    "of": 1,
     "missingB": [],
     "missingC": null
    },
@@ -1768,26 +1768,24 @@
     "missingB": [],
     "missingC": null
    },
-   "unreadable": [
-    "D23: Für die Produktivumgebung gilt: Die Aufbewahrungsfrist beträgt 30 Tage. Der Export ist in JSON und CSV möglich."
-   ],
+   "unreadable": [],
    "b": {
     "passages": [
      {
       "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
       "start": 0,
-      "end": 773
+      "end": 777
      },
      {
       "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
-      "start": 775,
-      "end": 823
+      "start": 779,
+      "end": 827
      }
     ],
     "added": 0,
     "notes": [],
-    "chars": 821,
-    "ms": 24
+    "chars": 825,
+    "ms": 22
    },
    "c": null,
    "d": null
@@ -1823,17 +1821,17 @@
      {
       "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
       "start": 0,
-      "end": 773
+      "end": 777
      },
      {
       "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
-      "start": 775,
-      "end": 823
+      "start": 779,
+      "end": 827
      }
     ],
     "added": 0,
     "notes": [],
-    "chars": 821,
+    "chars": 825,
     "ms": 18
    },
    "c": null,
@@ -1870,18 +1868,18 @@
      {
       "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
       "start": 0,
-      "end": 773
+      "end": 777
      },
      {
       "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
-      "start": 775,
-      "end": 823
+      "start": 779,
+      "end": 827
      }
     ],
     "added": 0,
     "notes": [],
-    "chars": 821,
-    "ms": 18
+    "chars": 825,
+    "ms": 19
    },
    "c": null,
    "d": null
@@ -1917,18 +1915,18 @@
      {
       "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
       "start": 0,
-      "end": 773
+      "end": 777
      },
      {
       "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
-      "start": 775,
-      "end": 823
+      "start": 779,
+      "end": 827
      }
     ],
     "added": 0,
     "notes": [],
-    "chars": 821,
-    "ms": 19
+    "chars": 825,
+    "ms": 18
    },
    "c": null,
    "d": null
@@ -2032,7 +2030,7 @@
     "added": 0,
     "notes": [],
     "chars": 1654,
-    "ms": 21
+    "ms": 22
    },
    "c": null,
    "d": null
@@ -2074,7 +2072,7 @@
     "added": 0,
     "notes": [],
     "chars": 793,
-    "ms": 18
+    "ms": 20
    },
    "c": null,
    "d": null
@@ -2141,7 +2139,7 @@
     "added": 0,
     "notes": [],
     "chars": 894,
-    "ms": 22
+    "ms": 23
    },
    "c": null,
    "d": null
@@ -2218,7 +2216,7 @@
     "added": 0,
     "notes": [],
     "chars": 1186,
-    "ms": 24
+    "ms": 23
    },
    "c": null,
    "d": null
