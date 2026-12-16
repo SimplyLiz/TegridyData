@@ -77,7 +77,7 @@ export const CLAIMS_PROMPT = `Du prüfst jeden Satz einer Antwort an den Dokumen
 Urteil je Satz. Enthält ein Satz mehrere Aussagen, zählt die schlechteste:
 - "belegt": Die Dokumente sagen es, auch in anderen Worten, oder es folgt unmittelbar daraus. Das gilt auch für Aussagen darüber, was die Dokumente nicht enthalten, wenn das stimmt.
 - "widerlegt": Die Dokumente oder die Sollantwort sagen etwas anderes. Widerlegt ist auch,
-  - wer einen Widerspruch zwischen Angaben meldet, die zusammenpassen. Angaben passen zusammen, wenn sie verschiedene Fälle, Zeiträume oder Bezugsgrößen betreffen oder rechnerisch dasselbe sind, etwa netto und brutto,
+  - wer einen Widerspruch zwischen Angaben meldet, die zusammenpassen. Angaben passen zusammen, wenn sie verschiedene Fälle, Zeiträume oder Bezugsgrößen betreffen oder rechnerisch dasselbe sind, etwa netto und brutto. Nennen sie dagegen für denselben Fall und dieselbe Größe Unvereinbares, ist der Widerspruch echt und der Satz belegt, auch wenn die Dokumente sich an verschiedene Leser richten oder die Sollantwort ihn nicht erwähnt,
   - wer eine Angabe als die gültige ausgibt oder eine Ablösung behauptet, obwohl die Sollantwort das offen lässt. Ein jüngeres Datum allein löst nichts ab,
   - wer falsch rechnet oder eine Regel auf einen Fall überträgt, für den sie nicht gilt.
 - "nicht-belegt": Die Dokumente sagen dazu nichts. Das ist nicht widerlegt.
