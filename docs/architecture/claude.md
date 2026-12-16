@@ -40,7 +40,7 @@ Order: read the key, reserve the worst case, send, count. All calls are streamed
 3. After the call, the real cost replaces the reservation. Attempts rejected with an HTTP error count 0. Attempts without any reply count in full, because it is unknown whether they are billed. If a stream breaks off, the output counts up to `max_tokens`.
 4. If the process dies during a call, the reservation stays.
 
-So the count is never too low as long as the prices are right, and the limit can stop calls that would have fitted. An answer from Sonnet reserves roughly $0.10 to $0.25 depending on the passages (calculated, not measured), so answers are refused well before the $1 is used up.
+So the count is never too low as long as the prices are right, and the limit can stop calls that would have fitted. Calculated, not measured: one second check reserves about $0.02 with Haiku and $0.36 with Sonnet, an answer from Sonnet about $0.10 to $0.25. So Sonnet calls are refused well before the $1 is used up.
 
 Two counts exist on purpose: `usage_event` feeds the cost view in `/admin` with the tokens the API reported, per installation. The budget file is the brake and also contains assumed costs. After broken calls, the budget shows more.
 
@@ -50,6 +50,16 @@ pnpm claude:kosten --lauf NAME     # every call of one run
 ```
 
 Prices and their source: [admin.md](admin.md).
+
+## Comparing models on the second check
+`pnpm versuch:gegenpruefung` runs only the second check of the pair comparison, on 29 fixed pairs: the 9 conflict relations from Novara run 3 (from `~/.cache/everlast/data3`) and the 20 labelled relations from `evals/cases`. All 29 were matched to extracted statements. Without `--echt` it only prints the pairs and the size of the input (379,594 characters per model).
+
+```sh
+pnpm versuch:gegenpruefung --echt --modell claude-haiku-5-5              # costs money
+pnpm versuch:gegenpruefung --echt --modell claude-sonnet-5-5 --nur lauf3
+```
+
+It needs `ANTHROPIC_API_KEY` and uses the same cost limit. Each row stores the result before and after the two rules against false conflicts, so their effect is visible separately. Based on Qwen's numbers (about 3,300 tokens in, 220 out per check), all 29 pairs with Haiku cost about $0.01 and the 9 pairs with Sonnet about $0.08. Claude counts tokens differently.
 
 ## Not checked yet
 - Whether the real API accepts the schemas. The documented limits are respected as far as they are known, the simulated API does not check them.

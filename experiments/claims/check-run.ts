@@ -12,7 +12,11 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { basename, join } from 'node:path'
 import { parseArgs } from 'node:util'
+import { Budget, budgetPath } from '../../src/admin/budget.ts'
 import { RELATE_VERSION } from '../../src/claims/relate.ts'
+import { consoleLog } from '../../src/log.ts'
+import { CLAUDE_MODELS, isClaudeModel } from '../../src/model/claude.ts'
+import { claudeStructuredModel } from '../../src/model/claude-structured.ts'
 import { openAiStructuredModel, type StructuredModel } from '../../src/model/structured.ts'
 import { devSplit, main } from '../variants/cli.ts'
 import { appendLine } from '../variants/format.ts'
@@ -30,10 +34,15 @@ import { inputDocuments, inputHash, readLog } from './format.ts'
 import { relateInput } from './relate-format.ts'
 import { gitSha } from './runner.ts'
 
-// TODO: Claude hier anbinden (src/model/claude-structured.ts). Das ist die einzige Stelle.
-function modelFor(name: string): StructuredModel {
-  if (name.startsWith('claude-')) throw new Error(`${name}: noch nicht angebunden`)
-  return openAiStructuredModel({ ...lisaPc(), model: name })
+/** Claude teilt sich das Kostenlimit mit dem Server, der Schlüssel kommt über `keymaster exec`. */
+function modelFor(name: string, run: string): StructuredModel {
+  if (!name.startsWith('claude-')) return openAiStructuredModel({ ...lisaPc(), model: name })
+  if (!isClaudeModel(name))
+    throw new Error(`${name}: unbekannt, möglich: ${CLAUDE_MODELS.join(', ')}`)
+  const apiKey = process.env.ANTHROPIC_API_KEY
+  if (!apiKey) throw new Error('ANTHROPIC_API_KEY fehlt')
+  const budget = new Budget({ path: budgetPath(), run })
+  return claudeStructuredModel({ model: name, apiKey: () => apiKey, budget, log: consoleLog })
 }
 
 const ORIGINS = ['lauf3', 'gelabelt'] as const
@@ -101,8 +110,8 @@ await main(async (signal) => {
     return
   }
 
-  const models = names.map(modelFor)
   const startedAt = new Date().toISOString()
+  const models = names.map((name) => modelFor(name, `gegenpruefung ${startedAt}`))
   mkdirSync(results, { recursive: true })
   const path = join(results, `gegenpruefung-${startedAt.replaceAll(':', '-')}.jsonl`)
   const meta = {
