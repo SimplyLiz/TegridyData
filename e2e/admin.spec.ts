@@ -111,7 +111,7 @@ test('abgeschalteter Bereich nennt die fehlende Einstellung', async ({ page }) =
   )
   await page.goto('/admin')
   await login(page)
-  await expect(page.getByText('EVERLAST_ADMIN_PASSWORD_HASH')).toBeVisible()
+  await expect(page.getByText('ANCS_ADMIN_PASSWORD_HASH')).toBeVisible()
   await expect(page.getByLabel('Admin-Passwort')).toHaveCount(0)
 })
 

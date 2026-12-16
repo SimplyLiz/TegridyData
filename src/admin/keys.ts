@@ -48,7 +48,7 @@ export type KeyAdded =
 
 export interface ApiKeysDeps {
   store: AdminStore
-  /** null: EVERLAST_MASTER_KEY fehlt. */
+  /** null: ANCS_MASTER_KEY fehlt. */
   masterKey: KeyObject | null
   fetch?: typeof fetch
 }

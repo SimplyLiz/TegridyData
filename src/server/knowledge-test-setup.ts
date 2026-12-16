@@ -9,7 +9,7 @@ import { createApp } from './app.ts'
 import { hashPassword } from './password.ts'
 import { setup } from './test-setup.ts'
 
-const ORIGIN = 'http://everlast.test'
+const ORIGIN = 'http://ancs.test'
 const PASSWORD = 'ein langes Passwort'
 
 export async function start(

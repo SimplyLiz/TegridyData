@@ -77,7 +77,7 @@ export function setup(
     fetch?: typeof fetch
   } = {},
 ) {
-  const dir = options.dir ?? mkdtempSync(join(tmpdir(), 'everlast-'))
+  const dir = options.dir ?? mkdtempSync(join(tmpdir(), 'ancs-'))
   const store = new Store(options.dbPath ?? ':memory:')
   onTestFinished(() => {
     try {

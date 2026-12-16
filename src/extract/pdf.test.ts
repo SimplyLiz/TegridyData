@@ -351,7 +351,7 @@ describe('Fremder Inhalt', () => {
   })
 
   it('nennt pdf.js-Version und Formatversion', () => {
-    expect(pdfExtractor.parser).toMatch(/^pdfjs-6\.\d+\.\d+\/everlast-\d+$/)
+    expect(pdfExtractor.parser).toMatch(/^pdfjs-6\.\d+\.\d+\/ancs-\d+$/)
   })
 })
 

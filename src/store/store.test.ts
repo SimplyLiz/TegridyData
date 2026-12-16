@@ -9,7 +9,7 @@ import { MIGRATIONS } from './schema.ts'
 import { Store } from './store.ts'
 
 function tempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'everlast-store-'))
+  const dir = mkdtempSync(join(tmpdir(), 'ancs-store-'))
   onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
   return dir
 }

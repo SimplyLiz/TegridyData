@@ -47,7 +47,7 @@ it('nimmt als Hauptschlüssel nur Base64 von genau 32 Byte und nennt ihn nie', (
     } catch (error) {
       message = String(error)
     }
-    expect(message).toMatch(/EVERLAST_MASTER_KEY ist ungültig/)
+    expect(message).toMatch(/ANCS_MASTER_KEY ist ungültig/)
     if (value) expect(message).not.toContain(value.trim())
   }
 })

@@ -43,7 +43,7 @@ async function start(options: Options = {}) {
   })
   const webRoot = join(t.dir, 'dist')
   mkdirSync(webRoot, { recursive: true })
-  writeFileSync(join(webRoot, 'index.html'), '<title>Everlast</title>')
+  writeFileSync(join(webRoot, 'index.html'), '<title>ANCS Demo</title>')
   const app = createApp({
     ...t,
     kinds: ['txt'],
@@ -126,7 +126,7 @@ describe('Admin-Session', () => {
     const { status, setCookie, body } = await t.adminLogin()
     expect(status).toBe(200)
     expect(body).toEqual({ enabled: true, loggedIn: true })
-    expect(setCookie).toMatch(/^everlast_admin=/)
+    expect(setCookie).toMatch(/^ancs_admin=/)
     for (const part of ['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/api/admin', 'Max-Age=3600'])
       expect(setCookie.split('; ')).toContain(part)
     expect((await t.request('GET', '/api/admin/keys')).status).toBe(200)
@@ -135,12 +135,12 @@ describe('Admin-Session', () => {
   it('ist auch bei gleichem Passwort-Hash nicht mit der normalen Session austauschbar', async () => {
     const t = await start({ adminPasswordHash: passwordHash })
     await t.adminLogin(PASSWORD)
-    const session = t.cookies.get('everlast_session') as string
-    const admin = t.cookies.get('everlast_admin') as string
+    const session = t.cookies.get('ancs_session') as string
+    const admin = t.cookies.get('ancs_admin') as string
     expect((await t.request('GET', '/api/admin/keys')).status).toBe(200)
-    t.cookies.set('everlast_admin', session)
+    t.cookies.set('ancs_admin', session)
     expect((await t.request('GET', '/api/admin/keys')).status).toBe(403)
-    t.cookies.set('everlast_session', admin)
+    t.cookies.set('ancs_session', admin)
     expect((await t.request('GET', '/api/notebooks')).status).toBe(401)
   })
 
@@ -152,12 +152,12 @@ describe('Admin-Session', () => {
 
   it('endet mit dem Admin-Logout und mit dem normalen Logout', async () => {
     const t = await start()
-    const admin = t.cookies.get('everlast_admin') as string
+    const admin = t.cookies.get('ancs_admin') as string
     expect((await t.request('POST', '/api/admin/logout')).body).toEqual({
       enabled: true,
       loggedIn: false,
     })
-    t.cookies.set('everlast_admin', admin)
+    t.cookies.set('ancs_admin', admin)
     expect((await t.request('GET', '/api/admin/keys')).status).toBe(403)
     expect((await t.request('GET', '/api/notebooks')).status).toBe(200)
 
@@ -213,7 +213,7 @@ describe('Admin-Session', () => {
     const t = await start({ loggedOut: true })
     const { status, text } = await t.request('GET', '/admin')
     expect(status).toBe(200)
-    expect(text).toContain('<title>Everlast</title>')
+    expect(text).toContain('<title>ANCS Demo</title>')
   })
 })
 

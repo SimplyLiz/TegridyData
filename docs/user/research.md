@@ -7,7 +7,7 @@
 This is a project for after the prototype. **There are no results yet.**
 
 ## The idea
-In ordinary document search, the model has to read, distinguish scopes, notice conflicts and write an answer, all in one step. Axiom is meant to do part of this in advance, so that statements, evidence and conflicts are already checked when a question comes in.
+In ordinary document search, the model has to read, distinguish scopes, notice conflicts and write an answer, all in one step. ANCS Demo is meant to do part of this in advance, so that statements, evidence and conflicts are already checked when a question comes in.
 
 **Hypothesis:** small models benefit more than large ones, because these are the steps they find harder.
 

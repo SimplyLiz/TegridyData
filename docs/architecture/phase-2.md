@@ -27,12 +27,12 @@ When an upload without `sourceId` becomes searchable for the first time, the ser
 - `parseMarkdown` parses long texts in parts, otherwise the time grows more than proportionally.
 
 ## Development model on LisaPC
-Only for development, until Claude is connected. Without `EVERLAST_DEV_MODEL`, it stays at `fundstellen`.
+Only for development, until Claude is connected. Without `ANCS_DEV_MODEL`, it stays at `fundstellen`.
 
 ```sh
 security find-certificate -a -c "Madison Heimnetz CA" -p > ~/.madison-ca/ca.crt   # once, Node does not read the keychain here
-NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt EVERLAST_DEV_MODEL=qwen4-35b-a3b \
-  keymaster exec LISAPC_API_KEY --reason "Everlast lokal" -- pnpm server
+NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt ANCS_DEV_MODEL=qwen4-35b-a3b \
+  keymaster exec LISAPC_API_KEY --reason "ANCS Demo lokal" -- pnpm server
 ```
 
 - `src/answer/openai-compatible.ts` talks to the OpenAI-compatible interface, `LISAPC_URL` changes the address. The model name must match the loaded profile.

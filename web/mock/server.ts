@@ -28,7 +28,7 @@ import { KnowledgeMock } from './knowledge.ts'
  * beim Erschließen. Wörter im Namen des Notebooks: !ohne-modell (nichts eingerichtet), !wissensfehler,
  * !langsam und !ohne-wissen (Server ohne Wissensfunktionen).
  */
-const password = process.env.EV_MOCK_PASSWORD ?? 'mock'
+const password = process.env.ANCS_MOCK_PASSWORD ?? 'mock'
 const steps: ImportStep[] = ['registrieren', 'lesen', 'zerlegen', 'indexieren']
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -368,7 +368,7 @@ export function createMock() {
     }
     const badName = () => fail(400, 'Der Name braucht 1 bis 100 Zeichen.')
     const fail = (status: number, error: string) => reply(status, { error })
-    const token = /ev_mock=([^;]+)/.exec(request.headers.cookie ?? '')?.[1] ?? ''
+    const token = /ancs_mock=([^;]+)/.exec(request.headers.cookie ?? '')?.[1] ?? ''
     const body = new Request('http://mock', {
       method: 'POST',
       headers: { 'Content-Type': request.headers['content-type'] ?? 'text/plain' },
@@ -381,7 +381,7 @@ export function createMock() {
       if (input.password !== password) return fail(401, 'Das Passwort stimmt nicht.')
       const next = randomUUID()
       sessions.add(next)
-      const cookie = `ev_mock=${next}; Path=/; HttpOnly; SameSite=Strict`
+      const cookie = `ancs_mock=${next}; Path=/; HttpOnly; SameSite=Strict`
       return reply(200, { loggedIn: true }, { 'Set-Cookie': cookie })
     }
     const { origin, host } = request.headers

@@ -175,7 +175,7 @@ class Driver {
     if (from === null) {
       if (known)
         throw new Abort(
-          `Das Notebook „${notebookName}“ gibt es schon. Mit leerem EVERLAST_DATA_DIR beginnen, mit --from fortsetzen oder NOVARA_NOTEBOOK setzen.`,
+          `Das Notebook „${notebookName}“ gibt es schon. Mit leerem ANCS_DATA_DIR beginnen, mit --from fortsetzen oder NOVARA_NOTEBOOK setzen.`,
         )
       await createNotebook(this.page, notebookName)
     } else {
@@ -186,8 +186,7 @@ class Driver {
     const notebooks = await this.#get<NotebookView[]>('/notebooks')
     this.#notebookId = notebooks.find(({ name }) => name === notebookName)?.id ?? ''
     const { available } = await this.knowledge()
-    if (!available)
-      throw new Abort('Der Server hat kein Modell zum Erschließen (EVERLAST_DEV_MODEL).')
+    if (!available) throw new Abort('Der Server hat kein Modell zum Erschließen (ANCS_DEV_MODEL).')
   }
 
   async answers(): Promise<AnswerView[]> {

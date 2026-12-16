@@ -45,7 +45,7 @@ function appNamePlugin(): Plugin {
   }
 }
 
-/** Nur mit EV_MOCK=1 und nur im Vite-Server, der Build lädt den Mock nie. */
+/** Nur mit ANCS_MOCK=1 und nur im Vite-Server, der Build lädt den Mock nie. */
 function mockPlugin(): Plugin {
   const install = async (middlewares: Connect.Server) => {
     const { createMock } = await import('./web/mock/server.ts')
@@ -77,7 +77,7 @@ const csp = [
 ].join('; ')
 
 export default defineConfig(() => {
-  const mock = process.env.EV_MOCK === '1'
+  const mock = process.env.ANCS_MOCK === '1'
   // Host bleibt der des Vite-Servers: Der Server lehnt Änderungen ab, wenn Origin nicht dazu passt.
   const proxy = mock ? {} : { '/api': { target: 'http://127.0.0.1:4173', changeOrigin: false } }
   return {

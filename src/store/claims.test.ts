@@ -14,7 +14,7 @@ const STAND = { model: 'modell-1', prompt: 'prompt-1' }
 const USAGE = { inputTokens: 10, outputTokens: 2, durationMs: 5 }
 
 function tempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'everlast-wissen-'))
+  const dir = mkdtempSync(join(tmpdir(), 'ancs-wissen-'))
   onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
   return dir
 }
