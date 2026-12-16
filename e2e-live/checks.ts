@@ -128,8 +128,14 @@ export function conflictText(conflict: ConflictView, index: DocumentIndex): stri
     .join(' | ')
 }
 
-const pairText = ({ documents, status }: Expected) =>
-  `${documents.join(' vs ')} ${statusNames[status === 'offen' ? 'offen' : 'aufgelöst']}`
+const pairText = ({ documents, status, preferred }: Expected) =>
+  `${documents.join(' vs ')} ${statusNames[status]}${preferred ? `, ${preferred} takes precedence` : ''}`
+
+/** Dokument, dessen Aussage Vorrang hat. */
+function preferredOf({ claims, preferredId }: ConflictView, index: DocumentIndex) {
+  const claim = claims.find(({ id }) => id === preferredId)
+  return claim && index.ofVersion(claim.place.versionId)
+}
 
 /** Teilt die Konflikte in erwartete und weitere. Je Erwartung zählt genau einer. */
 export function matchConflicts(
@@ -157,8 +163,12 @@ export function conflictChecks(
     ...pairs.map(({ expected: entry, found }) => ({
       name: `Conflict ${entry.documents.join(' vs ')}`,
       expected: pairText(entry),
-      actual: found ? statusNames[found.status] : 'not reported',
-      pass: found?.status === entry.status,
+      actual: found
+        ? `${statusNames[found.status]}${found.preferredId ? `, ${preferredOf(found, index)} takes precedence` : ''}`
+        : 'not reported',
+      pass:
+        found?.status === entry.status &&
+        (!entry.preferred || preferredOf(found, index) === entry.preferred),
       details: found ? [conflictText(found, index)] : [],
     })),
     {

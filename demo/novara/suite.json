@@ -218,7 +218,8 @@
         "conflicts": [
           {
             "documents": ["03", "04"],
-            "status": "aufgelöst"
+            "status": "aufgelöst",
+            "preferred": "04"
           }
         ],
         "diff": "nicht leer",
@@ -270,7 +271,8 @@
         "conflicts": [
           {
             "documents": ["03", "04"],
-            "status": "aufgelöst"
+            "status": "aufgelöst",
+            "preferred": "04"
           }
         ]
       },
@@ -287,7 +289,8 @@
         "conflicts": [
           {
             "documents": ["03", "04"],
-            "status": "aufgelöst"
+            "status": "aufgelöst",
+            "preferred": "04"
           }
         ],
         "diff": "leer"
@@ -305,7 +308,8 @@
         "conflicts": [
           {
             "documents": ["03", "04"],
-            "status": "aufgelöst"
+            "status": "aufgelöst",
+            "preferred": "04"
           }
         ],
         "diff": "nicht leer"
@@ -336,7 +340,8 @@
         "conflicts": [
           {
             "documents": ["03", "04"],
-            "status": "aufgelöst"
+            "status": "aufgelöst",
+            "preferred": "04"
           }
         ]
       },
@@ -370,7 +375,8 @@
         "conflicts": [
           {
             "documents": ["03", "04"],
-            "status": "aufgelöst"
+            "status": "aufgelöst",
+            "preferred": "04"
           }
         ],
         "diff": "nicht leer",
@@ -405,7 +411,8 @@
         "conflicts": [
           {
             "documents": ["03", "04"],
-            "status": "aufgelöst"
+            "status": "aufgelöst",
+            "preferred": "04"
           }
         ]
       }
