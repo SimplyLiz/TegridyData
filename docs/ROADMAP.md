@@ -42,6 +42,7 @@ Every paid run needs its own release by Lisa, per use case (`pnpm claude:freigeb
 - Finish the judge: grade the last 50 calibration answers, apply the acceptance rule, freeze it (about 13 minutes on LisaPC)
 - Check the frozen judge on the independent validation sample of 40 answers
 - Real Claude run in three steps: single calls checked against reported usage, pairs (`versuch:gegenpruefung`), then documents 03, 04 and 08 in the app. Estimated $0.15 to $0.30. The code stops at $1 in total
+- Classify up to 3 statements per call, as an experiment with Qwen: about 40 % less input for the knowledge layer, calculated ([plan](plans/2026-12-16-bundled-classification.md)). Approved, not started
 - Audit what the knowledge layer adds on the stress pack (C/D, estimated 20 to 30 minutes, not measured)
 
 ## Open questions for Lisa

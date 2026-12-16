@@ -72,7 +72,7 @@ Measured on 210 model calls in the verification runs, all strictly one after the
 | Classify one statement against up to 10 candidates | 196 | 3.4 s, about 4,300 tokens | 1.8 s, about 170 tokens |
 | Second check of one pair | 14 | 3.2 s, about 3,300 tokens | 2.4 s, about 220 tokens |
 
-Classification spends about two thirds of its time reading. In run 3, 2,305 of 2,666 compared pairs (86 %) were unrelated.
+Classification spends about two thirds of its time reading. In run 3, 1,894 of 2,183 compared pairs (87 %) were unrelated. (Corrected on 2026-12-16: the earlier 2,305 of 2,666 included 483 relations that were only copied to a new document version.) Option B is planned: [bundled classification](../plans/2026-12-16-bundled-classification.md).
 
 | Option | Expected gain | Effort and risk |
 |---|---|---|
