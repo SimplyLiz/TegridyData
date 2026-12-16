@@ -101,6 +101,8 @@ Run 2 also contained an error the script did not notice: the answer on the 2026 
 
 The results vary from run to run even with the same code. One clean comparison run is not proof that form errors are gone for good.
 
+The open problems and possible solutions are collected in [checks/2026-12-16-novara-problems.md](../checks/2026-12-16-novara-problems.md).
+
 ## Run it yourself
 
 ```sh
