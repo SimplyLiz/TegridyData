@@ -106,13 +106,14 @@ export function answerKnowledge(
   { versionIds, available }: { versionIds: readonly string[]; available: boolean },
 ): AnswerKnowledge | undefined {
   if (answer.status === 'wird_erzeugt' || answer.status === 'wird_geprueft') return undefined
-  const places = [
-    ...(trace?.found ?? []),
-    ...citationsOf(answer.segments).flatMap(({ documentTextId, start, end }) =>
-      documentTextId === null ? [] : [{ documentTextId, start, end }],
+  // Nur zitierte Stellen: Die Suche liefert auch Passagen, die mit der Frage nichts zu tun haben.
+  const touched = new Set(
+    citationsOf(answer.segments).flatMap(({ documentTextId, start, end }) =>
+      documentTextId === null
+        ? []
+        : claimsAt(knowledge, { documentTextId, start, end }).map((c) => c.id),
     ),
-  ]
-  const touched = new Set(places.flatMap((p) => claimsAt(knowledge, p).map((c) => c.id)))
+  )
   const conflicts = knowledge.conflicts
     .filter((conflict) => conflict.claimIds.some((id) => touched.has(id)))
     .map((conflict) => knowledge.conflictView(conflict))

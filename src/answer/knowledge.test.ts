@@ -169,11 +169,11 @@ describe('Konflikte einer Antwort', () => {
     expect(trace?.cited).toMatchObject([{ claimId: a.id, state: 'umstritten' }])
   })
 
-  it('nennt auch Konflikte von Stellen, die nur gefunden sind', async () => {
+  it('nennt keine Konflikte von Stellen, die nur gefunden und nicht zitiert sind', async () => {
     const t = open({ quote: 'Preis Basis.' })
     await t.conflict()
     const final = await t.ask()
-    expect(final.knowledge?.conflicts).toHaveLength(1)
+    expect(final.knowledge?.conflicts).toEqual([])
     // Keine zitierte Aussage, also kann sich auch keine ändern.
     expect(t.claims.answerTraces({ chatId: t.chat.id }).get(final.id)?.cited).toEqual([])
   })
