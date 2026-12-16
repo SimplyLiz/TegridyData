@@ -121,7 +121,7 @@ export function createAdminMock() {
   }
 }
 
-/** Mit mehreren Modellen, damit das gestapelte Diagramm etwas zu zeigen hat. Der echte Server zeichnet noch kein Claude auf. */
+/** Mit mehreren Modellen, damit das gestapelte Diagramm etwas zu zeigen hat. */
 const sources: {
   provider: string
   model: string
@@ -173,6 +173,26 @@ const sources: {
     every: 2,
     perCall: { inputTokens: 1800, outputTokens: 350, cacheReadTokens: 0, cacheWriteTokens: 0 },
     calls: 12,
+  },
+  {
+    provider: 'anthropic',
+    model: 'claude-haiku-5-5',
+    purpose: 'erschliessen',
+    from: 20,
+    to: 0,
+    every: 2,
+    perCall: { inputTokens: 3200, outputTokens: 600, cacheReadTokens: 0, cacheWriteTokens: 0 },
+    calls: 25,
+  },
+  {
+    provider: 'anthropic',
+    model: 'claude-haiku-5-5',
+    purpose: 'abgleichen',
+    from: 20,
+    to: 0,
+    every: 2,
+    perCall: { inputTokens: 1400, outputTokens: 120, cacheReadTokens: 0, cacheWriteTokens: 0 },
+    calls: 40,
   },
 ]
 

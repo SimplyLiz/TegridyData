@@ -8,8 +8,8 @@ import type {
   UsagePurpose,
   UsageView,
 } from '../shared/admin.ts'
-import type { AdminStore } from '../store/admin.ts'
-import { costUsd, isLocal } from './prices.ts'
+import type { AdminStore, UsageSlice } from '../store/admin.ts'
+import { costUsdAt, isLocal } from './prices.ts'
 
 /** Ein Aufruf mit den Zahlen des Anbieters. Tokenarten, die er nicht kennt, zählen 0. */
 export interface UsageEvent {
@@ -78,7 +78,7 @@ function add(sum: TokenCounts, c: TokenCounts): void {
 export function usageView(store: AdminStore, days: UsageDays, now = Date.now()): UsageView {
   const today = viennaDate.format(now)
   const total = noTokens()
-  const groups = new Map<string, UsageGroup>()
+  const slices = new Map<string, UsageSlice>()
   const perDay: UsageDay[] = []
   for (let i = days - 1; i >= 0; i--) {
     const day = addDays(today, -i)
@@ -86,16 +86,16 @@ export function usageView(store: AdminStore, days: UsageDays, now = Date.now()):
     for (const row of store.usageBetween(startOfDay(day), startOfDay(addDays(day, 1)))) {
       const { provider, model, purpose } = row
       add(total, row)
-      const groupKey = JSON.stringify([provider, model, purpose])
-      const group = groups.get(groupKey) ?? {
+      const sliceKey = JSON.stringify([provider, model, purpose, row.long])
+      const slice = slices.get(sliceKey) ?? {
         provider,
         model,
         purpose,
+        long: row.long,
         ...noTokens(),
-        costUsd: null,
       }
-      add(group, row)
-      groups.set(groupKey, group)
+      add(slice, row)
+      slices.set(sliceKey, slice)
       const modelKey = JSON.stringify([provider, model])
       const entry = models.get(modelKey) ?? { provider, model, tokens: 0 }
       entry.tokens += tokens(row)
@@ -103,17 +103,32 @@ export function usageView(store: AdminStore, days: UsageDays, now = Date.now()):
     }
     perDay.push({ day, models: [...models.values()].sort((a, b) => b.tokens - a.tokens) })
   }
-  return { days, perDay, ...withCosts([...groups.values()], total) }
+  return { days, perDay, ...withCosts([...slices.values()], total) }
 }
 
-/** Rechnet Kosten aus und fasst nach Anbieter zusammen. */
+/**
+ * Rechnet Kosten aus und fasst nach Anbieter zusammen. Zeilen mit gleichem Anbieter, Modell und Zweck
+ * werden zu einer Gruppe; jede Zeile wird in ihrer Preisstufe (`long`) bewertet.
+ */
 export function withCosts(
-  counted: UsageGroup[],
+  counted: (Omit<UsageGroup, 'costUsd'> & { long?: boolean })[],
   counts: TokenCounts,
 ): Pick<UsageView, 'total' | 'providers' | 'groups'> {
   const total = { ...counts, costUsd: 0, incomplete: false }
+  const merged = new Map<string, UsageGroup>()
+  for (const { long = false, ...slice } of counted) {
+    const key = JSON.stringify([slice.provider, slice.model, slice.purpose])
+    const cost = costUsdAt(slice.provider, slice.model, slice, long)
+    const group = merged.get(key)
+    if (!group) {
+      merged.set(key, { ...slice, costUsd: cost })
+      continue
+    }
+    add(group, slice)
+    group.costUsd = group.costUsd === null || cost === null ? null : group.costUsd + cost
+  }
+  const groups = [...merged.values()]
   const providers = new Map<string, UsageProvider>()
-  const groups = counted.map((g) => ({ ...g, costUsd: costUsd(g.provider, g.model, g) }))
   for (const group of groups) {
     const { provider } = group
     const sum = providers.get(provider) ?? {

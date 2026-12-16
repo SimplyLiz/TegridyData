@@ -423,4 +423,24 @@ export const MIGRATIONS: string[] = [
   ) STRICT;
   CREATE INDEX citation_claim_claim ON citation_claim(claim_id);
   `,
+  // Die Wissensschicht schreibt ihre Aufrufe je Anfrage unter zwei neuen Zwecken. CHECK lässt sich nicht ändern, also Tabelle neu bauen.
+  `
+  CREATE TABLE usage_event_neu (
+    seq INTEGER PRIMARY KEY,
+    -- Millisekunden seit 1970
+    at INTEGER NOT NULL,
+    purpose TEXT NOT NULL CHECK (purpose IN ('import', 'suche', 'antwort', 'erschliessen', 'abgleichen')),
+    provider TEXT NOT NULL,
+    model TEXT NOT NULL,
+    input_tokens INTEGER NOT NULL CHECK (input_tokens >= 0),
+    output_tokens INTEGER NOT NULL CHECK (output_tokens >= 0),
+    cache_read_tokens INTEGER NOT NULL CHECK (cache_read_tokens >= 0),
+    cache_write_tokens INTEGER NOT NULL CHECK (cache_write_tokens >= 0)
+  ) STRICT;
+  INSERT INTO usage_event_neu SELECT seq, at, purpose, provider, model, input_tokens, output_tokens,
+    cache_read_tokens, cache_write_tokens FROM usage_event;
+  DROP TABLE usage_event;
+  ALTER TABLE usage_event_neu RENAME TO usage_event;
+  CREATE INDEX usage_event_at ON usage_event(at);
+  `,
 ]

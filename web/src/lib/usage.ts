@@ -30,6 +30,7 @@ export const formatCostSum = ({ costUsd, incomplete }: CostSum): string =>
 
 const providerNames: Record<string, string> = {
   ollama: 'Ollama',
+  lisapc: 'LisaPC',
   openai: 'OpenAI',
   anthropic: 'Anthropic',
 }
