@@ -24,7 +24,7 @@ All variants use the same answer model, system prompt, documents, temperature an
 | **D** Full app | As C | Yes: both sides, state, precedence, evidence | Built, not measured |
 
 - **B against D is the primary comparison.** B is the app's own search, not a weakened one.
-- C separates two possible causes: D is better because the model *sees* more evidence (C also improves), or because it is *told* the state (only D improves). C is diagnostic and runs on the development cases only.
+- C separates two possible causes: D is better because the model *sees* more evidence (C also improves), or because it is *told* the state (only D improves). C is diagnostic. It runs on the development cases and the counterevidence stress pack, never on the holdout.
 - Where no open or resolved conflict touches the passages found, C and D send exactly the same request as B. Any difference there is noise and is reported as such.
 - Claims as an additional search path are not built. They are a research question (section 10), not variant C.
 
@@ -108,8 +108,25 @@ Never added together, each set has its own table.
 | Knowledge diff | 6 document pairs | D, checked by code | Change detection |
 | Novara demo | 11 documents, 8 steps | D in the real app, `pnpm novara:live` | Whether the complete flow works |
 | [Novara challenge](../../experiments/novara-challenge/README.md) | 43 questions, 14 claims, 8 relations, 12 state tests | B and D, one run; repeats only for unstable failures | Known hard error classes |
+| [Counterevidence stress pack](../../experiments/novara-counterevidence/README.md) | 42 documents, 30 questions, 18 relations, 6 state sequences | Retrieval audit, then B, C, D if the audit shows a use | Limits of question-based search |
 
-Both Novara sets are known during development, so they are regression tests and no evidence of superiority. Expected answers never reach import, prompts or the answer model.
+All Novara sets are known during development, so they are regression tests and no evidence of superiority. Expected answers never reach import, prompts or the answer model.
+
+**Retrieval audit.** It runs before any answers of C are measured, without generating answers. Claims must come from the real model. Gold evidence is used only afterwards, for comparison.
+
+| Metric | Definition |
+|---|---|
+| Intervention coverage | Cases in which C adds passages / all cases |
+| Useful intervention coverage | Cases in which C adds at least one piece of evidence that B missed / all cases |
+| Counterevidence recall, B and C | Counterevidence completely in the context / all defined counterevidence. Endpoints, bridges and precedence evidence separately |
+| Recovery rate | Counterevidence missed by B and present in C / counterevidence missed by B. N/A if B misses none |
+| Added passage precision, redundancy | Added passages with new relevant content, or without any new content / all added passages. Read by hand, because the gold evidence is not exhaustive |
+| False interventions | Control cases with a misleading or unnecessary conflict intervention / control cases. Notes without a new passage are counted separately |
+| Cost | Added characters and tokens, evidence lost compared with B |
+
+Each piece of evidence still missing in C is assigned to the first stage that failed: claim not extracted, pair never compared, relation wrong, relation right but no intervention, lost to the limit on conflicts. Results are shown for all cases, and separately for those with an intervention. The second view is diagnostic only.
+
+The [first audit](../checks/2026-12-16-retrieval-audit.md) covers B: it misses nothing readable in the challenge and 11 of 18 counterevidence targets in the stress pack. The challenge therefore stays at B and D.
 
 **Dynamic tests.** D is checked for stored state and answer, A and B only for the answer with the same documents selected.
 
@@ -162,20 +179,21 @@ Both Novara sets are known during development, so they are regression tests and 
 
 "Mock" means: browser test against the simulated server. That proves the interface, not the server. For the release the same tests also run against a real server (`E2E_BASE_URL`).
 
-| Requirement | Evidence today | Missing |
-|---|---|---|
-| Upload sources | `e2e/belege`, `e2e/quellen` (mock); Novara uses PDF, DOCX and MD | Run against the real server |
-| Ask questions, sourced answers | `e2e/belege`, `e2e/antwort` (mock) | Novara run |
-| Jump to the original quote | `e2e/belege`, `e2e/quellen` (mock) | Same quote twice in one document (M11) |
-| Manage notebooks | `e2e/notebooks`: create, rename, delete, open by address (mock) | Run against the real server |
-| Separate notebooks | `e2e/notebooks` (mock), `src/server/knowledge.test.ts` | – |
-| Chats | `e2e/chats` (mock) | Run against the real server |
-| Persistence | Reload in `e2e` (mock); resuming import and extraction after a restart in the queue tests | **Restart of the real server:** notebooks, chats, citations and decisions unchanged |
-| Mobile use | Width 390 px: the chat does not overflow | **Whole flow at 390 px:** upload, question, citation, viewer, back |
-| Login | `src/server/app.test.ts`: without a session everything except login is locked | – |
-| Separation of two users | Not applicable: one login, no accounts, by design (plan, section 1) | – |
+The requirements are those of the original assignment, received on 2026-12-16. It expects no further functions.
 
-Separation between notebooks is not separation between users and is not presented as such. The wording of the original assignment is not in the repository, so this list still has to be checked against it.
+| # | Requirement | Evidence today | Status |
+|---|---|---|---|
+| 1 | Create, rename, delete notebooks | `e2e/notebooks` (mock) | Run against the real server open. The last notebook cannot be deleted, by design |
+| 2 | Upload PDFs and process them | `e2e/belege`, `e2e/quellen` (mock), Novara run with PDF, DOCX and MD | Met. Known defect: two-column PDF D23 |
+| 3 | Answers with citations | `e2e/belege`, `e2e/antwort` (mock), Novara run | Met |
+| 4 | Jump from the citation to the passage | `e2e/belege`, `e2e/quellen` (mock), Novara run | Met. Same quote twice in one document (M11) open |
+| 5 | Follow-up questions in the same thread | `e2e/chat`, `e2e/chats` (mock) | Run against the real server open |
+| 6 | Everything still there after a reload | Reload in `e2e` (mock), resuming after a restart in the queue tests | Restart of the real server open |
+| 7 | **Login, so that each user sees only their own notebooks** | Login only: without a session the API is locked (`src/server/app.test.ts`) | **Not met.** One password, no user in the database, `GET /api/notebooks` returns all notebooks |
+| 8 | Understandable errors | `e2e/wissen-fehler`, `e2e/quellen` (mock) | Broken file and "no matching passage" against the real server open |
+| 9 | Usable on a phone | Width 390 px: the chat does not overflow (mock) | Whole flow at 390 px open |
+
+**On 7:** The plan set "one user", before the wording of the assignment was available. One configured demo account is enough, public registration is not needed. But notebooks need an owner, and every route that reaches a notebook, source, version, text, chat or decision has to check it. Evidence needed: a test with two users that tries every such route with the other user's IDs. Separation between notebooks is not separation between users and is not presented as such.
 
 ## 8. Report
 
@@ -193,7 +211,9 @@ Release checklist:
 
 ## 9. Deviations
 
-None so far.
+Changes before the holdout was opened and before any answer of C or D was measured:
+- 2026-12-16: retrieval audit and counterevidence stress pack added, C allowed on the stress pack. Reason: on the development cases and the challenge, B already finds nearly all evidence, so they cannot decide H2.
+- 2026-12-16: requirements in section 7 taken from the original assignment. User separation changed from "not applicable" to "not met".
 
 Known before the first challenge run: in `23_Betriebshandbuch_Relay.pdf` the extraction mixes the two columns line by line. Q34 and M11 will therefore fail at the parsing stage until this is fixed.
 
