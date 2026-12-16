@@ -142,10 +142,15 @@ const withoutRelation = (reply: {
     ...reply.results.filter((r) => r.kind === 'ohne Bezug').map((r) => r.candidate),
   ])
 
-/** Fehlt ein Kandidat, fragt das Modell einmal nach. Still weglassen hieße, ihn für erledigt zu halten. */
+/**
+ * Fehlt ein Kandidat, fragt das Modell einmal nach. Still weglassen hieße, ihn für erledigt zu halten.
+ * Die Rückfrage nennt die Nummern: Nur an die Regel erinnert, ließ das Modell sie wieder aus.
+ */
 const classifySchema = (count: number) =>
   z
-    .strictObject({
+    // Nicht strict: Das Modell hängt manchmal ein leeres `question` an, die Listen sind trotzdem
+    // vollständig. Das JSON-Schema verbietet fremde Felder weiterhin.
+    .object({
       unrelated: z.array(z.number().int()),
       results: z.array(
         z.strictObject({
@@ -156,18 +161,28 @@ const classifySchema = (count: number) =>
         }),
       ),
     })
-    .refine(
-      (reply) => {
-        const related = reply.results.filter((r) => r.kind !== 'ohne Bezug')
-        const numbers = [...withoutRelation(reply), ...related.map((r) => r.candidate)]
-        return (
-          numbers.length === count &&
-          new Set(numbers).size === count &&
-          numbers.every((n) => n >= 1 && n <= count)
-        )
-      },
-      { message: `Jeder Kandidat von 1 bis ${count} muss genau einmal vorkommen` },
-    )
+    .superRefine((reply, context) => {
+      const related = reply.results.filter((r) => r.kind !== 'ohne Bezug')
+      const numbers = [...withoutRelation(reply), ...related.map((r) => r.candidate)]
+      const all = Array.from({ length: count }, (_, i) => i + 1)
+      const report = (found: number[], problem: string) => {
+        if (found.length === 0) return
+        context.addIssue({ code: 'custom', message: `${problem}: ${found.join(', ')}` })
+      }
+      report(
+        all.filter((n) => !numbers.includes(n)),
+        'Diese Kandidaten fehlen in unrelated und in results',
+      )
+      report(
+        all.filter((n) => numbers.filter((m) => m === n).length > 1),
+        'Diese Kandidaten sind mehrfach eingeordnet, jeder darf nur einmal vorkommen',
+      )
+      report(
+        [...new Set(numbers)].filter((n) => !all.includes(n)),
+        `Diese Kandidaten gibt es nicht, es sind nur 1 bis ${count}`,
+      )
+    })
+    .meta({ additionalProperties: false })
 
 // Erst die Belege, dann das Urteil.
 const checkSchema = (labels: readonly [string, string]) =>

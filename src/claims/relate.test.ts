@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest'
-import { type StructuredModel, StructuredModelError } from '../model/structured.ts'
+import { jsonSchemaOf, type StructuredModel, StructuredModelError } from '../model/structured.ts'
 import { FAKE_USAGE, fakeStructuredModel } from '../model/structured-fixture.ts'
 import type { NewRelation, StoredClaim } from '../store/claims.ts'
 import type { RelateClaim } from './candidates.ts'
@@ -178,10 +178,26 @@ describe('Einordnung', () => {
 
   test('fehlende, doppelte und erfundene Kandidaten lehnt das Schema ab', async () => {
     const entry = { candidate: 1, evidence: [], kind: 'gleich', question: null }
-    for (const results of [[], [entry, entry], [{ ...entry, candidate: 2 }]]) {
+    const cases = [
+      { results: [], message: 'fehlen in unrelated und in results: 1' },
+      {
+        results: [entry, entry],
+        message: 'mehrfach eingeordnet, jeder darf nur einmal vorkommen: 1',
+      },
+      { results: [entry, { ...entry, candidate: 2 }], message: 'nur 1 bis 1: 2' },
+    ]
+    for (const { results, message } of cases) {
       const model = fakeStructuredModel(() => ({ unrelated: [], results }))
-      await expect(reconcile(model, [a, b])).rejects.toThrow('genau einmal')
+      await expect(reconcile(model, [a, b])).rejects.toThrow(message)
     }
+  })
+
+  test('ein fremdes Feld neben vollständigen Listen schadet nicht, bleibt aber verboten', async () => {
+    const model = fakeStructuredModel(() => ({ unrelated: [1], results: [], question: null }))
+    const { relations } = await reconcile(model, [a, b])
+    expect(relations.map((r) => r.kind)).toEqual(['ohne Bezug'])
+    const schema = model.requests[0]?.schema
+    expect(schema && jsonSchemaOf(schema)).toMatchObject({ additionalProperties: false })
   })
 
   test('„ohne Bezug“ in results zählt wie eine Nummer in unrelated, auch doppelt', async () => {
@@ -197,7 +213,7 @@ describe('Einordnung', () => {
   test('ohne Bezug und zugleich anders eingeordnet lehnt das Schema ab', async () => {
     const entry = { candidate: 1, evidence: [], kind: 'gleich', question: null }
     const model = fakeStructuredModel(() => ({ unrelated: [1], results: [entry] }))
-    await expect(reconcile(model, [a, b])).rejects.toThrow('genau einmal')
+    await expect(reconcile(model, [a, b])).rejects.toThrow('mehrfach eingeordnet')
   })
 })
 
