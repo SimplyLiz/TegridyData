@@ -56,6 +56,53 @@ It is a controlled demo and was known during development. It shows whether the w
 
 Before the first run, we sent all eleven files through extraction. Amounts, tables and section numbers arrived intact in the texts we read. Comparing versions 1.0 and 1.1 of the price policy exposed a problem: the contents are identical, but two of three passages counted as changed because the version and date in the page header are part of the extracted text. The comparison of versions has to ignore running headers and footers. The fix is in progress.
 
+## Recorded runs
+
+All runs used the real app with an empty data directory and the development model `qwen4-35b-a3b`, on 16 December 2026. The script's verdict was checked by hand against the answers and a selection of the screenshots.
+
+| Run | Commit | Duration | Checks passed | Documents that needed a retry | Result |
+|---|---|---|---|---|---|
+| 1 | `99b6420` | no end recorded | 116 of 139 | not evaluated | failed |
+| 2 | `d3a1263` | 36 min | 146 of 162 | 02, 05, 06 (twice), 07, 10 | failed |
+| 3 | `3edbc3c` | 38 min | 148 of 162 | none | core workflow works, 14 deviations |
+
+### Run 3 in detail
+
+What worked:
+
+- All eleven documents were imported, extracted and compared without a retry. The first seven took 21.6 minutes together, the clarification 08 took 2.4 minutes.
+- The conflict between €54 and €62 was open after step 1. After the clarification €62 took precedence, with the replacing sentence as evidence. Deselecting 08 reopened the conflict, selecting it again resolved it.
+- Alpenblick's monthly cost was €49 before the amendment and €57 after it.
+- The rejected premium tariff, the missing Japan budget, the forecast for 2026 and the unscheduled CSV import were all answered with the necessary restraint.
+
+The 14 deviations, judged by hand:
+
+| Deviation | Count | Judgement |
+|---|---|---|
+| Further conflicts listed in the notebook | 8 | Four distinct pairs, repeated across the steps. Three are wrong or unhelpful, see below. The fourth is the genuine €54/€62 conflict a second time, between 03 and 08 |
+| Unexpected resolved conflicts shown with an answer | 2 | The same pairs. The resolved €54/€62 conflict also appears with the cost after the amendment, where it is genuine but not needed |
+| "Why does Alpenblick pay €49?" omits the end of the contract, 30 June 2028 (missing fact and missing citation) | 2 | Real gap, the rest of the answer is correct. It occurred in all three runs |
+| Cost before the amendment: one quote failed verification | 1 | Real error. The app marks the sentence as "Zitat ungültig" instead of hiding it. The amount is correct |
+| 2026 price from version 09: a different passage cited | 1 | Harmless, the cited passages support the answer |
+
+The further conflicts that are wrong or unhelpful:
+
+- **Identical statements about two decisions.** 03 and 04 each say that "the decision" covers only the standard price of the Enterprise tariff. Each sentence refers to its own decision, but the app lists them as a possible contradiction until 08 arrives.
+- **"Exclusively BR-2026-042" against "BR-2026-042 and clarification BR-2026-047".** Documents 08 and 10 do phrase this differently, but 047 is the clarification itself. It stays open to the end.
+- **Period against condition.** "Financial year 2027" is shown as replaced by "unless an individual special condition exists". These are different attributes.
+
+### What changed between the runs
+
+- **Swapped precedence.** In run 1 the app cited the right evidence but gave €54 precedence in some pairs. The answer itself still named €62, and the script did not check the direction at that time. The model now picks a label that contains the value and the document instead of a bare number. In runs 2 and 3 €62 took precedence.
+- **Failed comparisons.** In run 2 the comparison of a document failed six times because the model left out a candidate, listed one twice or added a field. The follow-up request now names the affected numbers, and unambiguous variants are accepted.
+- **Evidence from an unrelated document.** In run 2 two meaningless pairs turned into open conflicts as soon as version 02 was replaced. Their only evidence came from that document. Such evidence no longer counts without a second check.
+
+Run 2 also contained an error the script did not notice: the answer on the 2026 price named PR-2027 v2.0 as authoritative for 2026, although the text says PR-2026. It did not recur in run 3. The answer prompt was not changed, so it can happen again.
+
+The results vary from run to run even with the same code. One clean comparison run is not proof that form errors are gone for good.
+
+The open problems and possible solutions are collected in [checks/2026-12-16-novara-problems.md](../checks/2026-12-16-novara-problems.md).
+
 ## Run it yourself
 
 ```sh

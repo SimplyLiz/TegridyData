@@ -196,7 +196,76 @@ Commits: `45cf5e0`, `149841b`, `3237b05`, `789cf9b`, `6c62d4e`. Raw data: [exper
 
 Commits: `42485ea`, `08b4bff`, `50143f7`.
 
-### 15. The baseline is graded and frozen, the judge is now too strict (16 Dec, morning)
+### 15. Claim extraction measured (T11), two runs (16 Dec, 00:23 to 00:56)
+
+**Set out to:** find out how well the local model extracts statements ("claims") from real documents, before the pair comparison and the app depend on them.
+
+**What happened.**
+
+- `b099980` recorded the first run: 28 development documents, 132 passages, 572 claims, one run with Qwen4-35B-A3B. `f6c57ad` added the report [checks/2026-12-16-claim-extraction.md](checks/2026-12-16-claim-extraction.md). One reader checked every claim against its passage by hand. The comparison itself was not run.
+- Result in the report: the model finds almost everything (9 missed statements). Numbers are copied correctly and tables are split correctly. The fields around the value are the weak part: 140 of 572 claims (24 %) have a defect that can cause a wrong or a missed contradiction. The largest cause is negation: 53 of 57 negated claims say "not" twice. Of 56 document-wide conditions, 34 do not apply to the whole document. 223 claims (39 %) have no defect apart from a possible missing year.
+- The report says the output was not ready for conflict detection until negation, period and conditions were fixed. It recommends nine prompt changes and lists changes that code can make by itself.
+- `470b5a0` made the extraction more precise and added code that cleans up unambiguous errors (`src/claims/normalize.ts`, with tests). Its message names the report as the reason, with the double negations and the single rules taken as conditions for the whole document. `0eca210` added a second run ([experiments/claims/results/2026-12-15T23-33-38.044Z.jsonl](../experiments/claims/results/2026-12-15T23-33-38.044Z.jsonl)) and removed the remaining double negations in code.
+- The second run (519 claims, according to the session handoff) has not been read against the text. Its error rate is unknown. The 24 % applies to the first run only.
+- Speed in the first run: median 34.5 s per document, median 6.3 s per passage (successful calls only). The documents are short, median 1,346 characters. The report extrapolates about 4 minutes for a document of 10,000 characters and labels this an extrapolation, not a measurement.
+
+**Wrong turn.** In the first run, three passages failed with HTTP 502, which led to entry 16.
+
+Commits: `b099980`, `f6c57ad`, `470b5a0`, `0eca210`. Raw data: [experiments/claims/results/](../experiments/claims/results/).
+
+### 16. The 502 finding: the server rejects invalid structured output (16 Dec, 00:23 to 00:24)
+
+**Set out to:** find out why some passages in the extraction run failed again and again.
+
+**What happened.** The model server checks the finished output itself. If it is not valid JSON, the server answers with HTTP 502 and the code `structured_output_failed`. The client treated 502 as a connection error and sent the same request again. At temperature 0 the same passage then failed every time (message of `962b180`). In the report, two of the three failed passages passed on a plain retry. The third failed twice and passed after the fix.
+
+**Changed.** `962b180`: in `src/model/structured.ts`, `rejectedOutput` recognises this answer and the client makes the second attempt with a hint about the error, like for any output of the wrong form. `f91f24e` made the same change in the judge of the A versus B measurement (`experiments/variants/judge.ts`). Before, the judge treated the 502 as a failed request, repeated it word for word and would have left the grading open. Both commits have tests.
+
+Commits: `962b180`, `f91f24e`.
+
+### 17. Connecting the knowledge layer to the app, and the new interface (16 Dec, 00:13 to 00:41)
+
+**Set out to:** make the statements, relations, decisions and the diff visible and usable in the real app, and give the interface a new look.
+
+**What happened.**
+
+- The pair comparison with a second check and clarification in both directions arrived through the branch `paarvergleich` (`033537a`, merged in `e82a645`). It adds `relate.ts` and the experiment `versuch:paare` (`b9fcffd`). The comparison of two versions now skips running headers and footers (`a9178dc`), which was the page-header problem named in entry 13. The store takes over statements with their relations and keeps decisions and answers (`3140b56`). `9410068` fixed that taking over statements lost some from duplicated sections and headers.
+- Server: `a6e5ff7` added a queue that extracts searchable versions and compares them, one model call at a time, with the user's questions first. The separate connection in `reconcile.ts` was removed, `reconcileClaim` from `relate.ts` applies. `e78677b` made the server extract in the background and serve knowledge, diff and retry. `8e42302` added the views for knowledge and diff, built from the database. `6bfa5c8` added creating, confirming and revoking decisions, which are shown again when a new version arrives. `8d83602` and `dc02d22` handled deleted sources: a decision lapses when the sources of both sides are deleted, as the plan says.
+- Answers: `e875ded` lets answers know their conflicts and report whether they are outdated. `e140e07` added known contradictions as a separate part of the answer prompt. Without them the prompt stays byte-identical, so the frozen A versus B prompt is unchanged. In `9e5547a`, "outdated" is derived from the selection and not from the revision, because the revision also rises when extraction finishes, and answers then counted as outdated although the sources had not changed.
+- Fixes in the diff and the lists: `ec4b5bc` (taken-over statements no longer hide the clarification by a new version), `b9d026e` (the diff matches predecessors by topic and does not hide deleted ones), `aa39bde` (later versions take the title of their own file, also in the prompt; the model had read version 2.0 under the title of the first file; search index and measurement stay the same).
+- Interface: `7431ab6` (colours, fonts Inter and Source Serif 4, name in one place), `ff3122d` and `f284c69` (pure functions and components for conflicts, decisions, diff and resizable columns), `7f9acfe` (a mock server that knows the Novara knowledge, with error states), `97d17a7` (the styles for all knowledge views; title and icon now say Axiom), then layout fixes `1d80161` and `1c78812`. `8575ae3` added browser tests for the views, error states and columns.
+
+**Wrong turns.** The commit messages of `7431ab6`, `ff3122d` and `f284c69` say that they were unfinished (no CSS yet, no callers, not checked in the browser). The layout could be used only after `97d17a7`. `1f058c2` and `c5e608d` fixed the mock and the version titles after the first views.
+
+Commits: `033537a`, `b9fcffd`, `a9178dc`, `3140b56`, `9410068`, `e82a645`, `a6e5ff7`, `e78677b`, `8e42302`, `6bfa5c8`, `8d83602`, `dc02d22`, `e875ded`, `e140e07`, `9e5547a`, `ec4b5bc`, `b9d026e`, `aa39bde`, `7431ab6`, `ff3122d`, `f284c69`, `7f9acfe`, `97d17a7`, `1d80161`, `1c78812`, `8575ae3`. Architecture: [architecture/phase-3.md](architecture/phase-3.md).
+
+### 18. Hostname outage: `lisapc.lan` instead of `lisa-linux.local` (16 Dec)
+
+**What happened.** The name `lisa-linux.local` of the GPU machine stopped resolving. The session handoff records it and says to use `lisapc.lan`. No document or commit gives the time, the cause or the end of the outage. In the code the default address is still `https://lisa-linux.local:8080/v1` (`src/server/main.ts`, `experiments/variants/lisapc.ts`). The environment variable `LISAPC_URL` overrides it, and the later runs set it to the `lisapc.lan` address. No commit changed the default, and none is needed for the override.
+
+### 19. Novara acceptance in the real app, three runs (16 Dec, 00:55 to 12:34)
+
+**Set out to:** run the Novara suite from entry 13 through the real app, with an empty data directory and the development model, and compare the result with the committed expectations.
+
+**What happened.**
+
+- `bba06b3` added `pnpm novara:live`, which plays the eight steps in a browser and records expected against actual. [user/novara.md](user/novara.md), section "Recorded runs", has all three runs.
+- Run 1 (`99b6420`): 116 of 139 checks passed, no end recorded, result failed. It showed that the app cited the right evidence but in some pairs gave €54 precedence over €62, although the answer itself named €62. The script did not check the direction at that time. `72dd15c` fixed it: the model now picks a label that contains the value and the document, instead of a bare number ("1 replaces 2" and "2 replaces 1" had been swapped). The same commit dropped side pairs (€54 against the date of the same decision) and pairs that their own documents show to be always compatible. `51c3a49` added a check of which document has precedence (`preferred: "04"` in `demo/novara/suite.json`).
+- Other fixes after run 1: `820a9b5` (documents with different file numbers are not versions of each other), `57ba0fe` (answers show only conflicts of the cited passages), `849e0c5` (the comparison names candidates without a relation only by number, because the model spent almost the whole time on output and 94 % of the entries were "unrelated"), and `d3a1263`, a correction to that change ("ohne Bezug" written into `results` counts like a number in `unrelated`; the prompt offered it as a kind and the schema forbade it).
+- Run 2 (`d3a1263`): 146 of 162 checks passed, 36 minutes, documents 02, 05, 06 (twice), 07 and 10 needed a retry. Result failed. The comparison of a document failed six times on form: the model left out a candidate, listed one twice or added a field. Two fixes followed: `c0bc4fd` (the follow-up request names missing and doubled candidates; a foreign field next to complete lists is no error), `3edbc3c` (a candidate in both lists counts as classified; a quote only from the document of another candidate no longer proves "compatible", because in run 2 this made two meaningless pairs into open conflicts once version 02 was replaced).
+- Run 3 (`3edbc3c`): 148 of 162 checks passed, 38 minutes, no retry. The report calls it "core workflow works, 14 deviations". The conflict €54 against €62 was open after step 1, €62 took precedence after the clarification, deselecting 08 reopened it and selecting it again resolved it. Cost before the amendment €49, after €57. The first seven documents took 21.6 minutes, the clarification 2.4 minutes.
+- The 14 deviations were judged by hand: 8 further conflicts (four distinct pairs; three are wrong or unhelpful, one is the genuine €54/€62 conflict again), 2 resolved conflicts shown with an answer, 2 times the end of the contract (30 June 2028) missing in the answer to "Why does Alpenblick pay €49?", 1 failed quote ("Zitat ungültig", amount correct), 1 other passage cited (harmless).
+- `31d1e43` recorded the runs. `07cc86c` added [checks/2026-12-16-novara-problems.md](checks/2026-12-16-novara-problems.md) with eight open problems and proposed solutions. It is a basis for discussion, nothing in it is built or decided. Biggest points: false conflicts next to the real one, and the waiting time after an upload (about 2 minutes per document).
+
+**Wrong turns and limits.**
+
+- Run 2 contained an error the script did not notice: the answer on the 2026 price named PR-2027 v2.0 as authoritative. It did not recur in run 3. The answer prompt is unchanged, so it can happen again.
+- The answer about the end of the contract is not fixed, because the answer prompt is frozen until A versus B is graded. The deviation stays on record.
+- The results vary between runs with the same code, so one clean run is no proof that form errors are gone. All three runs use the development model only.
+
+Commits: `bba06b3`, `99b6420`, `820a9b5`, `57ba0fe`, `72dd15c`, `51c3a49`, `849e0c5`, `d3a1263`, `c0bc4fd`, `3edbc3c`, `31d1e43`, `07cc86c`.
+
+### 20. The baseline is graded and frozen, the judge is now too strict (16 Dec, morning)
 
 **Set out to:** check the stricter judge against the four known misjudgments, grade the baseline with it, and freeze it.
 
@@ -223,12 +292,18 @@ Report: [baseline A versus B](checks/2026-12-16-baseline-a-versus-b.md). Tag: `b
 
 ## Open at this point
 
-State at `6c62d4e`, as recorded in [HANDOFF.md](HANDOFF.md) (last updated in `a635aa1`, before entry 13), [user/novara.md](user/novara.md) and the README.
+State at `07cc86c`. Sources: [user/novara.md](user/novara.md), [checks/2026-12-16-novara-problems.md](checks/2026-12-16-novara-problems.md), [checks/2026-12-16-claim-extraction.md](checks/2026-12-16-claim-extraction.md), and the repository. [HANDOFF.md](HANDOFF.md) was last updated in `3446910` and does not cover entries 15 to 19.
 
-- **Claude is not connected.** There is no run with Claude as answer model, judge or extractor. The measurement needs a judge that is not the same model as the answer model.
+- **Claude is not connected.** There is no run with Claude as answer model, judge or extractor. The measurement needs a judge that is not the same model as the answer model. All Novara runs and both extraction runs used Qwen only.
 - **Experiment 1 (character positions) has not run against the real API,** and the OpenAI embeddings are built but not measured. The choice between the small and the large OpenAI model is open, and so is the question whether the keyword supplement and the word-stem choice hold with OpenAI embeddings.
-- **A versus B:** the new baseline (240 answers, three runs) is frozen and graded, but the judge is too strict (entry 15). The hand-check sample has not been filled in. The held-out cases have not been run. The individual comparison without keyword search is built but never run, and costs in money and import costs are not measured.
-- **Phase 3 is partly built.** Done: extraction of statements, storage, state function, version matching, the contract for routes and types. Missing: `relate.ts` (the pair comparison, with scope and period still missing from the relation schema), connection to the queue, the knowledge diff, the knowledge view, variant C, the stop rule check for apparent contradictions. No test run of the extraction against a real model exists.
-- **Novara suite:** defined, expected evidence verified, not run through the app. The page-header problem in version matching is not fixed as of the last commit.
-- **Not done from the plan:** deployment, the demo on a server, measurement C, the one-time held-out run, phase 4 (polish, final README) and the rights to the result.
-- **Known gaps** (from the handoff): long sections cut off at 12 passages without telling the model (two sections of the collective agreement), different contracts from one template suggested as new versions, vectors of an accepted version keep the old title until re-embedded, an answer in progress is aborted by reloading, vertical text in PDFs, only Chromium tested.
+- **A versus B:** in this branch the baseline (240 answers, three runs, `3237b05`) is still ungraded. The branch `phase-2` has a later commit that is not in this branch and was not read here: `e76931d` ("baseline A graded against B, judge still too strict", with its own report `docs/checks/2026-12-16-baseline-a-versus-b.md`). Not done or not recorded here: the hand-check sample, the held-out cases, the individual comparison without keyword search, costs in money and import costs.
+- **Phase 3 is built and runs in the app.** Done: extraction of statements, storage, state function, version matching without running headers, `relate.ts` (the pair comparison with a second check), queue, knowledge view, knowledge diff, decisions, answers that know their conflicts. Missing:
+  - Scope and period in the relation schema: the `relation` table in `src/store/schema.ts` has neither.
+  - T12, the pair comparison as its own measurement. The experiment `versuch:paare` exists (`b9fcffd`), but it has not been run to a result. Two partial runs were aborted and not committed (session handoff).
+  - The stop rule check for apparent contradictions from the plan (section 305 of the plan), which needs T12.
+  - Measurement C (variant C in the A versus B set-up). The answer prompt takes known contradictions (`e140e07`), but no measurement of it exists.
+  - The second extraction run (T11, 519 claims) has not been read against the text.
+- **Novara suite:** run through the real app three times, run 3 passed 148 of 162 checks with 14 deviations judged by hand. Open problems with proposed solutions: [checks/2026-12-16-novara-problems.md](checks/2026-12-16-novara-problems.md). The main ones are false conflicts next to the real one, about 2 minutes per document, one quote failing verification, the end of the contract missing in one answer, and variation between runs. Nothing proposed there is decided.
+- **Branch state:** all work in entries 15 to 19 is on `wissen-ui` and not pushed. It is not merged into `phase-2` (session handoff).
+- **Not done from the plan:** deployment, the demo on a server, the one-time held-out run, phase 4 (polish, final README), a project name and the rights to the result.
+- **Known gaps** (from the handoff): long sections cut off at 12 passages without telling the model (two sections of the collective agreement), different contracts from one template suggested as new versions, vectors of an accepted version keep the old title until re-embedded, an answer in progress is aborted by reloading, vertical text in PDFs, only Chromium tested. New: the knowledge diff ignores user decisions without saying so (session handoff and the Novara problem list).
