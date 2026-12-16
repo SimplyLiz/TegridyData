@@ -1,6 +1,6 @@
 # Handoff: evaluation
 
-As of 2026-12-16, 13:30. `docs/HANDOFF.md` covers the product build, this file only the evaluation. Rules and metrics: [PROTOCOL.md](PROTOCOL.md). Audit result: [retrieval audit](../checks/2026-12-16-retrieval-audit.md). Harness: [measurement.md](../architecture/measurement.md).
+As of 2026-12-16, 14:00. `docs/HANDOFF.md` covers the product build, this file only the evaluation. Rules and metrics: [PROTOCOL.md](PROTOCOL.md). Audit result: [retrieval audit](../checks/2026-12-16-retrieval-audit.md). Harness: [measurement.md](../architecture/measurement.md).
 
 ## Status
 
@@ -8,17 +8,19 @@ As of 2026-12-16, 13:30. `docs/HANDOFF.md` covers the product build, this file o
 - **Retrieval audit, B only, no language model:** the challenge has 67/67 evidence passages in B's context (after T18), so C has nothing to add there. The stress pack has 38/54, counterevidence 7/18, precedence evidence 1/6, and no gaps in the 12 controls.
 - **Nothing has been measured on C or D yet.** `audit.ts --wissen` was started once and stopped after 35 seconds without a usable result (see step 2), and `kette.ts` has only been tested with fake models.
 - **Novara fix** (`3edbc3c`) is merged. Acceptance run 3: 148/162, exit 1. No comparison failed. What remains is mostly unexpected extra conflicts, which are a risk for D.
-- **Judge:** branch `richter`. The calibration rerun was stopped after 70 of 120 answers, and the partial result is saved there (`ec9c59a`). No judge version is frozen.
+- **Judge:** merged to `main`. The calibration rerun was stopped after 70 of 120 answers, and the partial result is saved (`ec9c59a`). No judge version is frozen.
 
 ## Steps from 2026-12-16
 
-Lisa paused the LisaPC work on 2026-12-16: evaluate what exists, merge to main, document, then discuss the rest. Step 1 is done. Steps 2 and 3 need a new go-ahead. The last agreed order was step 2 first, and step 3 only after Lisa has seen the result of step 2.
+Lisa paused the LisaPC work on 2026-12-16: evaluate what exists, merge to main, document, then discuss the rest. Step 1 is done. **Step 2 has a new go-ahead**, with Qwen on LisaPC. Step 3 waits until Lisa has seen the result of step 2.
+
+Why Qwen: it does the free preparatory work, because the budget for API tokens is very small. Claude and OpenAI are for small, targeted checks afterwards. The Qwen runs also answer a question of their own: how far can good retrieval improve a weak model? Results with Qwen do not carry over to Claude automatically.
 
 ### 1. T18: two-column PDF (done)
 
 Short paragraphs with headings had too many short lines to count as prose, and the large gap between the sections split the columns into even smaller parts. Column detection now also accepts wrapped lines as evidence and bridges a gap when both columns continue at the same edges. The challenge audit is at 67/67, and only Q34 changed. The parser version is now `ancs-2`. Documents that are already imported keep their old text until they are uploaded again.
 
-### 2. C/D audit on the stress pack (LisaPC, no answers; paused)
+### 2. C/D audit on the stress pack (LisaPC, no answers; approved, next)
 
 The only attempt ran for 35 seconds and finished 0 documents. Every logged request failed because the Mac could not resolve `lisa-linux.local`, the default host. `lisapc.lan` answered at the same time, so the commands below set `LISAPC_URL`.
 
