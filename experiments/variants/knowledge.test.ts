@@ -15,6 +15,7 @@ import { fakeStructuredModel } from '../../src/model/structured-fixture.ts'
 import { prepareCorpus } from './corpus.ts'
 import { testMeta, testSplit } from './fixture.ts'
 import { allCases, appendLine, readAnswers } from './format.ts'
+import { chain, intervention } from './kette.ts'
 import { requestBody } from './lisapc.ts'
 import { openRun, runVariants } from './runner.ts'
 
@@ -23,6 +24,14 @@ function conflictSplit() {
   const split = testSplit()
   split.documents.set('test/alt.md', 'Preis: 54 Euro\n')
   split.documents.set('test/neu.txt', 'Preis: 62 Euro\n')
+  const quotes = new Map([
+    ['alt', 'Preis: 54 Euro'],
+    ['neu', 'Preis: 62 Euro'],
+  ])
+  for (const c of split.families[0]?.cases ?? []) {
+    for (const e of c.evidence) e.quote = quotes.get(e.id) ?? e.quote
+    if (c.id === 'preis') c.relations.push({ from: 'alt', to: 'neu', type: 'widerspricht' })
+  }
   for (let i = 0; i < 12; i++) {
     const path = `test/fuell-${i}.txt`
     split.documents.set(path, `Füller ${i}\n`)
@@ -61,10 +70,11 @@ async function answersOf(variants: string[], caseIds: string[]) {
     corpus,
     options,
     done: openRun(path, testMeta(split, options), false),
-    createModel: () => ({
+    createModel: (_, recordRequest) => ({
       name: 'test',
       async *answer(request) {
         requests.push(request)
+        recordRequest(await requestBody('test', request))
         yield { type: 'text', text: 'Antwort.' }
         yield { type: 'stop', reason: 'fertig' }
       },
@@ -80,7 +90,7 @@ async function answersOf(variants: string[], caseIds: string[]) {
     expect(row.error).toBeNull()
     return { row, request }
   }
-  return { rows, of }
+  return { rows, of, split, dir: stand.dir }
 }
 
 test('C ergänzt die übersehene Gegenstelle, D dazu den Hinweis', async () => {
@@ -174,4 +184,20 @@ test('ein Abbruch beim Erschließen beendet die Vorbereitung', async () => {
     prepareCorpus(conflictSplit(), embedder, { ...stand, signal: stop.signal }),
   ).rejects.toThrow(/abort/i)
   expect(reader.requests.length).toBeLessThan(3)
+})
+
+test('die Kette zeigt Aussagen, Relation, Konflikt und wo C und D eingreifen', async () => {
+  const { rows, split, dir } = await answersOf(['B', 'C', 'D'], ['preis', 'preis-alt'])
+  expect(intervention(rows)).toEqual({
+    cFromB: { cases: ['preis'], of: 2 },
+    dFromB: { cases: ['preis'], of: 2 },
+    dFromC: { cases: ['preis'], of: 2 },
+  })
+  const report = chain(split, dir, rows)
+  expect(report).toContain('C in 1 von 2: preis')
+  expect(report).toMatch(/- \S+ widerspricht \S+: widerspricht/)
+  expect(report).toContain('- **offen**')
+  expect(report).toContain('ergänzt: test/neu.txt')
+  expect(report).toContain('Hinweis offen')
+  expect(report).not.toContain('keine Aussage')
 })

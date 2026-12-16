@@ -23,6 +23,8 @@ Steps 1 and 2 are preceded by `NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt keymaste
 2. `pnpm versuch:varianten:bewerten <file>`: puts the verdicts alongside, one file per judge and prompt. Calling it again resumes. At the end, `….stichprobe.md` is created for the manual check, and `….schluessel.json` with variants and the judge's verdicts. The sample itself shows neither.
 3. `pnpm versuch:varianten:auswerten <file> [--urteile <file>]`: tables on the console, also without verdicts.
 
+After a run with C or D, `node experiments/variants/kette.ts <file>` writes `<file>.kette.md`, without network: for each case the claims at the expected evidence, the stored relations, conflicts, added passages, notes, answers and citations. It also lists every conflict found and how often C and D send a different request than B.
+
 ## Counting rules
 - Failed answers stay in the denominator. Anything that cannot be graded counts as neither right nor wrong and is listed separately.
 - If one search path fails in B, the answer counts as failed. The app would answer with the other path, which here would measure the outage.
