@@ -6,13 +6,13 @@ As of 2026-12-16, 14:00. `docs/HANDOFF.md` covers the product build, this file o
 
 - Worktree `/Users/lisa/Projects/Everlast-evaluation`, branch `evaluation`. `pnpm check` was green for the T18 fix `fc458fd` (959 passed); since then only documentation has changed.
 - **Retrieval audit, B only, no language model:** the challenge has 67/67 evidence passages in B's context (after T18), so C has nothing to add there. The stress pack has 38/54, counterevidence 7/18, precedence evidence 1/6, and no gaps in the 12 controls.
-- **Nothing has been measured on C or D yet.** `audit.ts --wissen` was started once and stopped after 35 seconds without a usable result (see step 2), and `kette.ts` has only been tested with fake models.
+- **C on partial knowledge (24 of 42 documents):** missing evidence 16 → 6, but only 2 of 8 conflicts are real, and C adds passages in 11 of 12 controls. Details in the audit result. Lisa wanted to close the run here, so it was stopped on purpose. D answers are not measured, and `kette.ts` has only been tested with fake models.
 - **Novara fix** (`3edbc3c`) is merged. Acceptance run 3: 148/162, exit 1. No comparison failed. What remains is mostly unexpected extra conflicts, which are a risk for D.
 - **Judge:** merged to `main`. The calibration rerun was stopped after 70 of 120 answers, and the partial result is saved (`ec9c59a`). No judge version is frozen.
 
 ## Steps from 2026-12-16
 
-Lisa paused the LisaPC work on 2026-12-16: evaluate what exists, merge to main, document, then discuss the rest. Step 1 is done. **Step 2 has a new go-ahead**, with Qwen on LisaPC. Step 3 waits until Lisa has seen the result of step 2.
+Lisa paused the LisaPC work on 2026-12-16: evaluate what exists, merge to main, document, then discuss the rest. Step 1 is done. Step 2 ran with Qwen on LisaPC and is closed with an interim result. Step 3 is not approved.
 
 Why Qwen: it does the free preparatory work, because the budget for API tokens is very small. Claude and OpenAI are for small, targeted checks afterwards. The Qwen runs also answer a question of their own: how far can good retrieval improve a weak model? Results with Qwen do not carry over to Claude automatically.
 
@@ -20,16 +20,18 @@ Why Qwen: it does the free preparatory work, because the budget for API tokens i
 
 Short paragraphs with headings had too many short lines to count as prose, and the large gap between the sections split the columns into even smaller parts. Column detection now also accepts wrapped lines as evidence and bridges a gap when both columns continue at the same edges. The challenge audit is at 67/67, and only Q34 changed. The parser version is now `ancs-2`. Documents that are already imported keep their old text until they are uploaded again.
 
-### 2. C/D audit on the stress pack (LisaPC, no answers; approved, next)
+### 2. C/D audit on the stress pack (closed with an interim result)
 
-The only attempt ran for 35 seconds and finished 0 documents. Every logged request failed because the Mac could not resolve `lisa-linux.local`, the default host. `lisapc.lan` answered at the same time, so the commands below set `LISAPC_URL`.
+The run does not need to be completed before the next decision. The next useful step is fewer wrong conflicts: `main` already has newer conflict rules. Merging them invalidates this knowledge, so a new run then starts with all 42 documents. Without the merge, the command below continues with the remaining 18.
+
+The first attempt ran for 35 seconds and finished 0 documents. Every logged request failed because the Mac could not resolve `lisa-linux.local`, the default host. `lisapc.lan` answered at the same time, so the commands below set `LISAPC_URL`.
 
 ```
 LISAPC_URL=https://lisapc.lan:8080/v1 NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt keymaster exec LISAPC_API_KEY --reason "C/D audit, stress pack" -- \
   node experiments/variants/audit.ts stress --wissen
 ```
 
-Rough estimate 20 to 30 minutes, derived from the Novara run (178 claims, 23 minutes) and an assumed 150 to 250 claims. The knowledge is stored in `experiments/variants/results/` and reused. No compatible snapshot exists yet.
+Rough estimate 20 to 30 minutes, derived from the Novara run (178 claims, 23 minutes) and an assumed 150 to 250 claims. The knowledge is stored in `experiments/variants/results/` and reused. The partial state is in `audit-stress-b683a801-db891df5.wissen`.
 
 The script checks that the server is reachable before it starts. Documents that fail are retried at the end of the same run, for as long as a round completes at least one more. If any are still missing after that, there is no measurement, but the finished knowledge is kept and the same command continues from there. Progress with times, document titles and the exact validation error is in `results/audit-….wissen.log`.
 
