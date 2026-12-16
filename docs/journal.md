@@ -353,7 +353,15 @@ Plan: [bundled classification](plans/2026-12-16-bundled-classification.md).
 
 **Mistake on the way:** the first claim on the machine also blocked heavy work of other sessions on the Mac, although only LisaPC was needed. It was replaced after about two minutes.
 
-**Not shown:** how the narrower definition with thinking treats real conflicts, what thinking costs per document, and whether Claude makes the same errors. Nothing was built in, further work waits until after the hand-in.
+**Claude, later the same day.** One pass without thinking, Haiku 5.5 on all 37 pairs and Sonnet 5.5 on the 17 stored ones.
+
+- With today's definition, Haiku repeats all 9 false conflicts of Qwen, and Sonnet 6 of them. Three pairs are false for every model with this definition, also for Qwen with thinking.
+- The narrower definition takes Sonnet from 6 to 3 false conflicts out of 10, with none of 5 real ones lost. Haiku stays almost the same (11 to 10 of 17) and loses real ones: 1 of 18 with today's definition, 2 with the narrower one.
+- So the title of this entry holds for Qwen, but the definition has a larger share than Qwen alone showed.
+
+**Cost and access:** $0.59 in total, Haiku $0.06 and Sonnet $0.53. Keymaster reported the first lease request ($5) as declined by Lisa. She then chose one with $1. The first call failed with 401 because the stored key was no longer valid, so the runs used a second key that Lisa named.
+
+**Not shown:** how the narrower definition with thinking treats real conflicts, what thinking costs per document, and how Claude does with thinking. Nothing was built in, further work waits until after the hand-in.
 
 Details: [second check diagnosis](checks/2026-12-16-second-check-diagnosis.md).
 

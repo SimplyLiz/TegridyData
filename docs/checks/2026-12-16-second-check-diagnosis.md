@@ -4,7 +4,7 @@ As of 2026-12-16 · branch `evaluation` · measurement only, the app is unchange
 
 **Result for Qwen: mainly the missing thinking, only partly our definition.** On the 9 pairs where the app's setting reports a false conflict, the narrower definition fixes 2 and thinking fixes 6. Of the 3 left, the narrower definition together with thinking fixes 2 more. No real conflict was lost in any setting that was tested on them. The two missed conflicts are found only with thinking and the register passage together.
 
-The Claude comparison is not run yet, see the end.
+**With Claude, also without thinking: the definition has a larger share than Qwen alone showed.** With today's prompt, Haiku 5.5 repeats all 9 false conflicts and Sonnet 5.5 repeats 6 of them. With the narrower definition, Sonnet goes from 6 to 3 of 10 and loses none of its 5 real conflicts. Haiku barely improves and loses real ones. So neither part is the whole cause: today's definition misleads every model tested, and the narrower one only clearly helps Sonnet, or Qwen with thinking. This is one pass on few known pairs, a hint and not proof. Details [at the end](#claude).
 
 ## Fixed before the first run
 
@@ -111,12 +111,14 @@ The longest output had 8,914 tokens. The app stops at 8,000 (`MAX_TOKENS`), so t
 
 - General quality. The pairs are known, few, and partly chosen because they were wrong.
 - Whether thinking improves the normal classification with all its candidates, or what it costs per document. Only four classification calls were tested.
-- Anything about Claude.
+- Claude with thinking, Claude on the missed conflicts, or Sonnet on the 20 labelled pairs. None of these was run.
 
 ## Smallest sensible change, not built
 
 1. Turn on thinking for the second check only, and raise its token limit. It runs on few pairs, so the extra time stays limited.
-2. Test V1 with thinking on the real conflicts before changing the prompt. Without thinking, V1 is not worth it.
+2. Test V1 with thinking on the real conflicts before changing the prompt. The Sonnet result makes this test more worthwhile. For Qwen without thinking, V1 is not worth it.
+
+Switching the second check to Haiku would not help: it makes the same errors and adds new ones.
 
 Both belong to the time after the hand-in, see the [research backlog](../RESEARCH-BACKLOG.md).
 
@@ -132,4 +134,44 @@ Raw data: `experiments/claims/results/diagnose-*.jsonl`. The stress pairs need t
 
 ## Claude
 
-Planned: Haiku 5.5 with V0 and V1 on all 37 pairs, Sonnet 5.5 with V0 and V1 on the 17 stored pairs, one pass each. V1 for Sonnet was added to the original plan so that both settings can be compared.
+Haiku 5.5 with V0 and V1 on all 37 pairs, Sonnet 5.5 with V0 and V1 on the 17 stored pairs, one pass each. V1 for Sonnet was added to the original plan so that both settings can be compared. Thinking was off, as in the app (`THINKING` in `src/model/claude.ts`), and the app sets no temperature for Claude. All 108 calls succeeded on the first attempt. One pair (`stress-792`, Haiku, V0) also ran once before as a test, with the same result, and is counted once.
+
+**False and lost conflicts**, after the rules:
+
+| Setting | False, run 3 | False, stress | False, labelled | Lost real ones |
+|---|---|---|---|---|
+| Haiku, V0 | 4/5 | 5/5 | 2/7 | 1/18 |
+| Haiku, V1 | 3/5 | 5/5 | 2/7 | 2/18 |
+| Sonnet, V0 | 3/5 | 3/5 | not run | 0/5 |
+| Sonnet, V1 | 1/5 | 2/5 | not run | 0/5 |
+
+On the same 10 unrelated stored pairs, Qwen without thinking reports 9 (V0) and 7 (V1). With thinking and V0 it reports 3 of 9.
+
+**The 9 pairs that are false in the app's setting.** "False" means reported as "replaces" or "contradicts".
+
+| Pair | Qwen V0 thinking | Haiku V0 | Haiku V1 | Sonnet V0 | Sonnet V1 |
+|---|---|---|---|---|---|
+| `lauf3-5fdb78b2` | right | false | right | right | right |
+| `lauf3-5f13ab47` | false | false | false | false | false |
+| `lauf3-e2d8d44f` | false | false | false | false | right |
+| `lauf3-97fdd570` | false | false | false | false | right |
+| `stress-763` | right | false | false | false | right |
+| `stress-792` | right | false | false | right | **false** |
+| `stress-812` | right | false | false | false | right |
+| `stress-843` | right | false | false | false | false |
+| `stress-1633` | right | false | false | right | right |
+
+- **Three pairs are a false replacement with V0 for every model, also for Qwen with thinking:** `5f13ab47`, `e2d8d44f`, `97fdd570`. This speaks for the definition. V1 fixes two of them with Sonnet and two with Qwen and thinking, but not the same two.
+- V1 fixes four pairs with Sonnet and breaks one, `stress-792`. With one pass, this can be chance.
+- **Lost by Haiku:** `produkt-umgebungstemperatur` (a real contradiction, "compatible") in both settings, and with V1 also `reise-bahnklasse` (expected "unclear", "compatible"). In addition, Haiku turns the open contradiction `preise-standardpreis-offen` into "replaces" in both settings. This is not counted as lost, but it would settle a conflict that is open.
+- **New false ones by Haiku on the labelled pairs:** `preise-einrichtung-brutto-netto` and `produkt-stromverbrauch` with V0, `preise-neukunde` and `service-hotline-juli` with V1. Qwen has none of them.
+- No replacement was lost and none had the wrong direction.
+
+**Reading, by the table fixed in advance.** "V0 only becomes good with Claude" did not happen: Sonnet is better than Qwen without thinking, but still wrong on 6 of 10. "V1 clearly lowers false replacements and loses no real one" holds for Sonnet, on only 5 real conflicts. Both play a part, so both are reported.
+
+| Cost | Calls | Output tokens per call | Seconds per call | Cost per call | Total |
+|---|---|---|---|---|---|
+| Haiku | 75 | 226 | 2.2 | $0.0008 | $0.061 |
+| Sonnet | 34 | 199 | 2.6 | $0.0155 | $0.527 |
+
+Together $0.59 of the app's limit of $1, including the test call. Keymaster's own count agrees. An earlier test call failed with HTTP 401 because the stored API key was no longer valid. It cost nothing and is not in the raw data.

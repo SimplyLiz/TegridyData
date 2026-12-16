@@ -39,7 +39,7 @@ The same identifier alone never proves identity. The mapping is not stored as kn
 - Reading: de Kleer, [An Assumption-Based TMS](https://doi.org/10.1016/0004-3702(86)90080-9) (1986), and [Maintenance of Datalog Materialisations Revisited](https://www.sciencedirect.com/science/article/pii/S0004370218307495). Neither was accessible to us in full. As long as derivations have one step and the state is computed from scratch, their algorithms are not needed.
 
 ## 2. Evaluation
-- **Why are conflicts false?** A pilot with Qwen is done: mainly the missing thinking, partly the definition. Thinking with the register passage also finds both missed conflicts. One pass only, V1 with thinking is untested on real conflicts. [State](checks/2026-12-16-second-check-diagnosis.md)
+- **Why are conflicts false?** A pilot with Qwen and Claude is done: the missing thinking and the definition both play a part. Sonnet without thinking also repeats 6 of Qwen's 9 false conflicts, and the narrower definition (V1) halves its errors. Thinking with the register passage also finds both missed conflicts. One pass only, V1 with thinking is untested on real conflicts. [State](checks/2026-12-16-second-check-diagnosis.md)
 - **Judge** (T6, T8): grade the last 50 calibration answers, freeze it, then validate it on 40 independent answers. [State](checks/2026-12-16-judge-calibration.md)
 - **A against B with Claude** (T7), an independent judge and three runs.
 - **C and D:** the stress pack audit stopped at 24 of 42 documents, without any register. [State](checks/2026-12-16-retrieval-audit.md)
