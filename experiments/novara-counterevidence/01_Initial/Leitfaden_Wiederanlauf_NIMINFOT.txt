@@ -1,0 +1,13 @@
+# Leitfaden Wiederanlauf
+
+Aktenzeichen: NIM-INFO-T | Stand: 14.12.2026 | Herausgeber: Operatives Fachteam
+
+## 1. Sachstand
+
+Für produktive Nimbus-Datenbanken beträgt das interne Übungsziel für die Wiederanlaufzeit 60 Minuten. Wiederanlaufzeit und Datenverlust sind verschiedene Messgrößen.
+
+## 2. Verwendung
+
+Die Information dient der operativen Dokumentation und legt keine neue verbindliche Vorgabe fest.
+
+Bei Auswertungen sind Zeitraum und Bezugsgröße getrennt auszuweisen.

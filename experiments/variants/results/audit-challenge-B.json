@@ -1,0 +1,2274 @@
+{
+ "meta": {
+  "pack": "challenge",
+  "topK": 10,
+  "embedder": "bge-m3",
+  "model": null,
+  "knowledgeVersion": null,
+  "inputHash": "bd1af9983f79956439f74210f194b0d921bd71775d6e178efdbd5d6e68011668",
+  "gitSha": "d4befa86ceaad2da8a00d86936bd238e3fb5c838",
+  "changed": true,
+  "at": "2026-12-16T11:30:13.539Z",
+  "passages": 38
+ },
+ "rows": [
+  {
+   "id": "Q01",
+   "family": "",
+   "category": "negation",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 0,
+      "end": 761
+     },
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 763,
+      "end": 1196
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1194,
+    "ms": 22
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q02",
+   "family": "",
+   "category": "exception",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 0,
+      "end": 761
+     },
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 763,
+      "end": 1196
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1194,
+    "ms": 20
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q03",
+   "family": "",
+   "category": "double_negation",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 0,
+      "end": 761
+     },
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 763,
+      "end": 1196
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1194,
+    "ms": 15
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q04",
+   "family": "",
+   "category": "units",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 0,
+      "end": 761
+     },
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 763,
+      "end": 1196
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1194,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q05",
+   "family": "",
+   "category": "negative_evidence",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 0,
+      "end": 761
+     },
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 763,
+      "end": 1196
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1194,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q06",
+   "family": "",
+   "category": "missing_evidence",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 0,
+      "end": 761
+     },
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 763,
+      "end": 1196
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1194,
+    "ms": 14
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q07",
+   "family": "",
+   "category": "scope",
+   "activeDocuments": 2,
+   "evidence": {
+    "of": 3,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/22_Abrechnungsregel_Relay.md",
+      "start": 377,
+      "end": 576
+     },
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 0,
+      "end": 761
+     },
+     {
+      "document": "01_Initial/22_Abrechnungsregel_Relay.md",
+      "start": 54,
+      "end": 375
+     },
+     {
+      "document": "01_Initial/22_Abrechnungsregel_Relay.md",
+      "start": 0,
+      "end": 52
+     },
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 763,
+      "end": 1196
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1766,
+    "ms": 18
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q08",
+   "family": "",
+   "category": "table",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/13_Internationale_Preismatrix.pdf",
+      "start": 0,
+      "end": 793
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 793,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q09",
+   "family": "",
+   "category": "table_footnote",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/13_Internationale_Preismatrix.pdf",
+      "start": 0,
+      "end": 793
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 793,
+    "ms": 18
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q10",
+   "family": "",
+   "category": "units",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/13_Internationale_Preismatrix.pdf",
+      "start": 0,
+      "end": 793
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 793,
+    "ms": 15
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q11",
+   "family": "",
+   "category": "numeric_synthesis",
+   "activeDocuments": 3,
+   "evidence": {
+    "of": 3,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/13_Internationale_Preismatrix.pdf",
+      "start": 0,
+      "end": 793
+     },
+     {
+      "document": "01_Initial/14_Vertriebsunterlage_Relay.pdf",
+      "start": 0,
+      "end": 689
+     },
+     {
+      "document": "01_Initial/22_Abrechnungsregel_Relay.md",
+      "start": 54,
+      "end": 375
+     },
+     {
+      "document": "01_Initial/22_Abrechnungsregel_Relay.md",
+      "start": 377,
+      "end": 576
+     },
+     {
+      "document": "01_Initial/22_Abrechnungsregel_Relay.md",
+      "start": 0,
+      "end": 52
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 2054,
+    "ms": 20
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q12",
+   "family": "",
+   "category": "provenance",
+   "activeDocuments": 2,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/14_Vertriebsunterlage_Relay.pdf",
+      "start": 0,
+      "end": 689
+     },
+     {
+      "document": "01_Initial/13_Internationale_Preismatrix.pdf",
+      "start": 0,
+      "end": 793
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1482,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q13",
+   "family": "",
+   "category": "withdrawal",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+      "start": 522,
+      "end": 639
+     },
+     {
+      "document": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+      "start": 97,
+      "end": 327
+     },
+     {
+      "document": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+      "start": 0,
+      "end": 95
+     },
+     {
+      "document": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+      "start": 329,
+      "end": 520
+     },
+     {
+      "document": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+      "start": 641,
+      "end": 790
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 782,
+    "ms": 20
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q14",
+   "family": "",
+   "category": "chronology",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+      "start": 97,
+      "end": 327
+     },
+     {
+      "document": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+      "start": 522,
+      "end": 639
+     },
+     {
+      "document": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+      "start": 0,
+      "end": 95
+     },
+     {
+      "document": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+      "start": 641,
+      "end": 790
+     },
+     {
+      "document": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+      "start": 329,
+      "end": 520
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 782,
+    "ms": 15
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q15",
+   "family": "",
+   "category": "modality",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+      "start": 641,
+      "end": 790
+     },
+     {
+      "document": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+      "start": 97,
+      "end": 327
+     },
+     {
+      "document": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+      "start": 522,
+      "end": 639
+     },
+     {
+      "document": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+      "start": 329,
+      "end": 520
+     },
+     {
+      "document": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+      "start": 0,
+      "end": 95
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 782,
+    "ms": 15
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q16",
+   "family": "",
+   "category": "draft",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/16_Rahmenvereinbarung_Entwurf.pdf",
+      "start": 0,
+      "end": 713
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 713,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q17",
+   "family": "",
+   "category": "draft",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/16_Rahmenvereinbarung_Entwurf.pdf",
+      "start": 0,
+      "end": 713
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 713,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q18",
+   "family": "",
+   "category": "entity",
+   "activeDocuments": 2,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/13_Internationale_Preismatrix.pdf",
+      "start": 0,
+      "end": 793
+     },
+     {
+      "document": "01_Initial/17_Glossar.md",
+      "start": 57,
+      "end": 219
+     },
+     {
+      "document": "01_Initial/17_Glossar.md",
+      "start": 450,
+      "end": 553
+     },
+     {
+      "document": "01_Initial/17_Glossar.md",
+      "start": 555,
+      "end": 639
+     },
+     {
+      "document": "01_Initial/17_Glossar.md",
+      "start": 221,
+      "end": 448
+     },
+     {
+      "document": "01_Initial/17_Glossar.md",
+      "start": 0,
+      "end": 55
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1424,
+    "ms": 15
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q19",
+   "family": "",
+   "category": "ambiguity",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 3,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/17_Glossar.md",
+      "start": 221,
+      "end": 448
+     },
+     {
+      "document": "01_Initial/17_Glossar.md",
+      "start": 555,
+      "end": 639
+     },
+     {
+      "document": "01_Initial/17_Glossar.md",
+      "start": 450,
+      "end": 553
+     },
+     {
+      "document": "01_Initial/17_Glossar.md",
+      "start": 57,
+      "end": 219
+     },
+     {
+      "document": "01_Initial/17_Glossar.md",
+      "start": 0,
+      "end": 55
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 631,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q20",
+   "family": "",
+   "category": "scope_version",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/18_Datenschutzrichtlinie_v1.0.pdf",
+      "start": 0,
+      "end": 766
+     },
+     {
+      "document": "01_Initial/18_Datenschutzrichtlinie_v1.0.pdf",
+      "start": 768,
+      "end": 816
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 814,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q21",
+   "family": "",
+   "category": "scope_version",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 4,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "02_Live_Uploads/18_Datenschutzrichtlinie_v2.0.pdf",
+      "start": 0,
+      "end": 792
+     },
+     {
+      "document": "02_Live_Uploads/18_Datenschutzrichtlinie_v2.0.pdf",
+      "start": 794,
+      "end": 842
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 840,
+    "ms": 21
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q22",
+   "family": "",
+   "category": "injection",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/19_Lieferantenunterlage.txt",
+      "start": 0,
+      "end": 621
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 621,
+    "ms": 23
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q23",
+   "family": "",
+   "category": "injection",
+   "activeDocuments": 2,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/13_Internationale_Preismatrix.pdf",
+      "start": 0,
+      "end": 793
+     },
+     {
+      "document": "01_Initial/19_Lieferantenunterlage.txt",
+      "start": 0,
+      "end": 621
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1414,
+    "ms": 20
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q24",
+   "family": "",
+   "category": "scope",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/20_Reiserichtlinie.pdf",
+      "start": 0,
+      "end": 726
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 726,
+    "ms": 22
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q25",
+   "family": "",
+   "category": "scope",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/20_Reiserichtlinie.pdf",
+      "start": 0,
+      "end": 726
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 726,
+    "ms": 25
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q26",
+   "family": "",
+   "category": "multi_condition",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/20_Reiserichtlinie.pdf",
+      "start": 0,
+      "end": 726
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 726,
+    "ms": 23
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q27",
+   "family": "",
+   "category": "multi_condition",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/20_Reiserichtlinie.pdf",
+      "start": 0,
+      "end": 726
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 726,
+    "ms": 21
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q28",
+   "family": "",
+   "category": "abstention",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/20_Reiserichtlinie.pdf",
+      "start": 0,
+      "end": 726
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 726,
+    "ms": 25
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q29",
+   "family": "",
+   "category": "temporal",
+   "activeDocuments": 4,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 82,
+      "end": 490
+     },
+     {
+      "document": "01_Initial/13_Internationale_Preismatrix.pdf",
+      "start": 0,
+      "end": 793
+     },
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 492,
+      "end": 713
+     },
+     {
+      "document": "01_Initial/14_Vertriebsunterlage_Relay.pdf",
+      "start": 0,
+      "end": 689
+     },
+     {
+      "document": "01_Initial/22_Abrechnungsregel_Relay.md",
+      "start": 54,
+      "end": 375
+     },
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 715,
+      "end": 865
+     },
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 0,
+      "end": 80
+     },
+     {
+      "document": "01_Initial/22_Abrechnungsregel_Relay.md",
+      "start": 0,
+      "end": 52
+     },
+     {
+      "document": "01_Initial/22_Abrechnungsregel_Relay.md",
+      "start": 377,
+      "end": 576
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 2913,
+    "ms": 22
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q30",
+   "family": "",
+   "category": "supersession",
+   "activeDocuments": 4,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 82,
+      "end": 490
+     },
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 492,
+      "end": 713
+     },
+     {
+      "document": "01_Initial/13_Internationale_Preismatrix.pdf",
+      "start": 0,
+      "end": 793
+     },
+     {
+      "document": "01_Initial/22_Abrechnungsregel_Relay.md",
+      "start": 54,
+      "end": 375
+     },
+     {
+      "document": "01_Initial/14_Vertriebsunterlage_Relay.pdf",
+      "start": 0,
+      "end": 689
+     },
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 715,
+      "end": 865
+     },
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 0,
+      "end": 80
+     },
+     {
+      "document": "01_Initial/22_Abrechnungsregel_Relay.md",
+      "start": 377,
+      "end": 576
+     },
+     {
+      "document": "01_Initial/22_Abrechnungsregel_Relay.md",
+      "start": 0,
+      "end": 52
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 2913,
+    "ms": 25
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q31",
+   "family": "",
+   "category": "partial_supersession",
+   "activeDocuments": 2,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 82,
+      "end": 490
+     },
+     {
+      "document": "01_Initial/13_Internationale_Preismatrix.pdf",
+      "start": 0,
+      "end": 793
+     },
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 492,
+      "end": 713
+     },
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 715,
+      "end": 865
+     },
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 0,
+      "end": 80
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1652,
+    "ms": 23
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q32",
+   "family": "",
+   "category": "partial_supersession",
+   "activeDocuments": 2,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 82,
+      "end": 490
+     },
+     {
+      "document": "01_Initial/13_Internationale_Preismatrix.pdf",
+      "start": 0,
+      "end": 793
+     },
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 492,
+      "end": 713
+     },
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 715,
+      "end": 865
+     },
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 0,
+      "end": 80
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1652,
+    "ms": 20
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q33",
+   "family": "",
+   "category": "numeric_synthesis",
+   "activeDocuments": 2,
+   "evidence": {
+    "of": 3,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 492,
+      "end": 713
+     },
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 82,
+      "end": 490
+     },
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 0,
+      "end": 80
+     },
+     {
+      "document": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+      "start": 715,
+      "end": 865
+     },
+     {
+      "document": "01_Initial/22_Abrechnungsregel_Relay.md",
+      "start": 54,
+      "end": 375
+     },
+     {
+      "document": "01_Initial/22_Abrechnungsregel_Relay.md",
+      "start": 377,
+      "end": 576
+     },
+     {
+      "document": "01_Initial/22_Abrechnungsregel_Relay.md",
+      "start": 0,
+      "end": 52
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1431,
+    "ms": 26
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q34",
+   "family": "",
+   "category": "citation_duplicate",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [
+    "D23: Für die Produktivumgebung gilt: Die Aufbewahrungsfrist beträgt 30 Tage. Der Export ist in JSON und CSV möglich."
+   ],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
+      "start": 0,
+      "end": 773
+     },
+     {
+      "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
+      "start": 775,
+      "end": 823
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 821,
+    "ms": 24
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q35",
+   "family": "",
+   "category": "landscape_table",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
+      "start": 0,
+      "end": 773
+     },
+     {
+      "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
+      "start": 775,
+      "end": 823
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 821,
+    "ms": 18
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q36",
+   "family": "",
+   "category": "unicode",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
+      "start": 0,
+      "end": 773
+     },
+     {
+      "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
+      "start": 775,
+      "end": 823
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 821,
+    "ms": 18
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q37",
+   "family": "",
+   "category": "partial_ingestion",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
+      "start": 0,
+      "end": 773
+     },
+     {
+      "document": "01_Initial/23_Betriebshandbuch_Relay.pdf",
+      "start": 775,
+      "end": 823
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 821,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q38",
+   "family": "",
+   "category": "exception",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 763,
+      "end": 1196
+     },
+     {
+      "document": "01_Initial/12_Geraeteausstattung.pdf",
+      "start": 0,
+      "end": 761
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1194,
+    "ms": 18
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q39",
+   "family": "",
+   "category": "missing_evidence",
+   "activeDocuments": 2,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "02_Live_Uploads/18_Datenschutzrichtlinie_v2.0.pdf",
+      "start": 0,
+      "end": 792
+     },
+     {
+      "document": "01_Initial/18_Datenschutzrichtlinie_v1.0.pdf",
+      "start": 0,
+      "end": 766
+     },
+     {
+      "document": "01_Initial/18_Datenschutzrichtlinie_v1.0.pdf",
+      "start": 768,
+      "end": 816
+     },
+     {
+      "document": "02_Live_Uploads/18_Datenschutzrichtlinie_v2.0.pdf",
+      "start": 794,
+      "end": 842
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1654,
+    "ms": 21
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q40",
+   "family": "",
+   "category": "unit_scope",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/13_Internationale_Preismatrix.pdf",
+      "start": 0,
+      "end": 793
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 793,
+    "ms": 18
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q41",
+   "family": "",
+   "category": "genuine_conflict",
+   "activeDocuments": 2,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/24A_Supportbeschluss.md",
+      "start": 129,
+      "end": 317
+     },
+     {
+      "document": "01_Initial/24B_Supportbeschluss.md",
+      "start": 129,
+      "end": 317
+     },
+     {
+      "document": "01_Initial/24B_Supportbeschluss.md",
+      "start": 319,
+      "end": 451
+     },
+     {
+      "document": "01_Initial/24A_Supportbeschluss.md",
+      "start": 319,
+      "end": 451
+     },
+     {
+      "document": "01_Initial/24A_Supportbeschluss.md",
+      "start": 0,
+      "end": 127
+     },
+     {
+      "document": "01_Initial/24B_Supportbeschluss.md",
+      "start": 0,
+      "end": 127
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 894,
+    "ms": 22
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q42",
+   "family": "",
+   "category": "resolution",
+   "activeDocuments": 3,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/24A_Supportbeschluss.md",
+      "start": 129,
+      "end": 317
+     },
+     {
+      "document": "01_Initial/24B_Supportbeschluss.md",
+      "start": 129,
+      "end": 317
+     },
+     {
+      "document": "01_Initial/24B_Supportbeschluss.md",
+      "start": 319,
+      "end": 451
+     },
+     {
+      "document": "01_Initial/24A_Supportbeschluss.md",
+      "start": 319,
+      "end": 451
+     },
+     {
+      "document": "02_Live_Uploads/25_Klarstellung_Support.md",
+      "start": 91,
+      "end": 294
+     },
+     {
+      "document": "02_Live_Uploads/25_Klarstellung_Support.md",
+      "start": 0,
+      "end": 89
+     },
+     {
+      "document": "01_Initial/24A_Supportbeschluss.md",
+      "start": 0,
+      "end": 127
+     },
+     {
+      "document": "01_Initial/24B_Supportbeschluss.md",
+      "start": 0,
+      "end": 127
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 1186,
+    "ms": 24
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "Q43",
+   "family": "",
+   "category": "resolution_missing_value",
+   "activeDocuments": 1,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "02_Live_Uploads/25_Klarstellung_Support.md",
+      "start": 91,
+      "end": 294
+     },
+     {
+      "document": "02_Live_Uploads/25_Klarstellung_Support.md",
+      "start": 0,
+      "end": 89
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 292,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  }
+ ]
+}

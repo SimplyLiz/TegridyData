@@ -1,15 +1,18 @@
 /** Alle Dokumente eines Teils in einem echten Notebook, importiert wie in der App. */
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { basename, join } from 'node:path'
+import { basename, extname, join } from 'node:path'
 import type { Split } from '../../evals/load.ts'
 import type { EvalCase } from '../../evals/schema.ts'
 import { KnowledgeQueue } from '../../src/claims/queue.ts'
 import type { Embedder } from '../../src/embeddings/embedder.ts'
+import { docxExtractor } from '../../src/extract/docx.ts'
 import { mdExtractor } from '../../src/extract/md.ts'
+import { pdfExtractor } from '../../src/extract/pdf.ts'
 import { txtExtractor } from '../../src/extract/txt.ts'
 import { ImportQueue } from '../../src/import/queue.ts'
 import type { StructuredModel } from '../../src/model/structured.ts'
+import type { FileKind } from '../../src/shared/api.ts'
 import { hashBytes, originalFiles } from '../../src/store/files.ts'
 import { type Snapshot, Store } from '../../src/store/store.ts'
 import { describeError, documentTitles } from './format.ts'
@@ -47,6 +50,8 @@ export async function prepareCorpus(
   split: Split,
   embedder: Embedder,
   knowledge?: KnowledgeOptions,
+  /** Originaldateien, wenn `split.documents` nur ihren extrahierten Text enthält, also bei PDF und DOCX. */
+  originals?: ReadonlyMap<string, Uint8Array>,
 ): Promise<Corpus> {
   const dir = knowledge?.dir ?? mkdtempSync(join(tmpdir(), 'ancs-messung-'))
   if (knowledge) {
@@ -60,13 +65,27 @@ export async function prepareCorpus(
   }
   try {
     store = new Store(join(dir, 'ancs.db'))
-    const corpus = await importAll(split, embedder, store, dir, close, knowledge !== undefined)
+    const corpus = await importAll(
+      split,
+      embedder,
+      store,
+      dir,
+      close,
+      knowledge !== undefined,
+      originals,
+    )
     if (knowledge) await extractAll(corpus, knowledge)
     return corpus
   } catch (error) {
     close()
     throw error
   }
+}
+
+function kindOf(path: string): FileKind {
+  const kind = extname(path).slice(1)
+  if (kind === 'md' || kind === 'txt' || kind === 'pdf' || kind === 'docx') return kind
+  throw new Error(`${path}: unbekanntes Format`)
 }
 
 async function importAll(
@@ -76,13 +95,14 @@ async function importAll(
   dir: string,
   close: () => void,
   hasKnowledge: boolean,
+  originals?: ReadonlyMap<string, Uint8Array>,
 ): Promise<Corpus> {
   const files = originalFiles(join(dir, 'originals'))
   const problems: string[] = []
   const imports = new ImportQueue({
     store,
     files,
-    extractors: [txtExtractor, mdExtractor],
+    extractors: [txtExtractor, mdExtractor, pdfExtractor, docxExtractor],
     embedder,
     log: (message, error) => {
       problems.push(error === undefined ? message : `${message}: ${describeError(error)}`)
@@ -102,7 +122,7 @@ async function importAll(
     if (versions.has(path)) continue
     const title = titles.get(path)
     if (!title) throw new Error(`${path}: kein Titel in der Falldatei`)
-    const bytes = new TextEncoder().encode(text)
+    const bytes = originals?.get(path) ?? new TextEncoder().encode(text)
     const hash = hashBytes(bytes)
     files.write(hash, bytes)
     const result = store.registerVersion({
@@ -110,7 +130,7 @@ async function importAll(
       sourceId: null,
       title,
       fileName: basename(path),
-      kind: path.endsWith('.md') ? 'md' : 'txt',
+      kind: kindOf(path),
       hash,
     })
     if (!result.ok) throw new Error(`${path}: nicht registriert (${result.reason})`)

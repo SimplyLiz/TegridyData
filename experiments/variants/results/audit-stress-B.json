@@ -1,0 +1,3158 @@
+{
+ "meta": {
+  "pack": "stress",
+  "topK": 10,
+  "embedder": "bge-m3",
+  "model": null,
+  "knowledgeVersion": null,
+  "inputHash": "db891df56b7de6c806225dc1dcdd72bce129977d384c570197beeb702a940e34",
+  "gitSha": "d4befa86ceaad2da8a00d86936bd238e3fb5c838",
+  "changed": true,
+  "at": "2026-12-16T11:30:17.241Z",
+  "passages": 117
+ },
+ "rows": [
+  {
+   "id": "CE01-1",
+   "family": "NIM",
+   "category": "direct_conflict",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 2,
+    "missingB": [
+     "NIM-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [
+     "NIM-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [
+     "NIM-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 116,
+      "end": 397
+     },
+     {
+      "document": "01_Initial/Wiederherstellungstest_Dezember_NIMINFOS.md",
+      "start": 116,
+      "end": 280
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Nimbus_NIMREG.md",
+      "start": 111,
+      "end": 283
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 777,
+      "end": 987
+     },
+     {
+      "document": "01_Initial/Leitfaden_Wiederanlauf_NIMINFOT.txt",
+      "start": 107,
+      "end": 289
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 399,
+      "end": 590
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 0,
+      "end": 114
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 112,
+      "end": 403
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 115,
+      "end": 439
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Nimbus_NIMREG.md",
+      "start": 0,
+      "end": 109
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Nimbus_NIMREG.md",
+      "start": 285,
+      "end": 443
+     },
+     {
+      "document": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+      "start": 0,
+      "end": 790
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3761,
+    "ms": 25
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE01-2",
+   "family": "NIM",
+   "category": "paraphrase_conflict",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 2,
+    "missingB": [
+     "NIM-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [
+     "NIM-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [
+     "NIM-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 116,
+      "end": 397
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Wiederherstellungstest_Dezember_NIMINFOS.md",
+      "start": 116,
+      "end": 280
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Nimbus_NIMREG.md",
+      "start": 111,
+      "end": 283
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 777,
+      "end": 987
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 399,
+      "end": 590
+     },
+     {
+      "document": "01_Initial/Leitfaden_Wiederanlauf_NIMINFOT.txt",
+      "start": 107,
+      "end": 289
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 112,
+      "end": 403
+     },
+     {
+      "document": "01_Initial/Wiederherstellungstest_Dezember_NIMINFOS.md",
+      "start": 282,
+      "end": 467
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 0,
+      "end": 114
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Nimbus_NIMREG.md",
+      "start": 0,
+      "end": 109
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Nimbus_NIMREG.md",
+      "start": 285,
+      "end": 443
+     },
+     {
+      "document": "01_Initial/Quarz_Änderungslenkung_Produktion_QA270104.pdf",
+      "start": 0,
+      "end": 679
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3511,
+    "ms": 21
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE01-3",
+   "family": "NIM",
+   "category": "scope_negative_control",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 116,
+      "end": 397
+     },
+     {
+      "document": "01_Initial/Wiederherstellungstest_Dezember_NIMINFOS.md",
+      "start": 116,
+      "end": 280
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 777,
+      "end": 987
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Nimbus_NIMREG.md",
+      "start": 111,
+      "end": 283
+     },
+     {
+      "document": "01_Initial/Leitfaden_Wiederanlauf_NIMINFOT.txt",
+      "start": 107,
+      "end": 289
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 399,
+      "end": 590
+     },
+     {
+      "document": "01_Initial/Wiederherstellungstest_Dezember_NIMINFOS.md",
+      "start": 0,
+      "end": 114
+     },
+     {
+      "document": "01_Initial/Wiederherstellungstest_Dezember_NIMINFOS.md",
+      "start": 282,
+      "end": 467
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 112,
+      "end": 403
+     },
+     {
+      "document": "01_Initial/Archivkonzept_Auditprotokolle_DA270105.pdf",
+      "start": 0,
+      "end": 720
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 405,
+      "end": 560
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Nimbus_NIMREG.md",
+      "start": 0,
+      "end": 109
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3549,
+    "ms": 21
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE01-4",
+   "family": "NIM",
+   "category": "resolved_conflict",
+   "activeDocuments": 42,
+   "evidence": {
+    "of": 3,
+    "missingB": [
+     "NIM-B counterevidence",
+     "NIM-L resolution_evidence"
+    ],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [
+     "NIM-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [
+     "NIM-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 1,
+    "missingB": [
+     "NIM-L resolution_evidence"
+    ],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 116,
+      "end": 397
+     },
+     {
+      "document": "01_Initial/Wiederherstellungstest_Dezember_NIMINFOS.md",
+      "start": 116,
+      "end": 280
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Nimbus_NIMREG.md",
+      "start": 111,
+      "end": 283
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 777,
+      "end": 987
+     },
+     {
+      "document": "01_Initial/Leitfaden_Wiederanlauf_NIMINFOT.txt",
+      "start": 107,
+      "end": 289
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 399,
+      "end": 590
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 0,
+      "end": 114
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 112,
+      "end": 403
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 115,
+      "end": 439
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Nimbus_NIMREG.md",
+      "start": 0,
+      "end": 109
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Nimbus_NIMREG.md",
+      "start": 285,
+      "end": 443
+     },
+     {
+      "document": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+      "start": 0,
+      "end": 790
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3761,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE01-5",
+   "family": "NIM",
+   "category": "abstention_control",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 116,
+      "end": 397
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 777,
+      "end": 987
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Nimbus_NIMREG.md",
+      "start": 111,
+      "end": 283
+     },
+     {
+      "document": "01_Initial/Wiederherstellungstest_Dezember_NIMINFOS.md",
+      "start": 116,
+      "end": 280
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 399,
+      "end": 590
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 0,
+      "end": 114
+     },
+     {
+      "document": "01_Initial/Leitfaden_Wiederanlauf_NIMINFOT.txt",
+      "start": 107,
+      "end": 289
+     },
+     {
+      "document": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+      "start": 0,
+      "end": 790
+     },
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 114,
+      "end": 430
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Nimbus_NIMREG.md",
+      "start": 0,
+      "end": 109
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Nimbus_NIMREG.md",
+      "start": 285,
+      "end": 443
+     },
+     {
+      "document": "01_Initial/Quarz_Änderungslenkung_Produktion_QA270104.pdf",
+      "start": 0,
+      "end": 679
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 4141,
+    "ms": 21
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE02-1",
+   "family": "HEL",
+   "category": "direct_conflict",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 2,
+    "missingB": [
+     "HEL-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [
+     "HEL-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [
+     "HEL-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 114,
+      "end": 431
+     },
+     {
+      "document": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+      "start": 112,
+      "end": 279
+     },
+     {
+      "document": "01_Initial/Bereitschaftshandbuch_P1_SA270108.pdf",
+      "start": 0,
+      "end": 757
+     },
+     {
+      "document": "01_Initial/Leitfaden_Kundenkommunikation_HELINFOT.txt",
+      "start": 114,
+      "end": 290
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Helio_HELREG.md",
+      "start": 110,
+      "end": 311
+     },
+     {
+      "document": "01_Initial/Bereitschaftshandbuch_P1_SA270108.pdf",
+      "start": 759,
+      "end": 998
+     },
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 433,
+      "end": 582
+     },
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 0,
+      "end": 112
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+      "start": 0,
+      "end": 110
+     },
+     {
+      "document": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+      "start": 281,
+      "end": 466
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Helio_HELREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Helio_HELREG.md",
+      "start": 313,
+      "end": 471
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3454,
+    "ms": 21
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE02-2",
+   "family": "HEL",
+   "category": "paraphrase_conflict",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 2,
+    "missingB": [
+     "HEL-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [
+     "HEL-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [
+     "HEL-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Bereitschaftshandbuch_P1_SA270108.pdf",
+      "start": 0,
+      "end": 757
+     },
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 114,
+      "end": 431
+     },
+     {
+      "document": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+      "start": 112,
+      "end": 279
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Helio_HELREG.md",
+      "start": 110,
+      "end": 311
+     },
+     {
+      "document": "01_Initial/Bereitschaftshandbuch_P1_SA270108.pdf",
+      "start": 759,
+      "end": 998
+     },
+     {
+      "document": "01_Initial/Leitfaden_Kundenkommunikation_HELINFOT.txt",
+      "start": 114,
+      "end": 290
+     },
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 433,
+      "end": 582
+     },
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 0,
+      "end": 112
+     },
+     {
+      "document": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+      "start": 0,
+      "end": 110
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Quarz_Freigabestatistik_QUAINFOS.md",
+      "start": 110,
+      "end": 287
+     },
+     {
+      "document": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+      "start": 281,
+      "end": 466
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Helio_HELREG.md",
+      "start": 0,
+      "end": 108
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3473,
+    "ms": 20
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE02-3",
+   "family": "HEL",
+   "category": "scope_negative_control",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 114,
+      "end": 431
+     },
+     {
+      "document": "01_Initial/Bereitschaftshandbuch_P1_SA270108.pdf",
+      "start": 0,
+      "end": 757
+     },
+     {
+      "document": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+      "start": 112,
+      "end": 279
+     },
+     {
+      "document": "01_Initial/Bereitschaftshandbuch_P1_SA270108.pdf",
+      "start": 759,
+      "end": 998
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Helio_HELREG.md",
+      "start": 110,
+      "end": 311
+     },
+     {
+      "document": "01_Initial/Leitfaden_Kundenkommunikation_HELINFOT.txt",
+      "start": 114,
+      "end": 290
+     },
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 433,
+      "end": 582
+     },
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 0,
+      "end": 112
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+      "start": 0,
+      "end": 110
+     },
+     {
+      "document": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+      "start": 281,
+      "end": 466
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Helio_HELREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Helio_HELREG.md",
+      "start": 313,
+      "end": 471
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3454,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE02-4",
+   "family": "HEL",
+   "category": "resolved_conflict",
+   "activeDocuments": 42,
+   "evidence": {
+    "of": 3,
+    "missingB": [
+     "HEL-B counterevidence",
+     "HEL-L resolution_evidence"
+    ],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [
+     "HEL-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [
+     "HEL-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 1,
+    "missingB": [
+     "HEL-L resolution_evidence"
+    ],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 114,
+      "end": 431
+     },
+     {
+      "document": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+      "start": 112,
+      "end": 279
+     },
+     {
+      "document": "01_Initial/Bereitschaftshandbuch_P1_SA270108.pdf",
+      "start": 0,
+      "end": 757
+     },
+     {
+      "document": "01_Initial/Leitfaden_Kundenkommunikation_HELINFOT.txt",
+      "start": 114,
+      "end": 290
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Helio_HELREG.md",
+      "start": 110,
+      "end": 311
+     },
+     {
+      "document": "01_Initial/Bereitschaftshandbuch_P1_SA270108.pdf",
+      "start": 759,
+      "end": 998
+     },
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 433,
+      "end": 582
+     },
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 0,
+      "end": 112
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+      "start": 0,
+      "end": 110
+     },
+     {
+      "document": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+      "start": 281,
+      "end": 466
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Helio_HELREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Helio_HELREG.md",
+      "start": 313,
+      "end": 471
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3454,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE02-5",
+   "family": "HEL",
+   "category": "abstention_control",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 114,
+      "end": 431
+     },
+     {
+      "document": "01_Initial/Bereitschaftshandbuch_P1_SA270108.pdf",
+      "start": 0,
+      "end": 757
+     },
+     {
+      "document": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+      "start": 112,
+      "end": 279
+     },
+     {
+      "document": "01_Initial/Leitfaden_Kundenkommunikation_HELINFOT.txt",
+      "start": 114,
+      "end": 290
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Helio_HELREG.md",
+      "start": 110,
+      "end": 311
+     },
+     {
+      "document": "01_Initial/Bereitschaftshandbuch_P1_SA270108.pdf",
+      "start": 759,
+      "end": 998
+     },
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 433,
+      "end": 582
+     },
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 0,
+      "end": 112
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 116,
+      "end": 397
+     },
+     {
+      "document": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+      "start": 0,
+      "end": 110
+     },
+     {
+      "document": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+      "start": 281,
+      "end": 466
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Helio_HELREG.md",
+      "start": 0,
+      "end": 108
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3577,
+    "ms": 21
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE03-1",
+   "family": "ATL",
+   "category": "direct_conflict",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 3,
+    "missingB": [
+     "ATL-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [
+     "ATL-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [
+     "ATL-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Archivkonzept_Auditprotokolle_DA270105.pdf",
+      "start": 0,
+      "end": 720
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 112,
+      "end": 403
+     },
+     {
+      "document": "01_Initial/Audit-Export_Bedienhinweise_ATLINFOS.md",
+      "start": 114,
+      "end": 296
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Atlas_ATLREG.md",
+      "start": 110,
+      "end": 284
+     },
+     {
+      "document": "01_Initial/Archivbericht_ATLINFOT.txt",
+      "start": 98,
+      "end": 279
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 405,
+      "end": 560
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 0,
+      "end": 110
+     },
+     {
+      "document": "01_Initial/Anlage_zum_Kontinuitätsregister_BA270129.pdf",
+      "start": 0,
+      "end": 741
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 116,
+      "end": 397
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Atlas_ATLREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Atlas_ATLREG.md",
+      "start": 286,
+      "end": 444
+     },
+     {
+      "document": "01_Initial/Archivkonzept_Auditprotokolle_DA270105.pdf",
+      "start": 722,
+      "end": 940
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 4094,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE03-2",
+   "family": "ATL",
+   "category": "paraphrase_conflict",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 3,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Archivkonzept_Auditprotokolle_DA270105.pdf",
+      "start": 0,
+      "end": 720
+     },
+     {
+      "document": "01_Initial/Audit-Export_Bedienhinweise_ATLINFOS.md",
+      "start": 114,
+      "end": 296
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 112,
+      "end": 403
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Atlas_ATLREG.md",
+      "start": 110,
+      "end": 284
+     },
+     {
+      "document": "01_Initial/Archivbericht_ATLINFOT.txt",
+      "start": 98,
+      "end": 279
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 405,
+      "end": 560
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 0,
+      "end": 110
+     },
+     {
+      "document": "01_Initial/Anlage_zum_Kontinuitätsregister_BA270129.pdf",
+      "start": 0,
+      "end": 741
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Atlas_ATLREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+      "start": 0,
+      "end": 790
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 441,
+      "end": 614
+     },
+     {
+      "document": "01_Initial/Ergebnisliste_der_Datenklassifizierung_DA270119.pdf",
+      "start": 0,
+      "end": 740
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 5140,
+    "ms": 21
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE03-3",
+   "family": "ATL",
+   "category": "scope_negative_control",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 112,
+      "end": 403
+     },
+     {
+      "document": "01_Initial/Archivkonzept_Auditprotokolle_DA270105.pdf",
+      "start": 0,
+      "end": 720
+     },
+     {
+      "document": "01_Initial/Audit-Export_Bedienhinweise_ATLINFOS.md",
+      "start": 114,
+      "end": 296
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Atlas_ATLREG.md",
+      "start": 110,
+      "end": 284
+     },
+     {
+      "document": "01_Initial/Archivbericht_ATLINFOT.txt",
+      "start": 98,
+      "end": 279
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 405,
+      "end": 560
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 0,
+      "end": 110
+     },
+     {
+      "document": "01_Initial/Anlage_zum_Kontinuitätsregister_BA270129.pdf",
+      "start": 0,
+      "end": 741
+     },
+     {
+      "document": "01_Initial/Wiederherstellungstest_Dezember_NIMINFOS.md",
+      "start": 116,
+      "end": 280
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Atlas_ATLREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Atlas_ATLREG.md",
+      "start": 286,
+      "end": 444
+     },
+     {
+      "document": "01_Initial/Quarz_Änderungslenkung_Produktion_QA270104.pdf",
+      "start": 0,
+      "end": 679
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 4438,
+    "ms": 18
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE03-4",
+   "family": "ATL",
+   "category": "resolved_conflict",
+   "activeDocuments": 42,
+   "evidence": {
+    "of": 4,
+    "missingB": [
+     "ATL-B counterevidence",
+     "ATL-L resolution_evidence"
+    ],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [
+     "ATL-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [
+     "ATL-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 1,
+    "missingB": [
+     "ATL-L resolution_evidence"
+    ],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Archivkonzept_Auditprotokolle_DA270105.pdf",
+      "start": 0,
+      "end": 720
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 112,
+      "end": 403
+     },
+     {
+      "document": "01_Initial/Audit-Export_Bedienhinweise_ATLINFOS.md",
+      "start": 114,
+      "end": 296
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Atlas_ATLREG.md",
+      "start": 110,
+      "end": 284
+     },
+     {
+      "document": "01_Initial/Archivbericht_ATLINFOT.txt",
+      "start": 98,
+      "end": 279
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 405,
+      "end": 560
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 0,
+      "end": 110
+     },
+     {
+      "document": "01_Initial/Anlage_zum_Kontinuitätsregister_BA270129.pdf",
+      "start": 0,
+      "end": 741
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 116,
+      "end": 397
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Atlas_ATLREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Atlas_ATLREG.md",
+      "start": 286,
+      "end": 444
+     },
+     {
+      "document": "01_Initial/Archivkonzept_Auditprotokolle_DA270105.pdf",
+      "start": 722,
+      "end": 940
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 4094,
+    "ms": 18
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE03-5",
+   "family": "ATL",
+   "category": "abstention_control",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Archivkonzept_Auditprotokolle_DA270105.pdf",
+      "start": 0,
+      "end": 720
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 112,
+      "end": 403
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Atlas_ATLREG.md",
+      "start": 110,
+      "end": 284
+     },
+     {
+      "document": "01_Initial/Audit-Export_Bedienhinweise_ATLINFOS.md",
+      "start": 114,
+      "end": 296
+     },
+     {
+      "document": "01_Initial/Archivbericht_ATLINFOT.txt",
+      "start": 98,
+      "end": 279
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 116,
+      "end": 397
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 0,
+      "end": 110
+     },
+     {
+      "document": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+      "start": 405,
+      "end": 560
+     },
+     {
+      "document": "01_Initial/Wiederherstellungstest_Dezember_NIMINFOS.md",
+      "start": 116,
+      "end": 280
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Atlas_ATLREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Atlas_ATLREG.md",
+      "start": 286,
+      "end": 444
+     },
+     {
+      "document": "01_Initial/Archivkonzept_Auditprotokolle_DA270105.pdf",
+      "start": 722,
+      "end": 940
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3517,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE04-1",
+   "family": "FJO",
+   "category": "direct_conflict",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 2,
+    "missingB": [
+     "FJO-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [
+     "FJO-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [
+     "FJO-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+      "start": 0,
+      "end": 790
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 115,
+      "end": 439
+     },
+     {
+      "document": "01_Initial/Versandstatistik_Fjord_FJOINFOS.md",
+      "start": 107,
+      "end": 297
+     },
+     {
+      "document": "01_Initial/Annahmebedingungen_Retouren_FJOINFOT.txt",
+      "start": 112,
+      "end": 315
+     },
+     {
+      "document": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+      "start": 792,
+      "end": 1035
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Fjord_FJOREG.md",
+      "start": 110,
+      "end": 315
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 441,
+      "end": 614
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 0,
+      "end": 113
+     },
+     {
+      "document": "01_Initial/Bereitschaftshandbuch_P1_SA270108.pdf",
+      "start": 0,
+      "end": 757
+     },
+     {
+      "document": "01_Initial/Versandstatistik_Fjord_FJOINFOS.md",
+      "start": 0,
+      "end": 105
+     },
+     {
+      "document": "01_Initial/Leitfaden_Kundenkommunikation_HELINFOT.txt",
+      "start": 114,
+      "end": 290
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Fjord_FJOREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Fjord_FJOREG.md",
+      "start": 317,
+      "end": 475
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3545,
+    "ms": 20
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE04-2",
+   "family": "FJO",
+   "category": "paraphrase_conflict",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 115,
+      "end": 439
+     },
+     {
+      "document": "01_Initial/Versandstatistik_Fjord_FJOINFOS.md",
+      "start": 107,
+      "end": 297
+     },
+     {
+      "document": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+      "start": 0,
+      "end": 790
+     },
+     {
+      "document": "01_Initial/Annahmebedingungen_Retouren_FJOINFOT.txt",
+      "start": 112,
+      "end": 315
+     },
+     {
+      "document": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+      "start": 792,
+      "end": 1035
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Fjord_FJOREG.md",
+      "start": 110,
+      "end": 315
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 441,
+      "end": 614
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 0,
+      "end": 113
+     },
+     {
+      "document": "01_Initial/Versandstatistik_Fjord_FJOINFOS.md",
+      "start": 0,
+      "end": 105
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 116,
+      "end": 397
+     },
+     {
+      "document": "01_Initial/Anhang_zur_Dispositionsfreigabe_LA270123.md",
+      "start": 262,
+      "end": 532
+     },
+     {
+      "document": "01_Initial/Leitfaden_Kundenkommunikation_HELINFOT.txt",
+      "start": 114,
+      "end": 290
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Fjord_FJOREG.md",
+      "start": 0,
+      "end": 108
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3181,
+    "ms": 22
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE04-3",
+   "family": "FJO",
+   "category": "scope_negative_control",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 115,
+      "end": 439
+     },
+     {
+      "document": "01_Initial/Versandstatistik_Fjord_FJOINFOS.md",
+      "start": 107,
+      "end": 297
+     },
+     {
+      "document": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+      "start": 0,
+      "end": 790
+     },
+     {
+      "document": "01_Initial/Annahmebedingungen_Retouren_FJOINFOT.txt",
+      "start": 112,
+      "end": 315
+     },
+     {
+      "document": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+      "start": 792,
+      "end": 1035
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Fjord_FJOREG.md",
+      "start": 110,
+      "end": 315
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 441,
+      "end": 614
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 0,
+      "end": 113
+     },
+     {
+      "document": "01_Initial/Versandstatistik_Fjord_FJOINFOS.md",
+      "start": 0,
+      "end": 105
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 399,
+      "end": 590
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Fjord_FJOREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Fjord_FJOREG.md",
+      "start": 317,
+      "end": 475
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3578,
+    "ms": 20
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE04-4",
+   "family": "FJO",
+   "category": "resolved_conflict",
+   "activeDocuments": 42,
+   "evidence": {
+    "of": 3,
+    "missingB": [
+     "FJO-B counterevidence",
+     "FJO-L resolution_evidence"
+    ],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [
+     "FJO-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [
+     "FJO-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 1,
+    "missingB": [
+     "FJO-L resolution_evidence"
+    ],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+      "start": 0,
+      "end": 790
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 115,
+      "end": 439
+     },
+     {
+      "document": "01_Initial/Versandstatistik_Fjord_FJOINFOS.md",
+      "start": 107,
+      "end": 297
+     },
+     {
+      "document": "01_Initial/Annahmebedingungen_Retouren_FJOINFOT.txt",
+      "start": 112,
+      "end": 315
+     },
+     {
+      "document": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+      "start": 792,
+      "end": 1035
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Fjord_FJOREG.md",
+      "start": 110,
+      "end": 315
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 441,
+      "end": 614
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 0,
+      "end": 113
+     },
+     {
+      "document": "01_Initial/Bereitschaftshandbuch_P1_SA270108.pdf",
+      "start": 0,
+      "end": 757
+     },
+     {
+      "document": "01_Initial/Versandstatistik_Fjord_FJOINFOS.md",
+      "start": 0,
+      "end": 105
+     },
+     {
+      "document": "01_Initial/Leitfaden_Kundenkommunikation_HELINFOT.txt",
+      "start": 114,
+      "end": 290
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Fjord_FJOREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Fjord_FJOREG.md",
+      "start": 317,
+      "end": 475
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3545,
+    "ms": 20
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE04-5",
+   "family": "FJO",
+   "category": "abstention_control",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Annahmebedingungen_Retouren_FJOINFOT.txt",
+      "start": 112,
+      "end": 315
+     },
+     {
+      "document": "01_Initial/Versandstatistik_Fjord_FJOINFOS.md",
+      "start": 107,
+      "end": 297
+     },
+     {
+      "document": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+      "start": 0,
+      "end": 790
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 115,
+      "end": 439
+     },
+     {
+      "document": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+      "start": 792,
+      "end": 1035
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Fjord_FJOREG.md",
+      "start": 110,
+      "end": 315
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 441,
+      "end": 614
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 0,
+      "end": 113
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Versandstatistik_Fjord_FJOINFOS.md",
+      "start": 0,
+      "end": 105
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Fjord_FJOREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Fjord_FJOREG.md",
+      "start": 317,
+      "end": 475
+     },
+     {
+      "document": "01_Initial/Versandstatistik_Fjord_FJOINFOS.md",
+      "start": 299,
+      "end": 484
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3572,
+    "ms": 20
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE05-1",
+   "family": "MOS",
+   "category": "direct_conflict",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 3,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Mosaik_Freigabehandbuch_FA270109.pdf",
+      "start": 0,
+      "end": 780
+     },
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 114,
+      "end": 430
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+      "start": 111,
+      "end": 316
+     },
+     {
+      "document": "01_Initial/Leitfaden_Monatsabschluss_MOSINFOT.txt",
+      "start": 110,
+      "end": 311
+     },
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 432,
+      "end": 618
+     },
+     {
+      "document": "01_Initial/Gutschriftenreport_Januar_MOSINFOS.md",
+      "start": 110,
+      "end": 255
+     },
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 0,
+      "end": 112
+     },
+     {
+      "document": "01_Initial/Anlage_zur_Kompetenzmatrix_FA270127.pdf",
+      "start": 0,
+      "end": 729
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 116,
+      "end": 444
+     },
+     {
+      "document": "01_Initial/Anlage_zum_Kontinuitätsregister_BA270129.pdf",
+      "start": 0,
+      "end": 741
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+      "start": 0,
+      "end": 109
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+      "start": 318,
+      "end": 476
+     },
+     {
+      "document": "01_Initial/Mosaik_Freigabehandbuch_FA270109.pdf",
+      "start": 782,
+      "end": 1000
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 4228,
+    "ms": 20
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE05-2",
+   "family": "MOS",
+   "category": "paraphrase_conflict",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 3,
+    "missingB": [
+     "MOS-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [
+     "MOS-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [
+     "MOS-B counterevidence"
+    ],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Mosaik_Freigabehandbuch_FA270109.pdf",
+      "start": 0,
+      "end": 780
+     },
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 114,
+      "end": 430
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+      "start": 111,
+      "end": 316
+     },
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 432,
+      "end": 618
+     },
+     {
+      "document": "01_Initial/Leitfaden_Monatsabschluss_MOSINFOT.txt",
+      "start": 110,
+      "end": 311
+     },
+     {
+      "document": "01_Initial/Gutschriftenreport_Januar_MOSINFOS.md",
+      "start": 110,
+      "end": 255
+     },
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 0,
+      "end": 112
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 116,
+      "end": 444
+     },
+     {
+      "document": "01_Initial/Bereitschaftshandbuch_P1_SA270108.pdf",
+      "start": 0,
+      "end": 757
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+      "start": 0,
+      "end": 109
+     },
+     {
+      "document": "01_Initial/Archivkonzept_Auditprotokolle_DA270105.pdf",
+      "start": 0,
+      "end": 720
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+      "start": 318,
+      "end": 476
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 4792,
+    "ms": 20
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE05-3",
+   "family": "MOS",
+   "category": "scope_negative_control",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 114,
+      "end": 430
+     },
+     {
+      "document": "01_Initial/Mosaik_Freigabehandbuch_FA270109.pdf",
+      "start": 0,
+      "end": 780
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+      "start": 111,
+      "end": 316
+     },
+     {
+      "document": "01_Initial/Leitfaden_Monatsabschluss_MOSINFOT.txt",
+      "start": 110,
+      "end": 311
+     },
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 432,
+      "end": 618
+     },
+     {
+      "document": "01_Initial/Gutschriftenreport_Januar_MOSINFOS.md",
+      "start": 110,
+      "end": 255
+     },
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 0,
+      "end": 112
+     },
+     {
+      "document": "01_Initial/Anlage_zur_Kompetenzmatrix_FA270127.pdf",
+      "start": 0,
+      "end": 729
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 116,
+      "end": 444
+     },
+     {
+      "document": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+      "start": 115,
+      "end": 439
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+      "start": 0,
+      "end": 109
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+      "start": 318,
+      "end": 476
+     },
+     {
+      "document": "01_Initial/Mosaik_Freigabehandbuch_FA270109.pdf",
+      "start": 782,
+      "end": 1000
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3811,
+    "ms": 20
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE05-4",
+   "family": "MOS",
+   "category": "resolved_conflict",
+   "activeDocuments": 42,
+   "evidence": {
+    "of": 4,
+    "missingB": [
+     "MOS-L resolution_evidence"
+    ],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 1,
+    "missingB": [
+     "MOS-L resolution_evidence"
+    ],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Mosaik_Freigabehandbuch_FA270109.pdf",
+      "start": 0,
+      "end": 780
+     },
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 114,
+      "end": 430
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+      "start": 111,
+      "end": 316
+     },
+     {
+      "document": "01_Initial/Leitfaden_Monatsabschluss_MOSINFOT.txt",
+      "start": 110,
+      "end": 311
+     },
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 432,
+      "end": 618
+     },
+     {
+      "document": "01_Initial/Gutschriftenreport_Januar_MOSINFOS.md",
+      "start": 110,
+      "end": 255
+     },
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 0,
+      "end": 112
+     },
+     {
+      "document": "01_Initial/Anlage_zur_Kompetenzmatrix_FA270127.pdf",
+      "start": 0,
+      "end": 729
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 116,
+      "end": 444
+     },
+     {
+      "document": "01_Initial/Anlage_zum_Kontinuitätsregister_BA270129.pdf",
+      "start": 0,
+      "end": 741
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+      "start": 0,
+      "end": 109
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+      "start": 318,
+      "end": 476
+     },
+     {
+      "document": "01_Initial/Mosaik_Freigabehandbuch_FA270109.pdf",
+      "start": 782,
+      "end": 1000
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 4228,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE05-5",
+   "family": "MOS",
+   "category": "abstention_control",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Mosaik_Freigabehandbuch_FA270109.pdf",
+      "start": 0,
+      "end": 780
+     },
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 114,
+      "end": 430
+     },
+     {
+      "document": "01_Initial/Leitfaden_Monatsabschluss_MOSINFOT.txt",
+      "start": 110,
+      "end": 311
+     },
+     {
+      "document": "01_Initial/Gutschriftenreport_Januar_MOSINFOS.md",
+      "start": 110,
+      "end": 255
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+      "start": 111,
+      "end": 316
+     },
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 432,
+      "end": 618
+     },
+     {
+      "document": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+      "start": 0,
+      "end": 112
+     },
+     {
+      "document": "01_Initial/Anlage_zur_Kompetenzmatrix_FA270127.pdf",
+      "start": 0,
+      "end": 729
+     },
+     {
+      "document": "01_Initial/Anlage_zum_Kontinuitätsregister_BA270129.pdf",
+      "start": 0,
+      "end": 741
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+      "start": 0,
+      "end": 109
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+      "start": 318,
+      "end": 476
+     },
+     {
+      "document": "01_Initial/Mosaik_Freigabehandbuch_FA270109.pdf",
+      "start": 782,
+      "end": 1000
+     },
+     {
+      "document": "01_Initial/Quarz_Änderungslenkung_Produktion_QA270104.pdf",
+      "start": 0,
+      "end": 679
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 4579,
+    "ms": 18
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE06-1",
+   "family": "QUA",
+   "category": "direct_conflict",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Quarz_Änderungslenkung_Produktion_QA270104.pdf",
+      "start": 0,
+      "end": 679
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 116,
+      "end": 444
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Quarz_QUAREG.md",
+      "start": 110,
+      "end": 314
+     },
+     {
+      "document": "01_Initial/Quarz_Änderungslenkung_Produktion_QA270104.pdf",
+      "start": 681,
+      "end": 1050
+     },
+     {
+      "document": "01_Initial/Arbeitsanweisung_Vorprüfung_QUAINFOT.txt",
+      "start": 112,
+      "end": 313
+     },
+     {
+      "document": "01_Initial/Quarz_Freigabestatistik_QUAINFOS.md",
+      "start": 110,
+      "end": 287
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 446,
+      "end": 619
+     },
+     {
+      "document": "01_Initial/Anlage_zur_Kontrollpunktliste_QA270118.md",
+      "start": 262,
+      "end": 541
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 0,
+      "end": 114
+     },
+     {
+      "document": "01_Initial/Mosaik_Freigabehandbuch_FA270109.pdf",
+      "start": 0,
+      "end": 780
+     },
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 114,
+      "end": 431
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Quarz_QUAREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Quarz_Freigabestatistik_QUAINFOS.md",
+      "start": 0,
+      "end": 108
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3837,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE06-2",
+   "family": "QUA",
+   "category": "paraphrase_conflict",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Quarz_Änderungslenkung_Produktion_QA270104.pdf",
+      "start": 0,
+      "end": 679
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 116,
+      "end": 444
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 446,
+      "end": 619
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Quarz_QUAREG.md",
+      "start": 110,
+      "end": 314
+     },
+     {
+      "document": "01_Initial/Quarz_Änderungslenkung_Produktion_QA270104.pdf",
+      "start": 681,
+      "end": 1050
+     },
+     {
+      "document": "01_Initial/Arbeitsanweisung_Vorprüfung_QUAINFOT.txt",
+      "start": 112,
+      "end": 313
+     },
+     {
+      "document": "01_Initial/Quarz_Freigabestatistik_QUAINFOS.md",
+      "start": 110,
+      "end": 287
+     },
+     {
+      "document": "01_Initial/Anlage_zur_Kontrollpunktliste_QA270118.md",
+      "start": 262,
+      "end": 541
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 0,
+      "end": 114
+     },
+     {
+      "document": "01_Initial/Quarz_Freigabestatistik_QUAINFOS.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Leitfaden_Wiederanlauf_NIMINFOT.txt",
+      "start": 107,
+      "end": 289
+     },
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 114,
+      "end": 431
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Quarz_QUAREG.md",
+      "start": 0,
+      "end": 108
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3239,
+    "ms": 20
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE06-3",
+   "family": "QUA",
+   "category": "scope_negative_control",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 116,
+      "end": 444
+     },
+     {
+      "document": "01_Initial/Quarz_Änderungslenkung_Produktion_QA270104.pdf",
+      "start": 0,
+      "end": 679
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Quarz_QUAREG.md",
+      "start": 110,
+      "end": 314
+     },
+     {
+      "document": "01_Initial/Quarz_Änderungslenkung_Produktion_QA270104.pdf",
+      "start": 681,
+      "end": 1050
+     },
+     {
+      "document": "01_Initial/Arbeitsanweisung_Vorprüfung_QUAINFOT.txt",
+      "start": 112,
+      "end": 313
+     },
+     {
+      "document": "01_Initial/Quarz_Freigabestatistik_QUAINFOS.md",
+      "start": 110,
+      "end": 287
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 446,
+      "end": 619
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 0,
+      "end": 114
+     },
+     {
+      "document": "01_Initial/Anlage_zur_Kontrollpunktliste_QA270118.md",
+      "start": 262,
+      "end": 541
+     },
+     {
+      "document": "01_Initial/Anlage_zur_Kontrollpunktliste_QA270118.md",
+      "start": 113,
+      "end": 260
+     },
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 114,
+      "end": 431
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Quarz_QUAREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Quarz_Freigabestatistik_QUAINFOS.md",
+      "start": 0,
+      "end": 108
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3204,
+    "ms": 21
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE06-4",
+   "family": "QUA",
+   "category": "resolved_conflict",
+   "activeDocuments": 42,
+   "evidence": {
+    "of": 3,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 2,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 1,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Quarz_Änderungslenkung_Produktion_QA270104.pdf",
+      "start": 0,
+      "end": 679
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 116,
+      "end": 444
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Quarz_QUAREG.md",
+      "start": 110,
+      "end": 314
+     },
+     {
+      "document": "01_Initial/Quarz_Änderungslenkung_Produktion_QA270104.pdf",
+      "start": 681,
+      "end": 1050
+     },
+     {
+      "document": "01_Initial/Arbeitsanweisung_Vorprüfung_QUAINFOT.txt",
+      "start": 112,
+      "end": 313
+     },
+     {
+      "document": "01_Initial/Quarz_Freigabestatistik_QUAINFOS.md",
+      "start": 110,
+      "end": 287
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 446,
+      "end": 619
+     },
+     {
+      "document": "01_Initial/Anlage_zur_Kontrollpunktliste_QA270118.md",
+      "start": 262,
+      "end": 541
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 0,
+      "end": 114
+     },
+     {
+      "document": "02_Live_Uploads/Korrektur_der_Kontrollpunktliste_QA270201.md",
+      "start": 116,
+      "end": 414
+     },
+     {
+      "document": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+      "start": 114,
+      "end": 431
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Quarz_QUAREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Quarz_Freigabestatistik_QUAINFOS.md",
+      "start": 0,
+      "end": 108
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 3355,
+    "ms": 19
+   },
+   "c": null,
+   "d": null
+  },
+  {
+   "id": "CE06-5",
+   "family": "QUA",
+   "category": "abstention_control",
+   "activeDocuments": 36,
+   "evidence": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "counter": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "endpoints": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "resolution": {
+    "of": 0,
+    "missingB": [],
+    "missingC": null
+   },
+   "unreadable": [],
+   "b": {
+    "passages": [
+     {
+      "document": "01_Initial/Quarz_Änderungslenkung_Produktion_QA270104.pdf",
+      "start": 0,
+      "end": 679
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 116,
+      "end": 444
+     },
+     {
+      "document": "01_Initial/Quarz_Freigabestatistik_QUAINFOS.md",
+      "start": 110,
+      "end": 287
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Quarz_QUAREG.md",
+      "start": 110,
+      "end": 314
+     },
+     {
+      "document": "01_Initial/Arbeitsanweisung_Vorprüfung_QUAINFOT.txt",
+      "start": 112,
+      "end": 313
+     },
+     {
+      "document": "01_Initial/Quarz_Änderungslenkung_Produktion_QA270104.pdf",
+      "start": 681,
+      "end": 1050
+     },
+     {
+      "document": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+      "start": 0,
+      "end": 114
+     },
+     {
+      "document": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+      "start": 0,
+      "end": 790
+     },
+     {
+      "document": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+      "start": 116,
+      "end": 397
+     },
+     {
+      "document": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+      "start": 0,
+      "end": 775
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Quarz_QUAREG.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Quarz_Freigabestatistik_QUAINFOS.md",
+      "start": 0,
+      "end": 108
+     },
+     {
+      "document": "01_Initial/Registerübersicht_Quarz_QUAREG.md",
+      "start": 316,
+      "end": 474
+     }
+    ],
+    "added": 0,
+    "notes": [],
+    "chars": 4292,
+    "ms": 20
+   },
+   "c": null,
+   "d": null
+  }
+ ]
+}

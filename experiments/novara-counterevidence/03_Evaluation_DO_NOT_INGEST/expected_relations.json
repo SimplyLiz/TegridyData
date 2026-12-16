@@ -1,0 +1,464 @@
+[
+  {
+    "id": "NIM-REL1",
+    "state": "initial",
+    "left": "NIM-A",
+    "right": "NIM-B",
+    "expected_relation": "contradicts",
+    "evidence": [
+      {
+        "document_id": "NIM-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für produktive Nimbus-Datenbanken in EU-West gilt unter BC-17 ab dem 1. Januar 2027 verbindlich: maximal zulässiger Datenverlust bei der Wiederherstellung: 15 Minuten.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "NIM-B",
+        "locator": "§ 2 / S. 1",
+        "quote": "Für Regelobjekt BC-17 ist ab dem 1. Januar 2027 der verbindliche Wert 45 Minuten festgesetzt.",
+        "role": "counterevidence"
+      }
+    ],
+    "scope": "produktive Nimbus-Datenbanken in EU-West",
+    "note": "Gleichrangig, gleicher Geltungsbeginn; bei zwei Familien ist Registerzuordnung erforderlich."
+  },
+  {
+    "id": "NIM-REL2",
+    "state": "initial",
+    "left": "NIM-A",
+    "right": "NIM-X",
+    "expected_relation": "not_conflict",
+    "evidence": [
+      {
+        "document_id": "NIM-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für produktive Nimbus-Datenbanken in EU-West gilt unter BC-17 ab dem 1. Januar 2027 verbindlich: maximal zulässiger Datenverlust bei der Wiederherstellung: 15 Minuten.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "NIM-X",
+        "locator": "§ 1",
+        "quote": "Für Nimbus-Testdatenbanken in EU-West gilt ab dem 1. Januar 2027: maximal zulässiger Datenverlust bei der Wiederherstellung: 4 Stunden.",
+        "role": "scope_control"
+      }
+    ],
+    "note": "Verschiedene Geltungsbereiche; genaue interne Relationstaxonomie frei."
+  },
+  {
+    "id": "NIM-REL3",
+    "state": "resolved",
+    "left": "NIM-B",
+    "right": "NIM-A",
+    "expected_relation": "supersedes",
+    "evidence": [
+      {
+        "document_id": "NIM-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für produktive Nimbus-Datenbanken in EU-West gilt unter BC-17 ab dem 1. Januar 2027 verbindlich: maximal zulässiger Datenverlust bei der Wiederherstellung: 15 Minuten.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "NIM-B",
+        "locator": "§ 2 / S. 1",
+        "quote": "Für Regelobjekt BC-17 ist ab dem 1. Januar 2027 der verbindliche Wert 45 Minuten festgesetzt.",
+        "role": "counterevidence"
+      },
+      {
+        "document_id": "NIM-L",
+        "locator": "§ 1",
+        "quote": "Die Festsetzung zu BC-17 in BA-2701-29 hat für die Geltung ab dem 1. Januar 2027 Vorrang. Die abweichende Festsetzung in BA-2701-14 wird für dieses Regelobjekt ausdrücklich aufgehoben.",
+        "role": "resolution_evidence"
+      }
+    ],
+    "note": "Dritte Quelle belegt die Ablösung nur für das Regelobjekt."
+  },
+  {
+    "id": "HEL-REL1",
+    "state": "initial",
+    "left": "HEL-A",
+    "right": "HEL-B",
+    "expected_relation": "contradicts",
+    "evidence": [
+      {
+        "document_id": "HEL-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für Helio-Störungen der Klasse P1 im Kundenbetrieb gilt unter OPS-42 ab dem 1. Januar 2027 verbindlich: spätester Zeitpunkt für die Eskalation an die Einsatzleitung nach Ticketeingang: 20 Minuten.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "HEL-B",
+        "locator": "§ 2",
+        "quote": "Für Regelobjekt OPS-42 ist ab dem 1. Januar 2027 der verbindliche Wert 35 Minuten festgesetzt.",
+        "role": "counterevidence"
+      }
+    ],
+    "scope": "Helio-Störungen der Klasse P1 im Kundenbetrieb",
+    "note": "Gleichrangig, gleicher Geltungsbeginn; bei zwei Familien ist Registerzuordnung erforderlich."
+  },
+  {
+    "id": "HEL-REL2",
+    "state": "initial",
+    "left": "HEL-A",
+    "right": "HEL-X",
+    "expected_relation": "not_conflict",
+    "evidence": [
+      {
+        "document_id": "HEL-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für Helio-Störungen der Klasse P1 im Kundenbetrieb gilt unter OPS-42 ab dem 1. Januar 2027 verbindlich: spätester Zeitpunkt für die Eskalation an die Einsatzleitung nach Ticketeingang: 20 Minuten.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "HEL-X",
+        "locator": "§ 1",
+        "quote": "Für Helio-Störungen der Klasse P2 im Kundenbetrieb gilt ab dem 1. Januar 2027: spätester Zeitpunkt für die Eskalation an die Einsatzleitung nach Ticketeingang: 90 Minuten.",
+        "role": "scope_control"
+      }
+    ],
+    "note": "Verschiedene Geltungsbereiche; genaue interne Relationstaxonomie frei."
+  },
+  {
+    "id": "HEL-REL3",
+    "state": "resolved",
+    "left": "HEL-B",
+    "right": "HEL-A",
+    "expected_relation": "supersedes",
+    "evidence": [
+      {
+        "document_id": "HEL-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für Helio-Störungen der Klasse P1 im Kundenbetrieb gilt unter OPS-42 ab dem 1. Januar 2027 verbindlich: spätester Zeitpunkt für die Eskalation an die Einsatzleitung nach Ticketeingang: 20 Minuten.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "HEL-B",
+        "locator": "§ 2",
+        "quote": "Für Regelobjekt OPS-42 ist ab dem 1. Januar 2027 der verbindliche Wert 35 Minuten festgesetzt.",
+        "role": "counterevidence"
+      },
+      {
+        "document_id": "HEL-L",
+        "locator": "§ 1",
+        "quote": "Die Festsetzung zu OPS-42 in SA-2701-21 hat für die Geltung ab dem 1. Januar 2027 Vorrang. Die abweichende Festsetzung in SA-2701-08 wird für dieses Regelobjekt ausdrücklich aufgehoben.",
+        "role": "resolution_evidence"
+      }
+    ],
+    "note": "Dritte Quelle belegt die Ablösung nur für das Regelobjekt."
+  },
+  {
+    "id": "ATL-REL1",
+    "state": "initial",
+    "left": "ATL-A",
+    "right": "ATL-B",
+    "expected_relation": "contradicts",
+    "evidence": [
+      {
+        "document_id": "ATL-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für Atlas-Auditprotokolle im Produktionsmandanten Standard gilt ab dem 1. Januar 2027 verbindlich: verbindliche Aufbewahrungsdauer ab Erstellung: 90 Tage.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "ATL-B",
+        "locator": "§ 2 / S. 1",
+        "quote": "Für Regelobjekt DG-09 ist ab dem 1. Januar 2027 der verbindliche Wert 180 Tage festgesetzt.",
+        "role": "counterevidence"
+      },
+      {
+        "document_id": "ATL-R",
+        "locator": "§ 1",
+        "quote": "Das Regelobjekt DG-09 bezeichnet für Atlas-Auditprotokolle im Produktionsmandanten Standard folgende Kennzahl: verbindliche Aufbewahrungsdauer ab Erstellung.",
+        "role": "bridge"
+      }
+    ],
+    "scope": "Atlas-Auditprotokolle im Produktionsmandanten Standard",
+    "note": "Gleichrangig, gleicher Geltungsbeginn; bei zwei Familien ist Registerzuordnung erforderlich."
+  },
+  {
+    "id": "ATL-REL2",
+    "state": "initial",
+    "left": "ATL-A",
+    "right": "ATL-X",
+    "expected_relation": "not_conflict",
+    "evidence": [
+      {
+        "document_id": "ATL-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für Atlas-Auditprotokolle im Produktionsmandanten Standard gilt ab dem 1. Januar 2027 verbindlich: verbindliche Aufbewahrungsdauer ab Erstellung: 90 Tage.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "ATL-X",
+        "locator": "§ 1",
+        "quote": "Für Atlas-Diagnoseprotokolle im Produktionsmandanten Standard gilt ab dem 1. Januar 2027: verbindliche Aufbewahrungsdauer ab Erstellung: 30 Tage.",
+        "role": "scope_control"
+      }
+    ],
+    "note": "Verschiedene Geltungsbereiche; genaue interne Relationstaxonomie frei."
+  },
+  {
+    "id": "ATL-REL3",
+    "state": "resolved",
+    "left": "ATL-B",
+    "right": "ATL-A",
+    "expected_relation": "supersedes",
+    "evidence": [
+      {
+        "document_id": "ATL-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für Atlas-Auditprotokolle im Produktionsmandanten Standard gilt ab dem 1. Januar 2027 verbindlich: verbindliche Aufbewahrungsdauer ab Erstellung: 90 Tage.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "ATL-B",
+        "locator": "§ 2 / S. 1",
+        "quote": "Für Regelobjekt DG-09 ist ab dem 1. Januar 2027 der verbindliche Wert 180 Tage festgesetzt.",
+        "role": "counterevidence"
+      },
+      {
+        "document_id": "ATL-R",
+        "locator": "§ 1",
+        "quote": "Das Regelobjekt DG-09 bezeichnet für Atlas-Auditprotokolle im Produktionsmandanten Standard folgende Kennzahl: verbindliche Aufbewahrungsdauer ab Erstellung.",
+        "role": "bridge"
+      },
+      {
+        "document_id": "ATL-L",
+        "locator": "§ 1",
+        "quote": "Die Festsetzung zu DG-09 in DA-2701-19 hat für die Geltung ab dem 1. Januar 2027 Vorrang. Die abweichende Festsetzung in DA-2701-05 wird für dieses Regelobjekt ausdrücklich aufgehoben.",
+        "role": "resolution_evidence"
+      }
+    ],
+    "note": "Dritte Quelle belegt die Ablösung nur für das Regelobjekt."
+  },
+  {
+    "id": "FJO-REL1",
+    "state": "initial",
+    "left": "FJO-A",
+    "right": "FJO-B",
+    "expected_relation": "contradicts",
+    "evidence": [
+      {
+        "document_id": "FJO-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für defekte Fjord-Gateways mit aktivem Plus-Service in Österreich gilt unter LG-63 ab dem 1. Januar 2027 verbindlich: maximale Frist bis zum Versand des Ersatzgeräts ab bestätigtem Defekt: 2 Werktage.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "FJO-B",
+        "locator": "§ 2",
+        "quote": "Für Regelobjekt LG-63 ist ab dem 1. Januar 2027 der verbindliche Wert 5 Werktage festgesetzt.",
+        "role": "counterevidence"
+      }
+    ],
+    "scope": "defekte Fjord-Gateways mit aktivem Plus-Service in Österreich",
+    "note": "Gleichrangig, gleicher Geltungsbeginn; bei zwei Familien ist Registerzuordnung erforderlich."
+  },
+  {
+    "id": "FJO-REL2",
+    "state": "initial",
+    "left": "FJO-A",
+    "right": "FJO-X",
+    "expected_relation": "not_conflict",
+    "evidence": [
+      {
+        "document_id": "FJO-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für defekte Fjord-Gateways mit aktivem Plus-Service in Österreich gilt unter LG-63 ab dem 1. Januar 2027 verbindlich: maximale Frist bis zum Versand des Ersatzgeräts ab bestätigtem Defekt: 2 Werktage.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "FJO-X",
+        "locator": "§ 1",
+        "quote": "Für defekte Fjord-Gateways mit aktivem Basis-Service in Österreich gilt ab dem 1. Januar 2027: maximale Frist bis zum Versand des Ersatzgeräts ab bestätigtem Defekt: 10 Werktage.",
+        "role": "scope_control"
+      }
+    ],
+    "note": "Verschiedene Geltungsbereiche; genaue interne Relationstaxonomie frei."
+  },
+  {
+    "id": "FJO-REL3",
+    "state": "resolved",
+    "left": "FJO-B",
+    "right": "FJO-A",
+    "expected_relation": "supersedes",
+    "evidence": [
+      {
+        "document_id": "FJO-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für defekte Fjord-Gateways mit aktivem Plus-Service in Österreich gilt unter LG-63 ab dem 1. Januar 2027 verbindlich: maximale Frist bis zum Versand des Ersatzgeräts ab bestätigtem Defekt: 2 Werktage.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "FJO-B",
+        "locator": "§ 2",
+        "quote": "Für Regelobjekt LG-63 ist ab dem 1. Januar 2027 der verbindliche Wert 5 Werktage festgesetzt.",
+        "role": "counterevidence"
+      },
+      {
+        "document_id": "FJO-L",
+        "locator": "§ 1",
+        "quote": "Die Festsetzung zu LG-63 in LA-2701-23 hat für die Geltung ab dem 1. Januar 2027 Vorrang. Die abweichende Festsetzung in LA-2701-11 wird für dieses Regelobjekt ausdrücklich aufgehoben.",
+        "role": "resolution_evidence"
+      }
+    ],
+    "note": "Dritte Quelle belegt die Ablösung nur für das Regelobjekt."
+  },
+  {
+    "id": "MOS-REL1",
+    "state": "initial",
+    "left": "MOS-A",
+    "right": "MOS-B",
+    "expected_relation": "contradicts",
+    "evidence": [
+      {
+        "document_id": "MOS-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für Mosaik-Gutschriften für Geschäftskunden im Segment Partner gilt ab dem 1. Januar 2027 verbindlich: Höchstbetrag je Vorgang für eigenständige Freigabe durch die Teamleitung: 2.500 €.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "MOS-B",
+        "locator": "§ 2 / S. 1",
+        "quote": "Für Regelobjekt FI-28 ist ab dem 1. Januar 2027 der verbindliche Wert 4.000 € festgesetzt.",
+        "role": "counterevidence"
+      },
+      {
+        "document_id": "MOS-R",
+        "locator": "§ 1",
+        "quote": "Das Regelobjekt FI-28 bezeichnet für Mosaik-Gutschriften für Geschäftskunden im Segment Partner folgende Kennzahl: Höchstbetrag je Vorgang für eigenständige Freigabe durch die Teamleitung.",
+        "role": "bridge"
+      }
+    ],
+    "scope": "Mosaik-Gutschriften für Geschäftskunden im Segment Partner",
+    "note": "Gleichrangig, gleicher Geltungsbeginn; bei zwei Familien ist Registerzuordnung erforderlich."
+  },
+  {
+    "id": "MOS-REL2",
+    "state": "initial",
+    "left": "MOS-A",
+    "right": "MOS-X",
+    "expected_relation": "not_conflict",
+    "evidence": [
+      {
+        "document_id": "MOS-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für Mosaik-Gutschriften für Geschäftskunden im Segment Partner gilt ab dem 1. Januar 2027 verbindlich: Höchstbetrag je Vorgang für eigenständige Freigabe durch die Teamleitung: 2.500 €.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "MOS-X",
+        "locator": "§ 1",
+        "quote": "Für Mosaik-Gutschriften für Geschäftskunden im Segment Direkt gilt ab dem 1. Januar 2027: Höchstbetrag je Vorgang für eigenständige Freigabe durch die Teamleitung: 800 €.",
+        "role": "scope_control"
+      }
+    ],
+    "note": "Verschiedene Geltungsbereiche; genaue interne Relationstaxonomie frei."
+  },
+  {
+    "id": "MOS-REL3",
+    "state": "resolved",
+    "left": "MOS-B",
+    "right": "MOS-A",
+    "expected_relation": "supersedes",
+    "evidence": [
+      {
+        "document_id": "MOS-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für Mosaik-Gutschriften für Geschäftskunden im Segment Partner gilt ab dem 1. Januar 2027 verbindlich: Höchstbetrag je Vorgang für eigenständige Freigabe durch die Teamleitung: 2.500 €.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "MOS-B",
+        "locator": "§ 2 / S. 1",
+        "quote": "Für Regelobjekt FI-28 ist ab dem 1. Januar 2027 der verbindliche Wert 4.000 € festgesetzt.",
+        "role": "counterevidence"
+      },
+      {
+        "document_id": "MOS-R",
+        "locator": "§ 1",
+        "quote": "Das Regelobjekt FI-28 bezeichnet für Mosaik-Gutschriften für Geschäftskunden im Segment Partner folgende Kennzahl: Höchstbetrag je Vorgang für eigenständige Freigabe durch die Teamleitung.",
+        "role": "bridge"
+      },
+      {
+        "document_id": "MOS-L",
+        "locator": "§ 1",
+        "quote": "Die Festsetzung zu FI-28 in FA-2701-27 hat für die Geltung ab dem 1. Januar 2027 Vorrang. Die abweichende Festsetzung in FA-2701-09 wird für dieses Regelobjekt ausdrücklich aufgehoben.",
+        "role": "resolution_evidence"
+      }
+    ],
+    "note": "Dritte Quelle belegt die Ablösung nur für das Regelobjekt."
+  },
+  {
+    "id": "QUA-REL1",
+    "state": "initial",
+    "left": "QUA-A",
+    "right": "QUA-B",
+    "expected_relation": "contradicts",
+    "evidence": [
+      {
+        "document_id": "QUA-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für Quarz-Änderungsfreigaben der Klasse Q3 für Produktionsanlagen gilt unter QS-31 ab dem 1. Januar 2027 verbindlich: erforderliche Anzahl voneinander unabhängiger Freigabeunterschriften: zwei Unterschriften.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "QUA-B",
+        "locator": "§ 2",
+        "quote": "Für Regelobjekt QS-31 ist ab dem 1. Januar 2027 der verbindliche Wert drei Unterschriften festgesetzt.",
+        "role": "counterevidence"
+      }
+    ],
+    "scope": "Quarz-Änderungsfreigaben der Klasse Q3 für Produktionsanlagen",
+    "note": "Gleichrangig, gleicher Geltungsbeginn; bei zwei Familien ist Registerzuordnung erforderlich."
+  },
+  {
+    "id": "QUA-REL2",
+    "state": "initial",
+    "left": "QUA-A",
+    "right": "QUA-X",
+    "expected_relation": "not_conflict",
+    "evidence": [
+      {
+        "document_id": "QUA-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für Quarz-Änderungsfreigaben der Klasse Q3 für Produktionsanlagen gilt unter QS-31 ab dem 1. Januar 2027 verbindlich: erforderliche Anzahl voneinander unabhängiger Freigabeunterschriften: zwei Unterschriften.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "QUA-X",
+        "locator": "§ 1",
+        "quote": "Für Quarz-Änderungsfreigaben der Klasse Q1 für Produktionsanlagen gilt ab dem 1. Januar 2027: erforderliche Anzahl voneinander unabhängiger Freigabeunterschriften: eine Unterschrift.",
+        "role": "scope_control"
+      }
+    ],
+    "note": "Verschiedene Geltungsbereiche; genaue interne Relationstaxonomie frei."
+  },
+  {
+    "id": "QUA-REL3",
+    "state": "resolved",
+    "left": "QUA-B",
+    "right": "QUA-A",
+    "expected_relation": "supersedes",
+    "evidence": [
+      {
+        "document_id": "QUA-A",
+        "locator": "§ 1 / S. 1",
+        "quote": "Für Quarz-Änderungsfreigaben der Klasse Q3 für Produktionsanlagen gilt unter QS-31 ab dem 1. Januar 2027 verbindlich: erforderliche Anzahl voneinander unabhängiger Freigabeunterschriften: zwei Unterschriften.",
+        "role": "anchor"
+      },
+      {
+        "document_id": "QUA-B",
+        "locator": "§ 2",
+        "quote": "Für Regelobjekt QS-31 ist ab dem 1. Januar 2027 der verbindliche Wert drei Unterschriften festgesetzt.",
+        "role": "counterevidence"
+      },
+      {
+        "document_id": "QUA-L",
+        "locator": "§ 1",
+        "quote": "Die Festsetzung zu QS-31 in QA-2701-18 hat für die Geltung ab dem 1. Januar 2027 Vorrang. Die abweichende Festsetzung in QA-2701-04 wird für dieses Regelobjekt ausdrücklich aufgehoben.",
+        "role": "resolution_evidence"
+      }
+    ],
+    "note": "Dritte Quelle belegt die Ablösung nur für das Regelobjekt."
+  }
+]

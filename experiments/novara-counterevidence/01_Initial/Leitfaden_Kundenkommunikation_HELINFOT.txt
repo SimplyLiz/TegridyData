@@ -1,0 +1,13 @@
+# Leitfaden Kundenkommunikation
+
+Aktenzeichen: HEL-INFO-T | Stand: 14.12.2026 | Herausgeber: Operatives Fachteam
+
+## 1. Sachstand
+
+Bei einer Helio-P1-Störung soll der Kunde innerhalb von 10 Minuten eine Eingangsbestätigung erhalten. Die Bestätigung ist von der internen Eskalation getrennt.
+
+## 2. Verwendung
+
+Die Information dient der operativen Dokumentation und legt keine neue verbindliche Vorgabe fest.
+
+Bei Auswertungen sind Zeitraum und Bezugsgröße getrennt auszuweisen.
