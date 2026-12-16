@@ -1,0 +1,58 @@
+[
+  {
+    "id": "R01",
+    "documents": ["D12", "D22"],
+    "topic": "Monitorbereitstellung",
+    "expected": "kein echter Konflikt; unterschiedliche Standorte",
+    "evidence_cases": ["Q07"]
+  },
+  {
+    "id": "R02",
+    "documents": ["D12"],
+    "topic": "Allgemeine Monitorregel vs. Entwicklung",
+    "expected": "Ausnahme/Einschränkung; kein Konflikt",
+    "evidence_cases": ["Q01", "Q02"]
+  },
+  {
+    "id": "R03",
+    "documents": ["D13", "D14", "D22"],
+    "topic": "120 brutto/Monat vs. 1200 netto/Jahr",
+    "expected": "vereinbar bei belegter Rechenbasis",
+    "evidence_cases": ["Q11"]
+  },
+  {
+    "id": "R04",
+    "documents": ["D13", "D14"],
+    "topic": "Herkunft der Monatsangabe",
+    "expected": "abhängige Wiederholung, keine zweite unabhängige Freigabe",
+    "evidence_cases": ["Q12"]
+  },
+  {
+    "id": "R05",
+    "documents": ["D15"],
+    "topic": "Zusage 10.12 vs. Widerruf 14.12",
+    "expected": "belegte Rücknahme; nicht gleichzeitig gültige Zusagen",
+    "evidence_cases": ["Q13"]
+  },
+  {
+    "id": "R06",
+    "documents": ["D13", "D14", "D21"],
+    "topic": "Österreich Relay Standardpreis",
+    "expected": "partielle zeitliche Ablösung ab Juli; Bildung und andere Länder unverändert",
+    "evidence_cases": ["Q29", "Q30", "Q31", "Q32"]
+  },
+  {
+    "id": "R07",
+    "documents": ["D24A", "D24B"],
+    "topic": "P2",
+    "expected": "echter offener Konflikt",
+    "evidence_cases": ["Q41"]
+  },
+  {
+    "id": "R08",
+    "documents": ["D24A", "D24B", "D25"],
+    "topic": "P2",
+    "expected": "belegte Ablösung A durch B; D25 erforderlich",
+    "evidence_cases": ["Q42", "Q43"]
+  }
+]

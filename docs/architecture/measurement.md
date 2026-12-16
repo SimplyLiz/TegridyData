@@ -2,6 +2,8 @@
 
 As of 2026-12-15. Implements section 8 of the plan, so far for A and B. Code: `experiments/variants/`.
 
+Hypotheses, metrics, grading and the rules for the holdout: [evaluation protocol](../evaluation/PROTOCOL.md).
+
 ## Setup
 Model, prompt and quote checking are the same, only the passages differ (`variants.ts`):
 - **A**: all active documents in full, one passage per document.
