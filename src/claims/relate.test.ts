@@ -183,6 +183,22 @@ describe('Einordnung', () => {
       await expect(reconcile(model, [a, b])).rejects.toThrow('genau einmal')
     }
   })
+
+  test('„ohne Bezug“ in results zählt wie eine Nummer in unrelated, auch doppelt', async () => {
+    const entry = { candidate: 1, evidence: [], kind: 'ohne Bezug', question: null }
+    for (const unrelated of [[], [1]]) {
+      const model = fakeStructuredModel(() => ({ unrelated, results: [entry] }))
+      const { relations } = await reconcile(model, [a, b])
+      expect(relations.map((r) => r.kind)).toEqual(['ohne Bezug'])
+      expect(model.requests).toHaveLength(1)
+    }
+  })
+
+  test('ohne Bezug und zugleich anders eingeordnet lehnt das Schema ab', async () => {
+    const entry = { candidate: 1, evidence: [], kind: 'gleich', question: null }
+    const model = fakeStructuredModel(() => ({ unrelated: [1], results: [entry] }))
+    await expect(reconcile(model, [a, b])).rejects.toThrow('genau einmal')
+  })
 })
 
 describe('Gegenprüfung', () => {
