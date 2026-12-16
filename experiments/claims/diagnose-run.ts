@@ -56,6 +56,18 @@ function checkPairs(results: string) {
   return found.flatMap((f) => f.pairs)
 }
 
+/** Der Adapter spricht fest mit api.anthropic.com. Ein Lease von Keymaster gilt nur am lokalen Gateway. */
+function leasedFetch(gateway: string | undefined): typeof fetch {
+  const base = new URL(gateway ?? '')
+  if (base.hostname !== '127.0.0.1' && base.hostname !== 'localhost') {
+    throw new Error('Claude läuft hier nur über einen Lease: keymaster exec --lease NAME')
+  }
+  return (url, init) => {
+    const { pathname, search } = new URL(String(url))
+    return fetch(`${base.href.replace(/\/$/, '')}${pathname}${search}`, init)
+  }
+}
+
 const stressPath = () =>
   join(import.meta.dirname, '../variants/results/audit-stress-b683a801-db891df5.wissen/ancs.db')
 
@@ -133,6 +145,7 @@ await main(async (signal) => {
         budget,
         useCase: 'gegenpruefung',
         log: consoleLog,
+        fetch: leasedFetch(process.env.ANTHROPIC_BASE_URL),
       })
     }
     return openAiStructuredModel({
