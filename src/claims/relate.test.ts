@@ -4,7 +4,13 @@ import { FAKE_USAGE, fakeStructuredModel } from '../model/structured-fixture.ts'
 import type { NewRelation, StoredClaim } from '../store/claims.ts'
 import type { RelateClaim } from './candidates.ts'
 import { type KnownRelation, RELATE_VERSION, reconcileClaim } from './relate.ts'
-import { documentsOf, labelsIn, type TestDocument, testDocument } from './relate-fixture.ts'
+import {
+  classified,
+  documentsOf,
+  labelsIn,
+  type TestDocument,
+  testDocument,
+} from './relate-fixture.ts'
 import { computeStates, type Supported } from './state.ts'
 
 const never = new AbortController().signal
@@ -50,15 +56,15 @@ function replies(kind: string, checked: Reply | ((user: string) => Reply) = chec
       return labelled(user, typeof checked === 'function' ? checked(user) : checked)
     }
     const count = user.match(/^Kandidat \d+:/gm)?.length ?? 0
-    return {
-      results: Array.from({ length: count }, (_, i) => ({
+    return classified(
+      Array.from({ length: count }, (_, i) => ({
         candidate: i + 1,
         evidence: [],
         kind,
         question: null,
         ...more,
       })),
-    }
+    )
   })
 }
 
@@ -173,7 +179,7 @@ describe('Einordnung', () => {
   test('fehlende, doppelte und erfundene Kandidaten lehnt das Schema ab', async () => {
     const entry = { candidate: 1, evidence: [], kind: 'gleich', question: null }
     for (const results of [[], [entry, entry], [{ ...entry, candidate: 2 }]]) {
-      const model = fakeStructuredModel(() => ({ results }))
+      const model = fakeStructuredModel(() => ({ unrelated: [], results }))
       await expect(reconcile(model, [a, b])).rejects.toThrow('genau einmal')
     }
   })
@@ -305,14 +311,14 @@ describe('Gegenprüfung', () => {
         )
       }
       const lines = user.match(/^Kandidat \d+:.*$/gm) ?? []
-      return {
-        results: lines.map((line, i) => ({
+      return classified(
+        lines.map((line, i) => ({
           candidate: i + 1,
           evidence: [],
           kind: line.includes('"Pflege"') ? 'löst Kandidat ab' : 'ohne Bezug',
           question: null,
         })),
-      }
+      )
     })
     const { relations } = await reconcile(model, [contract, addendum], { id: 'n1' })
     expect(relations).toHaveLength(2)
@@ -342,14 +348,14 @@ describe('Klärung durch eine dritte Stelle', () => {
       }
       const own = /### Aussage .*\n(.*)/.exec(user)?.[1] ?? ''
       const lines = user.match(/^Kandidat \d+:.*$/gm) ?? []
-      return {
-        results: lines.map((line, i) => ({
+      return classified(
+        lines.map((line, i) => ({
           candidate: i + 1,
           evidence: [],
           kind: [own, line].every((l) => l.includes('Watt')) ? 'widerspricht' : 'ohne Bezug',
           question: null,
         })),
-      }
+      )
     })
 
   async function importAll(order: TestDocument[], model = reader()) {
@@ -502,9 +508,7 @@ describe('Fehler und Abbruch', () => {
     const stop = new AbortController()
     const model = fakeStructuredModel(() => {
       stop.abort()
-      return {
-        results: [{ candidate: 1, evidence: [], kind: 'widerspricht', question: null }],
-      }
+      return classified([{ candidate: 1, evidence: [], kind: 'widerspricht', question: null }])
     })
     await expect(reconcile(model, [a, b], { signal: stop.signal })).rejects.toMatchObject({
       failure: 'abgebrochen',

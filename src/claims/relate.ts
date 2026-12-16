@@ -89,6 +89,8 @@ Einordnung (kind):
 - unklar: ob sie sich widersprechen, hängt von einer Angabe ab, die im Text fehlt.
 - ohne Bezug: sie betreffen verschiedene Gegenstände oder Merkmale. Das gilt auch, wenn beide nur zum selben Thema gehören.
 
+Ausgabe: unrelated nennt nur die Nummern aller Kandidaten ohne Bezug, results je einen Eintrag für jeden anderen. Jede Nummer steht genau einmal in einer der beiden Listen.
+
 question: bei „unklar“ und „vereinbar“ die kurze Frage, die zu klären wäre, sonst null.
 
 ${COMMON_RULES}`
@@ -122,7 +124,6 @@ const CLASSIFIED = [
   'löst Kandidat ab',
   'wird von Kandidat abgelöst',
   'unklar',
-  'ohne Bezug',
 ] as const
 
 const evidenceSchema = z.array(z.strictObject({ place: z.number().int(), quote: z.string() }))
@@ -132,6 +133,7 @@ type Cited = z.infer<typeof evidenceSchema>
 const classifySchema = (count: number) =>
   z
     .strictObject({
+      unrelated: z.array(z.number().int()),
       results: z.array(
         z.strictObject({
           candidate: z.number().int(),
@@ -142,10 +144,14 @@ const classifySchema = (count: number) =>
       ),
     })
     .refine(
-      ({ results }) =>
-        results.length === count &&
-        new Set(results.map((r) => r.candidate)).size === count &&
-        results.every((r) => r.candidate >= 1 && r.candidate <= count),
+      ({ unrelated, results }) => {
+        const numbers = [...unrelated, ...results.map((r) => r.candidate)]
+        return (
+          numbers.length === count &&
+          new Set(numbers).size === count &&
+          numbers.every((n) => n >= 1 && n <= count)
+        )
+      },
       { message: `Jeder Kandidat von 1 bis ${count} muss genau einmal vorkommen` },
     )
 
@@ -555,14 +561,25 @@ export async function reconcileClaim(
   if (candidates.length > 0) {
     const { user, places } = classifyInput(documents, claim, candidates)
     const schema = classifySchema(candidates.length)
-    const { results } = await ask({ system: CLASSIFY_PROMPT, user, schema })
+    const { unrelated: without, results } = await ask({ system: CLASSIFY_PROMPT, user, schema })
+    for (const number of without) {
+      const candidate = candidates[number - 1]
+      if (!candidate) throw new Error(`Kandidat ${number} fehlt`)
+      relations.push({
+        a: claim.id,
+        b: candidate.id,
+        kind: 'ohne Bezug',
+        question: null,
+        evidence: [],
+      })
+    }
     results.sort((a, b) => a.candidate - b.candidate)
     for (const { candidate: number, kind, question, evidence: cited } of results) {
       const candidate = candidates[number - 1]
       if (!candidate) throw new Error(`Kandidat ${number} fehlt`)
       const pair = { a: claim.id, b: candidate.id }
       const unrelated: NewRelation = { ...pair, kind: 'ohne Bezug', question: null, evidence: [] }
-      if (kind === 'gleich' || kind === 'ohne Bezug') {
+      if (kind === 'gleich') {
         relations.push({ ...pair, kind, question: null, evidence: [] })
         continue
       }

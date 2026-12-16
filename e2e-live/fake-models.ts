@@ -49,11 +49,16 @@ function claims(user: string) {
 function classify(user: string) {
   const value = (line: string) => /"Wert":"(\d+)"/.exec(line)?.[1]
   const own = value(user) ?? ''
-  return [...user.matchAll(/^Kandidat (\d+): (.*)$/gm)].map(([, number, line = '']) => {
+  const all = [...user.matchAll(/^Kandidat (\d+): (.*)$/gm)].map(([, number, line = '']) => {
     const pair = [own, value(line)].sort().join()
     const kind = pair === '54,62' ? 'widerspricht' : 'ohne Bezug'
     return { candidate: Number(number), evidence: [], kind, question: null }
   })
+  const isRelated = ({ kind }: { kind: string }) => kind !== 'ohne Bezug'
+  return {
+    unrelated: all.filter((r) => !isRelated(r)).map((r) => r.candidate),
+    results: all.filter(isRelated),
+  }
 }
 
 function check(user: string) {
@@ -79,7 +84,7 @@ function structured(field: string | undefined, user: string): object {
   if (field === 'claims') return { claims: claims(user) }
   if (field === 'conditions') return { conditions: [] }
   if (field === 'supported1') return check(user)
-  if (user.includes('Kandidat 1:')) return { results: classify(user) }
+  if (user.includes('Kandidat 1:')) return classify(user)
   const numbers = [...user.matchAll(/^(\d+)\. Gegenstand/gm)].map((match) => Number(match[1]))
   return { results: numbers.map((nr) => ({ nr, quote: null, result: 'unklar' })) }
 }

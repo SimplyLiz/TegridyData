@@ -80,7 +80,10 @@ const conflicting = () =>
           extent: 'ganz',
           question: null,
         }
-      : { results: [{ candidate: 1, evidence: [], kind: 'widerspricht', question: null }] },
+      : {
+          unrelated: [],
+          results: [{ candidate: 1, evidence: [], kind: 'widerspricht', question: null }],
+        },
   )
 
 function logPath(): string {
@@ -130,7 +133,10 @@ test('ein Abbruch hinterlässt keine Zeile für die laufende Aussage', async () 
   const stop = new AbortController()
   const model = fakeStructuredModel(() => {
     stop.abort()
-    return { results: [{ candidate: 1, evidence: [], kind: 'gleich', question: null }] }
+    return {
+      unrelated: [],
+      results: [{ candidate: 1, evidence: [], kind: 'gleich', question: null }],
+    }
   })
   const { rows } = await run(logPath(), model, { signal: stop.signal })
   expect(rows.size).toBe(1)

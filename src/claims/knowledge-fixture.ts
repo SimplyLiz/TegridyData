@@ -1,5 +1,5 @@
 /** Für Tests: antwortet auf die Prompts der Warteschlange nach einfachen Regeln, ohne Modell. */
-import { labelsIn } from './relate-fixture.ts'
+import { classified, labelsIn } from './relate-fixture.ts'
 
 export type Kind = 'bedingungen' | 'erschliessen' | 'einordnen' | 'gegenpruefen' | 'nachpruefen'
 
@@ -59,7 +59,7 @@ export function read(user: string): unknown {
               : 'widerspricht',
         question: null,
       }))
-      return { results }
+      return classified(results)
     }
     case 'gegenpruefen': {
       const sides = claimLines(user, /^Aussage \d: (.+)$/gm)
