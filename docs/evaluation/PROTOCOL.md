@@ -45,6 +45,8 @@ Decided on the primary metrics of section 3. "Refuted" and "not decidable" are v
 
 H1 has support from the development baseline: B used 18 % of A's input tokens ([report](../checks/2026-12-16-baseline-a-versus-b.md)). The others are open.
 
+**H2 can hardly be decided on the development cases.** In the baseline, B found 225 of 228 pieces of evidence. The missing one, in all three runs, belongs to `urlaub-teilurlaub`, a case without a conflict. In all 12 cases with a real conflict or supersession, both sides were already in the context. There, C can only add passages that the case does not expect. Equal results of B and C on this set say nothing about larger collections.
+
 **H8 has no break-even against B.** D sends everything B sends, plus conflict passages and notes, and also pays for extraction and comparison. It therefore never uses fewer input tokens than B. Only a break-even against A can exist: additional import tokens ÷ (A − D tokens per question).
 
 ## 3. Metrics

@@ -59,7 +59,8 @@ export async function knowledgeHash(model: string): Promise<string> {
   return hashOf([KNOWLEDGE_VERSION, body])
 }
 
-async function requestBody(model: string, request: AnswerRequest): Promise<string> {
+/** Der Text, den das Antwortmodell zu dieser Anfrage an den Server schickt. */
+export async function requestBody(model: string, request: AnswerRequest): Promise<string> {
   let body: unknown
   const probe = openAiCompatibleModel({
     baseUrl: 'http://ungenutzt',

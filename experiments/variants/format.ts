@@ -84,6 +84,8 @@ const answerRow = z.object({
   /** null, wenn der Anbieter keine Zahl nennt. Geschätzt wird nie. */
   inputTokens: z.number().nullable(),
   outputTokens: z.number().nullable(),
+  /** Hash des gesendeten Textes. Gleich heißt: dieselbe Anfrage, nicht unbedingt dieselbe Antwort. */
+  requestHash: z.string().optional(),
 })
 export type AnswerRow = z.infer<typeof answerRow>
 

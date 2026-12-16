@@ -1,7 +1,7 @@
 /**
  * Messung der Varianten, Schritt 1: Antworten erzeugen. Aufbau und Aufruf: docs/architecture/measurement.md
  *
- * pnpm versuch:varianten [--varianten A,B] [--laeufe 3] [--faelle N] [--teil dev|holdout] [--weiter <datei>]
+ * pnpm versuch:varianten [--varianten A,B] [--laeufe 3] [--faelle N|id,id] [--teil dev|holdout] [--weiter <datei>]
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
@@ -15,7 +15,7 @@ import { main, openSplit } from './cli.ts'
 import { prepareCorpus } from './corpus.ts'
 import { allCases, appendLine, inputHash, type RunOptions, readAnswers } from './format.ts'
 import { answerPromptHash, knowledgeHash, lisaPc } from './lisapc.ts'
-import { openRun, runVariants, spread } from './runner.ts'
+import { openRun, pickCases, runVariants } from './runner.ts'
 import { needsKnowledge, VARIANTS } from './variants.ts'
 
 function positive(name: string, value: string): number {
@@ -57,9 +57,7 @@ await main(async (signal) => {
       ? [...new Set(values.varianten.split(',').map((v) => v.trim()))]
       : (before?.variants ?? ['A', 'B']),
     runs: values.laeufe ? positive('laeufe', values.laeufe) : (before?.runs ?? 3),
-    caseIds: values.faelle
-      ? spread(ids, positive('faelle', values.faelle))
-      : (before?.caseIds ?? ids),
+    caseIds: values.faelle ? pickCases(ids, values.faelle) : (before?.caseIds ?? ids),
   }
   if (part === 'holdout') {
     if (options.variants.includes('C')) throw new Error('C läuft nur mit Entwicklungsfällen')
@@ -119,7 +117,15 @@ await main(async (signal) => {
     await runVariants({
       split,
       corpus,
-      createModel: (recordUsage) => openAiCompatibleModel({ ...access, recordUsage }),
+      createModel: (recordUsage, recordRequest) =>
+        openAiCompatibleModel({
+          ...access,
+          recordUsage,
+          fetch: (url, init) => {
+            recordRequest(String(init?.body))
+            return fetch(url, init)
+          },
+        }),
       options,
       done,
       signal,

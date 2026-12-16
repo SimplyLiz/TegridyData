@@ -19,13 +19,14 @@ A further variant is a function "case → passages" in `VARIANTS`. The documents
 ## Commands
 Steps 1 and 2 are preceded by `NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt keymaster exec LISAPC_API_KEY --reason "…" --`. Step 1 also needs Ollama with `bge-m3`.
 
-1. `pnpm versuch:varianten [--varianten A,B] [--laeufe 3] [--faelle N] [--teil dev|holdout] [--weiter <file>]`: writes every answer to `results/` immediately. `--weiter` repeats what failed and fetches what is missing. Options not named again are kept. The variants rotate from case to case. `--teil holdout` opens the holdout, refuses C and needs committed code; steps 2 and 3 read the split from the file.
+1. `pnpm versuch:varianten [--varianten A,B] [--laeufe 3] [--faelle N|id,id] [--teil dev|holdout] [--weiter <file>]`: writes every answer to `results/` immediately. `--faelle` takes a number, spread over the families, or case IDs. `--weiter` repeats what failed and fetches what is missing. Options not named again are kept. The variants rotate from case to case. `--teil holdout` opens the holdout, refuses C and needs committed code; steps 2 and 3 read the split from the file.
 2. `pnpm versuch:varianten:bewerten <file>`: puts the verdicts alongside, one file per judge and prompt. Calling it again resumes. At the end, `….stichprobe.md` is created for the manual check, and `….schluessel.json` with variants and the judge's verdicts. The sample itself shows neither.
 3. `pnpm versuch:varianten:auswerten <file> [--urteile <file>]`: tables on the console, also without verdicts.
 
 ## Counting rules
 - Failed answers stay in the denominator. Anything that cannot be graded counts as neither right nor wrong and is listed separately.
 - If one search path fails in B, the answer counts as failed. The app would answer with the other path, which here would measure the outage.
+- `requestHash` is the hash of the text sent to the model. Equal hashes mean the same request, not necessarily the same answer.
 - An evidence location counts as found or cited if a passage or quote touches it.
 - First character and duration count from the question, so they include the search.
 - The judge sees question, answer, quotes and document titles, never variant or run. For status and support, it does not see the expected answer.
@@ -42,4 +43,5 @@ Steps 1 and 2 are preceded by `NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt keymaste
 - The corpus has about 41,000 characters and fits entirely in the context. The measurement does not show how A fares with large collections.
 - A almost always sends the same beginning of text. The server's prompt cache therefore favours A in duration.
 - The model runs at temperature 0. Three runs therefore show only how much the server fluctuates, not the spread with freer sampling.
+- In all 12 development cases with a real conflict or supersession, B already finds both sides, within its first five passages. They show what the notes in D do, but hardly what the added passages in C do.
 - Measurement is on the development cases only.

@@ -15,6 +15,7 @@ import { fakeStructuredModel } from '../../src/model/structured-fixture.ts'
 import { prepareCorpus } from './corpus.ts'
 import { testMeta, testSplit } from './fixture.ts'
 import { allCases, appendLine, readAnswers } from './format.ts'
+import { requestBody } from './lisapc.ts'
 import { openRun, runVariants } from './runner.ts'
 
 /** Die Suche findet `alt`, zehn Füller verdrängen das widersprechende `neu`. */
@@ -99,6 +100,17 @@ test('C ergänzt die übersehene Gegenstelle, D dazu den Hinweis', async () => {
   expect(d.request.passages).toEqual(b.request.passages)
   expect(d.request.conflicts?.passages).toEqual(c.request.passages.slice(-1))
   expect(d.request.conflicts?.notes).toEqual(d.row.notes)
+})
+
+test('D schickt Zeichen für Zeichen dasselbe wie C, dazu nur den Hinweisblock', async () => {
+  const { of } = await answersOf(['C', 'D'], ['preis'])
+  const c = JSON.parse(await requestBody('test', of('C').request))
+  const d = JSON.parse(await requestBody('test', of('D').request))
+  const user = d.messages.at(-1)
+  const block = /### Bekannte Widersprüche\n[\s\S]*?### Ende Bekannte Widersprüche\n\n/
+  expect(user.content).toMatch(block)
+  user.content = user.content.replace(block, '')
+  expect(d).toEqual(c)
 })
 
 test('ist eine Seite abgewählt, schicken C und D genau die Anfrage von B', async () => {
