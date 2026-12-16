@@ -6,7 +6,7 @@
 import { existsSync, writeFileSync } from 'node:fs'
 import { basename } from 'node:path'
 import { parseArgs } from 'node:util'
-import { devSplit, main } from './cli.ts'
+import { main, openSplit } from './cli.ts'
 import {
   appendLine,
   CRITERIA,
@@ -26,8 +26,8 @@ await main(async (signal) => {
   const { positionals } = parseArgs({ allowPositionals: true })
   const [path] = positionals
   if (!path || positionals.length > 1) throw new Error('Aufruf: … <Antwortdatei>')
-  const split = devSplit()
   const answers = readAnswers(path)
+  const split = openSplit(answers.meta.split)
   checkInput(answers.meta, split)
   const judge = openAiCompatibleJudge(lisaPc())
 

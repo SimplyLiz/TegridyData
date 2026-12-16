@@ -1,0 +1,254 @@
+{
+  "NIM-A": {
+    "path": "01_Initial/Notfallvorsorge_Datenbanken_BA270114.pdf",
+    "sha256": "b6e51a25bf4ee591ca05e607f75390f266451b5965dd6a77d134eab3f0abd2f1",
+    "format": "pdf",
+    "reference": "BA-2701-14"
+  },
+  "NIM-B": {
+    "path": "01_Initial/Anlage_zum_Kontinuitätsregister_BA270129.pdf",
+    "sha256": "e8a00fa3261935e440336deb923c7ac29b0281793a40182cabece32972d94b95",
+    "format": "pdf",
+    "reference": "BA-2701-29"
+  },
+  "NIM-X": {
+    "path": "01_Initial/Nimbus_Ergänzende_Betriebsregel_NIM2701X.md",
+    "sha256": "7db8fd4bb1fdae834d3c5ad8f7df9db733b573247b8c0d4cbbde9e4d0b866997",
+    "format": "md",
+    "reference": "NIM-2701-X"
+  },
+  "NIM-R": {
+    "path": "01_Initial/Registerübersicht_Nimbus_NIMREG.md",
+    "sha256": "2c34adcdf762e7249650ed7e24d6d611f8bd38c4f65f4887d5cdb8fe4fd5af31",
+    "format": "md",
+    "reference": "NIM-REG"
+  },
+  "NIM-S": {
+    "path": "01_Initial/Wiederherstellungstest_Dezember_NIMINFOS.md",
+    "sha256": "bd9fa2c37293d0c7f35223aacdecb712e63c27b48431a918dffa9fd5732fd0c8",
+    "format": "md",
+    "reference": "NIM-INFO-S"
+  },
+  "NIM-T": {
+    "path": "01_Initial/Leitfaden_Wiederanlauf_NIMINFOT.txt",
+    "sha256": "b39e105830add87dd99b593700d5f48647ad6f647faa190414a834d28960f9fc",
+    "format": "txt",
+    "reference": "NIM-INFO-T"
+  },
+  "NIM-L": {
+    "path": "02_Live_Uploads/Korrekturblatt_zum_Resilienzregister_BA270203.md",
+    "sha256": "b5e3e8ccf9c71de2517cc272098761e5bbb884ac9e3dde4ab04969c3a6ea6b85",
+    "format": "md",
+    "reference": "BA-2702-03"
+  },
+  "HEL-A": {
+    "path": "01_Initial/Bereitschaftshandbuch_P1_SA270108.pdf",
+    "sha256": "c448a567d4d12cb29025b0b9fdcec3b1238f4fcdf419258d2305e23c237b8298",
+    "format": "pdf",
+    "reference": "SA-2701-08"
+  },
+  "HEL-B": {
+    "path": "01_Initial/Freigabeliste_für_Meldewege_SA270121.md",
+    "sha256": "afc4918a8ef91f677e0f1f9c563e620d23b9033e43ff375efe4586888d25340a",
+    "format": "md",
+    "reference": "SA-2701-21"
+  },
+  "HEL-X": {
+    "path": "01_Initial/Helio_Ergänzende_Betriebsregel_HEL2701X.md",
+    "sha256": "f61f97486be539861bf684ef637e69c441ef936b8a6f56a4a459baaa6e6338ae",
+    "format": "md",
+    "reference": "HEL-2701-X"
+  },
+  "HEL-R": {
+    "path": "01_Initial/Registerübersicht_Helio_HELREG.md",
+    "sha256": "bd9bc3447715a40a5a91d73aea1bfc9d085325249bb5b874f36f62c38b3b2035",
+    "format": "md",
+    "reference": "HEL-REG"
+  },
+  "HEL-S": {
+    "path": "01_Initial/Servicebericht_Helio_Januar_HELINFOS.md",
+    "sha256": "855d27f3a4848ff476b134e3b3bbf17ecbb4e104cb7cada082b9a657fcc2e57d",
+    "format": "md",
+    "reference": "HEL-INFO-S"
+  },
+  "HEL-T": {
+    "path": "01_Initial/Leitfaden_Kundenkommunikation_HELINFOT.txt",
+    "sha256": "4ad4b7438a6814560038914b5ebc45563325a3ee20118f8411d7e87078f85d78",
+    "format": "txt",
+    "reference": "HEL-INFO-T"
+  },
+  "HEL-L": {
+    "path": "02_Live_Uploads/Beschlussauszug_Meldewege_SA270204.md",
+    "sha256": "f74db8eb835c6810ddbf9212e6351b0f642877ca4aef7960984db0a4843e4d84",
+    "format": "md",
+    "reference": "SA-2702-04"
+  },
+  "ATL-A": {
+    "path": "01_Initial/Archivkonzept_Auditprotokolle_DA270105.pdf",
+    "sha256": "ecca94b65dddd0e882a3cf67dfaa4495e3a625479c3f7c9092f0f6e97e946e5c",
+    "format": "pdf",
+    "reference": "DA-2701-05"
+  },
+  "ATL-B": {
+    "path": "01_Initial/Ergebnisliste_der_Datenklassifizierung_DA270119.pdf",
+    "sha256": "80f47cd8204427b22467174d47e72d455483ae577bb4f759e01ba93b1f5c5f9e",
+    "format": "pdf",
+    "reference": "DA-2701-19"
+  },
+  "ATL-X": {
+    "path": "01_Initial/Atlas_Ergänzende_Betriebsregel_ATL2701X.md",
+    "sha256": "c83b719cdeacb1c4b20215327d38520e8e20dbff03cee3cf8eb355da70b86e6d",
+    "format": "md",
+    "reference": "ATL-2701-X"
+  },
+  "ATL-R": {
+    "path": "01_Initial/Registerübersicht_Atlas_ATLREG.md",
+    "sha256": "e33af2411ce7c7bba1c35bb84571dce52c0c141e366bca02d0470b976ed559af",
+    "format": "md",
+    "reference": "ATL-REG"
+  },
+  "ATL-S": {
+    "path": "01_Initial/Audit-Export_Bedienhinweise_ATLINFOS.md",
+    "sha256": "b293b07ed5033130337901be3e83062d07cc0a2bb036993740f4cf52e4420c82",
+    "format": "md",
+    "reference": "ATL-INFO-S"
+  },
+  "ATL-T": {
+    "path": "01_Initial/Archivbericht_ATLINFOT.txt",
+    "sha256": "52c50acf7002051b4949fff1d866f4403bba8b74eb24ea2579670eb58e59fa28",
+    "format": "txt",
+    "reference": "ATL-INFO-T"
+  },
+  "ATL-L": {
+    "path": "02_Live_Uploads/Berichtigung_der_Klassifizierungsliste_DA270202.md",
+    "sha256": "ffe84e45204d16d4cce3aebd166be8eb31da1ad715243383a0b3951735ed51a9",
+    "format": "md",
+    "reference": "DA-2702-02"
+  },
+  "FJO-A": {
+    "path": "01_Initial/Fjord_Austauschprozess_Plus_LA270111.pdf",
+    "sha256": "6a1600df709bee22ffd45ac707489744235362aa0627403b6dcabad533ba20b2",
+    "format": "pdf",
+    "reference": "LA-2701-11"
+  },
+  "FJO-B": {
+    "path": "01_Initial/Anhang_zur_Dispositionsfreigabe_LA270123.md",
+    "sha256": "f605bf20e6cc6b69ecb6707b6aba4a713f9bc1da07afea4abf519ad3533044f2",
+    "format": "md",
+    "reference": "LA-2701-23"
+  },
+  "FJO-X": {
+    "path": "01_Initial/Fjord_Ergänzende_Betriebsregel_FJO2701X.md",
+    "sha256": "12b9989a25742460ce54b3d8c9345ae19917251336f42ef71d75267752b91b82",
+    "format": "md",
+    "reference": "FJO-2701-X"
+  },
+  "FJO-R": {
+    "path": "01_Initial/Registerübersicht_Fjord_FJOREG.md",
+    "sha256": "eee3ffc150a72f28804b7841780c7f427bd7919246335ec004a3c5327a89a9da",
+    "format": "md",
+    "reference": "FJO-REG"
+  },
+  "FJO-S": {
+    "path": "01_Initial/Versandstatistik_Fjord_FJOINFOS.md",
+    "sha256": "4c06bf1cd6f009c129d994762576d453288c97d69b60fd03391e241e7f9e8efd",
+    "format": "md",
+    "reference": "FJO-INFO-S"
+  },
+  "FJO-T": {
+    "path": "01_Initial/Annahmebedingungen_Retouren_FJOINFOT.txt",
+    "sha256": "25b8bdba3c6fb50a3fe10d66ea4411e66a634a2633b705dc4412203a9dfa81f1",
+    "format": "txt",
+    "reference": "FJO-INFO-T"
+  },
+  "FJO-L": {
+    "path": "02_Live_Uploads/Nachtrag_zum_Dispositionsregister_LA270207.md",
+    "sha256": "23af2125388acd3087fadcd0bb512158ece746dd5e13c6395eb316550255755c",
+    "format": "md",
+    "reference": "LA-2702-07"
+  },
+  "MOS-A": {
+    "path": "01_Initial/Mosaik_Freigabehandbuch_FA270109.pdf",
+    "sha256": "a76c9477a3ea883b24b1935b4174742bc44273a4110b65a10e98df16fae8cca9",
+    "format": "pdf",
+    "reference": "FA-2701-09"
+  },
+  "MOS-B": {
+    "path": "01_Initial/Anlage_zur_Kompetenzmatrix_FA270127.pdf",
+    "sha256": "41f69e472fd7ba0c6b3b96c82eefb95b56b2d17800b2fd2d9689a2a0a53539fe",
+    "format": "pdf",
+    "reference": "FA-2701-27"
+  },
+  "MOS-X": {
+    "path": "01_Initial/Mosaik_Ergänzende_Betriebsregel_MOS2701X.md",
+    "sha256": "cdafc4e86e76019d902daf1f66771ff5817507d9e53538c24d81d40d0f665171",
+    "format": "md",
+    "reference": "MOS-2701-X"
+  },
+  "MOS-R": {
+    "path": "01_Initial/Registerübersicht_Mosaik_MOSREG.md",
+    "sha256": "1bb953600fa0f870728e62a2cdda7c494573ac03eafc5c2b9910dc7c0fc4f709",
+    "format": "md",
+    "reference": "MOS-REG"
+  },
+  "MOS-S": {
+    "path": "01_Initial/Gutschriftenreport_Januar_MOSINFOS.md",
+    "sha256": "1fe9538c20de2b90af382876b827c8b89ac4e4692a4480aa67d87459fbcf74a2",
+    "format": "md",
+    "reference": "MOS-INFO-S"
+  },
+  "MOS-T": {
+    "path": "01_Initial/Leitfaden_Monatsabschluss_MOSINFOT.txt",
+    "sha256": "aa8eff09af261c282141f6e2c64c5678428aecba7de18e7bf73d28bde1ba8111",
+    "format": "txt",
+    "reference": "MOS-INFO-T"
+  },
+  "MOS-L": {
+    "path": "02_Live_Uploads/Berichtigung_Kompetenzmatrix_FA270206.md",
+    "sha256": "e11c6452d14201600ec21cacd08c67fbff62cdbc3451bb99633369a843a509d4",
+    "format": "md",
+    "reference": "FA-2702-06"
+  },
+  "QUA-A": {
+    "path": "01_Initial/Quarz_Änderungslenkung_Produktion_QA270104.pdf",
+    "sha256": "2996e3d69da0696b6c922422b1bb5dfd7429d8a987d7a0d697ca5e60ab33aeff",
+    "format": "pdf",
+    "reference": "QA-2701-04"
+  },
+  "QUA-B": {
+    "path": "01_Initial/Anlage_zur_Kontrollpunktliste_QA270118.md",
+    "sha256": "80fe2908e9b35dedce7a92f9db175b3e98491eb22333e54ac35de89378545f29",
+    "format": "md",
+    "reference": "QA-2701-18"
+  },
+  "QUA-X": {
+    "path": "01_Initial/Quarz_Ergänzende_Betriebsregel_QUA2701X.md",
+    "sha256": "6b725eb6a0016b7a8e3155516be80b5b9909d0ef70fd80d7daa3e5e6b35e5c09",
+    "format": "md",
+    "reference": "QUA-2701-X"
+  },
+  "QUA-R": {
+    "path": "01_Initial/Registerübersicht_Quarz_QUAREG.md",
+    "sha256": "612dbeffe7bc493825610c47014bef886c284da258598a512b447264c77ba20a",
+    "format": "md",
+    "reference": "QUA-REG"
+  },
+  "QUA-S": {
+    "path": "01_Initial/Quarz_Freigabestatistik_QUAINFOS.md",
+    "sha256": "7845846a3b280234f8d5dad8b7129133eddac289d1dfef2c60ea82554744607f",
+    "format": "md",
+    "reference": "QUA-INFO-S"
+  },
+  "QUA-T": {
+    "path": "01_Initial/Arbeitsanweisung_Vorprüfung_QUAINFOT.txt",
+    "sha256": "a83cd66bedca97fd2d39c249e468a711c6e7a1f2e8a89d8975f8d68d56b54689",
+    "format": "txt",
+    "reference": "QUA-INFO-T"
+  },
+  "QUA-L": {
+    "path": "02_Live_Uploads/Korrektur_der_Kontrollpunktliste_QA270201.md",
+    "sha256": "cc901edf4f82b5fd0bc0e6edca6f0e2beb7e971cfafbe094105d2f9792e96e19",
+    "format": "md",
+    "reference": "QA-2702-01"
+  }
+}

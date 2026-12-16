@@ -20,6 +20,10 @@ const answerMeta = z.object({
   /** Dokumente, Titel, Fragen und Abwahl: alles, wovon die Antworten abhängen. */
   inputHash: z.string(),
   topK: z.number(),
+  /** Fehlt in Dateien aus der Zeit, als es nur Entwicklungsfälle gab. */
+  split: z.enum(['dev', 'holdout']).optional(),
+  /** Nur mit C oder D: Prompts des Erschließens und Abgleichens und Form der Konflikthinweise. */
+  knowledgeHash: z.string().optional(),
   gitSha: z.string(),
   startedAt: z.string(),
   options,
@@ -45,6 +49,18 @@ const citation = z.object({
 const segment = z.object({ text: z.string(), citations: z.array(citation) })
 export type Segment = z.infer<typeof segment>
 
+const conflictSide = z.object({
+  passages: z.array(z.number()),
+  quoted: z.string(),
+  state: z.string(),
+})
+const conflictNote = z.object({
+  status: z.enum(['offen', 'aufgelöst', 'entschieden']),
+  sides: z.tuple([conflictSide, conflictSide]),
+  hasPriority: z.boolean(),
+  evidence: z.array(z.number()),
+})
+
 const answerRow = z.object({
   type: z.literal('antwort'),
   caseId: z.string(),
@@ -53,6 +69,10 @@ const answerRow = z.object({
   run: z.number().int().positive(),
   segments: z.array(segment),
   passages: z.array(z.object({ document: z.string(), start: z.number(), end: z.number() })),
+  /** Nur C und D: So viele der letzten `passages` kamen über bekannte Konflikte dazu. */
+  added: z.number().optional(),
+  /** Nur D: was dem Modell über bekannte Konflikte gesagt wurde. Nummern zählen in `passages`. */
+  notes: z.array(conflictNote).optional(),
   searchStatus: z.enum(['ok', 'teilweise', 'leer', 'fehler']).nullable(),
   stop: z.enum(['fertig', 'abgelehnt', 'abgeschnitten']).nullable(),
   /** Nicht null heißt gescheitert: keine verwertbare Antwort, `--weiter` wiederholt sie. */
@@ -64,6 +84,8 @@ const answerRow = z.object({
   /** null, wenn der Anbieter keine Zahl nennt. Geschätzt wird nie. */
   inputTokens: z.number().nullable(),
   outputTokens: z.number().nullable(),
+  /** Hash des gesendeten Textes. Gleich heißt: dieselbe Anfrage, nicht unbedingt dieselbe Antwort. */
+  requestHash: z.string().optional(),
 })
 export type AnswerRow = z.infer<typeof answerRow>
 

@@ -7,3 +7,4 @@ data/
 *.log
 .DS_Store
 .claude/settings.local.json
+experiments/variants/results/*.wissen/

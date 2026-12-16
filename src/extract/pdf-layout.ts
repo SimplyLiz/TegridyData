@@ -9,7 +9,8 @@
  * 4. Absätze aus Zeilenabstand, Schriftgröße, Einzug und Aufzählungszeichen.
  *
  * Grenzen: Spalten mit weniger als 0,8 Geviert Abstand oder mit kurzen, stichwortartigen Zeilen
- * werden zeilenweise gelesen. Mehrzeilige Zellen einer Tabelle mit kurzen Einträgen mischen sich
+ * werden zeilenweise gelesen, ebenso kurze Absätze, die die Datei Zeile für Zeile über beide
+ * Spalten zeichnet. Mehrzeilige Zellen einer Tabelle mit kurzen Einträgen mischen sich
  * zeilenweise. Eine Tabelle aus zwei Fließtextspalten, die Zeile für Zeile gezeichnet ist und
  * deren Zellen einzeilig sind, gilt als zweispaltiger Text.
  *
@@ -167,10 +168,18 @@ function findColumns<P extends Piece>(rows: Row<P>[], em: number): Columns<P> | 
         continue
       }
       let to = from + 1
-      // Ein großer Abstand über die ganze Breite trennt Kopf- und Fußzeilen von den Spalten.
+      // Ein großer Abstand über die ganze Breite trennt Kopf- und Fußzeilen von den Spalten,
+      // außer beide Spalten laufen darunter an denselben Kanten weiter.
       while (to < rows.length) {
         const row = rows[to] as Row<P>
-        if (!free(row) || row.b - (rows[to - 1] as Row<P>).b > 3 * Math.max(em, row.size)) break
+        const above = rows[to - 1] as Row<P>
+        if (!free(row)) break
+        const far = row.b - above.b > 3 * Math.max(em, row.size)
+        if (far) {
+          if (!inBoth(above, edge) || !inBoth(row, edge)) break
+          // Kopfzeile und Titel gehören nicht dazu, die Spalten beginnen mit der ersten Zeile beider.
+          while (!inBoth(rows[from] as Row<P>, edge)) from++
+        }
         to++
       }
       // Über oder unter den Spalten kann Text stehen, der ebenfalls nicht über den Streifen reicht.
@@ -190,6 +199,14 @@ function findColumns<P extends Piece>(rows: Row<P>[], em: number): Columns<P> | 
     }
   }
   return best
+}
+
+/** Die Zeile hat Text links der Kante und ein Stück, das genau an ihr beginnt. */
+function inBoth<P extends Piece>(row: Row<P>, edge: number): boolean {
+  return (
+    row.pieces.some((p) => p.a0 < edge - 0.5) &&
+    row.pieces.some((p) => Math.abs(p.a0 - edge) <= 0.5)
+  )
 }
 
 /** Der ganze Abschnitt, dann ohne die Absätze am Anfang, dann ohne die am Ende. */
@@ -268,6 +285,8 @@ function columnBlocks<P extends Piece>(
     return cells ? turns : whole
   }
   if (!inOrder) return null
+  // Kurze Absätze mit Überschriften: zu viele kurze Zeilen für Fließtext, aber umbrochen.
+  if (isWrapped(left, em) && isWrapped(right, em)) return whole
   // Register und lange Listen: Textprogramme zeichnen Tabellen zeilenweise, Spalten nacheinander.
   if (left.length >= 10 && right.length >= 10 && hasWords(left) && hasWords(right)) return whole
   // Nicht auf gleicher Höhe: zwei unabhängige Textblöcke.
@@ -301,10 +320,35 @@ function topOf<P extends Piece>(block: { left: Row<P>[]; right: Row<P>[] }): num
 
 /** Fließtext: breite Spalte, mehrere Wörter je Zeile, und die meisten Zeilen füllen sie aus. */
 function isProse<P extends Piece>(rows: Row<P>[], em: number): boolean {
-  const width = maxOf(rows, (r) => maxOf(r.pieces, (p) => p.a1)) - leftOf(rows)
+  const width = widthOf(rows)
   if (width < 10 * em || wordsPerRow(rows) < 3) return false
   const full = rows.filter((r) => sum(r.pieces, (p) => p.a1 - p.a0) >= 0.7 * width).length
   return full >= 0.5 * rows.length
+}
+
+/** Umbrochen ist eine Zeile, in die das erste Wort der nächsten nicht mehr gepasst hätte. */
+function isWrapped<P extends Piece>(rows: Row<P>[], em: number): boolean {
+  const width = widthOf(rows)
+  if (width < 10 * em || wordsPerRow(rows) < 3) return false
+  const left = leftOf(rows)
+  let pairs = 0
+  let wrapped = 0
+  for (const [i, next] of rows.slice(1).entries()) {
+    const row = rows[i] as Row<P>
+    // Überschriften und Absatzenden sagen nichts über den Umbruch.
+    if (!sameSize(row.size, next.size) || relativeGap(row, next) > 1.8) continue
+    pairs++
+    const end = maxOf(row.pieces, (p) => p.a1) - left
+    // Die Wortbreite ist nach Zeichen geschätzt, daher die Toleranz.
+    if (end + SPACE * row.size + firstWordWidth(next) >= 0.95 * width) wrapped++
+  }
+  return pairs >= 2 && wrapped >= 0.7 * pairs
+}
+
+function firstWordWidth<P extends Piece>(row: Row<P>): number {
+  const first = row.pieces.reduce((x, y) => (y.a0 < x.a0 ? y : x))
+  const word = first.str.trimStart().split(/\s/u, 1)[0] ?? ''
+  return ((first.a1 - first.a0) * word.length) / Math.max(first.str.length, 1)
 }
 
 /** Zahlenspalten gehören zu einer Tabelle, auch wenn sie spaltenweise gezeichnet ist. */
@@ -418,6 +462,10 @@ function weightedMedian(pieces: Piece[]): number {
     if (seen >= half) return piece.size
   }
   return 1
+}
+
+function widthOf<P extends Piece>(rows: Row<P>[]): number {
+  return maxOf(rows, (r) => maxOf(r.pieces, (p) => p.a1)) - leftOf(rows)
 }
 
 function leftOf<P extends Piece>(rows: Row<P>[]): number {

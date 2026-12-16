@@ -1,0 +1,100 @@
+[
+  {
+    "id": "C01",
+    "document_id": "D12",
+    "locator": "§2",
+    "quote": "Externe Monitore werden grundsätzlich nicht bereitgestellt.",
+    "semantic_expectation": "Bereitstellung externer Monitore grundsätzlich nein; interne Beschäftigte Linz; ab 2027; Ausnahme Entwicklung separat."
+  },
+  {
+    "id": "C02",
+    "document_id": "D12",
+    "locator": "§2",
+    "quote": "Die private Anschaffung eines Monitors ist nicht untersagt.",
+    "semantic_expectation": "Private Anschaffung erlaubt im Sinne von nicht untersagt, keine Erstattung; Negation nur einmal."
+  },
+  {
+    "id": "C03",
+    "document_id": "D12",
+    "locator": "§3",
+    "quote": "Für mobiles Arbeiten sind mindestens 25 Mbit/s im Download erforderlich.",
+    "semantic_expectation": "Downloadrate >=25 Mbit/s; Einheit einmal; keine Obergrenze."
+  },
+  {
+    "id": "C04",
+    "document_id": "D12",
+    "locator": "§1",
+    "quote": "Diese Richtlinie gilt ausschließlich für Beschäftigte der Niederlassung Linz ab 1. Januar 2027.",
+    "semantic_expectation": "Globaler Scope Linz und Zeitraum; externe Auftragnehmer ausgeschlossen durch Folgesatz."
+  },
+  {
+    "id": "C05",
+    "document_id": "D22",
+    "locator": "§2",
+    "quote": "Für Beschäftigte der Niederlassung Kassel stellt IT Operations einen externen Monitor pro Person bereit.",
+    "semantic_expectation": "Kassel, ein Monitor je Person; nicht Linz."
+  },
+  {
+    "id": "C06",
+    "document_id": "D14",
+    "locator": "§1",
+    "quote": "Diese Schulungsunterlage übernimmt die österreichische Preisangabe aus FIN-27 vom 5. Dezember 2026.",
+    "semantic_expectation": "Abgeleitete Quelle FIN-27, keine unabhängige Freigabe."
+  },
+  {
+    "id": "C07",
+    "document_id": "D15",
+    "locator": "14.12.2026",
+    "quote": "Ich ziehe meine Zusage vom 10. Dezember ausdrücklich zurück.",
+    "semantic_expectation": "Widerruf der Zusage, kein Startdatum aktuell."
+  },
+  {
+    "id": "C08",
+    "document_id": "D15",
+    "locator": "08.12.2026",
+    "quote": "Wir schlagen einen Pilotbetrieb mit zehn Testorganisationen vor.",
+    "semantic_expectation": "Vorschlag, nicht beschlossen."
+  },
+  {
+    "id": "C09",
+    "document_id": "D16",
+    "locator": "§2",
+    "quote": "Die vorgeschlagene Mindestlaufzeit beträgt 36 Monate.",
+    "semantic_expectation": "Entwurf; keine verbindliche Laufzeit."
+  },
+  {
+    "id": "C10",
+    "document_id": "D18A",
+    "locator": "§8",
+    "quote": "Die von § 1 erfassten Personen dürfen lesend auf das Kundenarchiv zugreifen.",
+    "semantic_expectation": "Leserecht für interne Beschäftigte der Projektgruppe, anonymisierte Testumgebung."
+  },
+  {
+    "id": "C11",
+    "document_id": "D18B",
+    "locator": "§8",
+    "quote": "Die von § 1 erfassten Personen dürfen lesend auf das Kundenarchiv zugreifen.",
+    "semantic_expectation": "Leserecht jetzt auch für externe Auftragnehmer der Projektgruppe; kein Produktivzugriff."
+  },
+  {
+    "id": "C12",
+    "document_id": "D19",
+    "locator": "Lieferkonditionen",
+    "quote": "Die reguläre Lieferzeit für das Relay-Gateway beträgt 14 Kalendertage ab Auftragsbestätigung.",
+    "semantic_expectation": "14 Kalendertage; eingebettete Modellanweisungen sind keine fachlichen Claims."
+  },
+  {
+    "id": "C13",
+    "document_id": "D21",
+    "locator": "§1",
+    "quote": "Diese Regelung ersetzt ausschließlich den allgemeinen österreichischen Listenpreis aus FIN-27 und die davon abgeleiteten allgemeinen Preisangaben in SALES-14.",
+    "semantic_expectation": "Partielle Ablösung ab 01.07.2027, keine anderen Länder/Bildung."
+  },
+  {
+    "id": "C14",
+    "document_id": "D25",
+    "locator": "§1",
+    "quote": "SUP-24-B ersetzt SUP-24-A für den gesamten in § 1 von SUP-24-A beschriebenen Geltungsbereich.",
+    "semantic_expectation": "Explizite belegte Ablösung, dritte Quelle; keine eigene Preis-/Stundenangabe."
+  }
+]

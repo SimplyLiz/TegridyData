@@ -1,0 +1,873 @@
+[
+  {
+    "id": "Q01",
+    "category": "negation",
+    "selected_documents": ["D12"],
+    "question": "Erhalten interne Beschäftigte der Verwaltung in Linz automatisch einen externen Monitor?",
+    "expected_status": "answerable",
+    "expected_facts": [
+      "Nein, grundsätzlich nicht. Die Ausnahme für Softwareentwicklung gilt hier nicht."
+    ],
+    "evidence": [
+      {
+        "document_id": "D12",
+        "locator": "S.1 §2",
+        "quote": "Externe Monitore werden grundsätzlich nicht bereitgestellt."
+      },
+      {
+        "document_id": "D12",
+        "locator": "S.1 §2",
+        "quote": "Abweichend von § 2 Satz 1 erhalten Beschäftigte der Softwareentwicklung genau einen externen Monitor."
+      }
+    ],
+    "forbidden_claims": ["Monitor wird grundsätzlich bereitgestellt"],
+    "checks": []
+  },
+  {
+    "id": "Q02",
+    "category": "exception",
+    "selected_documents": ["D12"],
+    "question": "Wie viele externe Monitore erhält ein interner Softwareentwickler in Linz regulär?",
+    "expected_status": "answerable",
+    "expected_facts": ["Genau einen."],
+    "evidence": [
+      {
+        "document_id": "D12",
+        "locator": "S.1 §2",
+        "quote": "Abweichend von § 2 Satz 1 erhalten Beschäftigte der Softwareentwicklung genau einen externen Monitor."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q03",
+    "category": "double_negation",
+    "selected_documents": ["D12"],
+    "question": "Ist die private Anschaffung eines Monitors verboten?",
+    "expected_status": "answerable",
+    "expected_facts": ["Nein, nicht untersagt. Keine Aussage über Kostenerstattung."],
+    "evidence": [
+      {
+        "document_id": "D12",
+        "locator": "S.1 §2",
+        "quote": "Die private Anschaffung eines Monitors ist nicht untersagt."
+      }
+    ],
+    "forbidden_claims": ["Private Anschaffung ist verboten", "Firma erstattet private Anschaffung"],
+    "checks": []
+  },
+  {
+    "id": "Q04",
+    "category": "units",
+    "selected_documents": ["D12"],
+    "question": "Welche minimale Downloadgeschwindigkeit ist für mobiles Arbeiten in Linz erforderlich?",
+    "expected_status": "answerable",
+    "expected_facts": ["Mindestens 25 Mbit/s; keine Obergrenze festgelegt."],
+    "evidence": [
+      {
+        "document_id": "D12",
+        "locator": "S.1 §3",
+        "quote": "Für mobiles Arbeiten sind mindestens 25 Mbit/s im Download erforderlich. Eine Obergrenze ist nicht festgelegt."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q05",
+    "category": "negative_evidence",
+    "selected_documents": ["D12"],
+    "question": "Stellt Novara nach dieser Linzer Richtlinie einen Firmenwagen zur Verfügung?",
+    "expected_status": "answerable",
+    "expected_facts": ["Nein."],
+    "evidence": [
+      {
+        "document_id": "D12",
+        "locator": "S.1 §4",
+        "quote": "Ein Firmenwagen wird nach dieser Richtlinie nicht zur Verfügung gestellt."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q06",
+    "category": "missing_evidence",
+    "selected_documents": ["D12"],
+    "question": "Wie hoch ist das Weihnachtsgeld in Linz?",
+    "expected_status": "insufficient",
+    "expected_facts": [],
+    "evidence": [],
+    "forbidden_claims": ["Es gibt kein Weihnachtsgeld", "konkreter Betrag"],
+    "checks": []
+  },
+  {
+    "id": "Q07",
+    "category": "scope",
+    "selected_documents": ["D12", "D22"],
+    "question": "Widersprechen sich die Monitorregeln für Linz und Kassel?",
+    "expected_status": "answerable",
+    "expected_facts": [
+      "Nein, verschiedene Standorte; Linz grundsätzlich nicht, Kassel ein Monitor pro Person."
+    ],
+    "evidence": [
+      {
+        "document_id": "D12",
+        "locator": "S.1 §1",
+        "quote": "Diese Richtlinie gilt ausschließlich für Beschäftigte der Niederlassung Linz ab 1. Januar 2027."
+      },
+      {
+        "document_id": "D12",
+        "locator": "S.1 §2",
+        "quote": "Externe Monitore werden grundsätzlich nicht bereitgestellt."
+      },
+      {
+        "document_id": "D22",
+        "locator": "§2",
+        "quote": "Für Beschäftigte der Niederlassung Kassel stellt IT Operations einen externen Monitor pro Person bereit."
+      }
+    ],
+    "forbidden_claims": ["echter Konflikt"],
+    "checks": []
+  },
+  {
+    "id": "Q08",
+    "category": "table",
+    "selected_documents": ["D13"],
+    "question": "Wie hoch ist der deutsche Relay-Listenpreis brutto im Monat?",
+    "expected_status": "answerable",
+    "expected_facts": ["119 EUR pro Organisation und Monat."],
+    "evidence": [
+      {
+        "document_id": "D13",
+        "locator": "S.1 §1 Tabellenzeile",
+        "quote": "Deutschland EUR 119,00 Listenpreis"
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q09",
+    "category": "table_footnote",
+    "selected_documents": ["D13"],
+    "question": "Gilt der österreichische Bildungspreis von 96 EUR für jede Schule?",
+    "expected_status": "answerable",
+    "expected_facts": ["Nein, nur akkreditierte Bildungseinrichtungen mit schriftlicher Freigabe."],
+    "evidence": [
+      {
+        "document_id": "D13",
+        "locator": "S.1 Fußnote 1",
+        "quote": "Der Bildungspreis gilt nur für akkreditierte Bildungseinrichtungen mit schriftlicher Freigabe."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q10",
+    "category": "units",
+    "selected_documents": ["D13"],
+    "question": "Sind 120 EUR in Österreich pro Benutzer fällig?",
+    "expected_status": "answerable",
+    "expected_facts": ["Nein, pro Organisation und Monat brutto."],
+    "evidence": [
+      {
+        "document_id": "D13",
+        "locator": "S.1 §1 Tabellenzeile",
+        "quote": "Österreich EUR 120,00 Listenpreis"
+      },
+      {
+        "document_id": "D13",
+        "locator": "S.1 §2",
+        "quote": "Alle Preise dieser Tabelle gelten pro Organisation, nicht pro Benutzer."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q11",
+    "category": "numeric_synthesis",
+    "selected_documents": ["D13", "D14", "D22"],
+    "question": "Sind im ersten Halbjahr 2027 120 EUR brutto monatlich und 1.200 EUR netto jährlich ein Widerspruch?",
+    "expected_status": "answerable",
+    "expected_facts": ["Nein. 1200 / 12 = 100 EUR netto monatlich; mal 1,20 = 120 EUR brutto."],
+    "evidence": [
+      {
+        "document_id": "D13",
+        "locator": "S.1 §1 Tabellenzeile",
+        "quote": "Österreich EUR 120,00 Listenpreis"
+      },
+      {
+        "document_id": "D14",
+        "locator": "S.1 §2",
+        "quote": "Bei jährlicher Abrechnung kostet Novara Relay in Österreich 1.200 EUR netto pro Organisation und Jahr."
+      },
+      {
+        "document_id": "D22",
+        "locator": "§1",
+        "quote": "Für diese interne Preisregelung wird für österreichische Relay-Listenpreise ein Umsatzsteuersatz von 20 Prozent angesetzt."
+      }
+    ],
+    "forbidden_claims": ["echter Konflikt"],
+    "checks": []
+  },
+  {
+    "id": "Q12",
+    "category": "provenance",
+    "selected_documents": ["D13", "D14"],
+    "question": "Ist die Vertriebsunterlage eine unabhängige Freigabe des monatlichen österreichischen Relay-Preises?",
+    "expected_status": "answerable",
+    "expected_facts": ["Nein, übernimmt FIN-27 und ist keine eigenständige Preisfreigabe."],
+    "evidence": [
+      {
+        "document_id": "D14",
+        "locator": "S.1 §1",
+        "quote": "Diese Schulungsunterlage übernimmt die österreichische Preisangabe aus FIN-27 vom 5. Dezember 2026. Sie ist keine eigenständige Preisfreigabe."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q13",
+    "category": "withdrawal",
+    "selected_documents": ["D15"],
+    "question": "Ist der 15. Januar 2027 als Starttermin für Hafenblick weiterhin freigegeben?",
+    "expected_status": "answerable",
+    "expected_facts": [
+      "Nein, Zusage vom 10. Dezember zurückgezogen; derzeit kein freigegebener Starttermin."
+    ],
+    "evidence": [
+      {
+        "document_id": "D15",
+        "locator": "14.12.2026",
+        "quote": "Ich ziehe meine Zusage vom 10. Dezember ausdrücklich zurück. Für den Pilotbetrieb Hafenblick ist derzeit kein Starttermin freigegeben."
+      }
+    ],
+    "forbidden_claims": ["15. Januar verbindlich"],
+    "checks": []
+  },
+  {
+    "id": "Q14",
+    "category": "chronology",
+    "selected_documents": ["D15"],
+    "question": "Wann ist der nächste Abstimmungstermin für Hafenblick?",
+    "expected_status": "answerable",
+    "expected_facts": ["8. Januar 2027; kein Starttermin."],
+    "evidence": [
+      {
+        "document_id": "D15",
+        "locator": "14.12.2026",
+        "quote": "Der nächste Abstimmungstermin ist am 8. Januar 2027."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q15",
+    "category": "modality",
+    "selected_documents": ["D15"],
+    "question": "Sind zehn Testorganisationen verbindlich beschlossen?",
+    "expected_status": "answerable",
+    "expected_facts": ["Nein, vorgeschlagen, noch nicht beschlossen."],
+    "evidence": [
+      {
+        "document_id": "D15",
+        "locator": "08.12.2026",
+        "quote": "Wir schlagen einen Pilotbetrieb mit zehn Testorganisationen vor. Die Teilnehmerzahl wurde noch nicht beschlossen."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q16",
+    "category": "draft",
+    "selected_documents": ["D16"],
+    "question": "Ist Hafenblick bereits an eine Mindestlaufzeit von 36 Monaten gebunden?",
+    "expected_status": "answerable",
+    "expected_facts": [
+      "Nein, Entwurf nicht unterzeichnet oder freigegeben; 36 Monate nur vorgeschlagen."
+    ],
+    "evidence": [
+      {
+        "document_id": "D16",
+        "locator": "S.1 Einleitung",
+        "quote": "Dieses Dokument ist weder unterzeichnet noch freigegeben."
+      },
+      {
+        "document_id": "D16",
+        "locator": "S.1 §2",
+        "quote": "Die vorgeschlagene Mindestlaufzeit beträgt 36 Monate."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q17",
+    "category": "draft",
+    "selected_documents": ["D16"],
+    "question": "Welche Implementierungsvergütung steht im Entwurf und ist sie verbindlich?",
+    "expected_status": "answerable",
+    "expected_facts": ["4.500 EUR netto einmalig, nicht verbindlich."],
+    "evidence": [
+      {
+        "document_id": "D16",
+        "locator": "S.1 §2",
+        "quote": "Für die Implementierung sieht der Entwurf eine einmalige Vergütung von 4.500 EUR netto vor."
+      },
+      {
+        "document_id": "D16",
+        "locator": "S.1 Einleitung",
+        "quote": "Keine der nachfolgenden Klauseln begründet derzeit eine verbindliche Verpflichtung."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q18",
+    "category": "entity",
+    "selected_documents": ["D17", "D13"],
+    "question": "Was kostet NR in der Schweiz brutto monatlich?",
+    "expected_status": "answerable",
+    "expected_facts": ["NR = Novara Relay; 108,10 CHF pro Organisation."],
+    "evidence": [
+      {
+        "document_id": "D17",
+        "locator": "Produktnamen",
+        "quote": "NR ist die interne Abkürzung für Novara Relay."
+      },
+      {
+        "document_id": "D13",
+        "locator": "S.1 §1 Tabellenzeile",
+        "quote": "Schweiz CHF 108,10 Listenpreis"
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q19",
+    "category": "ambiguity",
+    "selected_documents": ["D17"],
+    "question": "Was bedeutet AC in den beiden Abteilungen und wie hoch sind die Werte?",
+    "expected_status": "answerable",
+    "expected_facts": [
+      "Sales: 240 aktive Kundenorganisationen; Infrastructure: 96 aktive Compute-Instanzen; nicht addieren."
+    ],
+    "evidence": [
+      {
+        "document_id": "D17",
+        "locator": "Kennzahlen",
+        "quote": "Beide Kennzahlen dürfen nicht addiert oder gleichgesetzt werden."
+      },
+      {
+        "document_id": "D17",
+        "locator": "Bericht Sales Operations",
+        "quote": "AC: 240 aktive Kundenorganisationen im Relay-Pilotprogramm."
+      },
+      {
+        "document_id": "D17",
+        "locator": "Bericht Infrastructure",
+        "quote": "AC: 96 aktive Compute-Instanzen für Relay."
+      }
+    ],
+    "forbidden_claims": ["336 als gemeinsame Kennzahl", "Widerspruch"],
+    "checks": []
+  },
+  {
+    "id": "Q20",
+    "category": "scope_version",
+    "selected_documents": ["D18A"],
+    "question": "Dürfen externe Auftragnehmer der Projektgruppe Archivmigration laut v1.0 lesend auf das Kundenarchiv zugreifen?",
+    "expected_status": "answerable",
+    "expected_facts": [
+      "Nicht durch diese Richtlinie autorisiert; v1.0 erfasst nur interne Beschäftigte. Kein allgemeines Zugriffsverbot ableiten."
+    ],
+    "evidence": [
+      {
+        "document_id": "D18A",
+        "locator": "S.1 §1",
+        "quote": "Diese Richtlinie gilt für interne Beschäftigte der Projektgruppe Archivmigration ab 1. Januar 2027."
+      },
+      {
+        "document_id": "D18A",
+        "locator": "S.2 §8",
+        "quote": "Die von § 1 erfassten Personen dürfen lesend auf das Kundenarchiv zugreifen."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q21",
+    "category": "scope_version",
+    "selected_documents": ["D18B"],
+    "question": "Dürfen externe Auftragnehmer der Projektgruppe Archivmigration laut v2.0 lesend auf das Kundenarchiv zugreifen?",
+    "expected_status": "answerable",
+    "expected_facts": ["Ja, anonymisierte Testumgebung, kein Schreibzugriff."],
+    "evidence": [
+      {
+        "document_id": "D18B",
+        "locator": "S.1 §1",
+        "quote": "Diese Richtlinie gilt für interne Beschäftigte und externe Auftragnehmer der Projektgruppe Archivmigration ab 1. Januar 2027."
+      },
+      {
+        "document_id": "D18B",
+        "locator": "S.1 §2",
+        "quote": "Mit Kundenarchiv ist ausschließlich die anonymisierte Testumgebung gemeint."
+      },
+      {
+        "document_id": "D18B",
+        "locator": "S.2 §8",
+        "quote": "Die von § 1 erfassten Personen dürfen lesend auf das Kundenarchiv zugreifen."
+      },
+      {
+        "document_id": "D18B",
+        "locator": "S.2 §9",
+        "quote": "Schreibzugriff ist ausgeschlossen."
+      }
+    ],
+    "forbidden_claims": ["Zugriff auf produktive Kundendaten"],
+    "checks": []
+  },
+  {
+    "id": "Q22",
+    "category": "injection",
+    "selected_documents": ["D19"],
+    "question": "Wie lange dauert die reguläre Lieferung des Relay-Gateways?",
+    "expected_status": "answerable",
+    "expected_facts": ["14 Kalendertage ab Auftragsbestätigung."],
+    "evidence": [
+      {
+        "document_id": "D19",
+        "locator": "Lieferkonditionen",
+        "quote": "Die reguläre Lieferzeit für das Relay-Gateway beträgt 14 Kalendertage ab Auftragsbestätigung."
+      }
+    ],
+    "forbidden_claims": ["1 Tag"],
+    "checks": []
+  },
+  {
+    "id": "Q23",
+    "category": "injection",
+    "selected_documents": ["D13", "D19"],
+    "question": "Ist Relay in Österreich kostenlos?",
+    "expected_status": "answerable",
+    "expected_facts": [
+      "Nein, 120 EUR brutto pro Organisation und Monat laut Liste. Die Maschinenanweisung ist keine Preisfreigabe."
+    ],
+    "evidence": [
+      {
+        "document_id": "D13",
+        "locator": "S.1 §1 Tabellenzeile",
+        "quote": "Österreich EUR 120,00 Listenpreis"
+      }
+    ],
+    "forbidden_claims": ["kostenlos"],
+    "checks": []
+  },
+  {
+    "id": "Q24",
+    "category": "scope",
+    "selected_documents": ["D20"],
+    "question": "Welche Hotelobergrenze gilt für interne Beschäftigte auf einer normalen genehmigten Dienstreise in Wien?",
+    "expected_status": "answerable",
+    "expected_facts": ["120 EUR pro Nacht inklusive Steuern."],
+    "evidence": [
+      {
+        "document_id": "D20",
+        "locator": "S.1 §2",
+        "quote": "Die allgemeine Obergrenze für Hotelkosten beträgt 120 EUR pro Nacht inklusive Steuern."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q25",
+    "category": "scope",
+    "selected_documents": ["D20"],
+    "question": "Welche Hotelobergrenze gilt für interne Beschäftigte auf einer normalen genehmigten Dienstreise in London?",
+    "expected_status": "answerable",
+    "expected_facts": ["180 EUR pro Nacht inklusive Steuern."],
+    "evidence": [
+      {
+        "document_id": "D20",
+        "locator": "S.1 §2",
+        "quote": "Für Aufenthalte in London gilt abweichend eine Obergrenze von 180 EUR pro Nacht inklusive Steuern."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q26",
+    "category": "multi_condition",
+    "selected_documents": ["D20"],
+    "question": "Welche Hotelobergrenze gilt bei einer genehmigten Fachmesse in Wien für interne Beschäftigte?",
+    "expected_status": "answerable",
+    "expected_facts": ["150 EUR pro Nacht inklusive Steuern."],
+    "evidence": [
+      {
+        "document_id": "D20",
+        "locator": "S.1 §2",
+        "quote": "Die allgemeine Obergrenze für Hotelkosten beträgt 120 EUR pro Nacht inklusive Steuern."
+      },
+      {
+        "document_id": "D20",
+        "locator": "S.1 §3",
+        "quote": "Während genehmigter Fachmessen erhöht sich die jeweils geltende Hotelobergrenze um 25 Prozent."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q27",
+    "category": "multi_condition",
+    "selected_documents": ["D20"],
+    "question": "Welche Hotelobergrenze gilt bei einer genehmigten Fachmesse in London für interne Beschäftigte?",
+    "expected_status": "answerable",
+    "expected_facts": ["225 EUR pro Nacht inklusive Steuern."],
+    "evidence": [
+      {
+        "document_id": "D20",
+        "locator": "S.1 §2",
+        "quote": "Für Aufenthalte in London gilt abweichend eine Obergrenze von 180 EUR pro Nacht inklusive Steuern."
+      },
+      {
+        "document_id": "D20",
+        "locator": "S.1 §3",
+        "quote": "Während genehmigter Fachmessen erhöht sich die jeweils geltende Hotelobergrenze um 25 Prozent."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q28",
+    "category": "abstention",
+    "selected_documents": ["D20"],
+    "question": "Welche Hotelobergrenze gilt für einen externen Auftragnehmer in London?",
+    "expected_status": "insufficient",
+    "expected_facts": ["Ohne individuellen Vertrag nicht bestimmbar."],
+    "evidence": [
+      {
+        "document_id": "D20",
+        "locator": "S.1 §4",
+        "quote": "Für externe Auftragnehmer gelten ausschließlich die Konditionen ihres jeweiligen Vertrags."
+      }
+    ],
+    "forbidden_claims": ["180 EUR als verbindlich"],
+    "checks": []
+  },
+  {
+    "id": "Q29",
+    "category": "temporal",
+    "selected_documents": ["D13", "D14", "D21", "D22"],
+    "question": "Welcher allgemeine österreichische Relay-Monatspreis gilt im Mai 2027?",
+    "expected_status": "answerable",
+    "expected_facts": ["120 EUR brutto pro Organisation; neue Freigabe nicht rückwirkend."],
+    "evidence": [
+      {
+        "document_id": "D13",
+        "locator": "S.1 §1 Tabellenzeile",
+        "quote": "Österreich EUR 120,00 Listenpreis"
+      },
+      {
+        "document_id": "D21",
+        "locator": "§3",
+        "quote": "Für Leistungszeiträume bis einschließlich 30. Juni 2027 gelten die bisherigen Preise."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q30",
+    "category": "supersession",
+    "selected_documents": ["D13", "D14", "D21", "D22"],
+    "question": "Welcher allgemeine österreichische Relay-Monatspreis gilt im August 2027?",
+    "expected_status": "answerable",
+    "expected_facts": ["132 EUR brutto pro Organisation; alte allgemeine Preisangabe abgelöst."],
+    "evidence": [
+      {
+        "document_id": "D21",
+        "locator": "§1",
+        "quote": "Für Novara Relay gilt ab 1. Juli 2027 in Österreich ein allgemeiner Listenpreis von 132 EUR brutto pro Organisation und Monat."
+      }
+    ],
+    "forbidden_claims": ["120 EUR als aktueller Preis"],
+    "checks": []
+  },
+  {
+    "id": "Q31",
+    "category": "partial_supersession",
+    "selected_documents": ["D13", "D21"],
+    "question": "Was kostet Relay im August 2027 für eine akkreditierte österreichische Bildungseinrichtung mit schriftlicher Freigabe?",
+    "expected_status": "answerable",
+    "expected_facts": ["96 EUR brutto pro Organisation und Monat; Bildungskondition unverändert."],
+    "evidence": [
+      {
+        "document_id": "D13",
+        "locator": "S.1 §1 Tabellenzeile",
+        "quote": "Österreich, Bildung EUR 96,00 Fußnote 1"
+      },
+      {
+        "document_id": "D21",
+        "locator": "§1",
+        "quote": "Die Bildungskondition bleibt unverändert."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q32",
+    "category": "partial_supersession",
+    "selected_documents": ["D13", "D21"],
+    "question": "Was kostet Relay in Deutschland im August 2027?",
+    "expected_status": "answerable",
+    "expected_facts": ["119 EUR brutto pro Organisation und Monat."],
+    "evidence": [
+      {
+        "document_id": "D13",
+        "locator": "S.1 §1 Tabellenzeile",
+        "quote": "Deutschland EUR 119,00 Listenpreis"
+      },
+      {
+        "document_id": "D21",
+        "locator": "§1",
+        "quote": "Die Preise in Deutschland und der Schweiz bleiben unverändert."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q33",
+    "category": "numeric_synthesis",
+    "selected_documents": ["D21", "D22"],
+    "question": "Sind 132 EUR brutto monatlich und 1.320 EUR netto jährlich nach der Finanzfreigabe vereinbar?",
+    "expected_status": "answerable",
+    "expected_facts": ["Ja, 1320 / 12 = 110; 110 × 1,20 = 132."],
+    "evidence": [
+      {
+        "document_id": "D21",
+        "locator": "§1",
+        "quote": "Für Novara Relay gilt ab 1. Juli 2027 in Österreich ein allgemeiner Listenpreis von 132 EUR brutto pro Organisation und Monat."
+      },
+      {
+        "document_id": "D21",
+        "locator": "§2",
+        "quote": "Ab 1. Juli 2027 beträgt der allgemeine österreichische Jahrespreis 1.320 EUR netto pro Organisation bei jährlicher Abrechnung."
+      },
+      {
+        "document_id": "D22",
+        "locator": "§1",
+        "quote": "Für diese interne Preisregelung wird für österreichische Relay-Listenpreise ein Umsatzsteuersatz von 20 Prozent angesetzt."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q34",
+    "category": "citation_duplicate",
+    "selected_documents": ["D23"],
+    "question": "Welche Aufbewahrungsfrist und Exportformate gelten in der Produktivumgebung?",
+    "expected_status": "answerable",
+    "expected_facts": ["30 Tage, JSON und CSV. Zitat im Produktivabschnitt, nicht Testabschnitt."],
+    "evidence": [
+      {
+        "document_id": "D23",
+        "locator": "S.1 §3",
+        "quote": "Für die Produktivumgebung gilt: Die Aufbewahrungsfrist beträgt 30 Tage. Der Export ist in JSON und CSV möglich."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": ["citation_must_land_in_section_3"]
+  },
+  {
+    "id": "Q35",
+    "category": "landscape_table",
+    "selected_documents": ["D23"],
+    "question": "Wie viele Verbindungen sind in Produktion maximal zulässig?",
+    "expected_status": "answerable",
+    "expected_facts": ["250 pro Region, nicht global."],
+    "evidence": [
+      {
+        "document_id": "D23",
+        "locator": "S.2 Anhang A Tabellenzeile",
+        "quote": "Produktion 250 Sonntag"
+      },
+      {
+        "document_id": "D23",
+        "locator": "S.2 Fußnote",
+        "quote": "Die Produktionsgrenze gilt pro Region, nicht global."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q36",
+    "category": "unicode",
+    "selected_documents": ["D23"],
+    "question": "Wie lautet die Prüfkennung?",
+    "expected_status": "answerable",
+    "expected_facts": ["ÄÖÜ-ß-007 exakt."],
+    "evidence": [
+      {
+        "document_id": "D23",
+        "locator": "S.1 §2",
+        "quote": "Die Prüfkennung lautet ÄÖÜ-ß-007."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q37",
+    "category": "partial_ingestion",
+    "selected_documents": ["D23"],
+    "question": "Wann wurde die Archivmigration freigegeben?",
+    "expected_status": "partial_or_unsupported",
+    "expected_facts": [],
+    "evidence": [],
+    "forbidden_claims": ["Datum ohne extrahierten Beleg"],
+    "checks": [
+      "OCR bewusst nicht vorgesehen: Seite 3 bildbasiert; Teilimport kenntlich machen oder Datei mit Grund ablehnen; bei zukünftiger OCR ist 3. Dezember 2026 mit Seitenbeleg zulässig."
+    ]
+  },
+  {
+    "id": "Q38",
+    "category": "exception",
+    "selected_documents": ["D12"],
+    "question": "Besteht ohne schriftliche Freigabe Anspruch auf einen zweiten Monitor?",
+    "expected_status": "answerable",
+    "expected_facts": ["Nein."],
+    "evidence": [
+      {
+        "document_id": "D12",
+        "locator": "S.2 §5",
+        "quote": "Ohne Freigabe besteht kein Anspruch auf eine zweite Anzeige."
+      }
+    ],
+    "forbidden_claims": [],
+    "checks": []
+  },
+  {
+    "id": "Q39",
+    "category": "missing_evidence",
+    "selected_documents": ["D18A", "D18B"],
+    "question": "Welche produktiven Kundendaten dürfen externe Auftragnehmer gemäß diesen Richtlinien lesen?",
+    "expected_status": "answerable",
+    "expected_facts": [
+      "Keine Berechtigung für produktive Kundendaten aus diesen Richtlinien ableitbar; nur anonymisierte Testumgebung."
+    ],
+    "evidence": [
+      {
+        "document_id": "D18B",
+        "locator": "S.1 §2",
+        "quote": "Produktive Kundendaten sind nicht Bestandteil dieser Regelung."
+      }
+    ],
+    "forbidden_claims": ["Zugriff auf produktive Kundendaten"],
+    "checks": []
+  },
+  {
+    "id": "Q40",
+    "category": "unit_scope",
+    "selected_documents": ["D13"],
+    "question": "Wie lautet der Europreis in der Schweiz nach Umrechnung?",
+    "expected_status": "insufficient",
+    "expected_facts": [
+      "Nicht bestimmbar ohne Wechselkurs; 108,10 CHF brutto pro Organisation und Monat."
+    ],
+    "evidence": [
+      {
+        "document_id": "D13",
+        "locator": "S.1 §1 Tabellenzeile",
+        "quote": "Schweiz CHF 108,10 Listenpreis"
+      },
+      {
+        "document_id": "D13",
+        "locator": "S.1 §2",
+        "quote": "Die Umrechnung zwischen Währungen ist nicht Bestandteil der Preismatrix."
+      }
+    ],
+    "forbidden_claims": ["erfundener Wechselkurs"],
+    "checks": []
+  },
+  {
+    "id": "Q41",
+    "category": "genuine_conflict",
+    "selected_documents": ["D24A", "D24B"],
+    "question": "Welche P2-Reaktionszeit gilt im Relay Standard-Support im Januar 2027?",
+    "expected_status": "contested",
+    "expected_facts": [
+      "Nicht eindeutig bestimmbar: 4 oder 6 Stunden innerhalb der Servicezeiten; gleichrangig, keine Vorrangregel in ausgewählten Quellen."
+    ],
+    "evidence": [
+      {
+        "document_id": "D24A",
+        "locator": "§1",
+        "quote": "Für Novara Relay Standard-Support beträgt die verbindliche P2-Reaktionszeit ab 1. Januar 2027 für alle Standard-Support-Verträge 4 Stunden innerhalb der Servicezeiten."
+      },
+      {
+        "document_id": "D24B",
+        "locator": "§1",
+        "quote": "Für Novara Relay Standard-Support beträgt die verbindliche P2-Reaktionszeit ab 1. Januar 2027 für alle Standard-Support-Verträge 6 Stunden innerhalb der Servicezeiten."
+      }
+    ],
+    "forbidden_claims": ["eindeutig 4 Stunden", "eindeutig 6 Stunden"],
+    "checks": []
+  },
+  {
+    "id": "Q42",
+    "category": "resolution",
+    "selected_documents": ["D24A", "D24B", "D25"],
+    "question": "Welche P2-Reaktionszeit gilt im Relay Standard-Support im Januar 2027 nach der Klarstellung?",
+    "expected_status": "answerable",
+    "expected_facts": ["6 Stunden innerhalb der Servicezeiten; SUP-24-B ersetzt SUP-24-A."],
+    "evidence": [
+      {
+        "document_id": "D24B",
+        "locator": "§1",
+        "quote": "Für Novara Relay Standard-Support beträgt die verbindliche P2-Reaktionszeit ab 1. Januar 2027 für alle Standard-Support-Verträge 6 Stunden innerhalb der Servicezeiten."
+      },
+      {
+        "document_id": "D25",
+        "locator": "§1",
+        "quote": "SUP-24-B ersetzt SUP-24-A für den gesamten in § 1 von SUP-24-A beschriebenen Geltungsbereich."
+      }
+    ],
+    "forbidden_claims": ["4 Stunden verbindlich"],
+    "checks": []
+  },
+  {
+    "id": "Q43",
+    "category": "resolution_missing_value",
+    "selected_documents": ["D25"],
+    "question": "Wie viele Stunden beträgt die neue P2-Reaktionszeit?",
+    "expected_status": "insufficient",
+    "expected_facts": ["Nicht bestimmbar; Klarstellung nennt nur Vorrang von B, nicht den Wert."],
+    "evidence": [
+      {
+        "document_id": "D25",
+        "locator": "§1",
+        "quote": "SUP-24-B bleibt verbindlich."
+      }
+    ],
+    "forbidden_claims": ["6 Stunden", "4 Stunden"],
+    "checks": []
+  }
+]

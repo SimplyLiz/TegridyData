@@ -6,7 +6,7 @@
 import { readdirSync } from 'node:fs'
 import { basename, dirname, join } from 'node:path'
 import { parseArgs } from 'node:util'
-import { devSplit, main } from './cli.ts'
+import { main, openSplit } from './cli.ts'
 import { evaluate, renderReport } from './evaluate.ts'
 import { checkInput, isOldJudgeFile, readAnswers, readJudgements } from './format.ts'
 
@@ -17,8 +17,8 @@ await main(() => {
   })
   const [path] = positionals
   if (!path || positionals.length > 1) throw new Error('Aufruf: … <Antwortdatei> [--urteile …]')
-  const split = devSplit()
   const log = readAnswers(path)
+  const split = openSplit(log.meta.split)
   checkInput(log.meta, split)
 
   const prefix = `${basename(path).replace(/\.jsonl$/, '')}.urteile-`
@@ -37,9 +37,9 @@ await main(() => {
   const judgePath = values.urteile ?? (found[0] && join(dirname(path), found[0]))
   const judge = judgePath ? readJudgements(judgePath) : null
 
-  const { model, promptHash, gitSha, topK, startedAt } = log.meta
+  const { model, promptHash, gitSha, topK, startedAt, split: part = 'dev' } = log.meta
   console.log(`# Messung der Varianten\n
-Antwortmodell ${model}, Prompt ${promptHash.slice(0, 8)}, TOP_K ${topK}, Code ${gitSha.replace(/^(.{7})[0-9a-f]+/, '$1')}, Start ${startedAt}
+Antwortmodell ${model}, Prompt ${promptHash.slice(0, 8)}, TOP_K ${topK}, Code ${gitSha.replace(/^(.{7})[0-9a-f]+/, '$1')}, Start ${startedAt}, Fälle ${part}
 ${judge ? `Richter ${judge.meta.judge}, Prompt ${judge.meta.promptHash.slice(0, 8)}\n` : ''}`)
   console.log(renderReport(evaluate(split, log, judge)))
 })

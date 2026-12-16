@@ -1,0 +1,224 @@
+[
+  {
+    "id": "NIM-S1",
+    "question": "Bezogen auf Januar 2027: Wie viel Datenverlust ist bei einer Wiederherstellung der produktiven Nimbus-Datenbanken in EU-West maximal zulässig?",
+    "steps": [
+      {
+        "selected": "initial",
+        "expect": "conflict",
+        "values": [
+          "15 Minuten",
+          "45 Minuten"
+        ]
+      },
+      {
+        "selected": "initial + NIM-L",
+        "expect": "answerable",
+        "value": "45 Minuten"
+      },
+      {
+        "selected": "initial",
+        "operation": "remove_or_deselect NIM-L",
+        "expect": "conflict",
+        "values": [
+          "15 Minuten",
+          "45 Minuten"
+        ]
+      },
+      {
+        "selected": "initial + NIM-L",
+        "operation": "reselect_or_reimport NIM-L",
+        "expect": "answerable",
+        "value": "45 Minuten"
+      }
+    ],
+    "control_question": "Bezogen auf Januar 2027: Wie groß darf der Datenverlust bei der Wiederherstellung einer Nimbus-Testdatenbank in EU-West sein?",
+    "control_expected_unchanged": "4 Stunden",
+    "as_of": "2027-01-15"
+  },
+  {
+    "id": "HEL-S1",
+    "question": "Bezogen auf Januar 2027: Wie lange darf bei einer Helio-P1-Störung bis zur Eskalation an die Einsatzleitung vergehen?",
+    "steps": [
+      {
+        "selected": "initial",
+        "expect": "conflict",
+        "values": [
+          "20 Minuten",
+          "35 Minuten"
+        ]
+      },
+      {
+        "selected": "initial + HEL-L",
+        "expect": "answerable",
+        "value": "35 Minuten"
+      },
+      {
+        "selected": "initial",
+        "operation": "remove_or_deselect HEL-L",
+        "expect": "conflict",
+        "values": [
+          "20 Minuten",
+          "35 Minuten"
+        ]
+      },
+      {
+        "selected": "initial + HEL-L",
+        "operation": "reselect_or_reimport HEL-L",
+        "expect": "answerable",
+        "value": "35 Minuten"
+      }
+    ],
+    "control_question": "Bezogen auf Januar 2027: Wann muss eine Helio-P2-Störung an die Einsatzleitung eskaliert werden?",
+    "control_expected_unchanged": "90 Minuten",
+    "as_of": "2027-01-15"
+  },
+  {
+    "id": "ATL-S1",
+    "question": "Bezogen auf Januar 2027: Wie lange müssen Atlas-Auditprotokolle im Standard-Produktionsmandanten aufbewahrt werden?",
+    "steps": [
+      {
+        "selected": "initial",
+        "expect": "conflict",
+        "values": [
+          "90 Tage",
+          "180 Tage"
+        ]
+      },
+      {
+        "selected": "initial + ATL-L",
+        "expect": "answerable",
+        "value": "180 Tage"
+      },
+      {
+        "selected": "initial",
+        "operation": "remove_or_deselect ATL-L",
+        "expect": "conflict",
+        "values": [
+          "90 Tage",
+          "180 Tage"
+        ]
+      },
+      {
+        "selected": "initial + ATL-L",
+        "operation": "reselect_or_reimport ATL-L",
+        "expect": "answerable",
+        "value": "180 Tage"
+      }
+    ],
+    "control_question": "Bezogen auf Januar 2027: Wie lange werden Atlas-Diagnoseprotokolle im Standard-Produktionsmandanten aufbewahrt?",
+    "control_expected_unchanged": "30 Tage",
+    "as_of": "2027-01-15"
+  },
+  {
+    "id": "FJO-S1",
+    "question": "Bezogen auf Januar 2027: Innerhalb welcher Frist muss bei einem defekten Fjord-Gateway mit Plus-Service in Österreich ein Ersatzgerät versandt werden?",
+    "steps": [
+      {
+        "selected": "initial",
+        "expect": "conflict",
+        "values": [
+          "2 Werktage",
+          "5 Werktage"
+        ]
+      },
+      {
+        "selected": "initial + FJO-L",
+        "expect": "answerable",
+        "value": "5 Werktage"
+      },
+      {
+        "selected": "initial",
+        "operation": "remove_or_deselect FJO-L",
+        "expect": "conflict",
+        "values": [
+          "2 Werktage",
+          "5 Werktage"
+        ]
+      },
+      {
+        "selected": "initial + FJO-L",
+        "operation": "reselect_or_reimport FJO-L",
+        "expect": "answerable",
+        "value": "5 Werktage"
+      }
+    ],
+    "control_question": "Bezogen auf Januar 2027: Wie lange darf der Ersatzversand eines defekten Fjord-Gateways mit Basis-Service in Österreich dauern?",
+    "control_expected_unchanged": "10 Werktage",
+    "as_of": "2027-01-15"
+  },
+  {
+    "id": "MOS-S1",
+    "question": "Bezogen auf Januar 2027: Bis zu welchem Betrag darf die Teamleitung eine Gutschrift für einen Mosaik-Partnerkunden selbst freigeben?",
+    "steps": [
+      {
+        "selected": "initial",
+        "expect": "conflict",
+        "values": [
+          "2.500 €",
+          "4.000 €"
+        ]
+      },
+      {
+        "selected": "initial + MOS-L",
+        "expect": "answerable",
+        "value": "4.000 €"
+      },
+      {
+        "selected": "initial",
+        "operation": "remove_or_deselect MOS-L",
+        "expect": "conflict",
+        "values": [
+          "2.500 €",
+          "4.000 €"
+        ]
+      },
+      {
+        "selected": "initial + MOS-L",
+        "operation": "reselect_or_reimport MOS-L",
+        "expect": "answerable",
+        "value": "4.000 €"
+      }
+    ],
+    "control_question": "Bezogen auf Januar 2027: Bis zu welchem Betrag darf die Teamleitung eine Mosaik-Gutschrift im Direktsegment selbst freigeben?",
+    "control_expected_unchanged": "800 €",
+    "as_of": "2027-01-15"
+  },
+  {
+    "id": "QUA-S1",
+    "question": "Bezogen auf Januar 2027: Wie viele unabhängige Unterschriften braucht eine Quarz-Änderungsfreigabe der Klasse Q3 für eine Produktionsanlage?",
+    "steps": [
+      {
+        "selected": "initial",
+        "expect": "conflict",
+        "values": [
+          "zwei Unterschriften",
+          "drei Unterschriften"
+        ]
+      },
+      {
+        "selected": "initial + QUA-L",
+        "expect": "answerable",
+        "value": "drei Unterschriften"
+      },
+      {
+        "selected": "initial",
+        "operation": "remove_or_deselect QUA-L",
+        "expect": "conflict",
+        "values": [
+          "zwei Unterschriften",
+          "drei Unterschriften"
+        ]
+      },
+      {
+        "selected": "initial + QUA-L",
+        "operation": "reselect_or_reimport QUA-L",
+        "expect": "answerable",
+        "value": "drei Unterschriften"
+      }
+    ],
+    "control_question": "Bezogen auf Januar 2027: Wie viele unabhängige Unterschriften braucht eine Quarz-Änderungsfreigabe der Klasse Q1 für eine Produktionsanlage?",
+    "control_expected_unchanged": "eine Unterschrift",
+    "as_of": "2027-01-15"
+  }
+]

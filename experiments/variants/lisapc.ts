@@ -1,4 +1,6 @@
+import type { AnswerRequest, ConflictSide } from '../../src/answer/model.ts'
 import { openAiCompatibleModel } from '../../src/answer/openai-compatible.ts'
+import { KNOWLEDGE_VERSION } from '../../src/claims/queue.ts'
 import { hashOf } from './format.ts'
 
 /** Zugang wie in `experiments/quotes/run.ts`. */
@@ -12,8 +14,53 @@ export function lisaPc() {
   }
 }
 
+const EXAMPLE: AnswerRequest = {
+  question: 'Frage',
+  history: [],
+  passages: [{ title: 'Titel', headings: ['Abschnitt'], text: 'Text' }],
+}
+
 /** Hash der ganzen Anfrage an einem festen Beispiel: Systemprompt, Aufbau der Passagen, Parameter. */
-export async function answerPromptHash(model: string): Promise<string> {
+export const answerPromptHash = async (model: string) => hashOf(await requestBody(model, EXAMPLE))
+
+/** Wovon C und D zusätzlich abhängen: Erschließen, Abgleichen und der Wortlaut der Hinweise. */
+export async function knowledgeHash(model: string): Promise<string> {
+  const side = (state: ConflictSide['state']): ConflictSide => ({
+    passages: [0],
+    quoted: 'Text',
+    state,
+  })
+  const body = await requestBody(model, {
+    ...EXAMPLE,
+    conflicts: {
+      passages: EXAMPLE.passages,
+      notes: [
+        {
+          status: 'offen',
+          sides: [side('umstritten'), side('umstritten')],
+          hasPriority: false,
+          evidence: [],
+        },
+        {
+          status: 'aufgelöst',
+          sides: [side('kein Widerspruch bekannt'), side('teilweise überholt')],
+          hasPriority: true,
+          evidence: [1],
+        },
+        {
+          status: 'entschieden',
+          sides: [side('kein Widerspruch bekannt'), side('kein Widerspruch bekannt')],
+          hasPriority: false,
+          evidence: [],
+        },
+      ],
+    },
+  })
+  return hashOf([KNOWLEDGE_VERSION, body])
+}
+
+/** Der Text, den das Antwortmodell zu dieser Anfrage an den Server schickt. */
+export async function requestBody(model: string, request: AnswerRequest): Promise<string> {
   let body: unknown
   const probe = openAiCompatibleModel({
     baseUrl: 'http://ungenutzt',
@@ -24,12 +71,7 @@ export async function answerPromptHash(model: string): Promise<string> {
       return new Response('')
     },
   })
-  const request = {
-    question: 'Frage',
-    history: [],
-    passages: [{ title: 'Titel', headings: ['Abschnitt'], text: 'Text' }],
-  }
   for await (const _ of probe.answer(request, new AbortController().signal));
   if (typeof body !== 'string') throw new Error('Die Anfrage ist kein Text')
-  return hashOf(body)
+  return body
 }
