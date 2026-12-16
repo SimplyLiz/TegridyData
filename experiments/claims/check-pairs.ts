@@ -1,4 +1,4 @@
-/** Feste Paare für den Vergleich der Gegenprüfung: Konflikte aus Lauf 3 und die Paare aus evals/. */
+/** Feste Paare für den Vergleich der Gegenprüfung: Konflikte aus Lauf 3 und dem Stress Pack, dazu evals/. */
 import { DatabaseSync } from 'node:sqlite'
 import type { Split } from '../../evals/load.ts'
 import {
@@ -20,7 +20,7 @@ export type ExpectedKind = RelationKind | 'strittig'
 
 export interface CheckCase {
   id: string
-  origin: 'lauf3' | 'gelabelt'
+  origin: 'lauf3' | 'stress' | 'gelabelt'
   expected: { kind: ExpectedKind; winner: string | null }
   note: string
   claims: [RelateClaim, RelateClaim]
@@ -111,7 +111,7 @@ export function labelledPairs(
  * Urteil über die neun Konfliktrelationen aus Lauf 3, siehe docs/checks/2026-12-16-novara-problems.md.
  * Schlüssel ist die ID der Relation. Einige Paare kommen zweimal vor, vor und nach der Klarstellung.
  */
-const RUN3: Record<string, { kind: ExpectedKind; note: string }> = {
+const RUN3: Record<string, Expectation> = {
   '5fdb78b2-3e6d-4003-9421-78bbf06f60e2': { kind: 'ohne Bezug', note: 'Betrag gegen Zeitraum' },
   '031fc5e3-c2da-452c-a1f9-10463166e52e': { kind: 'widerspricht', note: '54 gegen 62 Euro, offen' },
   '42725097-db2b-4a21-91c2-ca084a51b4e6': { kind: 'ohne Bezug', note: 'gleicher Wert' },
@@ -123,6 +123,60 @@ const RUN3: Record<string, { kind: ExpectedKind; note: string }> = {
   '9771109c-8dfa-41a9-addd-1bd8d3a8f7d2': { kind: 'strittig', note: 'nur 042 gegen 042 und 047' },
 }
 
+interface Expectation {
+  kind: ExpectedKind
+  note: string
+  /** Lesbarer Name. Ohne ihn steht der Anfang der Relations-ID. */
+  name?: string
+}
+
+/**
+ * Die acht Konfliktrelationen des Audits auf dem Stress Pack. Die Nummer im Namen ist `relation.seq`.
+ * Geprüft am Originaltext vor dem ersten Lauf, siehe docs/checks/2026-12-16-second-check-diagnosis.md.
+ */
+export const STRESS: Record<string, Expectation> = {
+  '72c1f459-029c-4568-ba7e-b6254f8b72c2': {
+    name: 'stress-763',
+    kind: 'ohne Bezug',
+    note: 'Beschlussdatum zweier Beschlüsse',
+  },
+  '06cc56b3-fa9f-4f9a-912f-769ddc77e39e': {
+    name: 'stress-781',
+    kind: 'löst ab',
+    note: 'LG-63: 5 löst 2 Werktage ab',
+  },
+  '055d9b28-061d-4fb7-9f89-b89e60ba5326': {
+    name: 'stress-792',
+    kind: 'ohne Bezug',
+    note: 'Wert gegen Fristbeginn',
+  },
+  'bcd3c4f5-6457-455f-a399-e8c257f1a85f': {
+    name: 'stress-812',
+    kind: 'ohne Bezug',
+    note: 'Wert gegen Bestandteil der Kennzahl',
+  },
+  '3dfbf581-ed22-4950-993a-3fea02e1556c': {
+    name: 'stress-843',
+    kind: 'ohne Bezug',
+    note: 'Wert gegen Bezeichnung der Kennzahl',
+  },
+  '39b6fefd-d84f-49a7-a453-95a61a97cb9a': {
+    name: 'stress-1041',
+    kind: 'strittig',
+    note: 'OPS-42 gegen Klasse P2, P1 steht nur im Register',
+  },
+  'd22cb9e3-3b06-4c09-b5f2-d52452babea9': {
+    name: 'stress-1453',
+    kind: 'löst ab',
+    note: 'BC-17: 45 löst 15 Minuten ab',
+  },
+  '2f586565-2847-42e2-8025-f2d4f784cd4e': {
+    name: 'stress-1633',
+    kind: 'ohne Bezug',
+    note: 'Beschlussdatum zweier Beschlüsse',
+  },
+}
+
 /** So lange nacheinander hochgeladene Dokumente gelten als eine Lieferung. */
 const BATCH_MS = 60_000
 
@@ -131,7 +185,14 @@ const BATCH_MS = 60_000
  * Konflikt nur Stellen aus dem Dokument, das ihn neu prüfen ließ. `supported` steht wieder auf
  * `ungeprüft`, damit jedes Modell selbst urteilt. Öffnet die Datenbank nur lesend.
  */
-export function run3Pairs(path: string, expectations = RUN3): Pairs {
+export const run3Pairs = (path: string, expectations = RUN3): Pairs =>
+  storedPairs(path, 'lauf3', expectations)
+
+export function storedPairs(
+  path: string,
+  origin: CheckCase['origin'],
+  expectations: Readonly<Record<string, Expectation>>,
+): Pairs {
   const db = new DatabaseSync(path, { readOnly: true })
   try {
     const store = new ClaimStore(db)
@@ -188,8 +249,8 @@ export function run3Pairs(path: string, expectations = RUN3): Pairs {
       )
       const isRecheck = claims.every((c) => c.documentTextId !== row.trigger)
       result.pairs.push({
-        id: `lauf3-${row.id.slice(0, 8)}`,
-        origin: 'lauf3',
+        id: expected.name ?? `${origin}-${row.id.slice(0, 8)}`,
+        origin,
         expected: { kind: expected.kind, winner: expected.kind === 'löst ab' ? row.a_id : null },
         note: `${expected.note}, damals „${row.kind}“`,
         claims,
@@ -210,7 +271,7 @@ export function run3Pairs(path: string, expectations = RUN3): Pairs {
   }
 }
 
-function storedSimilarity(db: DatabaseSync): Similarity {
+export function storedSimilarity(db: DatabaseSync): Similarity {
   const vectors = new Map(
     db
       .prepare(

@@ -24,6 +24,8 @@ export interface CheckRow {
   beforeRules: RelationKind | null
   /** Bei einer erwarteten und gefundenen Ablösung: Gilt die richtige Seite? Sonst null. */
   rightWinner: boolean | null
+  /** Dasselbe vor den Regeln. */
+  rightWinnerBeforeRules: boolean | null
   sameAttribute: boolean | null
   supported: Supported[]
   question: string | null
@@ -61,16 +63,22 @@ export async function runChecks(deps: {
   model: StructuredModel
   write: (row: CheckRow) => void
   signal: AbortSignal
+  /** Mit Thinking dauert ein Aufruf länger als sonst erlaubt. */
+  timeoutMs?: number | undefined
 }): Promise<void> {
-  const { pairs, model, write, signal } = deps
+  const { pairs, model, write, signal, timeoutMs } = deps
   for (const { id, origin, expected, claims, documents, refs } of pairs) {
     if (signal.aborted) return
-    const { value, error, usage, ms } = await measure(signal, (s) =>
-      checkPair(model, documents, claims, refs, s),
+    const { value, error, usage, ms } = await measure(
+      signal,
+      (s) => checkPair(model, documents, claims, refs, s),
+      timeoutMs,
     )
     // Von Hand abgebrochen ist kein Ergebnis.
     if (signal.aborted) return
     const relation = value?.relation ?? null
+    const rightWinner = (found: typeof relation) =>
+      found?.kind === 'löst ab' && expected.winner ? found.a === expected.winner : null
     write({
       type: 'gegenpruefung',
       model: model.name,
@@ -79,8 +87,8 @@ export async function runChecks(deps: {
       expected: expected.kind,
       result: value && (relation?.kind ?? 'ohne Bezug'),
       beforeRules: value && (value.beforeRules?.kind ?? 'ohne Bezug'),
-      rightWinner:
-        relation?.kind === 'löst ab' && expected.winner ? relation.a === expected.winner : null,
+      rightWinner: rightWinner(relation),
+      rightWinnerBeforeRules: rightWinner(value?.beforeRules ?? null),
       sameAttribute: value?.sameAttribute ?? null,
       supported: value?.supported ?? [],
       question: relation?.question ?? null,

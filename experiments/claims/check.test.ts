@@ -265,6 +265,7 @@ test('die Zusammenfassung trennt echte Konflikte, Scheinkonflikte und Strittiges
     result,
     beforeRules,
     rightWinner: null,
+    rightWinnerBeforeRules: null,
     sameAttribute: true,
     supported: ['ja', 'ja'],
     question: null,
