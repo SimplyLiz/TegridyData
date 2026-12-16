@@ -8,7 +8,7 @@ import type { TokenCounts, UsagePurpose } from '../shared/admin.ts'
 import { costUsd } from './prices.ts'
 
 /** Für alle Läufe, Skripte und Datenordner auf diesem Rechner zusammen. Erhöhen heißt: hier ändern. */
-export const LIMIT_USD = 1
+export const LIMIT_USD = 3
 
 /** Wofür Lisa Geld einzeln freigibt. Ohne Freigabe geht kein Aufruf hinaus. */
 export const USE_CASES = ['antworten', 'wissen', 'gegenpruefung'] as const

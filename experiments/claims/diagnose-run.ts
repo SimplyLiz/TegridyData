@@ -2,7 +2,7 @@
  * Diagnose der Gegenprüfung: Liegen falsche Konflikte am Modell, am fehlenden Thinking oder an der
  * Definition von „löst ab“? Bericht: docs/checks/2026-12-16-second-check-diagnosis.md
  *
- * pnpm versuch:diagnose --teil pruefung|einordnung [--variante V0|V1] [--thinking] [--nur <paar>]
+ * pnpm versuch:diagnose --teil pruefung|einordnung [--variante V0|V1|V2] [--thinking] [--nur <paar>]
  *   [--gespeicherte] [--wiederholungen 3] [--modell <name>] [--weiter <datei>] --echt
  *
  * Ohne `--echt` läuft kein Modell. `--weiter` überspringt fertige Zeilen, gescheiterte eingeschlossen.
@@ -25,6 +25,7 @@ import { requestOf, runChecks } from './check-runner.ts'
 import { classifyCases } from './classify-cases.ts'
 import {
   classify,
+  claudeThinking,
   type DiagnosisRow,
   isStored,
   promptOf,
@@ -91,7 +92,8 @@ await main(async (signal) => {
   if (variants.length === 0 || !(repetitions >= 1)) throw new Error('Variante oder Wiederholungen')
   if (teil !== 'pruefung' && teil !== 'einordnung') throw new Error('--teil pruefung|einordnung')
   const isClaude = modell.startsWith('claude-')
-  if (isClaude && (thinking || teil === 'einordnung')) throw new Error('Nur für Qwen vorgesehen')
+  if (isClaude && teil === 'einordnung') throw new Error('Nur für Qwen vorgesehen')
+  if (thinking && isClaude && modell !== 'claude-sonnet-5-5') throw new Error('Nur für Sonnet')
 
   const results = join(import.meta.dirname, 'results')
   const wanted = (id: string) => nur.length === 0 || nur.includes(id)
@@ -133,20 +135,23 @@ await main(async (signal) => {
 
   const startedAt = new Date().toISOString()
   let replies: Reply[] = []
+  const claude =
+    isClaude && thinking ? claudeThinking(leasedFetch(process.env.ANTHROPIC_BASE_URL)) : null
   const model = (() => {
     if (isClaude) {
       if (!isClaudeModel(modell)) throw new Error(`${modell}: unbekannt`)
       const apiKey = process.env.ANTHROPIC_API_KEY
       if (!apiKey) throw new Error('ANTHROPIC_API_KEY fehlt')
       const budget = new Budget({ path: budgetPath(), run: `diagnose ${startedAt}` })
-      return claudeStructuredModel({
+      const plain = claudeStructuredModel({
         model: modell,
         apiKey: () => apiKey,
         budget,
         useCase: 'gegenpruefung',
         log: consoleLog,
-        fetch: leasedFetch(process.env.ANTHROPIC_BASE_URL),
+        fetch: claude?.fetch ?? leasedFetch(process.env.ANTHROPIC_BASE_URL),
       })
+      return claude?.wrap(plain) ?? plain
     }
     return openAiStructuredModel({
       ...lisaPc(),
@@ -189,6 +194,7 @@ await main(async (signal) => {
           signal,
           timeoutMs,
           write(row) {
+            if (claude) replies = claude.take()
             const full: DiagnosisRow = { ...row, variant, thinking, repetition, replies }
             limited = isClaude && row.error !== null && /[Ll]imit|freigegeben/.test(row.error)
             appendLine(path, full)

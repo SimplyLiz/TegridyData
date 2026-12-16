@@ -22,7 +22,7 @@ const call = {
   attempts: 3,
 } as const
 
-test('das Limit beträgt einen Dollar', () => expect(LIMIT_USD).toBe(1))
+test('das Limit beträgt drei Dollar', () => expect(LIMIT_USD).toBe(3))
 
 test('ohne Freigabe geht nichts hinaus', () => {
   const budget = open()
@@ -33,7 +33,7 @@ test('ohne Freigabe geht nichts hinaus', () => {
 })
 
 test('eine Freigabe gilt für ihren Usecase, bis sie verbraucht, ersetzt oder zurückgenommen ist', () => {
-  const budget = open()
+  const budget = open('a', 1)
   budget.release('antworten', 0.35)
   budget.reserve(call)
   expect(budget.released('antworten')).toMatchObject({ usd: 0.35, spentUsd: expect.closeTo(0.3) })

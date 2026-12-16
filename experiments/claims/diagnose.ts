@@ -17,7 +17,7 @@ import type { CheckCase } from './check-pairs.ts'
 import type { CheckRow } from './check-runner.ts'
 import { measure } from './runner.ts'
 
-export const VARIANTS = ['V0', 'V1'] as const
+export const VARIANTS = ['V0', 'V1', 'V2'] as const
 export type Variant = (typeof VARIANTS)[number]
 
 const REPLACES_V0 =
@@ -26,13 +26,26 @@ const REPLACES_V0 =
 const REPLACES_V1 =
   '- löst ab: beide Aussagen beantworten dieselbe Sachfrage, und eine Stelle sagt ausdrücklich, dass die Antwort der einen die der anderen ersetzt, ändert oder aufhebt, sodass die abgelöste Antwort danach nicht mehr gilt. Das kann auch eine weitere Stelle festlegen. Dass ein Satz eine ganze Regelung ersetzt, reicht für Nebenaussagen wie Datum, Fristbeginn oder Gegenstand nicht. Belege den Satz, der das ausspricht.'
 
-/** Tauscht genau einen Satz des Prompts. Passt er nicht mehr, wäre V1 still dasselbe wie V0. */
+const SAME_V0 =
+  'sameAttribute: true, wenn beide Aussagen dasselbe Merkmal desselben Gegenstands betreffen. Entscheide nach der Bedeutung, nicht nach den Namen: Dasselbe Merkmal heißt oft verschieden, mal allgemein, mal ausführlich, und derselbe Gegenstand kann anders benannt oder nur umschrieben sein. Verschiedene Werte, Bezugsgrößen, Geltungsbereiche oder Zeiträume sind kein Grund für false. Sagt eine Aussage, dass die Regelung der anderen ersetzt, geändert oder aufgehoben wird, gilt ebenfalls true. false nur, wenn die Aussagen sicher verschiedene Fragen beantworten, sodass beide Angaben ohnehin nebeneinander stehen. Im Zweifel true.'
+
+/** Vor dem ersten Lauf festgelegt: docs/checks/2026-12-16-second-check-causes.md */
+const SAME_V2 =
+  'sameAttribute: true, wenn beide Aussagen dieselbe Sachfrage zum selben Gegenstand beantworten. Entscheide das unabhängig davon, ob eine Regelung die andere ersetzt, ändert oder aufhebt: Eine Ablösung macht verschiedene Fragen nicht zur selben. Entscheide nach der Bedeutung, nicht nach den Namen: Dasselbe Merkmal heißt oft verschieden, mal allgemein, mal ausführlich, und derselbe Gegenstand kann anders benannt oder nur umschrieben sein. Was eine Kennung bezeichnet, kann eine weitere Stelle klären. Verschiedene Werte, Bezugsgrößen, Geltungsbereiche oder Zeiträume sind kein Grund für false. false nur, wenn die Aussagen sicher verschiedene Fragen beantworten, sodass beide Angaben ohnehin nebeneinander stehen. Im Zweifel true.'
+
+/** Passt der Satz nicht mehr, wäre die Variante still dasselbe wie V0. */
+function swap(system: string, from: string, to: string, name: string): string {
+  if (system.split(from).length !== 2) {
+    throw new Error(`Die Definition von „${name}“ steht nicht genau einmal im Prompt`)
+  }
+  return system.replace(from, () => to)
+}
+
+/** V1 tauscht die Definition von „löst ab“, V2 zusätzlich die von `sameAttribute`. */
 export function promptOf(variant: Variant, system: string): string {
   if (variant === 'V0') return system
-  if (system.split(REPLACES_V0).length !== 2) {
-    throw new Error('Die Definition von „löst ab“ steht nicht genau einmal im Prompt')
-  }
-  return system.replace(REPLACES_V0, () => REPLACES_V1)
+  const v1 = swap(system, REPLACES_V0, REPLACES_V1, 'löst ab')
+  return variant === 'V1' ? v1 : swap(v1, SAME_V0, SAME_V2, 'sameAttribute')
 }
 
 export const withVariant = (model: StructuredModel, variant: Variant): StructuredModel => ({
@@ -46,6 +59,8 @@ export interface Reply {
   finish: string | null
   reasoningChars: number
   contentChars: number
+  /** Nur Claude: Modell laut Antwort, Arten der Blöcke, Verbrauch und Wortlaut des Urteils. */
+  claude?: { status: number; model: string | null; blocks: string[]; usage: unknown; text: string }
 }
 
 /** Schaltet Thinking in der fertigen Anfrage ein und liest mit, was ankommt. */
@@ -74,6 +89,77 @@ export function thinkingFetch(
       contentChars: choice?.message?.content?.length ?? 0,
     })
     return response
+  }
+}
+
+/** Satz aus Anthropics Anleitung zu Sonnet 5.5 für Aufgaben mit JSON-Ausgabe. */
+const THINK_FIRST = 'Think the problem through before you answer.'
+
+/**
+ * Schaltet Claude auf adaptives Thinking und liest den Strom mit. `max_tokens` bleibt, wie die App es
+ * setzt, sonst passte die Reservierung im Budget nicht.
+ */
+export function claudeThinking(doFetch: typeof fetch): {
+  fetch: typeof fetch
+  wrap: (model: StructuredModel) => StructuredModel
+  /** Erst vollständig, wenn `generate` fertig ist. */
+  take: () => Reply[]
+} {
+  let replies: Reply[] = []
+  let pending: Promise<void>[] = []
+  const read = async (response: Response) => {
+    const events = (await response.text())
+      .split('\n')
+      .filter((line) => line.startsWith('data: '))
+      .map((line) => JSON.parse(line.slice(6)))
+    const of = (type: string) => events.filter((e) => e.type === type)
+    const text = of('content_block_delta')
+      .map((e) => e.delta.text ?? '')
+      .join('')
+    const end = of('message_delta').at(-1)
+    replies.push({
+      finish: end?.delta.stop_reason ?? null,
+      reasoningChars: 0,
+      contentChars: text.length,
+      claude: {
+        status: response.status,
+        model: of('message_start')[0]?.message.model ?? null,
+        blocks: of('content_block_start').map((e) => e.content_block.type),
+        usage: end?.usage ?? null,
+        text,
+      },
+    })
+  }
+  return {
+    fetch: async (url, init) => {
+      const body = JSON.parse(String(init?.body))
+      const sent = {
+        ...body,
+        thinking: { type: 'adaptive' },
+        output_config: { ...body.output_config, effort: 'high' },
+      }
+      const response = await doFetch(url, { ...init, body: JSON.stringify(sent) })
+      // Ein abgebrochener Strom fällt schon im Adapter auf.
+      pending.push(read(response.clone()).catch(() => {}))
+      return response
+    },
+    wrap: (model) => ({
+      name: model.name,
+      async generate(request, signal) {
+        try {
+          const system = `${request.system}\n\n${THINK_FIRST}`
+          return await model.generate({ ...request, system }, signal)
+        } finally {
+          await Promise.all(pending)
+          pending = []
+        }
+      },
+    }),
+    take() {
+      const taken = replies
+      replies = []
+      return taken
+    },
   }
 }
 

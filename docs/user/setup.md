@@ -39,7 +39,7 @@ LISAPC_API_KEY=…
 
 With Claude, the contradiction check does not start by itself. Each document shows "Noch nicht ausgewertet" (not evaluated yet) until you start it with "Wiederholen" (retry).
 
-A fixed limit of $1 applies to everything together, also across restarts. When it is reached, no more requests are sent. `pnpm claude:kosten` shows what has been used. Details: [Claude connection](../architecture/claude.md).
+A fixed limit of $3 applies to everything together, also across restarts. When it is reached, no more requests are sent. `pnpm claude:kosten` shows what has been used. Details: [Claude connection](../architecture/claude.md).
 
 ## Embeddings: OpenAI instead of Ollama
 The OpenAI key does not go into `.env`. You enter it in the admin area, where it is stored encrypted.

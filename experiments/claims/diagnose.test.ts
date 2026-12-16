@@ -8,6 +8,7 @@ import { type CheckRow, requestOf, runChecks } from './check-runner.ts'
 import {
   type ClassifyCase,
   classify,
+  claudeThinking,
   count,
   outcome,
   promptOf,
@@ -198,4 +199,59 @@ test('die Einordnung endet nach der ersten Antwort, das Register ist eine weiter
   expect(second).toContain(
     'Dokumentanfang:\nRegister\n\n\nÜberschriften: Abschnitt\nText:\nDie Kennung X bezeichnet den Preis.',
   )
+})
+
+test('V2 ändert zusätzlich nur die Zeile zu `sameAttribute`', async () => {
+  const { system } = await requestOf(pair)
+  const [v1, v2] = [promptOf('V1', system).split('\n'), promptOf('V2', system).split('\n')]
+  const changed = v2.filter((line, i) => line !== v1[i])
+  expect(v2).toHaveLength(v1.length)
+  expect(changed).toHaveLength(1)
+  expect(changed[0]).toMatch(/^sameAttribute: .*Eine Ablösung macht verschiedene Fragen nicht/)
+})
+
+test('Claude mit Thinking: ändert nur Thinking und Effort und liest den Strom mit', async () => {
+  const events = [
+    { type: 'message_start', message: { model: 'claude-sonnet-5-5' } },
+    { type: 'content_block_start', content_block: { type: 'thinking' } },
+    { type: 'content_block_start', content_block: { type: 'text' } },
+    { type: 'content_block_delta', delta: { type: 'text_delta', text: '{}' } },
+    { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 9 } },
+  ]
+  const bodies: Record<string, unknown>[] = []
+  const claude = claudeThinking(async (_, init) => {
+    bodies.push(JSON.parse(String(init?.body)))
+    return new Response(events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(''))
+  })
+  const before = {
+    max_tokens: 8000,
+    thinking: { type: 'between_tools' },
+    output_config: { format: 1 },
+  }
+  const systems: string[] = []
+  const model = claude.wrap({
+    name: 'm',
+    async generate<T>(request: { system: string }) {
+      systems.push(request.system)
+      const response = await claude.fetch('http://x', { body: JSON.stringify(before) })
+      await response.text()
+      return { value: null as T, usage: FAKE_USAGE }
+    },
+  })
+  await model.generate({ system: 'S' } as never, never)
+  expect(systems[0]).toBe('S\n\nThink the problem through before you answer.')
+  expect(bodies).toEqual([
+    {
+      max_tokens: 8000,
+      thinking: { type: 'adaptive' },
+      output_config: { format: 1, effort: 'high' },
+    },
+  ])
+  expect(claude.take()).toMatchObject([
+    {
+      finish: 'end_turn',
+      claude: { blocks: ['thinking', 'text'], model: 'claude-sonnet-5-5', text: '{}' },
+    },
+  ])
+  expect(claude.take()).toEqual([])
 })

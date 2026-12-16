@@ -26,7 +26,7 @@ The key comes from the admin area (`/admin`). If none is stored there, `ANTHROPI
    Only Lisa decides this. No script or server calls it.
 2. **Each document is started by hand.** With Claude as the knowledge model, an uploaded document becomes searchable as usual, but is not extracted. It shows "Noch nicht ausgewertet, denn das kostet Geld", and "Wiederholen" starts exactly this document. New versions work the same way.
 3. **A restart starts nothing.** Interrupted runs wait for a click. If the model or a prompt changes, finished documents keep their old results instead of being extracted again. To renew one, delete the source and upload it again.
-4. **$1 in total**, see "Cost limit".
+4. **$3 in total**, see "Cost limit".
 
 The app does not estimate the price of a document before the start. For orientation: with Qwen's token counts, a Novara document of about 70,000 tokens in and 6,000 out costs about $0.01 with Haiku and $0.20 with Sonnet.
 
@@ -48,7 +48,7 @@ Order: read the key, reserve the worst case, send, count. All calls are streamed
 - **Prompt cache:** instructions are cached from the second call with the same instructions and schema. Writing costs a quarter more than normal input, so a single call would lose money. The second check has its own schema for every pair (it names both statements), so it never uses the cache. Whether the instructions are long enough for the cache has not been measured.
 
 ## Cost limit
-`LIMIT_USD = 1` in `src/admin/budget.ts`. It covers everything together: server, scripts, all data folders, all restarts. The count is in `~/.ancs/claude-budget.db`, deliberately outside the data folder, because an empty app would otherwise start at zero. There is no variable to raise it; that takes a change in the code. Deleting the file resets the count.
+`LIMIT_USD = 3` in `src/admin/budget.ts`. It covers everything together: server, scripts, all data folders, all restarts. The count is in `~/.ancs/claude-budget.db`, deliberately outside the data folder, because an empty app would otherwise start at zero. There is no variable to raise it; that takes a change in the code. Deleting the file resets the count.
 
 1. Before a call, the worst case is reserved: every byte of the request as one token at the most expensive input price, plus 2,000 tokens for what the API adds, plus `max_tokens`, times three because the SDK may retry twice.
 2. If that does not fit into the release of the use case or into the total, or the model has no price, nothing is sent. The knowledge view and the answer then say that not enough money is released.
