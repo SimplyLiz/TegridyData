@@ -12,6 +12,8 @@ const expect = z.strictObject({
     z.strictObject({
       documents: z.tuple([document, document]),
       status: z.enum(['offen', 'aufgelöst']),
+      /** Dokument, dessen Aussage nach der Klärung gilt. */
+      preferred: document.optional(),
     }),
   ),
   /** Wissens-Diff der hochgeladenen Fassung. Fehlt, wenn der Schritt nichts hochlädt. */

@@ -47,3 +47,20 @@ export type TestDocument = ReturnType<typeof testDocument>
 
 export const documentsOf = (list: readonly TestDocument[]) =>
   new Map(list.map((d) => [d.id, d.document]))
+
+/** Kennungen aus der Eingabe der Gegenprüfung, für `current`. */
+export function labelsIn(user: string): [string, string] {
+  const [, first = '', second = ''] = /^### Kennungen .*\n(.+)\n(.+)$/m.exec(user) ?? []
+  return [first, second]
+}
+
+interface TestResult {
+  candidate: number
+  kind: string
+}
+
+/** Einordnung in der Form, die das Modell liefert: „ohne Bezug“ steht nur als Nummer da. */
+export const classified = <T extends TestResult>(all: readonly T[]) => ({
+  unrelated: all.filter((r) => r.kind === 'ohne Bezug').map((r) => r.candidate),
+  results: all.filter((r) => r.kind !== 'ohne Bezug'),
+})

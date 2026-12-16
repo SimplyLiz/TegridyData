@@ -21,7 +21,7 @@ test('Vorschlag „neue Fassung“ annehmen', async ({ page }) => {
   await suggestion.getByRole('button', { name: 'Als neue Fassung übernehmen' }).click()
   await expect(suggestion).toHaveCount(0)
   await expect(
-    sources(page).getByRole('button', { name: 'Aktionen für preisliste-2025' }),
+    sources(page).getByRole('button', { name: 'Aktionen für preisliste-2026' }),
   ).toBeFocused()
   await expect(sources(page).getByRole('checkbox')).toHaveCount(1)
   await sources(page).getByRole('button', { name: '1 frühere Fassung' }).click()

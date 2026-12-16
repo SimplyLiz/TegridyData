@@ -10,7 +10,7 @@ export interface SearchResult {
   hits: SearchablePassage[]
 }
 
-function cosine(a: Float32Array, b: Float32Array): number {
+export function cosine(a: Float32Array, b: Float32Array): number {
   if (a.length !== b.length) throw new Error(`Dimension ${b.length} statt ${a.length}`)
   let dot = 0
   let na = 0

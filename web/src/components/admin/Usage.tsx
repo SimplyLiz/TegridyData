@@ -8,6 +8,7 @@ import type {
 } from '../../../../src/shared/admin.ts'
 import { adminApi } from '../../adminApi.ts'
 import { messageOf } from '../../api.ts'
+import { appName } from '../../lib/app.ts'
 import {
   assignSlots,
   chartData,
@@ -100,7 +101,7 @@ export function Usage() {
             <div className="usage-empty">
               <p>Kein Verbrauch in den letzten {shown.days} Tagen.</p>
               <p className="muted">
-                Everlast zählt, sobald eine Quelle eingelesen oder eine Frage gestellt wird.
+                {appName} zählt, sobald eine Quelle eingelesen oder eine Frage gestellt wird.
               </p>
             </div>
           ) : (

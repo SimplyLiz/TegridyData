@@ -1,4 +1,5 @@
 import type { AnswerSegment, AnswerView, CitationView } from '../../../src/shared/api.ts'
+import type { AnswerKnowledge } from '../../../src/shared/knowledge.ts'
 import {
   excerpt,
   inProgress,
@@ -7,13 +8,18 @@ import {
   place,
   VERBATIM_MODEL,
 } from '../lib/answer.ts'
+import { isOpen } from '../lib/knowledge.ts'
 import { CopyAnswer } from './CopyAnswer.tsx'
 import { Icon } from './Icon.tsx'
+import { KindIcon } from './KindIcon.tsx'
+import { ConflictCard } from './knowledge/ConflictCard.tsx'
+import { coverageText } from './knowledge/Coverage.tsx'
+import { useKnowledgeContext } from './knowledge/context.ts'
 import { Markdown } from './Markdown.tsx'
 
 interface Props {
   answer: AnswerView
-  outdated: boolean
+  outdated: AnswerKnowledge['outdated']
   broken: boolean
   stalled: boolean
   busy: boolean
@@ -24,17 +30,24 @@ interface Props {
   onShowSources: () => void
 }
 
+export const answerElementId = (answerId: string) => `antwort-${answerId}`
+
 export function Answer(props: Props) {
+  const { coverage } = useKnowledgeContext()
   const { answer, broken, busy, activeNumber, onOpen } = props
   const verbatim = answer.model === VERBATIM_MODEL
   const working = inProgress(answer.status)
   const { list, numberOf } = numberCitations(answer)
+  const isActive = (citation: CitationView) => numberOf(citation) === activeNumber
   const unsupported = answer.segments.filter(
     (segment) =>
       segment.citations.length === 0 && !segment.invalidCitation && isStatement(segment.text),
   ).length
   const invalid = answer.segments.filter((segment) => segment.invalidCitation).length
   const searched = answer.searchStatus === 'ok' || answer.searchStatus === 'teilweise'
+  const conflicts = working ? [] : (answer.knowledge?.conflicts ?? [])
+  const open = conflicts.filter(isOpen)
+  const settled = conflicts.filter((conflict) => !isOpen(conflict))
   const again = (
     <button type="button" className="button small" disabled={busy} onClick={props.onAskAgain}>
       Erneut fragen
@@ -42,8 +55,17 @@ export function Answer(props: Props) {
   )
 
   return (
-    <article className="answer">
+    <article className="answer" id={answerElementId(answer.id)} tabIndex={-1}>
       <h3>{answer.question}</h3>
+      {props.outdated === 'beleg' && !working && (
+        <div className="notice outdated outdated-proof">
+          <p>
+            <strong>Diese Antwort ist überholt.</strong> Mindestens eine zitierte Angabe hat seither
+            ihren Stand geändert.
+          </p>
+          {again}
+        </div>
+      )}
 
       {answer.searchStatus === 'fehler' && (
         <div className="search-state search-failed">
@@ -124,8 +146,13 @@ export function Answer(props: Props) {
         (verbatim && searched ? (
           <div className="findings">
             {answer.segments.map((segment, index) => (
-              // biome-ignore lint/suspicious/noArrayIndexKey: Segmente sind unveränderlich geordnet.
-              <div key={index} className="finding" data-invalid={segment.invalidCitation}>
+              <div
+                // biome-ignore lint/suspicious/noArrayIndexKey: Segmente sind unveränderlich geordnet.
+                key={index}
+                className="finding"
+                data-invalid={segment.invalidCitation}
+                data-active={segment.citations.some(isActive) || undefined}
+              >
                 <Finding segment={segment} />
                 {segment.invalidCitation && <InvalidTag />}
                 {segment.citations.map((citation) => (
@@ -148,14 +175,9 @@ export function Answer(props: Props) {
               live={working}
               parts={answer.segments.map((segment) => ({
                 text: segment.text,
-                className:
-                  working || !isStatement(segment.text)
-                    ? undefined
-                    : segment.invalidCitation
-                      ? 'segment-invalid'
-                      : segment.citations.length === 0
-                        ? 'segment-unsupported'
-                        : undefined,
+                className: working
+                  ? undefined
+                  : segmentClass(segment, segment.citations.some(isActive)),
                 after: (segment.invalidCitation || segment.citations.length > 0) && (
                   <>
                     {segment.invalidCitation && <InvalidTag />}
@@ -174,6 +196,13 @@ export function Answer(props: Props) {
             />
           </div>
         ))}
+
+      {open.map((conflict) => (
+        <ConflictCard key={conflict.id} conflict={conflict} />
+      ))}
+      {settled.map((conflict) => (
+        <ConflictCard key={conflict.id} conflict={conflict} />
+      ))}
 
       {!verbatim && list.length > 0 && (
         <ul className="citation-list" aria-label="Belege">
@@ -215,10 +244,19 @@ export function Answer(props: Props) {
               )}
             </p>
           )}
+          {conflicts.length === 0 && list.length > 0 && (
+            <p className="answer-status">
+              {answer.knowledge
+                ? coverage.kind === 'vollständig'
+                  ? 'Kein Widerspruch zu diesen Belegen bekannt'
+                  : coverageText(coverage)
+                : 'Auf Widersprüche wurde nicht geprüft'}
+            </p>
+          )}
           {answer.segments.length > 0 && <CopyAnswer answer={answer} />}
         </footer>
       )}
-      {props.outdated && !working && (
+      {props.outdated === 'bestand' && !working && (
         <div className="notice outdated">
           <p>Quellen oder Auswahl haben sich seit dieser Antwort geändert.</p>
           {(answer.searchStatus === 'ok' || answer.searchStatus === 'leer') && again}
@@ -226,6 +264,13 @@ export function Answer(props: Props) {
       )}
     </article>
   )
+}
+
+function segmentClass(segment: AnswerSegment, active: boolean): string | undefined {
+  if (!isStatement(segment.text)) return undefined
+  if (segment.invalidCitation) return 'segment-invalid'
+  if (segment.citations.length === 0) return 'segment-unsupported'
+  return active ? 'segment-active' : undefined
 }
 
 function Finding({ segment: { text, citations } }: { segment: AnswerSegment }) {
@@ -251,6 +296,7 @@ interface LinkProps {
 }
 
 function Chip({ citation, number, active, onOpen }: LinkProps) {
+  const { titleOf } = useKnowledgeContext()
   const deleted = citation.documentTextId === null
   return (
     <button
@@ -259,8 +305,8 @@ function Chip({ citation, number, active, onOpen }: LinkProps) {
       data-deleted={deleted}
       data-thread-start={active || undefined}
       aria-current={active || undefined}
-      aria-label={`Beleg ${number}: ${place(citation)}${deleted ? ', Quelle gelöscht' : ''}`}
-      title={place(citation)}
+      aria-label={`Beleg ${number}: ${place(citation, titleOf)}${deleted ? ', Quelle gelöscht' : ''}`}
+      title={place(citation, titleOf)}
       onClick={() => onOpen(number)}
     >
       {number}
@@ -270,6 +316,7 @@ function Chip({ citation, number, active, onOpen }: LinkProps) {
 
 function SourceLink(props: LinkProps & { secondary?: boolean }) {
   const { citation, number, active, onOpen, secondary = false } = props
+  const { titleOf } = useKnowledgeContext()
   const deleted = citation.documentTextId === null
   return (
     <button
@@ -283,7 +330,8 @@ function SourceLink(props: LinkProps & { secondary?: boolean }) {
       <span className="chip" data-deleted={deleted} aria-hidden="true">
         {number}
       </span>
-      <span className="source-link-title">{place(citation)}</span>
+      {citation.kind && <KindIcon kind={citation.kind} />}
+      <span className="source-link-title">{place(citation, titleOf)}</span>
       {deleted && <span className="muted">gelöscht</span>}
       {/* Mehrere Belege aus einem Dokument unterscheidet nur ihr Wortlaut. */}
       {secondary && <span className="source-link-quote">{excerpt(citation)}</span>}

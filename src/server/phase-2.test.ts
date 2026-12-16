@@ -63,6 +63,11 @@ it('findet eine übernommene Fassung unter dem Titel der älteren Quelle', async
   expect(t.store.keywordHits(id, 'Tarifblatt')).toEqual([
     expect.stringContaining(t.store.textOfVersion(next)?.id as string),
   ])
+  // Anzeige und Prompt nennen dagegen die eigene Datei.
+  const text = t.store.textOfVersion(next)?.id as string
+  expect(t.store.documentText(text)?.title).toBe('Konditionen')
+  expect(t.store.snapshot(id, 'm').passages.map((p) => p.title)).toEqual(['Konditionen'])
+  expect(t.store.claims.documents(id).map((d) => d.title)).toEqual(['Tarifblatt', 'Konditionen'])
 })
 
 it('vergisst einen abgelehnten Vorschlag und lässt beide Quellen bestehen', async () => {

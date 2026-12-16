@@ -17,11 +17,11 @@ import { fail, readJson } from './http.ts'
 import { LoginLimit } from './login-limit.ts'
 import { passwordCheck } from './password.ts'
 
-const COOKIE = 'everlast_admin'
+const COOKIE = 'ancs_admin'
 const SESSION_SECONDS = 60 * 60
 
 export interface AdminDeps {
-  /** null: EVERLAST_ADMIN_PASSWORD_HASH fehlt, der Bereich ist aus. */
+  /** null: ANCS_ADMIN_PASSWORD_HASH fehlt, der Bereich ist aus. */
   passwordHash: string | null
   keys: ApiKeys
 }
@@ -125,7 +125,7 @@ export function adminRoutes(deps: AdminRouteDeps): Hono<Env> {
       case 'vorhanden':
         return fail(c, 409, 'Für diesen Anbieter gibt es schon einen Schlüssel. Erst löschen.')
       case 'kein_hauptschluessel':
-        return fail(c, 409, 'Auf dem Server fehlt EVERLAST_MASTER_KEY.')
+        return fail(c, 409, 'Auf dem Server fehlt ANCS_MASTER_KEY.')
     }
   })
 

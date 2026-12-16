@@ -13,8 +13,10 @@ import type {
   SourceView,
   VersionView,
 } from '../../src/shared/api.ts'
+import type { DecisionRequest } from '../../src/shared/knowledge.ts'
 import { createAdminMock } from './admin.ts'
 import { extractDocx, extractPdf } from './extract.ts'
+import { KnowledgeMock } from './knowledge.ts'
 
 /**
  * API-Attrappe im Speicher, nur für Entwicklung und e2e. Passwort: `mock`.
@@ -22,8 +24,11 @@ import { extractDocx, extractPdf } from './extract.ts'
  * Der Admin-Bereich steht in admin.ts.
  * Vorschlag „neue Fassung“: Name gleich bis auf Ziffern und „v2“ oder „neu“, sonst viele gleiche Wörter.
  * Eine Datei mit „kaputt“ im Namen scheitert beim Lesen, beim Wiederholen klappt sie.
+ * Wissen (knowledge.ts) kennt die Dokumente aus demo/novara. Eine Datei mit „stockt“ im Namen scheitert
+ * beim Erschließen. Wörter im Namen des Notebooks: !ohne-modell (nichts eingerichtet), !wissensfehler,
+ * !langsam und !ohne-wissen (Server ohne Wissensfunktionen).
  */
-const password = process.env.EV_MOCK_PASSWORD ?? 'mock'
+const password = process.env.ANCS_MOCK_PASSWORD ?? 'mock'
 const steps: ImportStep[] = ['registrieren', 'lesen', 'zerlegen', 'indexieren']
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
@@ -82,6 +87,12 @@ export function createMock() {
   const texts = new Map<string, DocumentTextView>()
   const sessions = new Set<string>()
   const admin = createAdminMock()
+  const knowledge = new KnowledgeMock(texts)
+  const withoutKnowledge = (notebook: NotebookView) => notebook.name.includes('!ohne-wissen')
+  const complete = (notebook: NotebookView, answer: AnswerView): AnswerView =>
+    withoutKnowledge(notebook)
+      ? answer
+      : { ...answer, knowledge: knowledge.answer(notebook, answer) }
 
   const findVersion = (id: string) => {
     for (const { notebook } of shelves)
@@ -174,6 +185,7 @@ export function createMock() {
     Object.assign(state, { status: 'durchsuchbar' })
     if (source.versions.length === 1) source.suggestion = suggest(notebook, source)
     notebook.revision++
+    if (!withoutKnowledge(notebook)) void knowledge.run(notebook, version)
   }
 
   function search(notebook: NotebookView, question: string): AnswerSegment[] {
@@ -302,7 +314,7 @@ export function createMock() {
           : asked('sprachmodell')
             ? asked('gestaltet')
               ? formatted(found)
-              : formulated(found)
+              : (knowledge.formulate(notebook, question) ?? formulated(found))
             : found
       for (const piece of segments
         .map((s) => s.text)
@@ -332,14 +344,14 @@ export function createMock() {
       answer.error = invalid ? 'Ein Zitat hat die Prüfung nicht bestanden.' : null
     }
     if (response.destroyed) return
-    emit({ type: 'final', answer })
+    emit({ type: 'final', answer: complete(notebook, answer) })
     response.end()
   }
 
   return async function handle(request: IncomingMessage, response: ServerResponse) {
     const url = new URL(request.url ?? '/', 'http://mock')
     const path = url.pathname.replace(/^\/api/, '')
-    const route = `${request.method} ${path.replace(/^(\/(?:notebooks|chats|versions|sources|texts))\/[^/]+/, '$1/:id')}`
+    const route = `${request.method} ${path.replace(/^(\/(?:notebooks|chats|versions|sources|texts|decisions))\/[^/]+/, '$1/:id')}`
     const id = path.split('/')[2] ?? ''
     const reply = (status: number, body: unknown, headers: Record<string, string> = {}) => {
       response.writeHead(status, { 'Content-Type': 'application/json', ...headers })
@@ -356,7 +368,7 @@ export function createMock() {
     }
     const badName = () => fail(400, 'Der Name braucht 1 bis 100 Zeichen.')
     const fail = (status: number, error: string) => reply(status, { error })
-    const token = /ev_mock=([^;]+)/.exec(request.headers.cookie ?? '')?.[1] ?? ''
+    const token = /ancs_mock=([^;]+)/.exec(request.headers.cookie ?? '')?.[1] ?? ''
     const body = new Request('http://mock', {
       method: 'POST',
       headers: { 'Content-Type': request.headers['content-type'] ?? 'text/plain' },
@@ -369,7 +381,7 @@ export function createMock() {
       if (input.password !== password) return fail(401, 'Das Passwort stimmt nicht.')
       const next = randomUUID()
       sessions.add(next)
-      const cookie = `ev_mock=${next}; Path=/; HttpOnly; SameSite=Strict`
+      const cookie = `ancs_mock=${next}; Path=/; HttpOnly; SameSite=Strict`
       return reply(200, { loggedIn: true }, { 'Set-Cookie': cookie })
     }
     const { origin, host } = request.headers
@@ -450,7 +462,12 @@ export function createMock() {
         )
       }
       case 'GET /chats/:id/answers':
-        return foundChat ? reply(200, foundChat.chat.answers) : noChat()
+        return foundChat
+          ? reply(
+              200,
+              foundChat.chat.answers.map((answer) => complete(foundChat.shelf.notebook, answer)),
+            )
+          : noChat()
       case 'POST /chats/:id/questions': {
         if (!foundChat) return noChat()
         const { question } = (await body.json()) as { question: string }
@@ -530,6 +547,48 @@ export function createMock() {
         response.writeHead(200, { 'Content-Type': type, 'Content-Length': stored.bytes.length })
         response.end(stored.bytes)
         return
+      }
+      case 'GET /notebooks/:id/knowledge':
+        if (!shelf) return noShelf()
+        if (withoutKnowledge(shelf.notebook)) return fail(404, 'Unbekannter Pfad.')
+        if (shelf.notebook.name.includes('!wissensfehler'))
+          return fail(500, 'Die Datenbank antwortet nicht.')
+        return reply(200, knowledge.view(shelf.notebook))
+      case 'GET /versions/:id/diff': {
+        const found = findVersion(id)
+        if (!found) return fail(404, 'Fassung nicht gefunden.')
+        const chats = shelves.find(({ notebook }) => notebook === found.notebook)?.chats ?? []
+        const answers = chats.flatMap(({ view, answers }) =>
+          answers.map((answer) => ({ chatId: view.id, answer })),
+        )
+        return reply(200, knowledge.diff(found.notebook, found.source, found.version, answers))
+      }
+      case 'POST /versions/:id/knowledge/retry': {
+        const found = findVersion(id)
+        if (!found) return fail(404, 'Fassung nicht gefunden.')
+        return knowledge.retry(found.notebook, found.version)
+          ? reply(202, knowledge.view(found.notebook))
+          : fail(409, 'Für diese Fassung gibt es nichts zu wiederholen.')
+      }
+      case 'POST /notebooks/:id/decisions': {
+        if (!shelf) return noShelf()
+        const view = knowledge.decide(shelf.notebook, (await body.json()) as DecisionRequest)
+        return view
+          ? reply(201, view)
+          : fail(409, 'Der Konflikt hat sich inzwischen geändert. Bitte sieh ihn dir erneut an.')
+      }
+      case 'POST /decisions/:id/confirm':
+      case 'DELETE /decisions/:id': {
+        const notebooks = shelves.map(({ notebook }) => notebook)
+        const view =
+          request.method === 'DELETE'
+            ? knowledge.revoke(notebooks, id)
+            : knowledge.confirm(
+                notebooks,
+                id,
+                ((await body.json()) as { knownRelationIds: string[] }).knownRelationIds,
+              )
+        return view ? reply(200, view) : fail(404, 'Diese Entscheidung gibt es nicht mehr.')
       }
       case 'GET /texts/:id': {
         const text = texts.get(id)

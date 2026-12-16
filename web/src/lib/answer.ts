@@ -1,4 +1,5 @@
 import type { AnswerStatus, AnswerView, CitationView } from '../../../src/shared/api.ts'
+import type { TitleOf } from './title.ts'
 
 /** Name des Antwortmodells, das nur wörtliche Treffer liefert. */
 export const VERBATIM_MODEL = 'fundstellen'
@@ -45,8 +46,8 @@ export function isStatement(text: string): boolean {
   return /[\p{L}\p{N}]/u.test(text)
 }
 
-export const place = (citation: CitationView) =>
-  citation.page === null ? citation.title : `${citation.title}, Seite ${citation.page}`
+export const place = (citation: CitationView, titleOf: TitleOf) =>
+  citation.page === null ? titleOf(citation) : `${titleOf(citation)}, Seite ${citation.page}`
 
 /** Zitierter Wortlaut in einer Zeile, ohne Zeichen, die nur der Gliederung dienen. */
 export function excerpt({ kind, quoted }: CitationView): string {
@@ -62,7 +63,7 @@ export function excerpt({ kind, quoted }: CitationView): string {
 }
 
 /** Antwort zum Einfügen anderswo. Belege und Prüfergebnis gehen mit, sonst wirkt alles belegt. */
-export function answerAsText(answer: AnswerView): string {
+export function answerAsText(answer: AnswerView, titleOf: TitleOf): string {
   const { list, numberOf } = numberCitations(answer)
   const text = answer.segments
     .map((segment) => {
@@ -76,7 +77,7 @@ export function answerAsText(answer: AnswerView): string {
     .join(answer.model === VERBATIM_MODEL ? '\n\n' : '')
     .trim()
   const sources = list.map(
-    ({ number, citation }) => `[${number}] ${place(citation)}: „${excerpt(citation)}“`,
+    ({ number, citation }) => `[${number}] ${place(citation, titleOf)}: „${excerpt(citation)}“`,
   )
   return [
     text,

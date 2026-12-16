@@ -4,7 +4,7 @@
  */
 
 /** Vorlage, die verborgene Läufe bekommen: mammoth reicht sie durch, der Text wird dann übergangen. */
-export const HIDDEN_STYLE = 'everlast-verborgen'
+export const HIDDEN_STYLE = 'ancs-verborgen'
 
 const OFF = /w:val\s*=\s*["'](?:0|false|off)["']/
 

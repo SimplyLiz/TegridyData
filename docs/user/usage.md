@@ -1,4 +1,4 @@
-# Using Axiom
+# Using ANCS Demo
 
 [← README](../../README.md)
 
@@ -7,10 +7,10 @@ The interface is in German. This page gives the German labels where you need the
 ## Adding sources
 Click **Hinzufügen** (Add) to upload PDF, DOCX, Markdown or TXT files, up to 20 MB each and up to 300 pages for PDFs. You can ask questions about a source as soon as it is searchable.
 
-Axiom rejects scans that contain no text. It has no text recognition (OCR).
+ANCS Demo rejects scans that contain no text. It has no text recognition (OCR).
 
 ## Asking questions
-Axiom only searches the sources you have ticked. Once a language model is connected, it understands follow-up questions such as "And for new customers?" in the context of the chat.
+ANCS Demo only searches the sources you have ticked. Once a language model is connected, it understands follow-up questions such as "And for new customers?" in the context of the chat.
 
 If you mention a section number, as in "What does § 7 say?", the model also receives that section, up to 12 passages. Very long sections are cut off at that point.
 
@@ -20,7 +20,7 @@ Each number next to an answer is a citation. Click it to open the original with 
 A valid citation means that the text appears in the document exactly as quoted. Whether the answer interprets it correctly is for you to judge.
 
 ## New versions
-If a new document resembles an existing one, Axiom suggests adding it as a new version. The decision is yours. The old version is kept, and you can tick it again at any time.
+If a new document resembles an existing one, ANCS Demo suggests adding it as a new version. The decision is yours. The old version is kept, and you can tick it again at any time.
 
 The suggestion can be wrong for different contracts based on the same template. In that case, decline it.
 

@@ -14,7 +14,7 @@ const STAND = { model: 'modell-1', prompt: 'prompt-1' }
 const USAGE = { inputTokens: 10, outputTokens: 2, durationMs: 5 }
 
 function tempDir(): string {
-  const dir = mkdtempSync(join(tmpdir(), 'everlast-wissen-'))
+  const dir = mkdtempSync(join(tmpdir(), 'ancs-wissen-'))
   onTestFinished(() => rmSync(dir, { recursive: true, force: true }))
   return dir
 }
@@ -114,6 +114,33 @@ const supersedes = (a: string, b: string, ...evidence: Evidence[]): NewRelation 
 const long = (word: string) => `${word} `.repeat(120).trim()
 const THREE = ['eins', 'zwei', 'drei'].map(long).join('\n\n')
 
+it('gibt Entscheidungen aus der Zeit ohne Schnappschuss nachträglich einen', () => {
+  const path = join(tempDir(), 'db')
+  const before = MIGRATIONS.findIndex((sql) => sql.includes('a_snapshot'))
+  const raw = new DatabaseSync(path)
+  for (const sql of MIGRATIONS.slice(0, before)) raw.exec(sql)
+  raw.exec(`PRAGMA user_version = ${before};
+    INSERT INTO notebook (id, name) VALUES ('n', 'Alt');
+    INSERT INTO source (id, notebook_id, title) VALUES ('s', 'n', 'Vertrag');
+    INSERT INTO source_version (id, source_id, hash, file_name, kind, created_at)
+      VALUES ('v', 's', 'h', 'a.txt', 'txt', '2026');
+    INSERT INTO document_text (id, version_id, parser, text, boxes, pages, pages_without_text)
+      VALUES ('d', 'v', 'p', 'Preis 49', '[]', '[]', '[]');
+    INSERT INTO knowledge_run (id, document_text_id, model, prompt) VALUES ('r', 'd', 'm', 'p');
+    INSERT INTO knowledge_passage VALUES ('r', 0, 8, 'h', 0);
+    INSERT INTO claim (id, run_id, passage_start, subject, attribute, value, negated, modality,
+      start, "end", supported) VALUES ('c', 'r', 0, 'Wartung', 'Preis', '49', 0, 'gilt', 0, 8, 'ja');
+    INSERT INTO decision (id, notebook_id, kind, a_id, a_title, a_quoted, b_title, b_quoted,
+      created_at) VALUES ('x', 'n', 'vorrang', 'c', 'Vertrag', 'Preis 49', 'Weg', 'Preis 51', '1');`)
+  raw.close()
+  const store = new Store(path)
+  expect(store.claims.decisions('n')[0]?.sides).toMatchObject([
+    { id: 'c', subject: 'Wartung', value: '49', unit: null, title: 'Vertrag', sourceId: 's' },
+    { id: '', subject: '', title: 'Weg', quoted: 'Preis 51' },
+  ])
+  store.close()
+})
+
 it('migriert eine gefüllte alte Datenbank, ohne Vorhandenes zu ändern', () => {
   const path = join(tempDir(), 'db')
   const before = MIGRATIONS.findIndex((sql) => sql.includes('CREATE TABLE knowledge_run'))
@@ -140,9 +167,13 @@ it('migriert eine gefüllte alte Datenbank, ohne Vorhandenes zu ändern', () => 
       `SELECT name FROM sqlite_schema WHERE type = 'table' AND name NOT LIKE 'passage_words%'`,
     )
     .all()
-    .map((row) => row.name as string)
+    .map((row) => {
+      const columns = raw.prepare(`SELECT name FROM pragma_table_info(?)`).all(row.name as string)
+      return { name: row.name, columns: columns.map((c) => `"${c.name}"`).join(', ') }
+    })
+  // Nur die Spalten von vorher: Neue dürfen dazukommen.
   const dump = (db: DatabaseSync) =>
-    tables.map((name) => [name, db.prepare(`SELECT * FROM "${name}"`).all()])
+    tables.map(({ name, columns }) => [name, db.prepare(`SELECT ${columns} FROM "${name}"`).all()])
   const old = dump(raw)
   raw.close()
 
@@ -183,7 +214,7 @@ describe('Lauf', () => {
     const again = new Store(path)
     onTestFinished(() => again.close())
     again.claims.requeueRuns()
-    const next = again.claims.nextRun(t.notebookId)
+    const next = again.claims.nextRun()
     expect(next).toMatchObject({
       id: run.id,
       step: 'erschliessen',
@@ -204,7 +235,7 @@ describe('Lauf', () => {
     const [a, b] = again.claims.claimsOfRun(run.id)
     again.claims.saveReconciliation(run.id, a?.id as string, { relations: [], usage: USAGE })
     again.claims.requeueRuns()
-    expect(again.claims.nextRun(t.notebookId)).toMatchObject({
+    expect(again.claims.nextRun()).toMatchObject({
       step: 'abgleichen',
       done: 1,
       total: 2,
@@ -216,7 +247,7 @@ describe('Lauf', () => {
     again.claims.saveReconciliation(run.id, b?.id as string, { relations: [], usage: USAGE })
     expect(again.claims.finishRun(run.id)).toBe(true)
     expect(again.claims.run(run.id)?.status).toBe('fertig')
-    expect(again.claims.nextRun(t.notebookId)).toBeNull()
+    expect(again.claims.nextRun()).toBeNull()
   })
 
   it('speichert eine Passage ganz oder gar nicht', async () => {

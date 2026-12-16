@@ -13,6 +13,8 @@ export interface PassageRef {
 /** `StoredClaim` passt ohne Umbau. */
 export interface RelateClaim extends ExtractedClaim, PassageRef {
   id: string
+  /** Aussage der vorigen Fassung, von der sie wörtlich übernommen ist. */
+  carriedFrom?: string | null
 }
 
 export interface RelateDocument extends ClaimDocument {

@@ -7,6 +7,7 @@ import './styles/layout.css'
 import './styles/sources.css'
 import './styles/chat.css'
 import './styles/evidence.css'
+import './styles/knowledge.css'
 import './styles/admin.css'
 
 const root = document.getElementById('root')

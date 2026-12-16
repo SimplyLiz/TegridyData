@@ -163,7 +163,7 @@ describe('Fehler und Wiederaufnahme', () => {
   )
 
   it('läuft nach einem Serverneustart an derselben Stelle weiter', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'everlast-neustart-'))
+    const dir = mkdtempSync(join(tmpdir(), 'ancs-neustart-'))
     const dbPath = join(dir, 'db')
     let release = () => {}
     const reached = Promise.withResolvers<void>()
@@ -203,7 +203,7 @@ describe('Fehler und Wiederaufnahme', () => {
   })
 
   it('Regel 8: bettet bei neuem Modell neu ein, ohne die Auswahl zu ändern', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'everlast-modell-'))
+    const dir = mkdtempSync(join(tmpdir(), 'ancs-modell-'))
     const dbPath = join(dir, 'db')
     const first = setup({ dir, dbPath })
     const id = await first.importText('a.txt', 'Text')

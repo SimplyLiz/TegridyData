@@ -54,9 +54,9 @@ it('kopiert Nummern, Belege und das Prüfergebnis mit', () => {
     revision: 1,
     createdAt: '',
   }
-  expect(answerAsText(answer)).toBe(
+  expect(answerAsText(answer, ({ title }) => `${title} v2`)).toBe(
     '| Standard | 62 € [1] |\n\nGilt ab Mai. [Zitat ungültig]\n\n' +
-      'Diese Antwort ist unvollständig.\n\nBelege:\n[1] Beschluss: „Zitat“',
+      'Diese Antwort ist unvollständig.\n\nBelege:\n[1] Beschluss v2: „Zitat“',
   )
 })
 

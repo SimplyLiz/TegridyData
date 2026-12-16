@@ -1,6 +1,7 @@
+import { createHash } from 'node:crypto'
 import { describe, expect, it, vi } from 'vitest'
-import type { AnswerEvent } from './model.ts'
-import { openAiCompatibleModel } from './openai-compatible.ts'
+import type { AnswerEvent, AnswerRequest, ConflictNote } from './model.ts'
+import { openAiCompatibleModel, SYSTEM_PROMPT } from './openai-compatible.ts'
 
 const request = {
   question: 'Wie viele Tage?',
@@ -116,6 +117,117 @@ describe('openAiCompatibleModel', () => {
     it('wirft bei leerer, abgeschnittener oder überlanger Ausgabe', async () => {
       for (const { result } of [rewrite(' '), rewrite('Wie', 'length'), rewrite('x'.repeat(501))])
         await expect(result).rejects.toThrow('keine brauchbare Suchfrage')
+    })
+  })
+})
+
+describe('Prompt', () => {
+  const passage = (title: string, text: string) => ({ title, headings: ['§ 1'], text })
+  const plain: AnswerRequest = {
+    question: 'Was kostet Basis?',
+    history: [{ question: 'Vorher?', answer: 'Ja.' }],
+    passages: [passage('Alt', 'Basis kostet 54 Euro.'), passage('Rest', 'Sonst nichts.')],
+  }
+  const PASSAGES = `### Passage 1 (Alt > § 1)
+Basis kostet 54 Euro.
+### Ende Passage 1
+
+### Passage 2 (Rest > § 1)
+Sonst nichts.
+### Ende Passage 2`
+
+  async function sent(request: AnswerRequest, answer = 'Ja.') {
+    const bodies: string[] = []
+    const model = openAiCompatibleModel({
+      baseUrl: 'https://modell.test/v1',
+      apiKey: 'geheim',
+      model: 'test',
+      fetch: async (_url, init) => {
+        bodies.push(init?.body as string)
+        return new Response(`${delta(answer)}\n\n${finish('stop')}\n\n`)
+      },
+    })
+    const events: AnswerEvent[] = []
+    for await (const e of model.answer(request, new AbortController().signal)) events.push(e)
+    return { body: bodies[0] as string, events }
+  }
+  const userText = async (notes: ConflictNote[], passages = [passage('Neu', 'Basis: 62 Euro.')]) =>
+    JSON.parse((await sent({ ...plain, conflicts: { passages, notes } })).body).messages.at(-1)
+      .content as string
+  const open: ConflictNote = {
+    status: 'offen',
+    hasPriority: false,
+    evidence: [],
+    sides: [
+      { passages: [0], quoted: '54 Euro', state: 'umstritten' },
+      { passages: [2], quoted: '62\nEuro', state: 'umstritten' },
+    ],
+  }
+
+  it('ist ohne Konflikte Byte für Byte der, mit dem A und B gemessen sind', async () => {
+    // Prüfsumme und Aufbau vom Stand der Messung. Ändert sich hier etwas, gilt die Baseline nicht mehr.
+    expect(createHash('sha256').update(SYSTEM_PROMPT).digest('hex')).toBe(
+      'ef224625937896359b7708bbc7c8fe8aaf0967dcb6c282b39007be771350d51f',
+    )
+    expect((await sent(plain)).body).toBe(
+      JSON.stringify({
+        model: 'test',
+        temperature: 0,
+        chat_template_kwargs: { enable_thinking: false },
+        messages: [
+          { role: 'system', content: SYSTEM_PROMPT },
+          { role: 'user', content: 'Vorher?' },
+          { role: 'assistant', content: 'Ja.' },
+          { role: 'user', content: `${PASSAGES}\n\nFrage: Was kostet Basis?` },
+        ],
+        stream: true,
+        stream_options: { include_usage: true },
+        max_tokens: 2000,
+      }),
+    )
+  })
+
+  it('hängt Konflikte als eigenen Teil hinter die gefundenen Passagen', async () => {
+    const content = await userText([open])
+    expect(content.startsWith(`${PASSAGES}\n\n### Passage 3 (Neu > § 1)\nBasis: 62 Euro.`)).toBe(
+      true,
+    )
+    expect(content).toContain(
+      '- „54 Euro“ (Passage 1) und „62 Euro“ (Passage 3) widersprechen sich. Keine Stelle klärt',
+    )
+    expect(content.endsWith('\n### Ende Bekannte Widersprüche\n\nFrage: Was kostet Basis?')).toBe(
+      true,
+    )
+    // Beide Seiten gefunden: keine weitere Passage, keine Leerstelle.
+    expect(await userText([open], [])).toContain(
+      '### Ende Passage 2\n\n### Bekannte Widersprüche\n',
+    )
+  })
+
+  it('nennt Vorrang, Beleg, Teilgeltung und Entscheidungen des Nutzers', async () => {
+    const [first, second] = open.sides
+    const resolved: ConflictNote = {
+      status: 'aufgelöst',
+      hasPriority: true,
+      evidence: [1],
+      sides: [second, { ...first, state: 'teilweise überholt' }],
+    }
+    const content = await userText([resolved, { ...open, status: 'entschieden' }])
+    expect(content).toContain('„62 Euro“ (Passage 3) hat Vorrang vor „54 Euro“ (Passage 1). ')
+    expect(content).toContain('nur für einen Teil')
+    expect(content).toContain('Das belegt Passage 2.')
+    expect(content).toContain('beide gelten. Das hat der Nutzer so entschieden')
+  })
+
+  it('findet Zitate aus den zusätzlichen Passagen', async () => {
+    const conflicts = { passages: [passage('Neu', 'Basis: 62 Euro.')], notes: [open] }
+    const { events } = await sent({ ...plain, conflicts }, 'So.<zitat nr="3">62 Euro</zitat>')
+    expect(events).toContainEqual({
+      type: 'citation',
+      passage: 2,
+      start: 7,
+      end: 14,
+      quoted: '62 Euro',
     })
   })
 })

@@ -5,6 +5,7 @@ import { Login } from './components/Login.tsx'
 import { Notebooks } from './components/Notebooks.tsx'
 import { useDrafts } from './hooks/useDrafts.ts'
 import { usePath } from './hooks/usePath.ts'
+import { appName } from './lib/app.ts'
 
 type Session = 'prueft' | 'an' | 'aus' | 'abgelaufen' | 'fehler'
 
@@ -20,9 +21,9 @@ export function App() {
 
   useEffect(() => {
     if (!admin) return
-    document.title = 'Admin – Everlast'
+    document.title = `Admin – ${appName}`
     return () => {
-      document.title = 'Everlast'
+      document.title = appName
     }
   }, [admin])
 

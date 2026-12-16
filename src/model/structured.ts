@@ -121,6 +121,28 @@ function check<T>(content: string, schema: z.ZodType<T>): Checked<T> {
 }
 
 /**
+ * PolyStrata prüft die fertige Ausgabe selbst und meldet eine unbrauchbare als HTTP 502 mit diesem
+ * Code. Das ist ein Fehler des Modells und keiner der Verbindung: Dieselbe Anfrage scheitert wieder.
+ */
+async function rejectedOutput(response: Response): Promise<string | null> {
+  const body = (await response.json().catch(() => null)) as {
+    error?: { code?: unknown; message?: unknown }
+  } | null
+  if (body?.error?.code !== 'structured_output_failed') return null
+  return String(body.error.message ?? '').slice(0, 500)
+}
+
+function correction(output: string, hint: string): Message[] {
+  return [
+    { role: 'assistant', content: output || '(leer)' },
+    {
+      role: 'user',
+      content: `Deine Ausgabe passt nicht zum Schema:\n${hint}\n\nGib die vollständige Ausgabe noch einmal in der richtigen Form aus.`,
+    },
+  ]
+}
+
+/**
  * Entwicklungsmodell auf LisaPC. `strict` garantiert dort nichts: Das Modell ignorierte `maxLength`,
  * deshalb prüft zod jede Ausgabe. Bei Temperatur 0 käme dieselbe Anfrage gleich falsch zurück,
  * der zweite Versuch nennt dem Modell deshalb seine Fehler.
@@ -149,7 +171,11 @@ export function openAiStructuredModel(options: OpenAiStructuredOptions): Structu
       }),
       signal,
     })
-    if (!response.ok) throw new Error(`HTTP ${response.status}`)
+    if (!response.ok) {
+      const rejected = await rejectedOutput(response)
+      if (rejected !== null) return { rejected }
+      throw new Error(`HTTP ${response.status}`)
+    }
     return (await response.json()) as Completion
   }
 
@@ -164,13 +190,20 @@ export function openAiStructuredModel(options: OpenAiStructuredOptions): Structu
       let usage: TokenCounts = { ...NO_TOKENS }
       let problem = ''
       for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
-        let completion: Completion
+        let completion: Completion | { rejected: string }
         try {
           completion = await complete(messages, jsonSchema, signal)
         } catch (cause) {
           const failure = signal.aborted ? 'abgebrochen' : 'anfrage'
           const reason = signal.aborted ? 'abgebrochen' : 'Anfrage gescheitert'
           throw new StructuredModelError(failure, `${model}: ${reason}`, usage, { cause })
+        }
+        if ('rejected' in completion) {
+          // Der Server nennt weder die Ausgabe noch ihren Verbrauch, gezählt wird nur der Aufruf.
+          usage = addTokens(usage, { ...NO_TOKENS, calls: 1 })
+          problem = 'vom Server verworfen'
+          messages.push(...correction('', completion.rejected))
+          continue
         }
         usage = addTokens(usage, {
           ...NO_TOKENS,
@@ -190,13 +223,7 @@ export function openAiStructuredModel(options: OpenAiStructuredOptions): Structu
         const checked = check(content, schema)
         if (checked.ok) return { value: checked.value, usage }
         problem = checked.problem
-        messages.push(
-          { role: 'assistant', content: content || '(leer)' },
-          {
-            role: 'user',
-            content: `Deine Ausgabe passt nicht zum Schema:\n${checked.hint}\n\nGib die vollständige Ausgabe noch einmal in der richtigen Form aus.`,
-          },
-        )
+        messages.push(...correction(content, checked.hint))
       }
       throw new StructuredModelError('form', `${model}: falsche Form (${problem})`, usage)
     },

@@ -3,7 +3,7 @@
 export type KeyProvider = 'anthropic' | 'openai'
 
 export interface AdminSessionView {
-  /** false: Auf dem Server fehlt EVERLAST_ADMIN_PASSWORD_HASH. */
+  /** false: Auf dem Server fehlt ANCS_ADMIN_PASSWORD_HASH. */
   enabled: boolean
   loggedIn: boolean
 }
@@ -14,12 +14,12 @@ export interface ApiKeyView {
   provider: KeyProvider
   last4: string
   createdAt: string
-  /** false: mit dem jetzigen EVERLAST_MASTER_KEY nicht zu entschlüsseln. */
+  /** false: mit dem jetzigen ANCS_MASTER_KEY nicht zu entschlüsseln. */
   readable: boolean
 }
 
 export interface ApiKeysView {
-  /** false: Auf dem Server fehlt EVERLAST_MASTER_KEY, Schlüssel lassen sich nicht speichern. */
+  /** false: Auf dem Server fehlt ANCS_MASTER_KEY, Schlüssel lassen sich nicht speichern. */
   storable: boolean
   /** Höchstens einer je Anbieter. */
   keys: ApiKeyView[]

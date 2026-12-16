@@ -1,0 +1,57 @@
+import { expect, test } from '@playwright/test'
+import { createNotebook, login, sources, upload } from './app.ts'
+
+test('Spalten per Tastatur verbreitern, einklappen und wieder öffnen', async ({ page }) => {
+  // Schmalere Fenster begrenzen die Quellen zusätzlich auf einen Anteil der Breite.
+  await page.setViewportSize({ width: 1720, height: 850 })
+  await login(page)
+  await createNotebook(page, 'Spalten')
+  await upload(page, 'ordnung.md', '# Urlaub\n\nDer Urlaub beträgt 28 Arbeitstage.')
+
+  const handle = page.getByRole('separator', { name: 'Breite der Quellen' })
+  const width = async () => Number(await handle.getAttribute('aria-valuenow'))
+  const shown = async () => Math.round((await sources(page).boundingBox())?.width ?? 0)
+  await expect.poll(width).toBeGreaterThan(0)
+  const before = await width()
+  await handle.focus()
+  await page.keyboard.press('ArrowRight')
+  await expect.poll(width).toBe(before + 24)
+  expect(await shown()).toBe(before + 24)
+  await page.keyboard.press('ArrowLeft')
+  await expect.poll(width).toBe(before)
+  await page.keyboard.press('Home')
+  await expect.poll(width).toBe(224)
+  await page.keyboard.press('ArrowLeft')
+  await expect.poll(width).toBe(224)
+  await page.keyboard.press('End')
+  await expect.poll(width).toBe(480)
+
+  await page.keyboard.press('Enter')
+  await expect(sources(page)).toBeHidden()
+  const open = page.getByRole('button', { name: 'Quellen ausklappen' })
+  await expect(open).toBeFocused()
+  // Breite und Zustand überstehen das Neuladen.
+  await page.reload()
+  await expect(open).toBeVisible()
+  await expect(sources(page)).toBeHidden()
+  await open.focus()
+  await page.keyboard.press('Enter')
+  await expect(sources(page)).toBeVisible()
+  await expect.poll(shown).toBe(480)
+
+  await sources(page).getByRole('button', { name: 'ordnung', exact: true }).click()
+  const original = page.getByRole('region', { name: 'ordnung' })
+  await expect(original).toBeVisible()
+  const right = page.getByRole('separator', { name: 'Breite des Originals' })
+  const rightWidth = async () => Number(await right.getAttribute('aria-valuenow'))
+  await right.focus()
+  await page.keyboard.press('Home')
+  await expect.poll(rightWidth).toBe(320)
+  // Der Griff sitzt links an der Spalte, nach links wird sie breiter.
+  await page.keyboard.press('ArrowLeft')
+  await expect.poll(rightWidth).toBe(344)
+  await page.keyboard.press('Enter')
+  await expect(original).toBeHidden()
+  await page.getByRole('button', { name: 'Original ausklappen' }).click()
+  await expect(original).toBeVisible()
+})

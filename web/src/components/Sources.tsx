@@ -1,7 +1,8 @@
-import type { NotebookView } from '../../../src/shared/api.ts'
+import type { NotebookView, SourceView } from '../../../src/shared/api.ts'
 import type { NotebookState } from '../hooks/useNotebook.ts'
 import type { useUploads } from '../hooks/useUploads.ts'
 import { supportedKinds } from '../lib/fileKinds.ts'
+import { displayTitle, versionTitle } from '../lib/title.ts'
 import { FilePicker } from './FilePicker.tsx'
 import { Icon } from './Icon.tsx'
 import { SelectAll } from './SelectAll.tsx'
@@ -19,6 +20,13 @@ interface Props {
   announce: (text: string) => void
   onOpen: (textId: string, title: string) => void
   openTextId: string | null
+  onCollapse: () => void
+}
+
+/** Name der neuesten Fassung der Quelle, zu der eine andere vorgeschlagen ist. So heißt sie in der Liste. */
+function suggestedTitle({ sources }: NotebookView, { suggestion }: SourceView): string {
+  const newest = sources.find(({ id }) => id === suggestion?.sourceId)?.versions[0]
+  return newest ? versionTitle(newest) : displayTitle(suggestion?.title ?? '')
 }
 
 export function Sources(props: Props) {
@@ -31,6 +39,14 @@ export function Sources(props: Props) {
           <Icon name="plus" />
           Hinzufügen
         </FilePicker>
+        <button
+          type="button"
+          className="icon-button only-wide"
+          aria-label="Quellen einklappen"
+          onClick={props.onCollapse}
+        >
+          <Icon name="panelLeft" />
+        </button>
       </header>
       <div className="pane-scroll">
         {uploads.uploads.length > 0 && (
@@ -82,6 +98,7 @@ export function Sources(props: Props) {
               <SourceItem
                 key={source.id}
                 source={source}
+                suggestedTitle={suggestedTitle(notebook, source)}
                 mutate={mutate}
                 onNewVersion={(files) => void uploads.add(files, source.id)}
                 onDeleted={onDeleted}

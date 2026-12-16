@@ -14,7 +14,7 @@ export function parseMasterKey(value: string): KeyObject {
   const bytes = Buffer.from(value, 'base64')
   // Node überliest fremde Zeichen. Erst der Rückweg zeigt, ob wirklich Base64 dasteht.
   if (bytes.length !== 32 || bytes.toString('base64') !== value) {
-    throw new Error('EVERLAST_MASTER_KEY ist ungültig: Erwartet werden 32 Byte als Base64.')
+    throw new Error('ANCS_MASTER_KEY ist ungültig: Erwartet werden 32 Byte als Base64.')
   }
   return createSecretKey(bytes)
 }

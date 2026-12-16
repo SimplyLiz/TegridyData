@@ -2,8 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import type { AnswerView, NotebookView } from '../../../src/shared/api.ts'
 import type { AnswersState } from '../hooks/useAnswers.ts'
 import { supportedKinds } from '../lib/fileKinds.ts'
-import { searchableSelected } from '../lib/format.ts'
-import { Answer } from './Answer.tsx'
+import { searchScope } from '../lib/format.ts'
+import { Answer, answerElementId } from './Answer.tsx'
 import { Composer } from './Composer.tsx'
 import { FilePicker } from './FilePicker.tsx'
 import { Icon } from './Icon.tsx'
@@ -20,6 +20,10 @@ interface Props {
   onShowSources: () => void
   onAddFiles: (files: File[]) => void
   active: { answerId: string; number: number } | null
+  /** Antwort, zu der ein Verweis von außerhalb geführt hat. */
+  targetId: string | null
+  onTargetShown: () => void
+  visible: boolean
 }
 
 export function Chat(props: Props) {
@@ -28,7 +32,8 @@ export function Chat(props: Props) {
   const scroller = useRef<HTMLDivElement>(null)
   const following = useRef(true)
   const [above, setAbove] = useState(false)
-  const selected = searchableSelected(notebook)
+  const scope = searchScope(notebook)
+  const selected = scope.sources
   const asking = live !== null
 
   const toLatest = () => {
@@ -44,6 +49,22 @@ export function Chat(props: Props) {
   useEffect(() => {
     if (following.current) toLatest()
   }, [live?.text, answers])
+
+  // Verborgen hat der Verlauf keine Höhe, deshalb wird das Mitlaufen beim Zurückkommen nachgeholt.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: Nur das Wiedererscheinen zählt.
+  useEffect(() => {
+    if (props.visible && following.current) toLatest()
+  }, [props.visible])
+  const { targetId, onTargetShown } = props
+  useEffect(() => {
+    if (!targetId || answers === null) return
+    const target = document.getElementById(answerElementId(targetId))
+    if (!target) return
+    following.current = false
+    target.scrollIntoView({ block: 'start' })
+    target.focus({ preventScroll: true })
+    onTargetShown()
+  }, [targetId, answers, onTargetShown])
 
   const liveId = live?.answer?.id
   const shown = (answers ?? []).filter((answer) => answer.id !== liveId)
@@ -95,8 +116,8 @@ export function Chat(props: Props) {
               </p>
               {selected > 0 && (
                 <p>
-                  Gesucht wird in {selected === 1 ? 'einer Quelle' : `${selected} Quellen`}. Welche
-                  das sind, legst du mit den Häkchen fest.
+                  Durchsucht wird nur, was in den Quellen angehakt ist. Widersprechen sich zwei
+                  Quellen, stehen beide Angaben in der Antwort.
                 </p>
               )}
             </div>
@@ -105,7 +126,10 @@ export function Chat(props: Props) {
             <Answer
               key={answer.id}
               answer={answer}
-              outdated={answer.revision < notebook.revision}
+              outdated={
+                answer.knowledge?.outdated ??
+                (answer.revision < notebook.revision ? 'bestand' : 'nein')
+              }
               broken={answer.id === state.brokenId}
               stalled={state.stalled}
               busy={asking}
@@ -158,7 +182,8 @@ export function Chat(props: Props) {
         setDraft={setDraft}
         busy={asking}
         error={state.askError}
-        selected={selected}
+        scope={scope}
+        onShowSources={onShowSources}
         onAsk={onAsk}
       />
     </>

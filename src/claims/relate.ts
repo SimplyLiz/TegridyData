@@ -34,6 +34,8 @@ export interface KnownRelation {
   a: string
   b: string
   kind: RelationKind
+  /** null: Quelle gelöscht. */
+  evidence?: readonly { documentTextId: string | null }[]
 }
 
 export interface ReconcileInput {
@@ -87,6 +89,8 @@ Einordnung (kind):
 - unklar: ob sie sich widersprechen, hängt von einer Angabe ab, die im Text fehlt.
 - ohne Bezug: sie betreffen verschiedene Gegenstände oder Merkmale. Das gilt auch, wenn beide nur zum selben Thema gehören.
 
+Ausgabe: unrelated nennt nur die Nummern aller Kandidaten ohne Bezug, results je einen Eintrag für jeden anderen. Jede Nummer steht genau einmal in einer der beiden Listen.
+
 question: bei „unklar“ und „vereinbar“ die kurze Frage, die zu klären wäre, sonst null.
 
 ${COMMON_RULES}`
@@ -98,13 +102,14 @@ supported1 und supported2: true, wenn die eigene Stelle die Aussage wirklich st�
 Suche dann ernsthaft nach einer Lesart, in der beide Aussagen stimmen, und nach einer ausdrücklichen Ablösung.
 
 Ergebnis (verdict):
-- 1 löst 2 ab: eine Stelle sagt ausdrücklich, dass Aussage 1 oder ihre Regelung die Aussage 2 oder deren Regelung ersetzt, ändert oder aufhebt. Das kann auch eine weitere Stelle festlegen. Belege den Satz, der das ausspricht.
-- 2 löst 1 ab: dasselbe umgekehrt.
+- löst ab: eine Stelle sagt ausdrücklich, dass eine der beiden Aussagen oder ihre Regelung die andere oder deren Regelung ersetzt, ändert oder aufhebt. Das kann auch eine weitere Stelle festlegen. Belege den Satz, der das ausspricht.
 - vereinbar: der Text belegt ausdrücklich, dass beide zugleich stimmen. Belege, was sie trennt oder verbindet.
 - hinweis: der Text deutet eine solche Lesart nur an. Belege den Hinweis.
 - widerspricht: beides kann nicht zugleich stimmen, oder eine verträgliche Lesart wäre reine Vermutung.
 
 Ersetzt ein Text ausdrücklich nur einen Teil einer Regelung, löst er nur die Aussagen ab, die zu diesem Teil gehören. Sprechen zwei Stellen gegensätzliche Ablösungen aus, ist das Ergebnis „widerspricht“.
+
+current: nur bei einer Ablösung die Kennung der Aussage, die danach gilt, sonst null. Lies im belegten Satz, welche Regelung ersetzt oder aufgehoben wird. Die Aussage aus dieser Regelung gilt nicht mehr, current ist die andere.
 
 extent: nur bei einer Ablösung von Bedeutung. „teilweise“, wenn die abgelöste Aussage für einen Teil ihres Geltungsbereichs oder Zeitraums weiter gilt, etwa bis zum Beginn der neuen Regelung. Sonst „ganz“.
 
@@ -119,7 +124,6 @@ const CLASSIFIED = [
   'löst Kandidat ab',
   'wird von Kandidat abgelöst',
   'unklar',
-  'ohne Bezug',
 ] as const
 
 const evidenceSchema = z.array(z.strictObject({ place: z.number().int(), quote: z.string() }))
@@ -129,6 +133,7 @@ type Cited = z.infer<typeof evidenceSchema>
 const classifySchema = (count: number) =>
   z
     .strictObject({
+      unrelated: z.array(z.number().int()),
       results: z.array(
         z.strictObject({
           candidate: z.number().int(),
@@ -139,23 +144,29 @@ const classifySchema = (count: number) =>
       ),
     })
     .refine(
-      ({ results }) =>
-        results.length === count &&
-        new Set(results.map((r) => r.candidate)).size === count &&
-        results.every((r) => r.candidate >= 1 && r.candidate <= count),
+      ({ unrelated, results }) => {
+        const numbers = [...unrelated, ...results.map((r) => r.candidate)]
+        return (
+          numbers.length === count &&
+          new Set(numbers).size === count &&
+          numbers.every((n) => n >= 1 && n <= count)
+        )
+      },
       { message: `Jeder Kandidat von 1 bis ${count} muss genau einmal vorkommen` },
     )
 
 // Erst die Belege, dann das Urteil.
-const checkSchema = z.strictObject({
-  supported1: z.boolean(),
-  supported2: z.boolean(),
-  evidence: evidenceSchema,
-  verdict: z.enum(['1 löst 2 ab', '2 löst 1 ab', 'vereinbar', 'hinweis', 'widerspricht']),
-  extent: z.enum(['ganz', 'teilweise']),
-  question: optionalText,
-})
-type Check = z.infer<typeof checkSchema>
+const checkSchema = (labels: readonly [string, string]) =>
+  z.strictObject({
+    supported1: z.boolean(),
+    supported2: z.boolean(),
+    evidence: evidenceSchema,
+    verdict: z.enum(['löst ab', 'vereinbar', 'hinweis', 'widerspricht']),
+    current: z.enum(labels).nullable(),
+    extent: z.enum(['ganz', 'teilweise']),
+    question: optionalText,
+  })
+type Check = z.infer<ReturnType<typeof checkSchema>>
 
 /** Was das Modell von einem Dokument sieht. Beides darf es zitieren. */
 interface Place {
@@ -247,11 +258,24 @@ function classifyInput(
   return { user, places }
 }
 
+/**
+ * Kennung jeder Seite mit Wert und Dokument. Mit „1“ und „2“ nannte das Modell den richtigen Beleg,
+ * vertauschte aber, welche Seite gilt.
+ */
+function labelsOf(documents: RelateDocuments, sides: Sides): [string, string] {
+  const label = (side: RelateClaim, number: number) =>
+    `${number}: ${flat(side.value)} (${flat(documentOf(documents, side).title)})`
+  return [label(sides[0], 1), label(sides[1], 2)]
+}
+
+const flat = (text: string) => text.replace(/\s+/g, ' ').replaceAll('"', '').trim()
+
 function checkInput(
   documents: RelateDocuments,
-  sides: readonly [RelateClaim, RelateClaim],
+  sides: Sides,
   refs: readonly PassageRef[],
-): { user: string; places: Place[] } {
+): { user: string; places: Place[]; labels: [string, string] } {
+  const labels = labelsOf(documents, sides)
   const own = sides.map((side) => placeOf(documents, side, CONTEXT_CHARS))
   const further = refs
     .map((ref) => placeOf(documents, ref))
@@ -270,9 +294,10 @@ function checkInput(
       'Aussagen',
       sides.map((s, i) => `Aussage ${i + 1}: ${claimLine(documents, s, i + 1)}`).join('\n'),
     ],
+    ['Kennungen', labels.join('\n')],
     ...places.map((place, i) => placeBlock(documents, place, i + 1)),
   ])
-  return { user, places }
+  return { user, places, labels }
 }
 
 /** Stand des Abgleichs: Prompts, Schemas, Aufbau der Eingabe und Grenzen. Ohne Modell. */
@@ -310,7 +335,7 @@ export const RELATE_VERSION: string = (() => {
       jsonSchemaOf(classifySchema(1)),
       classifyInput(documents, a, [b]).user,
       CHECK_PROMPT,
-      jsonSchemaOf(checkSchema),
+      jsonSchemaOf(checkSchema(['1', '2'])),
       checkInput(documents, [a, b], [{ documentTextId: '1', passageStart: 0 }]).user,
       [MAX_CANDIDATES, OWN_DOCUMENT_SLOTS, MAX_PLACES, MAX_CONFLICTS, CONTEXT_CHARS, HEAD_CHARS],
     ]),
@@ -401,12 +426,13 @@ function settle(
   [first, second]: Sides,
   check: Check,
   places: readonly Place[],
+  labels: readonly [string, string],
 ): NewRelation {
-  const { verdict, extent, question } = check
+  const { verdict, current, extent, question } = check
   const pair = { a: first.id, b: second.id }
   const evidence = locateEvidence(documents, places, check.evidence)
-  if (verdict === '1 löst 2 ab' || verdict === '2 löst 1 ab') {
-    const [winner, loser] = verdict === '1 löst 2 ab' ? [first, second] : [second, first]
+  if (verdict === 'löst ab' && current !== null) {
+    const [winner, loser] = current === labels[0] ? [first, second] : [second, first]
     if (holds(winner) && evidence.some((e) => saysMoreThanDate(documents, e))) {
       return { a: winner.id, b: loser.id, kind: 'löst ab', extent, question: null, evidence }
     }
@@ -425,6 +451,11 @@ function settle(
 
 const isProven = ({ kind }: { kind: RelationKind }) => kind === 'löst ab' || kind === 'vereinbar'
 
+/** Zeigen schon die eigenen Dokumente, dass beide Aussagen zugleich stimmen, gab es nie einen Konflikt. */
+const wasDisputed = ({ kind, evidence = [] }: KnownRelation, a: RelateClaim, b: RelateClaim) =>
+  kind !== 'vereinbar' ||
+  evidence.some(({ documentTextId: id }) => id !== a.documentTextId && id !== b.documentTextId)
+
 /**
  * Frühere Konflikte, zu denen das Dokument dieser Aussage etwas sagen könnte, ungeklärte zuerst. Auch
  * geklärte zählen: Zwei Klarstellungen können sich widersprechen, und die Quelle der ersten kann
@@ -438,10 +469,13 @@ function conflictsFor({
   similarity,
 }: ReconcileInput): { sides: Sides; refs: PassageRef[] }[] {
   const claims = new Map([...stock, claim].map((c) => [c.id, c]))
-  const own = [...claims.values()]
-    .filter((c) => c.documentTextId === claim.documentTextId)
-    .sort((a, b) => a.start - b.start || a.end - b.end || (a.id < b.id ? -1 : 1))
-  const pairs = new Map<string, { sides: Sides; proven: boolean }>()
+  const all = [...claims.values()].filter((c) => c.documentTextId === claim.documentTextId)
+  // Übernommene Aussagen sind schon abgeglichen und kommen nicht mehr an die Reihe.
+  const added = all.filter((c) => !c.carriedFrom)
+  const own = (added.length > 0 ? added : all).sort(
+    (a, b) => a.start - b.start || a.end - b.end || (a.id < b.id ? -1 : 1),
+  )
+  const pairs = new Map<string, { sides: Sides; proven: boolean; disputed: boolean }>()
   for (const relation of relations) {
     if (relation.kind === 'gleich' || relation.kind === 'ohne Bezug') continue
     const [a, b] = [claims.get(relation.a), claims.get(relation.b)]
@@ -449,10 +483,13 @@ function conflictsFor({
     // Beim Entstehen eines Konflikts mit diesem Dokument lag es schon ganz vor.
     if ([a, b].some((side) => side.documentTextId === claim.documentTextId)) continue
     const key = pairKey(a.id, b.id)
-    const proven = isProven(relation) || (pairs.get(key)?.proven ?? false)
-    pairs.set(key, { sides: ordered(documents, a, b), proven })
+    const before = pairs.get(key)
+    const proven = isProven(relation) || (before?.proven ?? false)
+    const disputed = wasDisputed(relation, a, b) || (before?.disputed ?? false)
+    pairs.set(key, { sides: ordered(documents, a, b), proven, disputed })
   }
   return [...pairs]
+    .filter(([, { disputed }]) => disputed)
     .sort(([x, a], [y, b]) => Number(a.proven) - Number(b.proven) || (x < y ? -1 : 1))
     .flatMap(([, { sides }]) => {
       const refs = selectPlaces(sides, documents, similarity).filter(
@@ -501,15 +538,15 @@ export async function reconcileClaim(
     refs: readonly PassageRef[] = selectPlaces(sides, documents, similarity),
   ): Promise<NewRelation | null> {
     if (sides.some((side) => supportOf(side) === 'nein')) return null
-    const { user, places } = checkInput(documents, sides, refs)
-    const check = await ask({ system: CHECK_PROMPT, user, schema: checkSchema })
+    const { user, places, labels } = checkInput(documents, sides, refs)
+    const check = await ask({ system: CHECK_PROMPT, user, schema: checkSchema(labels) })
     for (const [i, side] of sides.entries()) {
       // Einmal geprüft bleibt geprüft, sonst hinge das Ergebnis von der Zahl der Paare ab.
       if (supportOf(side) !== 'ungeprüft') continue
       supported.set(side.id, (i === 0 ? check.supported1 : check.supported2) ? 'ja' : 'nein')
     }
     if (sides.some((side) => supportOf(side) === 'nein')) return null
-    return settle(documents, sides, check, places)
+    return settle(documents, sides, check, places, labels)
   }
 
   const relations: NewRelation[] = []
@@ -524,14 +561,25 @@ export async function reconcileClaim(
   if (candidates.length > 0) {
     const { user, places } = classifyInput(documents, claim, candidates)
     const schema = classifySchema(candidates.length)
-    const { results } = await ask({ system: CLASSIFY_PROMPT, user, schema })
+    const { unrelated: without, results } = await ask({ system: CLASSIFY_PROMPT, user, schema })
+    for (const number of without) {
+      const candidate = candidates[number - 1]
+      if (!candidate) throw new Error(`Kandidat ${number} fehlt`)
+      relations.push({
+        a: claim.id,
+        b: candidate.id,
+        kind: 'ohne Bezug',
+        question: null,
+        evidence: [],
+      })
+    }
     results.sort((a, b) => a.candidate - b.candidate)
     for (const { candidate: number, kind, question, evidence: cited } of results) {
       const candidate = candidates[number - 1]
       if (!candidate) throw new Error(`Kandidat ${number} fehlt`)
       const pair = { a: claim.id, b: candidate.id }
       const unrelated: NewRelation = { ...pair, kind: 'ohne Bezug', question: null, evidence: [] }
-      if (kind === 'gleich' || kind === 'ohne Bezug') {
+      if (kind === 'gleich') {
         relations.push({ ...pair, kind, question: null, evidence: [] })
         continue
       }

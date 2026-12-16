@@ -18,10 +18,10 @@ async function start(model?: AnswerModel) {
     trustProxy: true,
     webRoot: t.dir,
   })
-  const login = await app.request('http://everlast.test/api/login', {
+  const login = await app.request('http://ancs.test/api/login', {
     method: 'POST',
     headers: {
-      origin: 'http://everlast.test',
+      origin: 'http://ancs.test',
       'content-type': 'application/json',
       'x-forwarded-for': '10.0.0.1',
     },
@@ -29,9 +29,9 @@ async function start(model?: AnswerModel) {
   })
   const cookie = login.headers.get('set-cookie')?.split(';')[0] ?? ''
   const request = (method: string, path: string, json?: unknown) =>
-    app.request(`http://everlast.test/api${path}`, {
+    app.request(`http://ancs.test/api${path}`, {
       method,
-      headers: { cookie, origin: 'http://everlast.test', 'content-type': 'application/json' },
+      headers: { cookie, origin: 'http://ancs.test', 'content-type': 'application/json' },
       ...(json !== undefined && { body: JSON.stringify(json) }),
     })
   const chats = async () =>

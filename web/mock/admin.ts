@@ -18,11 +18,11 @@ import type {
  * Admin-Attrappe. Passwort: `mock-admin`, Passwort `limit` führt zu 429.
  * Wörter im Schlüssel: abgelehnt, limit, timeout, offline, unerwartet bestimmen das Testergebnis,
  * `unlesbar` legt einen nicht entschlüsselbaren an, `ablauf` beendet die Admin-Session.
- * Zustände des Servers: EV_MOCK_ADMIN=aus, EV_MOCK_MASTER_KEY=aus, EV_MOCK_USAGE=leer.
+ * Zustände des Servers: ANCS_MOCK_ADMIN=aus, ANCS_MOCK_MASTER_KEY=aus, ANCS_MOCK_USAGE=leer.
  */
-const password = process.env.EV_MOCK_ADMIN_PASSWORD ?? 'mock-admin'
-const enabled = process.env.EV_MOCK_ADMIN !== 'aus'
-const storable = process.env.EV_MOCK_MASTER_KEY !== 'aus'
+const password = process.env.ANCS_MOCK_ADMIN_PASSWORD ?? 'mock-admin'
+const enabled = process.env.ANCS_MOCK_ADMIN !== 'aus'
+const storable = process.env.ANCS_MOCK_MASTER_KEY !== 'aus'
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 
 const testResults: [word: string, result: KeyTestView['result']][] = [
@@ -83,7 +83,7 @@ export function createAdminMock() {
           sessions.delete(token)
           return fail(403, 'Nicht als Admin angemeldet.')
         }
-        if (!storable) return fail(409, 'Auf dem Server fehlt EVERLAST_MASTER_KEY.')
+        if (!storable) return fail(409, 'Auf dem Server fehlt ANCS_MASTER_KEY.')
         if (!/^\S{16,}$/.test(value)) return fail(400, 'Das sieht nicht nach einem Schlüssel aus.')
         if (keys.some((key) => key.provider === provider))
           return fail(409, 'Für diesen Anbieter gibt es schon einen Schlüssel.')
@@ -200,7 +200,7 @@ function usage(days: UsageDays): UsageView {
     const weekend = [0, 6].includes(new Date(day).getUTCDay())
     for (const [index, source] of sources.entries()) {
       const { provider, model, purpose, from, to, every, perCall } = source
-      if (process.env.EV_MOCK_USAGE === 'leer' || weekend) continue
+      if (process.env.ANCS_MOCK_USAGE === 'leer' || weekend) continue
       if (ago > from || ago < to || ago % every !== 0) continue
       // Schwankt von Tag zu Tag, bleibt aber bei jedem Aufruf gleich.
       const calls = Math.max(

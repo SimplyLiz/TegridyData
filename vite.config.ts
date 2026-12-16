@@ -2,6 +2,7 @@ import { createReadStream, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import react from '@vitejs/plugin-react'
 import { type Connect, defineConfig, type Plugin } from 'vite'
+import { appName } from './web/src/lib/app.ts'
 
 const pdfjs = join(import.meta.dirname, 'node_modules/pdfjs-dist')
 // Schriften, Zeichentabellen und Bilddecoder, die pdf.js zur Laufzeit nachlädt. quickjs wäre für Formularskripte.
@@ -36,7 +37,15 @@ function pdfAssetsPlugin(): Plugin {
   }
 }
 
-/** Nur mit EV_MOCK=1 und nur im Vite-Server, der Build lädt den Mock nie. */
+/** Der Seitentitel steht schon im HTML und nimmt denselben Namen wie die Oberfläche. */
+function appNamePlugin(): Plugin {
+  return {
+    name: 'app-name',
+    transformIndexHtml: (html) => html.replaceAll('%APP_NAME%', appName),
+  }
+}
+
+/** Nur mit ANCS_MOCK=1 und nur im Vite-Server, der Build lädt den Mock nie. */
 function mockPlugin(): Plugin {
   const install = async (middlewares: Connect.Server) => {
     const { createMock } = await import('./web/mock/server.ts')
@@ -68,12 +77,12 @@ const csp = [
 ].join('; ')
 
 export default defineConfig(() => {
-  const mock = process.env.EV_MOCK === '1'
+  const mock = process.env.ANCS_MOCK === '1'
   // Host bleibt der des Vite-Servers: Der Server lehnt Änderungen ab, wenn Origin nicht dazu passt.
   const proxy = mock ? {} : { '/api': { target: 'http://127.0.0.1:4173', changeOrigin: false } }
   return {
     root: 'web',
-    plugins: [react(), pdfAssetsPlugin(), ...(mock ? [mockPlugin()] : [])],
+    plugins: [react(), appNamePlugin(), pdfAssetsPlugin(), ...(mock ? [mockPlugin()] : [])],
     build: { outDir: 'dist', emptyOutDir: true },
     server: { host: '127.0.0.1', port: 5183, strictPort: true, proxy },
     preview: {

@@ -37,7 +37,7 @@ There are six more document pairs with known changes for the knowledge diff. It 
 ## Answers: all documents or search
 40 development cases. The final figures follow before the release.
 
-| Metric | All documents | Axiom's search | Judged by |
+| Metric | All documents | App search | Judged by |
 |---|---|---|---|
 | All expected facts stated | TBD before release | TBD before release | Code |
 | Evidence in the context | TBD before release | TBD before release | Code |
@@ -56,7 +56,7 @@ bge-m3, 132 passages, 76 expected pieces of evidence. The table shows how many a
 
 | Method | First 5 | First 10 | First 20 |
 |---|---|---|---|
-| Meaning (the basis in Axiom) | 71 | **75** | 76 |
+| Meaning (the basis in ANCS Demo) | 71 | **75** | 76 |
 | Keywords alone | 48 | 58 | 64 |
 | Both merged with equal weight | 63 | 68 | 72 |
 
@@ -66,7 +66,7 @@ bge-m3, 132 passages, 76 expected pieces of evidence. The table shows how many a
 20 self-written conversations with 36 pieces of evidence. The first 10 results contain 31 of them with the raw follow-up question and all 36 with the rewritten one. Rewriting takes about one second. An earlier run found 35. [Report](../checks/2026-12-15-follow-up-questions.md)
 
 ## Real documents
-- **Word numbering:** In three real contracts, all 92 list paragraphs match Microsoft Word. Nine more third-party files showed no differences after one fix. If a number cannot be determined reliably, Axiom shows "-". [Report](../checks/2026-12-15-word-numbering.md)
+- **Word numbering:** In three real contracts, all 92 list paragraphs match Microsoft Word. Nine more third-party files showed no differences after one fix. If a number cannot be determined reliably, ANCS Demo shows "-". [Report](../checks/2026-12-15-word-numbering.md)
 - **Sections:** Of the 22 sections in a 32-page collective agreement, 19 reach the model in full. Two are too long, and only the beginning of the last one was checked. [Report](../checks/2026-12-15-real-contracts.md)
 
 ## Limits

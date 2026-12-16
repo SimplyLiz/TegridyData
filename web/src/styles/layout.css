@@ -46,7 +46,7 @@
   min-height: 2.5rem;
   padding: 0.375rem 0.75rem;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--paper);
   /* Unter 16 px zoomt iOS beim Fokus. */
   font-size: 1rem;
@@ -86,8 +86,32 @@
 .topbar {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
-  padding: 0.25rem 1rem 0.25rem 0.5rem;
+  gap: 1rem;
+  min-height: 3rem;
+  padding: 0.25rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.brand .icon {
+  color: var(--accent);
+}
+
+.topbar .brand {
+  flex: none;
+  padding-right: 1rem;
+  border-right: 1px solid var(--line);
+}
+
+.login .brand {
+  font-size: var(--text-l);
 }
 
 .item-menu {
@@ -103,12 +127,12 @@
   max-width: 100%;
   min-height: 2.5rem;
   padding: 0 0.5rem;
-  border-radius: 4px;
+  border-radius: var(--radius);
   font-weight: 600;
 }
 
 .item-toggle:hover {
-  background: var(--desk-deep);
+  background: var(--hover);
 }
 
 .item-toggle .icon {
@@ -133,7 +157,7 @@
   width: min(23rem, calc(100vw - 1rem));
   padding: 0.75rem;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--paper);
 }
 
@@ -155,7 +179,7 @@
 }
 
 .item-list a:hover {
-  background: var(--desk);
+  background: var(--sidebar);
 }
 
 .item-list [aria-current] {
@@ -191,14 +215,14 @@
   min-height: 2.5rem;
   padding: 0.375rem 0.75rem;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: var(--radius);
   background: var(--paper);
   /* Unter 16 px zoomt iOS beim Fokus. */
   font-size: 1rem;
 }
 
 .sources,
-.chat,
+.center,
 .evidence {
   grid-area: main;
   display: none;
@@ -208,7 +232,7 @@
 }
 
 [data-area="quellen"] > .sources,
-[data-area="fragen"] > .chat,
+[data-area="mitte"] > .center,
 [data-area="beleg"] > .evidence {
   display: flex;
 }
@@ -269,59 +293,199 @@
   place-items: center;
   padding: 2rem;
   border: 3px dashed var(--accent);
-  background: color-mix(in srgb, var(--desk) 92%, transparent);
+  background: color-mix(in srgb, var(--sidebar) 92%, transparent);
   font-size: var(--text-xl);
   font-weight: 500;
   text-align: center;
   pointer-events: none;
 }
 
-/* Zwei Spalten: Der Beleg verdrängt die Quellen, nicht die Antwort. */
+.rail,
+.splitter {
+  display: none;
+}
+
+@media (max-width: 759.98px) {
+  .only-wide {
+    display: none;
+  }
+}
+
+/* Auf dem Telefon genügt das Zeichen, der Platz gehört dem Namen des Notebooks. */
+@media (max-width: 479.98px) {
+  .topbar {
+    gap: 0.75rem;
+  }
+
+  .topbar .brand {
+    gap: 0;
+    padding-right: 0;
+    border-right: 0;
+    font-size: 0;
+  }
+}
+
+/*
+ * Drei Spalten, deren äußere sich ziehen und einklappen lassen. Eine gezogene Breite gilt nur,
+ * soweit der Mitte genug zum Lesen bleibt. Wo der Platz nicht für alle reicht, verdrängt der
+ * Beleg die Quellen, nicht die Antwort.
+ */
 @media (min-width: 760px) {
   .workspace {
-    grid-template: minmax(0, 1fr) / 17rem minmax(0, 1fr);
-    grid-template-areas: "quellen fragen";
+    --quellen: min(var(--quellen-breite, 17rem), 36vw);
+    --beleg: 0;
+    grid-template: minmax(0, 1fr) / var(--quellen) minmax(20rem, 1fr) var(--beleg);
+    grid-template-areas: "quellen mitte beleg";
+  }
+
+  .workspace[data-sources="zu"] {
+    --quellen: 2.75rem;
+  }
+
+  .workspace[data-evidence="zu"] {
+    --beleg: 2.75rem;
   }
 
   .workspace[data-opened="true"] {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
-    grid-template-areas: "fragen beleg";
+    --quellen: 0;
+    --beleg: minmax(0, 1.1fr);
+  }
+
+  .workspace[data-opened="true"][data-sized="true"] {
+    --beleg: minmax(0, var(--beleg-breite));
   }
 
   .workspace > .sources {
     grid-area: quellen;
     display: flex;
+    border-right: 1px solid var(--line);
   }
 
-  .workspace > .chat {
-    grid-area: fragen;
+  .workspace > .center {
+    grid-area: mitte;
     display: flex;
   }
 
   .workspace > .evidence {
     grid-area: beleg;
     display: flex;
+    border-left: 1px solid var(--line);
   }
 
-  .workspace[data-opened="true"] > .sources,
+  .workspace[data-sources="zu"] > .sources,
+  .workspace[data-evidence="zu"] > .evidence,
+  .workspace[data-opened="true"]
+    > :is(.sources, .rail[data-side="sources"], .splitter[data-edge="rechts"]),
   .areas,
   .only-narrow {
     display: none;
+  }
+
+  .rail {
+    display: flex;
+    min-height: 0;
+  }
+
+  .rail[data-side="sources"] {
+    grid-area: quellen;
+    border-right: 1px solid var(--line);
+  }
+
+  .rail[data-side="evidence"] {
+    grid-area: beleg;
+    border-left: 1px solid var(--line);
+  }
+
+  .rail button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    padding-top: 1rem;
+    color: var(--ink-soft);
+    font-size: var(--text-s);
+    font-weight: 500;
+  }
+
+  .rail button:hover {
+    background: var(--hover);
+    color: var(--ink);
+  }
+
+  .rail button:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .rail span {
+    writing-mode: vertical-rl;
+  }
+
+  /* Liegt auf der Spaltenkante, breiter als die sichtbare Linie, damit man sie trifft. */
+  .splitter {
+    position: relative;
+    z-index: 6;
+    display: block;
+    width: 0.75rem;
+    height: auto;
+    margin: 0;
+    border: 0;
+    cursor: col-resize;
+    touch-action: none;
+  }
+
+  .splitter[data-edge="rechts"] {
+    grid-area: quellen;
+    justify-self: end;
+    right: -0.375rem;
+  }
+
+  .splitter[data-edge="links"] {
+    grid-area: beleg;
+    justify-self: start;
+    left: -0.375rem;
+  }
+
+  .splitter::after {
+    content: "";
+    position: absolute;
+    inset: 0 calc(50% - 1px);
+    background: transparent;
+    transition: background 120ms;
+  }
+
+  .splitter:is(:hover, :focus-visible, :active)::after {
+    background: var(--accent);
+  }
+
+  .splitter:focus-visible {
+    outline: none;
   }
 }
 
 @media (min-width: 1120px) {
   .workspace {
-    grid-template-columns: 18.5rem minmax(0, 1fr);
+    --quellen: min(var(--quellen-breite, 19.5rem), 30vw);
   }
 
   .workspace[data-opened="true"] {
-    grid-template-columns: 18.5rem minmax(0, 1fr) minmax(0, 1.15fr);
-    grid-template-areas: "quellen fragen beleg";
+    --quellen: min(var(--quellen-breite, 19.5rem), 30vw);
   }
 
-  .workspace[data-opened="true"] > .sources {
+  .workspace[data-opened="true"][data-sources="zu"] {
+    --quellen: 2.75rem;
+  }
+
+  .workspace[data-opened="true"]:not([data-sources="zu"]) > .sources {
     display: flex;
+  }
+
+  .workspace[data-opened="true"] > .rail[data-side="sources"] {
+    display: flex;
+  }
+
+  .workspace[data-opened="true"] > .splitter[data-edge="rechts"] {
+    display: block;
   }
 }
 
@@ -338,8 +502,12 @@
 
   .thread-line path {
     fill: none;
-    stroke: light-dark(#c79a00, var(--marker));
-    stroke-width: 2;
+    stroke: var(--accent);
+    stroke-width: 1.5;
     stroke-linejoin: round;
+  }
+
+  .thread-line circle {
+    fill: var(--accent);
   }
 }

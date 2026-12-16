@@ -1,3 +1,5 @@
+import { readdirSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { crc32 } from 'node:zlib'
 import { expect, type Page } from '@playwright/test'
 
@@ -105,4 +107,53 @@ function zip(files: Record<string, string>): Buffer {
   end.writeUInt32LE(directory.length, 12)
   end.writeUInt32LE(offset, 16)
   return Buffer.concat([...locals, directory, end])
+}
+
+const novaraFolder = new URL('../demo/novara/', import.meta.url)
+const novaraFiles = ['01_Initial', '02_Live_Uploads'].flatMap((folder) =>
+  readdirSync(new URL(folder, novaraFolder)).map((name) => ({
+    name,
+    path: fileURLToPath(new URL(`${folder}/${name}`, novaraFolder)),
+  })),
+)
+
+/** Datei des Demo-Pakets nach ihrer Nummer, etwa „08“. */
+export function novara(number: string): { name: string; path: string } {
+  const file = novaraFiles.find(({ name }) => name.startsWith(`${number}_`))
+  if (!file) throw new Error(`demo/novara hat keine Datei ${number}`)
+  return file
+}
+
+/** Eintrag einer Quelle in der Liste, gefunden über ihr Häkchen. */
+export const sourceItem = (page: Page, title: string) =>
+  sources(page)
+    .getByRole('listitem')
+    .filter({ has: page.getByRole('checkbox', { name: `${title} durchsuchen` }) })
+
+/** Lädt Dateien des Demo-Pakets als eigene Quellen und wartet, bis ihr Wissen abgeglichen ist. */
+export async function uploadNovara(page: Page, ...numbers: string[]) {
+  const reconciled = sources(page).getByText('Durchsuchbar, Wissen erschlossen')
+  const before = await reconciled.count()
+  await page.getByTestId('upload').setInputFiles(numbers.map((number) => novara(number).path))
+  await expect(reconciled).toHaveCount(before + numbers.length, { timeout: 60_000 })
+}
+
+/** Lädt eine Datei als neue Fassung der Quelle und wartet, bis ihr Wissen abgeglichen ist. */
+export async function uploadVersion(page: Page, title: string, number: string, newTitle: string) {
+  await sources(page)
+    .getByRole('button', { name: `Aktionen für ${title}` })
+    .click()
+  const chooser = page.waitForEvent('filechooser')
+  await sources(page).getByRole('button', { name: 'Neue Fassung hochladen' }).click()
+  await (await chooser).setFiles(novara(number).path)
+  const item = sourceItem(page, newTitle)
+  await expect(item.getByText('Durchsuchbar, Wissen erschlossen')).toBeVisible({ timeout: 60_000 })
+  await expect(item.getByRole('checkbox', { name: `${newTitle} durchsuchen` })).toBeChecked()
+}
+
+export async function openConflicts(page: Page) {
+  await page.getByRole('button', { name: /^Konflikte/ }).click()
+  const overview = page.getByRole('region', { name: 'Konflikte im Notebook' })
+  await expect(overview).toBeVisible()
+  return overview
 }

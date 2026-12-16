@@ -7,6 +7,7 @@ import type {
 } from '../../../../src/shared/admin.ts'
 import { adminApi } from '../../adminApi.ts'
 import { ApiFailure, messageOf } from '../../api.ts'
+import { appName } from '../../lib/app.ts'
 import { formatDateTime } from '../../lib/format.ts'
 
 const testTexts: Record<KeyTestView['result'], string> = {
@@ -119,15 +120,15 @@ export function KeyCard({ provider, name, storable, stored, onView, onOutdated }
             </p>
           ) : (
             <p className="notice notice-error">
-              Everlast kann diesen Schlüssel nicht entschlüsseln.{' '}
+              {appName} kann diesen Schlüssel nicht entschlüsseln.{' '}
               {storable ? (
                 <>
-                  Der <code>EVERLAST_MASTER_KEY</code> auf dem Server ist nicht mehr der von damals.
+                  Der <code>ANCS_MASTER_KEY</code> auf dem Server ist nicht mehr der von damals.
                   Setz den alten wieder ein, oder lösche den Schlüssel und trag ihn neu ein.
                 </>
               ) : (
                 <>
-                  Mit dem bisherigen <code>EVERLAST_MASTER_KEY</code> geht es wieder.
+                  Mit dem bisherigen <code>ANCS_MASTER_KEY</code> geht es wieder.
                 </>
               )}
             </p>

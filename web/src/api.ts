@@ -7,6 +7,11 @@ import type {
   NotebookView,
   SessionView,
 } from '../../src/shared/api.ts'
+import type {
+  DecisionRequest,
+  KnowledgeDiffView,
+  KnowledgeView,
+} from '../../src/shared/knowledge.ts'
 import { SseParser } from './lib/sse.ts'
 
 /** status 0: Der Server war nicht erreichbar oder die Verbindung riss ab. */
@@ -103,6 +108,22 @@ export const api = {
   /** Liefert die übrigen Chats, mindestens einen. */
   deleteChat: (chatId: string) => json<ChatView[]>(`/chats/${id(chatId)}`, { method: 'DELETE' }),
   answers: (chatId: string) => json<AnswerView[]>(`/chats/${id(chatId)}/answers`),
+  knowledge: (notebookId: string) => json<KnowledgeView>(`/notebooks/${id(notebookId)}/knowledge`),
+  diff: (versionId: string, signal: AbortSignal) =>
+    json<KnowledgeDiffView>(`/versions/${id(versionId)}/diff`, { signal }),
+  /** Der Vertrag legt die Antwort nicht fest, deshalb wird sie nicht gelesen. */
+  retryKnowledge: async (versionId: string): Promise<void> => {
+    await send(`/versions/${id(versionId)}/knowledge/retry`, { method: 'POST' })
+  },
+  decide: (notebookId: string, request: DecisionRequest) =>
+    json<KnowledgeView>(`/notebooks/${id(notebookId)}/decisions`, withBody('POST', request)),
+  confirmDecision: (decisionId: string, knownRelationIds: string[]) =>
+    json<KnowledgeView>(
+      `/decisions/${id(decisionId)}/confirm`,
+      withBody('POST', { knownRelationIds }),
+    ),
+  revokeDecision: (decisionId: string) =>
+    json<KnowledgeView>(`/decisions/${id(decisionId)}`, { method: 'DELETE' }),
   originalUrl: (versionId: string) => `/api/versions/${id(versionId)}/original`,
 
   /** Wirft `ApiFailure`, wenn der Strom ohne `final` endet. */

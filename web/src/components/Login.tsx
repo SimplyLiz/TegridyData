@@ -1,5 +1,7 @@
 import { type FormEvent, useState } from 'react'
 import { api, messageOf } from '../api.ts'
+import { appName } from '../lib/app.ts'
+import { Icon } from './Icon.tsx'
 
 interface Props {
   expired: boolean
@@ -29,6 +31,10 @@ export function Login({ expired, hasDraft, onLoggedIn }: Props) {
   return (
     <main className="login">
       <form onSubmit={submit}>
+        <p className="brand">
+          <Icon name="thread" />
+          {appName}
+        </p>
         <h1>
           <span className="login-mark">Jede Antwort zeigt ihre Stelle im Original.</span>
         </h1>

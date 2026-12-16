@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { AnswerView } from '../../../src/shared/api.ts'
 import { answerAsText } from '../lib/answer.ts'
 import { Icon } from './Icon.tsx'
+import { useKnowledgeContext } from './knowledge/context.ts'
 
 const labels = {
   bereit: 'Mit Belegen kopieren',
@@ -10,6 +11,7 @@ const labels = {
 }
 
 export function CopyAnswer({ answer }: { answer: AnswerView }) {
+  const { titleOf } = useKnowledgeContext()
   const [state, setState] = useState<keyof typeof labels>('bereit')
 
   useEffect(() => {
@@ -20,7 +22,7 @@ export function CopyAnswer({ answer }: { answer: AnswerView }) {
 
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(answerAsText(answer))
+      await navigator.clipboard.writeText(answerAsText(answer, titleOf))
       setState('kopiert')
     } catch {
       setState('fehler')

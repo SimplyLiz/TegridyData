@@ -8,10 +8,12 @@ import { ApiKeys } from '../admin/keys.ts'
 import { Answers } from '../answer/answers.ts'
 import type { AnswerEvent, AnswerModel } from '../answer/model.ts'
 import { passagesOnlyModel } from '../answer/passages-only.ts'
+import { KnowledgeQueue } from '../claims/queue.ts'
 import type { Embedder } from '../embeddings/embedder.ts'
 import type { Extractor } from '../extract/extract.ts'
 import { txtExtractor } from '../extract/txt.ts'
 import { ImportQueue } from '../import/queue.ts'
+import type { StructuredModel } from '../model/structured.ts'
 import type { ChatView } from '../shared/api.ts'
 import { hashBytes, originalFiles } from '../store/files.ts'
 import { Store } from '../store/store.ts'
@@ -62,6 +64,10 @@ export function setup(
   options: {
     embedder?: Embedder
     model?: AnswerModel
+    /** Wie `Answers`: Ist ein Modell zum Erschließen eingerichtet? */
+    knowledge?: boolean
+    /** Ohne Angabe wird nichts erschlossen. */
+    knowledgeModel?: StructuredModel
     extractors?: Extractor[]
     dir?: string
     dbPath?: string
@@ -71,7 +77,7 @@ export function setup(
     fetch?: typeof fetch
   } = {},
 ) {
-  const dir = options.dir ?? mkdtempSync(join(tmpdir(), 'everlast-'))
+  const dir = options.dir ?? mkdtempSync(join(tmpdir(), 'ancs-'))
   const store = new Store(options.dbPath ?? ':memory:')
   onTestFinished(() => {
     try {
@@ -88,8 +94,30 @@ export function setup(
   const files = originalFiles(join(dir, 'originals'))
   const embedder = options.embedder ?? fakeEmbedder()
   const extractors = options.extractors ?? [txtExtractor]
-  const imports = new ImportQueue({ store, files, extractors, embedder, log })
-  const answers = new Answers({ store, embedder, model: options.model ?? passagesOnlyModel, log })
+  const answers = new Answers({
+    store,
+    embedder,
+    model: options.model ?? passagesOnlyModel,
+    log,
+    knowledge: options.knowledge ?? options.knowledgeModel !== undefined,
+  })
+  const knowledge = options.knowledgeModel
+    ? new KnowledgeQueue({
+        store,
+        model: options.knowledgeModel,
+        embeddingModel: embedder.model,
+        waitForQuiet: (signal) => answers.quiet(signal),
+        log,
+      })
+    : null
+  const imports = new ImportQueue({
+    store,
+    files,
+    extractors,
+    embedder,
+    log,
+    onSearchable: (versionId) => knowledge?.enqueue(versionId),
+  })
   const admin = {
     passwordHash: options.adminPasswordHash ?? null,
     keys: new ApiKeys({
@@ -143,6 +171,7 @@ export function setup(
     extractors,
     imports,
     answers,
+    knowledge,
     admin,
     notebookId,
     chat,

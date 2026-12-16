@@ -40,6 +40,17 @@ function seriesName(title: string): string {
   return baseName(title).replace(/\d+/g, ' ').replace(/\s+/g, ' ').trim()
 }
 
+/** Aktenzeichen wie „AB-123“. „SCAN0042“ und „IMG_0042“ vergibt ein Gerät, Jahreszahlen zählen auch nicht. */
+const REFERENCE =
+  /(?<![\p{L}\p{N}])(?!REV|VER)\p{Lu}{1,5}-(?!(?:19|20)\d{2}(?!\d))\d{2,}(?![\p{L}\p{N}])/gu
+
+/** Verschiedene Aktenzeichen sind verschiedene Vorgänge, auch wenn der Text fast gleich ist. */
+function isOtherReference(a: string, b: string): boolean {
+  const left: string[] = a.normalize('NFKC').match(REFERENCE) ?? []
+  const right: string[] = b.normalize('NFKC').match(REFERENCE) ?? []
+  return left.length > 0 && right.length > 0 && !left.some((r) => right.includes(r))
+}
+
 function shingles(text: string): Set<string> {
   const words =
     text
@@ -79,6 +90,7 @@ export function findPrevious(
   const own = shingles(added.text)
   let best: (Similar & { score: number }) | null = null
   for (const candidate of candidates) {
+    if (isOtherReference(added.title, candidate.title)) continue
     const score = jaccard(own, shingles(candidate.text))
     const sameName = name !== '' && name === baseName(candidate.title)
     const sameSeries = series !== '' && series === seriesName(candidate.title)

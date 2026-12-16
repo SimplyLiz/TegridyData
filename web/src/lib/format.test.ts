@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { formatPages, formatRecent } from './format.ts'
+import { formatPages, formatRecent, scopeText } from './format.ts'
 
 it('fasst Seitennummern zusammen', () => {
   expect(formatPages([])).toBe('')
@@ -19,4 +19,14 @@ it('kürzt Zeitpunkte, je näher sie liegen', () => {
     '3. März, 08:00',
   )
   expect(formatRecent('kaputt')).toBe('')
+})
+
+it('nennt den Umfang der Suche mit der Gesamtzahl', () => {
+  const scope = (sources: number, total: number, extraVersions = 0) =>
+    scopeText({ sources, total, extraVersions })
+  expect(scope(3, 5)).toBe('3 von 5 Quellen')
+  expect(scope(1, 1)).toBe('1 von 1 Quelle')
+  expect(scope(0, 5)).toBe('Keine durchsuchbare Quelle ausgewählt')
+  expect(scope(2, 2, 1)).toBe('2 von 2 Quellen, dazu 1 weitere Fassung')
+  expect(scope(2, 2, 3)).toBe('2 von 2 Quellen, dazu 3 weitere Fassungen')
 })

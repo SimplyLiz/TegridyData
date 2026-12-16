@@ -89,14 +89,19 @@ export interface DecisionView {
   /** null: nichts zu prüfen. Eine Entscheidung geht nie automatisch auf andere Aussagen über. */
   review: {
     cause: 'neue Relation' | 'Aussage ersetzt'
-    /** Offene Konflikte, für die sie gemeint sein könnte. Erst die Bestätigung des Nutzers überträgt sie. */
+    /**
+     * `neue Relation`: alle Konflikte, in denen die neuen Relationen stehen, auch aufgelöste.
+     * `Aussage ersetzt`: offene Konflikte, für die sie gemeint sein könnte. Erst die Bestätigung
+     * des Nutzers überträgt sie. Ihre `claims` stehen in der Reihenfolge der Entscheidung: vorn
+     * die Nachfolgerin von `claims[0]`. Leer, wenn kein Gegenstück bekannt ist.
+     */
     candidates: ConflictView[]
   } | null
 }
 
 export interface KnowledgeView {
   revision: number
-  /** Maßgeblicher oder laufender Lauf je Fassung. */
+  /** Letzter Lauf je Fassung. Ohne eingerichtetes Modell fehlen die offenen, sie gehen nicht weiter. */
   runs: KnowledgeRunView[]
   claims: ClaimView[]
   conflicts: ConflictView[]
@@ -148,6 +153,6 @@ export interface KnowledgeDiffView {
 export interface AnswerKnowledge {
   /** Konflikte, die zitierte oder gefundene Stellen betreffen, im heutigen Zustand. */
   conflicts: ConflictView[]
-  /** `bestand`: Das Notebook hat sich geändert. `beleg`: Eine zitierte Aussage hat den Zustand gewechselt. */
+  /** `bestand`: Andere Fassungen sind ausgewählt als bei der Frage. `beleg`: Eine zitierte Aussage hat den Zustand gewechselt. */
   outdated: 'nein' | 'bestand' | 'beleg'
 }

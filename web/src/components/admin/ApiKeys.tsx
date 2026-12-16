@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { ApiKeysView, KeyProvider } from '../../../../src/shared/admin.ts'
 import { adminApi } from '../../adminApi.ts'
 import { messageOf } from '../../api.ts'
+import { appName } from '../../lib/app.ts'
 import { KeyCard } from './KeyCard.tsx'
 
 const providers: { id: KeyProvider; name: string }[] = [
@@ -30,8 +31,9 @@ export function ApiKeys() {
     <section aria-labelledby="keys-title" className="admin-section" aria-busy={!view && !error}>
       <h2 id="keys-title">API-Schlüssel</h2>
       <p className="admin-intro">
-        Everlast benutzt diese Schlüssel noch nicht. Antworten entstehen derzeit ohne Claude, direkt
-        aus den gefundenen Textstellen. Du kannst Schlüssel hier schon hinterlegen und testen.
+        {appName} benutzt diese Schlüssel noch nicht. Antworten entstehen derzeit ohne Claude,
+        direkt aus den gefundenen Textstellen. Du kannst Schlüssel hier schon hinterlegen und
+        testen.
       </p>
       {error && (
         <div className="notice notice-error">
@@ -44,7 +46,7 @@ export function ApiKeys() {
       {view && !view.storable && (
         <p className="notice notice-error">
           Schlüssel lassen sich gerade nicht speichern. Auf dem Server fehlt der Hauptschlüssel{' '}
-          <code>EVERLAST_MASTER_KEY</code> (32 Byte, Base64), mit dem Everlast sie verschlüsselt.
+          <code>ANCS_MASTER_KEY</code> (32 Byte, Base64), mit dem {appName} sie verschlüsselt.
         </p>
       )}
       {view && (
