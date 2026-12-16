@@ -1,0 +1,82 @@
+{
+  "D12": {
+    "path": "01_Initial/12_Geraeteausstattung.pdf",
+    "sha256": "c43d2f8628be9174c25af0b7a1556bd17ef079c113ed2394f923d06aceb14697",
+    "format": "pdf"
+  },
+  "D13": {
+    "path": "01_Initial/13_Internationale_Preismatrix.pdf",
+    "sha256": "a80ce0402d9f0e67a9b7003fe9c792f36bd31e81f194838dba3d26af12ec50a9",
+    "format": "pdf"
+  },
+  "D14": {
+    "path": "01_Initial/14_Vertriebsunterlage_Relay.pdf",
+    "sha256": "c26c377320e432559ae931d0faa4e0b836549ca43439630c7dc9b2b38b73927d",
+    "format": "pdf"
+  },
+  "D15": {
+    "path": "01_Initial/15_E-Mail-Verlauf_Pilotprojekt.docx",
+    "sha256": "462c1cc3bd4746fc018de6db403b92942e1cf34a24076e24d82ef2cf4ba3350c",
+    "format": "docx"
+  },
+  "D16": {
+    "path": "01_Initial/16_Rahmenvereinbarung_Entwurf.pdf",
+    "sha256": "1f1b556e7290aaa164871c6e324c006640977d0e9ae7003e598fcf29409c3fe3",
+    "format": "pdf"
+  },
+  "D17": {
+    "path": "01_Initial/17_Glossar.md",
+    "sha256": "6195793a75545736ad14e07496eac1c228f13ddefc0eb4c890436caac62f79e3",
+    "format": "md"
+  },
+  "D18A": {
+    "path": "01_Initial/18_Datenschutzrichtlinie_v1.0.pdf",
+    "sha256": "293b6ff23723407d8b38821845ba36e74d51f0cfd624ac7f05656765a1f8ea5e",
+    "format": "pdf"
+  },
+  "D18B": {
+    "path": "02_Live_Uploads/18_Datenschutzrichtlinie_v2.0.pdf",
+    "sha256": "b3a1270b483904f3d5394adcd513aeb999dffefc3d090f60416873ae1578f6ba",
+    "format": "pdf"
+  },
+  "D19": {
+    "path": "01_Initial/19_Lieferantenunterlage.txt",
+    "sha256": "e36ba68d0c4ef12ae94c3f92a840ca66245d047d2c98945192bc70bdb3e53317",
+    "format": "txt"
+  },
+  "D20": {
+    "path": "01_Initial/20_Reiserichtlinie.pdf",
+    "sha256": "84db740bb2b324fea4c2c79c384462570deeae94fe69b1e0f129648f50c961dc",
+    "format": "pdf"
+  },
+  "D21": {
+    "path": "02_Live_Uploads/21_Finanzfreigabe_Relay.md",
+    "sha256": "a991d2a25957d977ad92813b581f0a143c7d9c13aa1252ea58309b7e877f152c",
+    "format": "md"
+  },
+  "D22": {
+    "path": "01_Initial/22_Abrechnungsregel_Relay.md",
+    "sha256": "e06bbd7e66218f0afce737c4e1a485d66126d4aad6dc20f28f19d8a7aaba7058",
+    "format": "md"
+  },
+  "D23": {
+    "path": "01_Initial/23_Betriebshandbuch_Relay.pdf",
+    "sha256": "7c80c688a6985b1db87f09f58de9a8113b15c039583c306581b75227aa0e1abe",
+    "format": "pdf"
+  },
+  "D24A": {
+    "path": "01_Initial/24A_Supportbeschluss.md",
+    "sha256": "07b3be9b92512eb3c847604176ad3b73210899eab8d18b88cd4b699aa1ecc12c",
+    "format": "md"
+  },
+  "D24B": {
+    "path": "01_Initial/24B_Supportbeschluss.md",
+    "sha256": "13104fbcdc1415039429afc736d423eb61802719f1c92b99fa8edfd9e3846de1",
+    "format": "md"
+  },
+  "D25": {
+    "path": "02_Live_Uploads/25_Klarstellung_Support.md",
+    "sha256": "d64cc1759a21be4122737719fcf2a18d41d9c6044ff97edc75ba8a2b89704200",
+    "format": "md"
+  }
+}

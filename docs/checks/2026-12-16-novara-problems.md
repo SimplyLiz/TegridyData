@@ -15,6 +15,8 @@ This is a basis for discussion. Nothing proposed here has been built or decided.
 
 The sections below show the state before these decisions.
 
+**Update, same day:** the budget is now $1 in total, enforced in code. The rules for problems 1 and 2 and the Claude connection are built ([claude.md](../architecture/claude.md)), but no real call has been made. Their effect on the conflicts below is not measured.
+
 ## Overview
 
 | # | Problem | Effect | Cause known? | Proposed next step |

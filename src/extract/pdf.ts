@@ -17,7 +17,7 @@ import { continues, type Line, layoutPage, needsSpace, type Piece } from './pdf-
 export const MAX_PAGES = 300
 
 /** Erhöhen, sobald sich Text oder Rechtecke bei gleicher pdf.js-Version ändern. */
-const FORMAT_VERSION = 1
+const FORMAT_VERSION = 2
 
 const PDFJS_DIR = dirname(fileURLToPath(import.meta.resolve('pdfjs-dist/package.json')))
 

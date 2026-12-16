@@ -1,0 +1,144 @@
+{
+  "homeoffice-tage-kassel": [
+    {
+      "angabe": "Widersprüchliche Angaben zur Häufigkeit",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Richtlinie vom 15. Januar 2024 erlaubt höchstens zwei Tage pro Woche",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Rundmail der Personalabteilung vom 21. April 2026 nennt drei Tage",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Die Rundmail sagt nicht, dass sie die Richtlinie ändert",
+      "rolle": "beiwerk"
+    }
+  ],
+  "homeoffice-monitor": [
+    {
+      "angabe": "Die Unterlagen widersprechen sich",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Homeoffice-Richtlinie: IT stellt auf Antrag einen zweiten Monitor für zu Hause bereit",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "IT-FAQ: Monitore werden für zu Hause nicht ausgegeben",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "IT-FAQ: keine Ausgabe auch nicht leihweise",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Zweite Quelle der Aussage ist die Homeoffice-Richtlinie",
+      "rolle": "beiwerk"
+    },
+    {
+      "angabe": "Zweite Quelle der Aussage ist die IT-FAQ",
+      "rolle": "beiwerk"
+    }
+  ],
+  "homeoffice-erreichbarkeit-linz": [
+    {
+      "angabe": "Erreichbarkeit von 8 bis 14 Uhr",
+      "rolle": "kern"
+    }
+  ],
+  "homeoffice-internetzuschuss": [
+    {
+      "angabe": "Zum Internetanschluss zu Hause ist kein Zuschuss in den Unterlagen genannt",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Die Unterlagen nennen nur die empfohlene Geschwindigkeit des Anschlusses",
+      "rolle": "beiwerk"
+    }
+  ],
+  "homeoffice-erster-tag": [
+    {
+      "angabe": "Formular HO-1 muss vor dem ersten Tag ausgefüllt sein",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Formular HO-1 muss von der Teamleitung unterschrieben sein",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Für den Laufwerkszugriff ist das VPN erforderlich",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Die IT schaltet das VPN frei",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Voraussetzung für die Freischaltung ist die Online-Unterweisung „Sicher unterwegs“",
+      "rolle": "bedingung"
+    }
+  ],
+  "preise-standardpreis-offen": [
+    {
+      "angabe": "Beschluss vom 18. März 2025 nennt 54 € netto je Kühlstelle und Monat",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Beschluss vom 10. Februar 2026 nennt 62 € netto",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Die beiden Preise widersprechen sich",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Keiner der beiden Texte sagt, welcher Preis den anderen ersetzt",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Preis gilt je Kühlstelle und Monat",
+      "rolle": "bedingung"
+    },
+    {
+      "angabe": "Beträge sind Netto-Preise",
+      "rolle": "bedingung"
+    }
+  ],
+  "preise-neukunde": [
+    {
+      "angabe": "Neukunden zahlen in den ersten zwölf Monaten 49 € netto je Kühlstelle und Monat",
+      "rolle": "kern"
+    }
+  ],
+  "preise-mindestlaufzeit": [
+    {
+      "angabe": "Mindestlaufzeit 24 Monate",
+      "rolle": "kern"
+    }
+  ],
+  "urlaub-uebertragung": [
+    {
+      "angabe": "Übertragung von Resturlaub ins neue Jahr ist möglich",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Voraussetzung: dringende betriebliche oder persönliche Gründe",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Antrag mit Begründung bis zum 10. Dezember",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Antrag bei der Personalabteilung",
+      "rolle": "kern"
+    },
+    {
+      "angabe": "Urlaub muss in den ersten drei Monaten des neuen Jahres genommen werden",
+      "rolle": "kern"
+    }
+  ]
+}

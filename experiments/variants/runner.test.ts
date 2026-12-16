@@ -9,7 +9,7 @@ import { fakeEmbedder } from '../../src/server/test-setup.ts'
 import { type Corpus, prepareCorpus } from './corpus.ts'
 import { fakeModel, PRICE_OLD, testMeta, testSplit } from './fixture.ts'
 import { allCases, appendLine, readAnswers } from './format.ts'
-import { type ModelFactory, openRun, runVariants, spread } from './runner.ts'
+import { type ModelFactory, openRun, pickCases, runVariants, spread } from './runner.ts'
 import { VARIANTS } from './variants.ts'
 
 const ANSWER: AnswerEvent[] = [
@@ -112,6 +112,15 @@ test('nur B ergänzt Stichworttreffer, die der Vektorsuche fehlen', async () => 
   expect(await found('B-ohne-stichworte')).not.toContain('test/alt.md')
   expect(await found('B-ohne-stichworte')).toHaveLength(10)
 })
+
+test.each(['C', 'D'])(
+  '%s scheitert ohne erschlossene Dokumente, statt wie B zu antworten',
+  async (variant) => {
+    const split = testSplit()
+    const corpus = await corpusOf(split)
+    await expect(passagesOf(split, corpus, 'preis', variant)).rejects.toThrow('nicht erschlossen')
+  },
+)
 
 test('Importfehler und abweichender Text brechen ab und hinterlassen keinen Ordner', async () => {
   const folders = () => readdirSync(tmpdir()).filter((f) => f.startsWith('ancs-messung-')).length
@@ -229,4 +238,25 @@ test('--faelle verteilt gleichmäßig', () => {
   expect(spread(items, 4)).toEqual([0, 10, 20, 30])
   for (let n = 1; n <= 40; n++) expect(new Set(spread(items, n)).size).toBe(n)
   expect(spread(items, 99)).toEqual(items)
+})
+
+test('--faelle nimmt eine Anzahl oder Fall-IDs', () => {
+  const ids = ['a', 'b', 'c', 'd']
+  expect(pickCases(ids, '2')).toEqual(['a', 'c'])
+  expect(pickCases(ids, 'd, b')).toEqual(['b', 'd'])
+  expect(() => pickCases(ids, 'b,x')).toThrow('unbekannt ist x')
+  expect(() => pickCases(ids, '0')).toThrow('ab 1')
+})
+
+test('die Zeile nennt den Hash der gesendeten Anfrage', async () => {
+  const { rows } = await run(testSplit(), logPath(), (_, recordRequest) => ({
+    name: 'test',
+    async *answer(request) {
+      recordRequest(JSON.stringify(request))
+      yield* ANSWER
+    },
+  }))
+  const hashes = rows.filter((r) => r.caseId === 'preis').map((r) => r.requestHash)
+  expect(hashes[0]).toMatch(/^[0-9a-f]+$/)
+  expect(new Set(hashes).size).toBe(2)
 })

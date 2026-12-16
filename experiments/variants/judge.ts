@@ -118,7 +118,7 @@ const RETRY_NOTE =
   '\n\nDeine letzte Ausgabe hatte nicht die verlangte Form. Gib nur das JSON-Objekt in der beschriebenen Form aus.'
 
 /** Ein Teilurteil: Prompt und verlangte Form. Der Grund steht vorn, damit er vor dem Urteil entsteht. */
-function task<T extends z.ZodType>(name: string, system: string, output: T) {
+export function task<T extends z.ZodType>(name: string, system: string, output: T) {
   return { system, output, form: { name, schema: z.toJSONSchema(output) } }
 }
 
@@ -243,7 +243,7 @@ async function requestError(model: string, response: Response): Promise<Error> {
 }
 
 /** Ein zweiter Versuch, danach nicht bewertbar. */
-async function ask<S extends z.ZodType, T>(
+export async function ask<S extends z.ZodType, T>(
   judge: Judge,
   { system, output: schema, form }: { system: string; output: S; form: JudgeRequest['form'] },
   user: string,
@@ -381,6 +381,7 @@ export function openAiCompatibleJudge(options: {
   baseUrl: string
   apiKey: string
   model: string
+  maxTokens?: number
   fetch?: typeof fetch
 }): Judge {
   const doFetch = options.fetch ?? fetch
@@ -397,7 +398,7 @@ export function openAiCompatibleJudge(options: {
           model: options.model,
           temperature: 0,
           chat_template_kwargs: { enable_thinking: false },
-          max_tokens: MAX_TOKENS,
+          max_tokens: options.maxTokens ?? MAX_TOKENS,
           response_format: {
             type: 'json_schema',
             json_schema: { name: form.name, strict: true, schema: form.schema },

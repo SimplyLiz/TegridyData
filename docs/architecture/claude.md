@@ -62,7 +62,7 @@ pnpm versuch:gegenpruefung --echt --modell claude-sonnet-5-5 --nur lauf3
 It needs `ANTHROPIC_API_KEY` and uses the same cost limit. Each row stores the result before and after the two rules against false conflicts, so their effect is visible separately. Based on Qwen's numbers (about 3,300 tokens in, 220 out per check), all 29 pairs with Haiku cost about $0.01 and the 9 pairs with Sonnet about $0.08. Claude counts tokens differently.
 
 ## Not checked yet
-- Whether the real API accepts the schemas. The documented limits are respected as far as they are known, the simulated API does not check them.
+- Whether the real API accepts the schemas. `src/claims/claude-schemas.test.ts` checks them against the documented limits; the undocumented limits on complexity remain.
 - Whether the tracked numbers match `usage` and the Console.
 - How many tokens Claude counts for our texts. The estimates are based on Qwen tokens.
 - Whether the cache takes effect, how long a call takes, how often the rate limit is hit.

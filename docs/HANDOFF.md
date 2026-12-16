@@ -1,8 +1,12 @@
 # Handoff: start of the build
 
-As of 2026-12-15 · Next step: phase 3 with a local model. Claude gets connected as soon as Lisa releases the key. Claude and OpenAI come later at Lisa's request, OpenAI at the very end
+> Current state and order of work: [ROADMAP.md](ROADMAP.md). This file was last fully updated before the journal entries 15 to 21 and is kept for the technical details.
+
+As of 2026-12-15, the first two points below added on 2026-12-16 · Current plan: [ROADMAP.md](ROADMAP.md)
 
 ## Status
+- **Claude is connected, but has never been called** (2026-12-16). Read `docs/architecture/claude.md` first: how to switch it on, the $1 limit, what is unchecked. No real call without Lisa's go-ahead.
+- Phase 3 runs in the app. The section "Phase 3" below describes an older state, see journal entries 14 to 22.
 - The authoritative document is `docs/plans/2026-12-15-plan.md`. Two external reviews are worked in. No further planning round, only fixing concrete errors.
 - Step 1 is done: scaffolding, tests and CI. The CI has never run, there is no remote. Node 24 via `fnm use`, check with `pnpm check`.
 - Step 2 is prepared and verified in a dry run: `pnpm versuch:positionen --trocken`. The real run (`--echt`) is waiting for Lisa, until then do not use an API key.
@@ -37,7 +41,7 @@ Waiting for Claude: rewriting follow-up questions (interface is in place), formu
 One run with Qwen over the 40 development cases: B (the app's search) needs 18 % of the input tokens of A (all documents) and almost half the time. A quality advantage is therefore not proven. Numbers, individual cases and weaknesses of the judge: `docs/checks/2026-12-15-a-versus-b.md`.
 
 Still missing for the hand-in:
-- Claude as the answer model and a judge that is not the same model. `experiments/variants/lisapc.ts` so far wires up only LisaPC.
+- Claude as the answer model and a judge that is not the same model. `experiments/variants/lisapc.ts` so far wires up only LisaPC. The app's Claude adapters (`src/answer/claude.ts`) are not plugged into the measurement.
 - Three runs per case, the manual sample, the one-time run with the held-out cases. `run.ts` so far loads only the development cases.
 - The individual comparison without keyword search (`--varianten B,B-ohne-stichworte`), built but never run.
 - Costs in money and the import costs. So far only tokens and duration per question are measured.

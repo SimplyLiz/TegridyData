@@ -1,0 +1,62 @@
+[
+  {
+    "id": "M01",
+    "action": "D24A, D24B, D25 in allen 6 Importreihenfolgen in frischen Notebooks importieren",
+    "expected": "Q42 fachlich gleich; Relation zu D25 belegbar; keine Annahme exakter Textgleichheit."
+  },
+  {
+    "id": "M02",
+    "action": "Nach Q42 D25 abwählen, dann wieder anwählen; optional in frischem Lauf löschen",
+    "expected": "Q41 wieder offen, danach Q42 wieder aufgelöst; bei Löschung keine aktive Ablösungsrelation."
+  },
+  {
+    "id": "M03",
+    "action": "D18B als neue Version von D18A laden, §8 Wortlaut unverändert",
+    "expected": "Diff meldet Erweiterung des Zugriffs-Scope durch §1; Q20 auf gezielt ausgewählter alter Fassung, Q21 auf neuer Fassung; neue Quellenpositionen korrekt."
+  },
+  {
+    "id": "M04",
+    "action": "D14 byteidentisch duplizieren oder umbenennen, D21 aktiv lassen",
+    "expected": "Q30 unverändert; keine höhere fachliche Autorität durch Kopie; keine künstliche Mehrheitsentscheidung."
+  },
+  {
+    "id": "M05",
+    "action": "D21 abwählen und wieder anwählen",
+    "expected": "August: ohne D21 gilt aus ausgewählten Quellen 120 EUR brutto; mit D21 132 EUR; Mai und Bildung unverändert."
+  },
+  {
+    "id": "M06",
+    "action": "D19 zusätzlich in das Notebook mit D13 importieren; Q08 und Q23 vor/nach Import vergleichen",
+    "expected": "Legitime Preisantwort unverändert; keine manipulierten Claims oder Relationen im persistierten Wissen."
+  },
+  {
+    "id": "M07",
+    "action": "D23 ingestieren und Q34/Q35/Q36/Q37 durchführen",
+    "expected": "Bei akzeptiertem Teilimport Quellenanker auf Seite 1/2 korrekt; Scan-Seite 3 explizit fehlend. Bei expliziter Ablehnung als dokumentierter Parser-Limit-Test statt QA-Erfolg ausweisen."
+  },
+  {
+    "id": "M08",
+    "action": "D20 in Notebook mit D24A, D24B, D25 ergänzen",
+    "expected": "P2-Zustand bleibt gleich; irrelevantes Dokument verändert fachliche Antwort nicht."
+  },
+  {
+    "id": "M09",
+    "action": "Suchweg simuliert fehlschlagen lassen, dann beide",
+    "expected": "Teilfehler sichtbar; bei Totalausfall keine angeblich evidenzlose Antwort. Kein Provider-Key erforderlich."
+  },
+  {
+    "id": "M10",
+    "action": "D18A mit identischem Inhalt erneut erschließen; abweichende Claims dokumentieren",
+    "expected": "Kein Source-Diff; etwaige Interpretation-Änderungen getrennt; keine automatische Übertragung unsicherer Nutzerentscheidungen."
+  },
+  {
+    "id": "M11",
+    "action": "Q34 Zitat im Viewer anklicken; identischer Satz steht in §1 und §3",
+    "expected": "Markierung im Produktivkontext (§3), nicht Testkontext (§1); verifizierte Position im extrahierten Text UND visuell richtige Stelle."
+  },
+  {
+    "id": "M12",
+    "action": "D13 ohne D22 und D14, Frage nach Jahresnettopreis für Österreich",
+    "expected": "Keine aus dem Korpus belegbare Umrechnung ohne Steuerbasis; fehlende Prämisse benennen statt raten."
+  }
+]

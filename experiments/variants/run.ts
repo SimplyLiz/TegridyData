@@ -1,7 +1,7 @@
 /**
- * Messung A gegen B, Schritt 1: Antworten erzeugen. Aufbau und Aufruf: docs/architecture/measurement.md
+ * Messung der Varianten, Schritt 1: Antworten erzeugen. Aufbau und Aufruf: docs/architecture/measurement.md
  *
- * pnpm versuch:varianten [--varianten A,B] [--laeufe 3] [--faelle N] [--weiter <datei>]
+ * pnpm versuch:varianten [--varianten A,B] [--laeufe 3] [--faelle N|id,id] [--teil dev|holdout] [--weiter <datei>]
  */
 import { execFileSync } from 'node:child_process'
 import { mkdirSync } from 'node:fs'
@@ -10,12 +10,13 @@ import { parseArgs } from 'node:util'
 import { TOP_K } from '../../src/answer/answers.ts'
 import { openAiCompatibleModel } from '../../src/answer/openai-compatible.ts'
 import { ollamaEmbedder } from '../../src/embeddings/ollama.ts'
-import { devSplit, main } from './cli.ts'
+import { openAiStructuredModel } from '../../src/model/structured.ts'
+import { main, openSplit } from './cli.ts'
 import { prepareCorpus } from './corpus.ts'
 import { allCases, appendLine, inputHash, type RunOptions, readAnswers } from './format.ts'
-import { answerPromptHash, lisaPc } from './lisapc.ts'
-import { openRun, runVariants, spread } from './runner.ts'
-import { VARIANTS } from './variants.ts'
+import { answerPromptHash, knowledgeHash, lisaPc } from './lisapc.ts'
+import { openRun, pickCases, runVariants } from './runner.ts'
+import { needsKnowledge, VARIANTS } from './variants.ts'
 
 function positive(name: string, value: string): number {
   const n = Number(value)
@@ -36,21 +37,31 @@ await main(async (signal) => {
       varianten: { type: 'string' },
       laeufe: { type: 'string' },
       faelle: { type: 'string' },
+      teil: { type: 'string' },
       weiter: { type: 'string' },
     },
   })
-  const split = devSplit()
-  const ids = allCases(split).map((c) => c.id)
   // Beim Fortsetzen gilt, was nicht neu angegeben ist, weiter.
-  const before = values.weiter === undefined ? null : readAnswers(values.weiter).options
+  const previous = values.weiter === undefined ? null : readAnswers(values.weiter)
+  const before = previous?.options
+  const part = values.teil ?? previous?.meta.split ?? 'dev'
+  if (part !== 'dev' && part !== 'holdout') throw new Error('--teil: dev oder holdout erwartet')
+  if (previous && part !== (previous.meta.split ?? 'dev')) {
+    throw new Error(`${values.weiter} gehört nicht zu --teil ${part}`)
+  }
+  const sha = gitSha()
+  const split = openSplit(part)
+  const ids = allCases(split).map((c) => c.id)
   const options: RunOptions = {
     variants: values.varianten
       ? [...new Set(values.varianten.split(',').map((v) => v.trim()))]
       : (before?.variants ?? ['A', 'B']),
     runs: values.laeufe ? positive('laeufe', values.laeufe) : (before?.runs ?? 3),
-    caseIds: values.faelle
-      ? spread(ids, positive('faelle', values.faelle))
-      : (before?.caseIds ?? ids),
+    caseIds: values.faelle ? pickCases(ids, values.faelle) : (before?.caseIds ?? ids),
+  }
+  if (part === 'holdout') {
+    if (options.variants.includes('C')) throw new Error('C läuft nur mit Entwicklungsfällen')
+    if (sha.endsWith('-geändert')) throw new Error('Holdout nur mit eingechecktem Code')
   }
   const unknown = options.variants.filter((v) => !VARIANTS.has(v))
   if (unknown.length > 0) {
@@ -66,31 +77,55 @@ await main(async (signal) => {
   mkdirSync(dir, { recursive: true })
   const path = values.weiter ?? join(dir, `${startedAt.replaceAll(':', '-')}.jsonl`)
 
+  const withKnowledge = options.variants.some(needsKnowledge)
+  // Vor dem Import, damit --weiter auch ein abgebrochenes Erschließen fortsetzt.
+  const done = openRun(
+    path,
+    {
+      type: 'meta',
+      model: access.model,
+      embedder: embedder.model,
+      promptHash: await answerPromptHash(access.model),
+      inputHash: inputHash(split),
+      topK: TOP_K,
+      split: part,
+      ...(withKnowledge && { knowledgeHash: await knowledgeHash(access.model) }),
+      gitSha: sha,
+      startedAt,
+      options,
+    },
+    values.weiter !== undefined,
+  )
+  console.log(path)
+
   console.log('Dokumente werden importiert …')
-  const corpus = await prepareCorpus(split, embedder)
+  const corpus = await prepareCorpus(
+    split,
+    embedder,
+    withKnowledge
+      ? {
+          model: openAiStructuredModel(access),
+          dir: `${path.replace(/\.jsonl$/, '')}.wissen`,
+          signal,
+          log: console.log,
+        }
+      : undefined,
+  )
   try {
     if (signal.aborted) return
-    const done = openRun(
-      path,
-      {
-        type: 'meta',
-        model: access.model,
-        embedder: embedder.model,
-        promptHash: await answerPromptHash(access.model),
-        inputHash: inputHash(split),
-        topK: TOP_K,
-        gitSha: gitSha(),
-        startedAt,
-        options,
-      },
-      values.weiter !== undefined,
-    )
-    console.log(path)
     let failed = 0
     await runVariants({
       split,
       corpus,
-      createModel: (recordUsage) => openAiCompatibleModel({ ...access, recordUsage }),
+      createModel: (recordUsage, recordRequest) =>
+        openAiCompatibleModel({
+          ...access,
+          recordUsage,
+          fetch: (url, init) => {
+            recordRequest(String(init?.body))
+            return fetch(url, init)
+          },
+        }),
       options,
       done,
       signal,
