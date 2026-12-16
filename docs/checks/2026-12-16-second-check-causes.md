@@ -173,6 +173,42 @@ Added on 2026-12-16, 22:40, before the first call. No Claude calls. LisaPC, at m
 | 1 | all 37 | V2, once | 37 |
 | 2 | the 9 stored pairs of the demo | V1 and V2, twice | 36 |
 
-The comparison for step 1 is the V1 run of 20:34 on the same 37 pairs.
+The comparison for step 1 is the V1 run of 20:34 UTC (21:34 local time) on the same 37 pairs.
 
 **V2 is better** only if it has fewer false conflicts than V1 and loses no real one, resolves no open one and has no wrong direction, in any pass. Otherwise V1 stays. No further variant after this.
+
+### Result
+
+**V2 meets the rule, with a small margin.** 73 calls in 38.5 minutes, no invalid output. A first start failed on the host name `lisa-linux.local` before any call.
+
+| Qwen with thinking, all 37 pairs, one pass each | V1 | V2 |
+|---|---|---|
+| False contradiction | 0/17 | 0/17 |
+| False replacement | 2/17 | 1/17 |
+| Missed contradiction | 0/8 | 0/8 |
+| Missed replacement | 0/9 | 0/9 |
+| Open conflict falsely resolved | 0/9 | 0/9 |
+| Wrong direction | 0/9 | 0/9 |
+| Unnecessary abstention | 2 | 0 |
+| Justified uncertainty recognised | 1/1 | 1/1 |
+
+**The 9 demo pairs, three passes per variant** (the pass above and two more). 5 are harmless, 3 are real, 1 is disputable.
+
+| Harmless pair | V1 false | V2 false |
+|---|---|---|
+| `5fdb78b2` | 0/3 | 0/3 |
+| `42725097` | 0/3 | 0/3 |
+| `5f13ab47` | 1/3 | 0/3 |
+| `e2d8d44f` | 1/3 | 0/3 |
+| `97fdd570` | 2/3 | 1/3 |
+| Together | 4/15 | 1/15 |
+
+All three real pairs were right in all six passes.
+
+- **One pass proves little.** Three of the five harmless pairs change their verdict between passes of the same prompt, at temperature 0.
+- In the V2 passes where `5f13ab47` and `97fdd570` are right, `sameAttribute` is `false`. The one remaining error has `true`. This fits the cause found above.
+- **`97fdd570` is not solved,** only less frequent.
+- The pairs are known, and V2 was written knowing the errors. Some GPU load during the run came from elsewhere, so the times are rough.
+- With Sonnet, V2 ran on 15 pairs only, with 5 real conflicts. V1 ran on 18 real ones.
+
+The app and the demo database are unchanged.
