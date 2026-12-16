@@ -3,7 +3,7 @@ import * as z from 'zod'
 import { openAiStructuredModel, StructuredModelError } from './structured.ts'
 
 const schema = z.strictObject({ name: z.string().max(5) })
-const request = { system: 'System', user: 'Nutzer', schema }
+const request = { purpose: 'erschliessen' as const, system: 'System', user: 'Nutzer', schema }
 const never = new AbortController().signal
 
 function completion(content: string, finish_reason = 'stop') {

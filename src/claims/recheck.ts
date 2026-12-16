@@ -60,6 +60,7 @@ export async function recheckClaims(
     const results = await model
       .generate(
         {
+          purpose: 'abgleichen',
           system: RECHECK_PROMPT,
           user: blocks([
             ['Aussagen', claims.map((claim, i) => describe(claim, i + 1)).join('\n')],

@@ -9,6 +9,7 @@ import {
   NO_TOKENS,
   type StructuredModel,
   StructuredModelError,
+  type StructuredRequest,
 } from '../model/structured.ts'
 import type { Passage } from '../passages/split.ts'
 import type { TokenCounts } from '../shared/admin.ts'
@@ -239,7 +240,8 @@ export async function findConditions(
   const seen = new Set<string>()
   for (const window of windows(passages)) {
     const text = document.text.slice(window.start, window.end)
-    const request = {
+    const request: StructuredRequest<z.infer<typeof conditionsSchema>> = {
+      purpose: 'erschliessen',
       system: CONDITIONS_PROMPT,
       user: conditionsInput(document, text),
       schema: conditionsSchema,
@@ -287,6 +289,7 @@ export async function extractClaims(
 ): Promise<ClaimsResult> {
   const { value, usage } = await model.generate(
     {
+      purpose: 'erschliessen',
       system: CLAIMS_PROMPT,
       user: claimsInput(document, passage, conditions),
       schema: claimsSchema,

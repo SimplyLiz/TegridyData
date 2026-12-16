@@ -29,7 +29,9 @@ export interface KeyTestView {
   result: 'ok' | 'abgelehnt' | 'limit' | 'timeout' | 'nicht_erreichbar' | 'unerwartet'
 }
 
-export type UsagePurpose = 'import' | 'suche' | 'antwort'
+export type UsagePurpose = 'import' | 'suche' | 'antwort' | KnowledgePurpose
+/** Die beiden Schritte der Wissensebene. Die Nachprüfung einer neuen Fassung zählt zum Abgleich. */
+export type KnowledgePurpose = 'erschliessen' | 'abgleichen'
 export type UsageDays = 7 | 30 | 90
 
 export interface TokenCounts {

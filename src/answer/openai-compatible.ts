@@ -22,7 +22,13 @@ export interface OpenAiCompatibleOptions {
   onQuotes?: (matches: QuoteMatch[]) => void
 }
 
-const MAX_TOKENS = 2000
+export const MAX_TOKENS = 2000
+export const REWRITE_MAX_TOKENS = 200
+
+export interface PromptMessage {
+  role: 'system' | 'user' | 'assistant'
+  content: string
+}
 
 export const SYSTEM_PROMPT = `Du beantwortest Fragen ausschließlich mit den Passagen aus der Nachricht. Antworte auf Deutsch, knapp und in ganzen Sätzen.
 
@@ -52,9 +58,10 @@ export const REWRITE_PROMPT = `Du formulierst die letzte Frage eines Gesprächs 
 
 const REWRITE_TURNS = 3
 const REWRITE_ANSWER_CHARS = 600
-const REWRITE_MAX_CHARS = 500
+export const REWRITE_MAX_CHARS = 500
 
-function rewriteMessages(question: string, history: Turn[]) {
+/** Erst die Anweisung, dann die Nachricht. */
+export function rewriteMessages(question: string, history: Turn[]): PromptMessage[] {
   const turns = history
     .slice(-REWRITE_TURNS)
     .map((t) => `Frage: ${t.question}\nAntwort: ${t.answer.slice(0, REWRITE_ANSWER_CHARS)}`)
@@ -112,11 +119,12 @@ function conflictsText({ passages, conflicts }: AnswerRequest): string {
   ].join('\n\n')
 }
 
-function messages(request: AnswerRequest) {
+/** Erst die Anweisung, dann das Gespräch. */
+export function answerMessages(request: AnswerRequest): PromptMessage[] {
   const { question, history, passages } = request
   return [
     { role: 'system', content: SYSTEM_PROMPT },
-    ...history.flatMap((turn) => [
+    ...history.flatMap((turn): PromptMessage[] => [
       { role: 'user', content: turn.question },
       { role: 'assistant', content: turn.answer },
     ]),
@@ -192,7 +200,7 @@ export function openAiCompatibleModel(options: OpenAiCompatibleOptions): AnswerM
     name: options.model,
     async searchQuestion(question, history, signal) {
       const response = await post(
-        { messages: rewriteMessages(question, history), max_tokens: 200 },
+        { messages: rewriteMessages(question, history), max_tokens: REWRITE_MAX_TOKENS },
         signal,
       )
       const result = (await response.json()) as Completion
@@ -207,7 +215,7 @@ export function openAiCompatibleModel(options: OpenAiCompatibleOptions): AnswerM
     async *answer(request, signal): AsyncGenerator<AnswerEvent> {
       const response = await post(
         {
-          messages: messages(request),
+          messages: answerMessages(request),
           stream: true,
           stream_options: { include_usage: true },
           max_tokens: MAX_TOKENS,

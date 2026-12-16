@@ -576,7 +576,12 @@ export async function reconcileClaim(
   ): Promise<NewRelation | null> {
     if (sides.some((side) => supportOf(side) === 'nein')) return null
     const { user, places, labels } = checkInput(documents, sides, refs)
-    const check = await ask({ system: CHECK_PROMPT, user, schema: checkSchema(labels) })
+    const check = await ask({
+      purpose: 'abgleichen',
+      system: CHECK_PROMPT,
+      user,
+      schema: checkSchema(labels),
+    })
     for (const [i, side] of sides.entries()) {
       // Einmal geprüft bleibt geprüft, sonst hinge das Ergebnis von der Zahl der Paare ab.
       if (supportOf(side) !== 'ungeprüft') continue
@@ -598,7 +603,7 @@ export async function reconcileClaim(
   if (candidates.length > 0) {
     const { user, places } = classifyInput(documents, claim, candidates)
     const schema = classifySchema(candidates.length)
-    const reply = await ask({ system: CLASSIFY_PROMPT, user, schema })
+    const reply = await ask({ purpose: 'abgleichen', system: CLASSIFY_PROMPT, user, schema })
     const { results } = reply
     for (const number of withoutRelation(reply)) {
       const candidate = candidates[number - 1]
