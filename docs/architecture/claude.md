@@ -1,6 +1,6 @@
 # Claude connection
 
-As of 2026-12-16. Built and tested against a simulated API. **No request has been sent to the real API yet**, so nothing here says anything about quality, real token counts or duration.
+As of 2026-12-16. The second check has run against the real API on fixed pairs. **Extraction, comparison and answers have only run against a simulated API**, a whole document with Claude is [prepared, not run](../checks/2026-12-16-app-test-03-04-08.md).
 
 ## Switching it on
 Claude costs money and is off by default. Each side is switched on separately:
