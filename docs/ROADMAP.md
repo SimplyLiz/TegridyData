@@ -1,85 +1,94 @@
 # Roadmap
 
-As of 16 December 2026, afternoon. All runs are stopped. What follows is discussed with Lisa before anything starts again.
+As of 16 December 2026, evening. **Release mode:** we finish the prototype and hand it in. The architecture is frozen. Everything that is research has moved to the [research backlog](RESEARCH-BACKLOG.md).
 
-This page says what exists and what is planned. How we got here is in the [journal](journal.md), details for the next session are in [HANDOFF.md](HANDOFF.md) (product) and [evaluation/HANDOFF.md](evaluation/HANDOFF.md) (evaluation). rubik reads the sections "Next" and "Later" and every open checkbox on this page, at most five bullets per section.
+How we got here is in the [journal](journal.md), details for sessions are in [HANDOFF.md](HANDOFF.md) (product) and [evaluation/HANDOFF.md](evaluation/HANDOFF.md) (evaluation). Where they disagree with this page, this page is right. rubik reads the sections "Next" and "Later" and every open checkbox on this page, at most five bullets per section.
 
 ## Goal
 
-A notebook for company documents whose answers can be checked against the original, and which shows contradictions between documents instead of guessing. The evaluation must be trustworthy even if our own approach comes out worse.
+Someone at Everlast opens a link and finds a small, finished product: a notebook for company documents whose answers can be checked against the original, and which shows contradictions between documents instead of guessing.
 
-## Stages
-
-| Stage | Status | Evidence |
-|---|---|---|
-| Import, versions, citations with highlighting | done, runs locally | [phase 1](architecture/phase-1.md) |
-| Notebooks, chats, follow-up questions, hybrid search | done | [phase 2](architecture/phase-2.md) |
-| Answers with a local model (Qwen) | done, for development | [quotes](checks/2026-12-15-qwen-quotes.md) |
-| Statements, conflicts, decisions, knowledge diff in the app | built. Two rules against false conflicts added, their effect not measured | [Novara problems](checks/2026-12-16-novara-problems.md) |
-| Measurement A versus B | answers frozen, no reliable judge yet | [baseline](checks/2026-12-16-baseline-a-versus-b.md), [judge](checks/2026-12-16-judge-calibration.md) |
-| Measurement of C and D (with the knowledge layer) | harness built, nothing measured | [protocol](evaluation/PROTOCOL.md) |
-| Claude for answers and knowledge | built against a simulated API, never called | [Claude connection](architecture/claude.md) |
-| OpenAI embeddings | built, not measured | [decision](checks/2026-12-16-novara-problems.md#decided-on-16-december-2026) |
-| Server, public demo, release | open | [plan](plans/2026-12-15-plan.md) |
-
-## What we have measured
-
-All numbers are interim, from development cases, with Qwen only.
-
-- **Novara acceptance:** 148 of 162 checks in run 3. Most deviations are extra conflicts that are not real.
-- **A versus B, checked by code:** B names 106 of 108 expected facts, A 103, and B needs 18 % of the input tokens.
-- **Judge:** version 3 rejects all 12 wrong calibration answers and 2 of 99 correct ones, on the cases it was developed on. Its citation verdict changed for 12 of 70 answers in a repeat. Not frozen.
-- **Retrieval with B:** the challenge is complete at 67 of 67 passages. The stress pack has 38 of 54, counterevidence 7 of 18, precedence evidence 1 of 6. This is the gap the knowledge layer is meant to close.
-
-## In progress
-
-Nothing is running. Lisa evaluates the state and plans again before anything starts.
+**Rule for every further change:** it has to make the hand-in more reliable, more usable or more complete. Otherwise it goes to the backlog.
 
 ## Next
 
-Every paid run needs its own release by Lisa, per use case (`pnpm claude:freigeben`). The default is zero.
+- Real Claude calls: one each with Haiku and Sonnet, then the fixed pairs, then documents 03, 04 and 08 in the app
+- Deployment: server, HTTPS, persistent data, access
+- Acceptance on the real server, including restart and phone width
+- One attempt against false "supersedes" relations, only if Claude still shows them
+- README and documentation, then the hand-in
 
-- Finish the judge: grade the last 50 calibration answers, apply the acceptance rule, freeze it (about 13 minutes on LisaPC)
-- Check the frozen judge on the independent validation sample of 40 answers
-- Real Claude run in three steps: single calls checked against reported usage, pairs (`versuch:gegenpruefung`), then documents 03, 04 and 08 in the app. Estimated $0.15 to $0.30. The code stops at $1 in total
-- Audit what the knowledge layer adds on the stress pack (C/D, estimated 20 to 30 minutes, not measured)
+## Release checklist
 
-## Open questions for Lisa
+### 1. Claude in production
+- [ ] Single calls with Haiku and Sonnet succeed, counted cost matches the reported usage
+- [ ] Fixed pairs checked with Claude (`pnpm versuch:gegenpruefung`). False and missed conflicts are reported separately
+- [ ] If false "supersedes" relations remain: exactly one attempt with the narrower definition, checked on the same labelled pairs. Then stop, whatever the result
+- [ ] Relations without sufficient evidence appear as "to be clarified", never as settled knowledge, neither in the app nor in what the answer model receives
+- [ ] Budget for the public demo: the $1 total limit and the manual start of each document were made for development. With them, a visitor's own upload is not evaluated by itself, and answers stop once the limit is reached
 
-- The total limit of $1 reserves the worst case, so Sonnet calls are refused well before $1 is spent. Keep it for the first run, or raise it for measurement A versus B?
-- Which comes first: the judge, the C/D audit, or the real Claude run?
-- Run the original judge on 40 answers, on all 240, or not at all? We recommend 40.
-- Does the C/D audit get a new go-ahead?
-- Does Claude become the final judge, so that judge and answer model differ? This needs a key and a budget.
+### 2. Deployment
+- [ ] Server and domain chosen
+- [ ] Embeddings for the server chosen: bge-m3 needs Ollama there, OpenAI needs a key and a budget
+- [ ] HTTPS, `ANCS_TRUST_PROXY=1`, secure cookie, keys not in the repository
+- [ ] Data folder and cost count survive a restart and a new deployment, backup tried once
+- [ ] Novara notebook prepared. No fixed answers and no rules for single documents
 
-## To do
+### 3. Requirements of the assignment
+The nine requirements and their evidence are in [PROTOCOL.md, section 7](evaluation/PROTOCOL.md#7-product-requirements). Open against the real server:
+- [ ] Requirement 7, each user sees only their own notebooks: **decision by Lisa**, see below
+- [ ] Notebooks, follow-up questions, reload and restart (1, 5, 6, T20)
+- [ ] Broken file, no matching passage and Claude not reachable give an understandable message (8)
+- [ ] The whole flow at 390 px (9, T20)
 
-- [ ] T6: evaluate the filled-in validation sample, only after the judge is frozen
-- [ ] T7: measure A versus B with Claude, independent judge, three runs
-- [ ] T8: finish and freeze the judge
-- [ ] T9: change the default LisaPC address, `lisa-linux.local` does not resolve from the Mac, `lisapc.lan` does
-- [ ] T16: fill the `TBD before release` placeholders in README and benchmarks
-- [ ] T17: closing part of the journal before hand-in
-- [ ] T20: end-to-end test against the real server, with restart and at 390 px
-- [ ] T21: blinded holdout sample, 20 questions with B and D
+### 4. Acceptance on the server
+One complete pass, every deviation is written down:
+- [ ] Create a notebook, upload a PDF, ask, open the original passage, ask a follow-up question
+- [ ] See a conflict, add the clarification, follow the change, deselect the clarification again
+- [ ] The same with a document that does not belong to the demo
+- [ ] Reload, restart, phone
+- [ ] Visual pass: no unfinished corners, consistent wording
+
+### 5. Documentation
+- [ ] README: product and access, architecture, installation, security, requirements, results, limits, test commands
+- [ ] T16: replace every `TBD before release` with a measured number, or remove the row. Count the tests freshly
+- [ ] T17: closing part of the journal
+- [ ] No claim of being better than NotebookLM, and no claim that the knowledge layer improves answers. Neither was measured
+
+## Decisions for Lisa
+
+- **User separation.** The assignment asks for a login "so that each user sees only their own notebooks". So far it was left out on purpose, as a single-user prototype. Either it is built for the release, or the README names it as a deliberate limit.
+- **Budget.** An amount for the Claude test, and one for the public demo.
+- **Server, domain and embeddings.**
+
+## What we can already show
+
+Development cases, Qwen only. Every row keeps its label in the README.
+
+| Result | Value | Label |
+|---|---|---|
+| Expected facts named, search (B) against all documents (A) | 106 against 103 of 108 | checked by code |
+| Pieces of evidence that the search brings to the model | 225 of 228 | checked by code |
+| Input tokens, B compared with A | 18 % | measured |
+| Novara acceptance, run 3 | 148 of 162 checks | measured, most deviations are false conflicts |
+| Stress pack: counterevidence found without (B) and with the knowledge layer (C) | 7 and 15 of 18 | **preliminary**: 24 of 42 documents processed, 3 of the 15 came from a wrong conflict |
+
+Sources: [A against B](checks/2026-12-16-baseline-a-versus-b.md), [retrieval audit](checks/2026-12-16-retrieval-audit.md), [Novara](checks/2026-12-16-novara-problems.md).
 
 ## Later
 
-- Trial of C and D on six development cases, after the audit result
-- Development benchmark of A, B, C and D with repetitions
-- Holdout, exactly once, when everything is frozen
-- OpenAI embeddings and parallel model calls, then server, public demo, final README and report
+After the hand-in, details in the [research backlog](RESEARCH-BACKLOG.md):
+
+- Knowledge model: identifier bridges, conditional conflicts, alternative derivations, conflicts between more than two statements
+- Evaluation: judge (T6, T8), A against B with Claude (T7), C and D, holdout (T21)
+- Speed and cost: bundled classification, parallel calls
 - Research question: does structured knowledge narrow the gap between small and large models?
-
-## Not planned
-
-- User separation. This is a single-user prototype.
-- Speed work that only helps LisaPC.
-- Pair comparison (T12) as a separate run on LisaPC, and three full Novara acceptance runs.
 
 ## Fixed rules
 
-- `evals/holdout/` stays closed until the holdout run.
+- `evals/holdout/` stays closed.
 - The baseline `baseline-ab-qwen` is never changed.
-- No external API calls without a release for that use case. Knowledge extraction with a paid model never starts by itself.
-- One run at a time on LisaPC, agreed between the sessions.
+- No paid call without a release by Lisa for that use case. No session raises a limit by itself.
+- No push and no pull request without asking.
+- No large schema change and no new large experiment before the hand-in.
+- Use the existing branches. One run at a time on LisaPC, agreed between the sessions.

@@ -28,6 +28,7 @@ import { originalFiles } from '../store/files.ts'
 import { Store } from '../store/store.ts'
 import { createApp } from './app.ts'
 import { passwordCheck } from './password.ts'
+import { askStart, demoDataDir, type Start, startFrom } from './start.ts'
 
 const SHUTDOWN_MS = 5000
 
@@ -66,7 +67,16 @@ if (openAiModel && !masterKey) {
 const port = Number(env.PORT || 4173)
 if (!Number.isInteger(port) || port < 1 || port > 65535) exitWith(`PORT ist ungültig: ${env.PORT}`)
 const hostname = env.HOST || '127.0.0.1'
-const dataDir = resolve(env.ANCS_DATA_DIR || 'data')
+const ownDataDir = resolve(env.ANCS_DATA_DIR || 'data')
+let start: Start | null
+try {
+  start = startFrom(process.argv.slice(2), env.ANCS_START)
+} catch (error) {
+  exitWith((error as Error).message)
+}
+// Ohne Terminal, etwa als Dienst, gibt es niemanden zu fragen.
+if (!start && process.stdin.isTTY && process.stdout.isTTY) start = await askStart(ownDataDir)
+const dataDir = start === 'demo' ? demoDataDir(ownDataDir) : ownDataDir
 
 mkdirSync(dataDir, { recursive: true, mode: 0o700 })
 const store = new Store(join(dataDir, 'ancs.db'))

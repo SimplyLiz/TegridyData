@@ -17,6 +17,7 @@
     "passwort": "node scripts/passwort.ts",
     "claude:freigeben": "node scripts/claude-freigeben.ts",
     "claude:kosten": "node scripts/claude-kosten.ts",
+    "demo:datenbank": "node scripts/demo-datenbank.ts",
     "web:dev": "vite",
     "web:build": "vite build",
     "e2e": "playwright test",
@@ -33,7 +34,8 @@
     "versuch:aussagen:auswerten": "node experiments/claims/auswerten.ts",
     "versuch:paare": "node experiments/claims/relate-run.ts",
     "versuch:gegenpruefung": "node experiments/claims/check-run.ts",
-    "versuch:diagnose": "node experiments/claims/diagnose-run.ts"
+    "versuch:diagnose": "node experiments/claims/diagnose-run.ts",
+    "versuch:buendel": "node experiments/claims/bundle-run.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.21.0",

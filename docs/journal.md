@@ -318,6 +318,45 @@ Reports: [judge calibration](checks/2026-12-16-judge-calibration.md), [retrieval
 
 Details: [Claude connection](architecture/claude.md). Commits: `63e0773`, `7fef71f`, `127a5e7`, `9b19645`, `c03b3ff`.
 
+### 23. Where the tokens of the knowledge layer go (16 Dec, afternoon)
+
+**Set out to:** check an earlier recommendation for making the knowledge layer cheaper: first a prefilter on short statements, then several statements per call, and Haiku and Sonnet mixed.
+
+**What happened.** The classification inputs of Novara run 3 were rebuilt from the stored database and recalculated for each variant, without a model call.
+
+- The order of the recommendation was wrong. A realistic prefilter leaves 78 % of the input and adds calls, because instructions and short statements are already 48 %. Bundles of up to 3 statements leave 47 %, with 83 instead of 219 calls.
+- Once whole passages are bundled, a prefilter saves nothing more.
+- Mixing models is no protection against missed conflicts: the second model only sees what the first one reports.
+
+**Corrected:** "2,305 of 2,666 pairs unrelated" included 483 relations that were only copied to a new document version. It is 1,894 of 2,183. The mistake surfaced because the first recalculation showed 130 pairs in a call that allows 10.
+
+**Decision (Lisa):** build bundling as an experiment and measure it with Qwen. No paid calls, no change to the app.
+
+**Not shown:** whether the model still judges every pair correctly in longer lists. Only 13 pairs test for missed conflicts, so even a clean result stays weak. (First counted as 15. The dry run showed that the candidate selection never offers two of the labelled conflicts, `homeoffice-tage-kassel` and `reise-bahnklasse`.)
+
+**Later the same day:** dry run, bundled classification and comparison script are built (`d6edf57`). Lisa parked the measurement, no model was called.
+
+Plan: [bundled classification](plans/2026-12-16-bundled-classification.md).
+
+### 24. Why conflicts are false: mostly the missing thinking (16 Dec, afternoon)
+
+**Set out to:** find out whether false conflicts come from the model, from the missing thinking, or from our definition of "replaces". The suspicion was the definition, because it also accepts that a whole rule is replaced.
+
+**What happened.** The labels of 8 new pairs and the reading of the results were committed before the first run (`f4a9a6d`). Both switches wrap the model in the experiment, the app is unchanged.
+
+- The suspicion was only partly right. Without thinking, the narrower definition fixes 2 of 9 false conflicts and breaks one correct pair. With thinking, today's prompt fixes 6 of 9.
+- The three that are left are all false replacements. The narrower definition together with thinking fixes two of them.
+- No real conflict was lost in any setting tested on them.
+- The two missed conflicts (Atlas, Mosaik) are found only with thinking and the register passage together. Either one alone finds neither.
+
+**Cut short:** the full plan would have blocked LisaPC for about 6 hours. Lisa limited it to 30 minutes, so there is one pass per pair and no measure of variation.
+
+**Mistake on the way:** the first claim on the machine also blocked heavy work of other sessions on the Mac, although only LisaPC was needed. It was replaced after about two minutes.
+
+**Not shown:** how the narrower definition with thinking treats real conflicts, what thinking costs per document, and whether Claude makes the same errors. Nothing was built in, further work waits until after the hand-in.
+
+Details: [second check diagnosis](checks/2026-12-16-second-check-diagnosis.md).
+
 ## Turning points
 
 1. **Reciprocal Rank Fusion was dropped for a supplement** (entry 4, `30d949e`). Equal-weight fusion lost evidence (68 instead of 75 of 76 at k = 10, interim, bge-m3). Vector hits stay, and up to 3 keyword hits are added. [decision 0002](decisions/0002-keyword-search.md).
@@ -331,7 +370,7 @@ Details: [Claude connection](architecture/claude.md). Commits: `63e0773`, `7fef7
 
 ## Open at this point
 
-State after entry 22. Plans and priorities are in the [roadmap](ROADMAP.md). Sources: [user/novara.md](user/novara.md), [checks/2026-12-16-novara-problems.md](checks/2026-12-16-novara-problems.md), [checks/2026-12-16-claim-extraction.md](checks/2026-12-16-claim-extraction.md), and the repository. [HANDOFF.md](HANDOFF.md) was last updated in `3446910` and does not cover entries 15 to 19.
+State after entry 24. Plans and priorities are in the [roadmap](ROADMAP.md). Sources: [user/novara.md](user/novara.md), [checks/2026-12-16-novara-problems.md](checks/2026-12-16-novara-problems.md), [checks/2026-12-16-claim-extraction.md](checks/2026-12-16-claim-extraction.md), and the repository. [HANDOFF.md](HANDOFF.md) was last updated in `3446910` and does not cover entries 15 to 19.
 
 - **Claude is connected, but has never been called** (entry 22). There is no run with Claude as answer model, judge or extractor. The measurement needs a judge that is not the same model as the answer model. All Novara runs and both extraction runs used Qwen only.
 - **Experiment 1 (character positions) has not run against the real API,** and the OpenAI embeddings are built but not measured. The choice between the small and the large OpenAI model is open, and so is the question whether the keyword supplement and the word-stem choice hold with OpenAI embeddings.
