@@ -64,6 +64,7 @@ The OpenAI path is covered by tests, but we have not measured its search quality
 | `ANCS_INSECURE_COOKIE` | off | `1` allows login without HTTPS, for local use only |
 | `ANCS_TRUST_PROXY` | off | Set to `1` behind your own reverse proxy, otherwise all users share one login limit |
 | `ANCS_DATA_DIR` | `data` | Folder for the database and original files |
+| `ANCS_START` | asks in a terminal, otherwise `eigene` | `eigene` starts with your own data, `demo` with the bundled demo |
 | `HOST`, `PORT` | `127.0.0.1`, `4173` | Server address |
 | `ANCS_EMBEDDINGS` | `bge-m3` | Also `text-embedding-3-small` or `text-embedding-3-large` |
 | `OLLAMA_URL` | `http://localhost:11434` | Ollama address |
@@ -76,6 +77,17 @@ The OpenAI path is covered by tests, but we have not measured its search quality
 | `LISAPC_API_KEY` | none | Required once `ANCS_DEV_MODEL` is set |
 | `ANCS_ADMIN_PASSWORD_HASH` | off | Enables `/admin`: API keys, usage, costs |
 | `ANCS_MASTER_KEY` | none | 32 bytes in Base64, encrypts the API keys |
+
+## Own data or demo
+When started in a terminal, the server asks whether to use your own data or the demo. To skip the question, pass `--eigene` (own data) or `--demo`, or set `ANCS_START`. Without a terminal, for example as a service, it uses your own data unless told otherwise.
+
+- The two never mix. Your own data is in `ANCS_DATA_DIR`, the demo in its subfolder `demo`, copied from `demo/datenbank` on the first demo start.
+- Changes you make in the demo are kept. To reset it, stop the server and delete `data/demo`.
+- API keys from the admin area are stored per database, so keys entered for your own data are not available in the demo.
+- Documents, citations, contradictions and the existing chat work without a language model. New questions need the embedding model, and written answers need a language model.
+- If `ANCS_EMBEDDINGS` is not `bge-m3`, the demo documents are embedded again. With `ANCS_DEV_MODEL` set to another model than the one used for the demo (`qwen4-35b-a3b`), the claims are extracted again, which takes a while.
+
+The demo comes from a [Novara run](novara.md) with a local model on 16 December 2026. Its answers and claims are unedited, flaws included: one answer is marked as incomplete, and four reported contradictions are not expected by the suite, one of which is still open. Maintainers rebuild it with `pnpm demo:datenbank <data folder of a run>`.
 
 ## Where your data goes
 - **bge-m3 and a local language model:** content stays on your own machines.

@@ -17,6 +17,7 @@
     "passwort": "node scripts/passwort.ts",
     "claude:freigeben": "node scripts/claude-freigeben.ts",
     "claude:kosten": "node scripts/claude-kosten.ts",
+    "demo:datenbank": "node scripts/demo-datenbank.ts",
     "web:dev": "vite",
     "web:build": "vite build",
     "e2e": "playwright test",

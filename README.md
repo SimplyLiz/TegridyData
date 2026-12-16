@@ -91,7 +91,12 @@ printf 'ANCS_INSECURE_COOKIE=1\n' >> .env                              # local u
 node --env-file=.env src/server/main.ts
 ```
 
-Then open <http://127.0.0.1:4173>. You will find sample documents in `evals/documents/`. Without a language model, ANCS Demo shows verbatim passages. [Setup](docs/user/setup.md) explains how to add written answers and OpenAI embeddings.
+The server asks what to start with:
+
+1. **Your own data**, empty on the first start
+2. **The demo:** the notebook "Novara" with eleven documents, detected contradictions and a chat with 16 answered questions. It needs no language model to look around.
+
+Then open <http://127.0.0.1:4173>. You will find more sample documents in `evals/documents/`. Without a language model, ANCS Demo shows verbatim passages. [Setup](docs/user/setup.md) explains how to add written answers and OpenAI embeddings.
 
 ## Documentation
 
