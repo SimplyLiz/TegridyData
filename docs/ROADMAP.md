@@ -30,17 +30,26 @@ All numbers are interim, from development cases, with Qwen only.
 - **Judge:** version 3 rejects all 12 wrong calibration answers and 2 of 99 correct ones, on the cases it was developed on. Its citation verdict changed for 12 of 70 answers in a repeat. Not frozen.
 - **Retrieval with B:** the challenge is complete at 67 of 67 passages. The stress pack has 38 of 54, counterevidence 7 of 18, precedence evidence 1 of 6. This is the gap the knowledge layer is meant to close.
 
+## In progress
+
+On `wissen-ui`, not in `main` yet, no real API call so far:
+
+- Claude connection, tested against a simulated API: Haiku 5.5 for the knowledge layer, Sonnet 5.5 for answers
+- Cost tracking for the knowledge layer, and a hard limit of $1 across all processes
+- Two rules against false conflicts (Novara problems 1 and 2)
+- A script that runs only the second check of the pair comparison
+
 ## Next
 
 - Finish the judge: grade the last 50 calibration answers, apply the acceptance rule, freeze it (about 13 minutes on LisaPC)
 - Check the frozen judge on the independent validation sample of 40 answers
-- Fix the false conflicts: same value, and different attributes (Novara problems 1 and 2)
-- Test Claude and OpenAI embeddings on the real APIs, total budget $5
+- Finish the branch `wissen-ui` and merge it (see "In progress")
+- Real Claude run in three steps: single calls checked against reported usage, pairs, then documents 03, 04 and 08 in the app. Estimated $0.15 to $0.30, approved budget $5 in total
 - Audit what the knowledge layer adds on the stress pack (C/D, estimated 20 to 30 minutes, not measured)
 
 ## Open questions for Lisa
 
-- Which comes first: the judge, the false conflicts, or the Claude test?
+- Which comes first: the judge, the C/D audit, or the real Claude run?
 - Run the original judge on 40 answers, on all 240, or not at all? We recommend 40.
 - Does the C/D audit get a new go-ahead?
 - Does Claude become the final judge, so that judge and answer model differ? This needs a key and a budget.
@@ -61,14 +70,14 @@ All numbers are interim, from development cases, with Qwen only.
 - Trial of C and D on six development cases, after the audit result
 - Development benchmark of A, B, C and D with repetitions
 - Holdout, exactly once, when everything is frozen
-- Server, public demo, final README and report
+- OpenAI embeddings and parallel model calls, then server, public demo, final README and report
 - Research question: does structured knowledge narrow the gap between small and large models?
 
 ## Not planned
 
 - User separation. This is a single-user prototype.
 - Speed work that only helps LisaPC.
-- Pair comparison (T12) as a separate run on LisaPC.
+- Pair comparison (T12) as a separate run on LisaPC, and three full Novara acceptance runs.
 
 ## Fixed rules
 
