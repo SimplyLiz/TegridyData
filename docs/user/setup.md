@@ -26,16 +26,18 @@ LISAPC_API_KEY=…
 - If the server uses its own certificate, Node needs the certificate file via `NODE_EXTRA_CA_CERTS`. Set this variable in the shell before starting ANCS Demo.
 
 ## Language model: Claude
-**Connected, but not yet tried against the real API.** So far it has only been tested against a simulated one. Claude is off until you switch it on.
+**Tried against the real API only for the contradiction check on fixed test pairs.** Evaluating a whole document and answering questions with Claude have so far only been tested against a simulated API. Claude is off until you switch it on.
 
 1. Enable the admin area as described below for OpenAI and enter the Anthropic key there.
 2. Add to `.env` and restart:
    ```
-   ANCS_KNOWLEDGE_MODEL=claude-haiku-5-5
+   ANCS_KNOWLEDGE_MODEL=claude-sonnet-5-5
    ANCS_ANSWER_MODEL=claude-sonnet-5-5
    ```
 
-3. Release an amount in dollars for each use, otherwise nothing is sent: `pnpm claude:freigeben antworten 0.30` and `pnpm claude:freigeben wissen 0.10`.
+3. Release an amount in dollars for each use, otherwise nothing is sent: `pnpm claude:freigeben antworten 0.30` and `pnpm claude:freigeben wissen 1.00`. A check with Sonnet reserves up to about $0.40 before it is sent and costs about $0.02, so a much smaller release refuses every call.
+
+**Which model for the contradiction check?** Use Sonnet. On 10 known harmless pairs it reported no false conflict, and it lost none of 18 real ones. Haiku and the local Qwen model are cheaper, but on the same kind of pairs they often report that one statement replaces another although the two answer different questions. Haiku also settled a conflict that is still open. With these two, check every "löst ab" (replaces) against the original text. The test was small: [details](../checks/2026-12-16-second-check-causes.md).
 
 With Claude, the contradiction check does not start by itself. Each document shows "Noch nicht ausgewertet" (not evaluated yet) until you start it with "Wiederholen" (retry).
 
@@ -69,7 +71,7 @@ The OpenAI path is covered by tests, but we have not measured its search quality
 | `ANCS_EMBEDDINGS` | `bge-m3` | Also `text-embedding-3-small` or `text-embedding-3-large` |
 | `OLLAMA_URL` | `http://localhost:11434` | Ollama address |
 | `ANCS_DEV_MODEL` | off | Name of the local language model. It writes the answers and extracts the claims for the contradiction check; without it, that check is off |
-| `ANCS_KNOWLEDGE_MODEL` | off | `claude-haiku-5-5` or `claude-sonnet-5-5` for the contradiction check. Takes precedence over `ANCS_DEV_MODEL` |
+| `ANCS_KNOWLEDGE_MODEL` | off | `claude-sonnet-5-5` (recommended) or `claude-haiku-5-5` for the contradiction check. Takes precedence over `ANCS_DEV_MODEL` |
 | `ANCS_ANSWER_MODEL` | off | The same models, for the answers. Takes precedence over `ANCS_DEV_MODEL` |
 | `ANTHROPIC_API_KEY` | none | Used for Claude if no key is stored in the admin area |
 | `ANCS_CLAUDE_RUN` | start time | Name of the run in the list of `pnpm claude:kosten` |

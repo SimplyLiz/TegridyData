@@ -104,7 +104,7 @@ sameAttribute: true, wenn beide Aussagen dasselbe Merkmal desselben Gegenstands 
 Suche dann ernsthaft nach einer Lesart, in der beide Aussagen stimmen, und nach einer ausdrücklichen Ablösung.
 
 Ergebnis (verdict):
-- löst ab: eine Stelle sagt ausdrücklich, dass eine der beiden Aussagen oder ihre Regelung die andere oder deren Regelung ersetzt, ändert oder aufhebt. Das kann auch eine weitere Stelle festlegen. Belege den Satz, der das ausspricht.
+- löst ab: beide Aussagen beantworten dieselbe Sachfrage, und eine Stelle sagt ausdrücklich, dass die Antwort der einen die der anderen ersetzt, ändert oder aufhebt, sodass die abgelöste Antwort danach nicht mehr gilt. Das kann auch eine weitere Stelle festlegen. Dass ein Satz eine ganze Regelung ersetzt, reicht für Nebenaussagen wie Datum, Fristbeginn oder Gegenstand nicht. Belege den Satz, der das ausspricht.
 - vereinbar: der Text belegt ausdrücklich, dass beide zugleich stimmen. Belege, was sie trennt oder verbindet.
 - hinweis: der Text deutet eine solche Lesart nur an. Belege den Hinweis.
 - widerspricht: beides kann nicht zugleich stimmen, oder eine verträgliche Lesart wäre reine Vermutung.
@@ -593,7 +593,7 @@ export async function checkPair(
   const sides = ordered(documents, a, b)
   const { user, places, labels } = checkInput(documents, sides, refs)
   const { value: check, usage } = await model.generate(
-    { purpose: 'abgleichen', system: CHECK_PROMPT, user, schema: checkSchema(labels) },
+    { purpose: 'abgleichen', system: CHECK_PROMPT, user, schema: checkSchema(labels), think: true },
     signal,
   )
   const supportOf = (claim: RelateClaim): Supported => {

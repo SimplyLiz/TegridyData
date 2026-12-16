@@ -8,7 +8,7 @@ import { type CheckRow, requestOf, runChecks } from './check-runner.ts'
 import {
   type ClassifyCase,
   classify,
-  claudeThinking,
+  claudeReplies,
   count,
   outcome,
   promptOf,
@@ -74,11 +74,12 @@ const verdict = {
 }
 
 // Der Versuch darf die App nicht ändern. Ändert sie sich gewollt, gehört der Wert hier angepasst.
-test('der Stand des Abgleichs ist der, den die Diagnose gemessen hat', () => {
-  expect(RELATE_VERSION).toBe('e910e39468cbc7e87331028b33d321a377ad4b99a6d22d399911b87b83f232ce')
+// Bis 2026-12-16, mit V0: e910e394…, so steht es in den Rohdaten der Diagnose.
+test('der Stand des Abgleichs ist der mit V1', () => {
+  expect(RELATE_VERSION).toBe('65611f66172f7b5fdb0ba0e581a46b002863185ff0e4c9e2545ac73083bf6312')
 })
 
-test('V0 ist die Anfrage der App, V1 ändert nur die Zeile zu „löst ab“', async () => {
+test('V1 ist die Anfrage der App, V0 ändert nur die Zeile zu „löst ab“', async () => {
   const request = await requestOf(pair)
   const sent = async (variant: 'V0' | 'V1') => {
     const model = fakeStructuredModel(() => verdict)
@@ -87,13 +88,14 @@ test('V0 ist die Anfrage der App, V1 ändert nur die Zeile zu „löst ab“', a
     return model.requests[0]
   }
   const [v0, v1] = [await sent('V0'), await sent('V1')]
-  expect([v0?.system, v0?.user]).toEqual([request.system, request.user])
-  expect(v1?.user).toBe(request.user)
+  expect([v1?.system, v1?.user]).toEqual([request.system, request.user])
+  expect(v0?.user).toBe(request.user)
+  expect(v1?.think).toBe(true)
   const lines = request.system.split('\n')
-  const changed = (v1?.system ?? '').split('\n').filter((line, i) => line !== lines[i])
+  const changed = (v0?.system ?? '').split('\n').filter((line, i) => line !== lines[i])
   expect(changed).toHaveLength(1)
-  expect(changed[0]).toMatch(/^- löst ab: beide Aussagen beantworten dieselbe Sachfrage/)
-  expect(() => promptOf('V1', 'ein anderer Prompt')).toThrow('nicht genau einmal')
+  expect(changed[0]).toMatch(/^- löst ab: eine Stelle sagt ausdrücklich/)
+  expect(() => promptOf('V0', 'ein anderer Prompt')).toThrow('nicht genau einmal')
 })
 
 test('Thinking steht nur mit Schalter in der Anfrage, der Adapter der App schaltet es aus', async () => {
@@ -210,7 +212,7 @@ test('V2 ändert zusätzlich nur die Zeile zu `sameAttribute`', async () => {
   expect(changed[0]).toMatch(/^sameAttribute: .*Eine Ablösung macht verschiedene Fragen nicht/)
 })
 
-test('Claude mit Thinking: ändert nur Thinking und Effort und liest den Strom mit', async () => {
+test('liest die Antwort von Claude mit und lässt die Anfrage, wie sie ist', async () => {
   const events = [
     { type: 'message_start', message: { model: 'claude-sonnet-5-5' } },
     { type: 'content_block_start', content_block: { type: 'thinking' } },
@@ -218,35 +220,21 @@ test('Claude mit Thinking: ändert nur Thinking und Effort und liest den Strom m
     { type: 'content_block_delta', delta: { type: 'text_delta', text: '{}' } },
     { type: 'message_delta', delta: { stop_reason: 'end_turn' }, usage: { output_tokens: 9 } },
   ]
-  const bodies: Record<string, unknown>[] = []
-  const claude = claudeThinking(async (_, init) => {
-    bodies.push(JSON.parse(String(init?.body)))
+  const bodies: unknown[] = []
+  const claude = claudeReplies(async (_, init) => {
+    bodies.push(init?.body)
     return new Response(events.map((e) => `data: ${JSON.stringify(e)}\n\n`).join(''))
   })
-  const before = {
-    max_tokens: 8000,
-    thinking: { type: 'between_tools' },
-    output_config: { format: 1 },
-  }
-  const systems: string[] = []
   const model = claude.wrap({
     name: 'm',
-    async generate<T>(request: { system: string }) {
-      systems.push(request.system)
-      const response = await claude.fetch('http://x', { body: JSON.stringify(before) })
+    async generate<T>() {
+      const response = await claude.fetch('http://x', { body: 'Anfrage' })
       await response.text()
       return { value: null as T, usage: FAKE_USAGE }
     },
   })
-  await model.generate({ system: 'S' } as never, never)
-  expect(systems[0]).toBe('S\n\nThink the problem through before you answer.')
-  expect(bodies).toEqual([
-    {
-      max_tokens: 8000,
-      thinking: { type: 'adaptive' },
-      output_config: { format: 1, effort: 'high' },
-    },
-  ])
+  await model.generate({} as never, never)
+  expect(bodies).toEqual(['Anfrage'])
   expect(claude.take()).toMatchObject([
     {
       finish: 'end_turn',

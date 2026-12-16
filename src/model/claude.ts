@@ -6,11 +6,16 @@ import type { Log } from '../log.ts'
 import type { TokenCounts, UsagePurpose } from '../shared/admin.ts'
 import { NO_TOKENS } from './structured.ts'
 
-/** Denken aus, je Modell anders: Sonnet lehnt `disabled` ab. */
+/** Denken aus, je Modell anders: Sonnet lehnt `disabled` ab. An geht es nur mit `think`. */
 const THINKING = {
   'claude-haiku-5-5': { type: 'disabled' },
   'claude-sonnet-5-5': { type: 'between_tools' },
 } as const satisfies Record<string, Anthropic.ThinkingConfigParam>
+
+/** Gemessen nur mit Sonnet: docs/checks/2026-12-16-second-check-causes.md */
+const THINKING_MODEL: ClaudeModelName = 'claude-sonnet-5-5'
+/** Empfiehlt Anthropic für Sonnet bei JSON-Ausgabe, sonst überspringt es das Denken öfter. */
+const THINK_FIRST = 'Think the problem through before you answer.'
 
 export type ClaudeModelName = keyof typeof THINKING
 export const CLAUDE_MODELS = Object.keys(THINKING) as ClaudeModelName[]
@@ -34,11 +39,22 @@ export interface ClaudeRequest {
   messages: Anthropic.MessageParam[]
   maxTokens: number
   format?: Anthropic.JSONOutputFormat
+  /** Denken zählt zu `maxTokens`. Ohne Wirkung bei Haiku. */
+  think?: boolean
 }
 
 export interface ClaudeEnd {
   stopReason: Anthropic.StopReason | null
   usage: TokenCounts
+}
+
+/** Am Ende desselben Textblocks, so wurde es gemessen. */
+function withThinkFirst(system: ClaudeRequest['system']): ClaudeRequest['system'] {
+  const extended = (text: string) => `${text}\n\n${THINK_FIRST}`
+  if (typeof system === 'string') return extended(system)
+  return system.map((block, i) =>
+    i === system.length - 1 ? { ...block, text: extended(block.text) } : block,
+  )
 }
 
 /** Nicht aus der Umgebung: `ANTHROPIC_BASE_URL` lenkte Schlüssel und Dokumente sonst um. */
@@ -72,13 +88,19 @@ export async function* streamClaude(
   const { purpose, maxTokens } = request
   const apiKey = options.apiKey()
   if (!apiKey) throw new ClaudeError(`${model}: kein lesbarer Anthropic-Schlüssel`, NO_TOKENS)
+  const think = request.think === true && model === THINKING_MODEL
   const body: Anthropic.MessageCreateParamsStreaming = {
     model,
     max_tokens: maxTokens,
-    thinking: THINKING[model],
-    system: request.system,
+    thinking: think ? { type: 'adaptive' } : THINKING[model],
+    system: think ? withThinkFirst(request.system) : request.system,
     messages: request.messages,
-    ...(request.format && { output_config: { format: request.format } }),
+    ...((request.format || think) && {
+      output_config: {
+        ...(request.format && { format: request.format }),
+        ...(think && { effort: 'high' as const }),
+      },
+    }),
     stream: true,
   }
   signal.throwIfAborted()

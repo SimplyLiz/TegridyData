@@ -12,20 +12,19 @@ Someone at Everlast opens a link and finds a small, finished product: a notebook
 
 ## Next
 
-- Real Claude calls: one each with Haiku and Sonnet, then the fixed pairs, then documents 03, 04 and 08 in the app
+- Real Claude calls: documents 03, 04 and 08 in the app with Sonnet. Single calls and fixed pairs are done
 - Deployment: server, HTTPS, persistent data, access
 - Acceptance on the real server, including restart and phone width
-- One attempt against false "supersedes" relations, only if Claude still shows them
 - README and documentation, then the hand-in
 
 ## Release checklist
 
 ### 1. Claude in production
-- [ ] Single calls with Haiku and Sonnet succeed, counted cost matches the reported usage
-- [ ] Fixed pairs checked with Claude (`pnpm versuch:gegenpruefung`). False and missed conflicts are reported separately
-- [ ] If false "supersedes" relations remain: exactly one attempt with the narrower definition, checked on the same labelled pairs. Then stop, whatever the result
+- [x] Single calls with Haiku and Sonnet succeed, counted cost matches the reported usage
+- [x] Fixed pairs checked with Claude ([result](checks/2026-12-16-second-check-causes.md)). False and missed conflicts are reported separately
+- [x] If false "supersedes" relations remain: exactly one attempt with the narrower definition, checked on the same labelled pairs. Then stop, whatever the result
 - [ ] Relations without sufficient evidence appear as "to be clarified", never as settled knowledge, neither in the app nor in what the answer model receives
-- [ ] Budget for the public demo: the $1 total limit and the manual start of each document were made for development. With them, a visitor's own upload is not evaluated by itself, and answers stop once the limit is reached
+- [ ] Budget for the public demo: the $3 total limit and the manual start of each document were made for development. With them, a visitor's own upload is not evaluated by itself, and answers stop once the limit is reached
 
 ### 2. Deployment
 - [ ] Server and domain chosen

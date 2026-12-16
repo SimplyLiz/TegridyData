@@ -71,6 +71,27 @@ test('Sonnet bekommt between_tools', async () => {
   const { model, bodies } = setup([good], { model: 'claude-sonnet-5-5' })
   await model.generate(request, never)
   expect(bodies[0].thinking).toEqual({ type: 'between_tools' })
+  expect(bodies[0].output_config).not.toHaveProperty('effort')
+})
+
+test('nur Sonnet denkt, und nur auf Wunsch', async () => {
+  const sonnet = setup([good], { model: 'claude-sonnet-5-5' })
+  await sonnet.model.generate({ ...request, think: true }, never)
+  const [body] = sonnet.bodies
+  expect(body).toMatchObject({
+    thinking: { type: 'adaptive' },
+    max_tokens: 8000,
+    output_config: { effort: 'high', format: { type: 'json_schema' } },
+  })
+  expect(body.system).toEqual([
+    { type: 'text', text: 'System\n\nThink the problem through before you answer.' },
+  ])
+  const haiku = setup([good])
+  await haiku.model.generate({ ...request, think: true }, never)
+  expect(haiku.bodies[0]).toMatchObject({
+    thinking: { type: 'disabled' },
+    system: [{ type: 'text', text: 'System' }],
+  })
 })
 
 test('Kostenansicht, Limit und Ergebnis nennen dieselben Tokens', async () => {

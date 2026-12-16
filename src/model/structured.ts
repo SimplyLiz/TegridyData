@@ -9,6 +9,8 @@ export interface StructuredRequest<T> {
   user: string
   /** Objekte als `z.strictObject`: Nur dann verbietet auch das JSON-Schema fremde Felder. */
   schema: z.ZodType<T>
+  /** Vor der Antwort nachdenken. Nur Sonnet folgt dem, die anderen Modelle antworten wie sonst. */
+  think?: boolean
 }
 
 export interface StructuredResult<T> {

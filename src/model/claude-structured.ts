@@ -64,7 +64,7 @@ export function claudeStructuredModel(options: ClaudeOptions): StructuredModel {
   const seen = new Set<string>()
 
   async function complete(
-    request: Pick<StructuredRequest<unknown>, 'purpose' | 'system'>,
+    request: Pick<StructuredRequest<unknown>, 'purpose' | 'system' | 'think'>,
     messages: Anthropic.MessageParam[],
     schema: Record<string, unknown>,
     signal: AbortSignal,
@@ -86,6 +86,7 @@ export function claudeStructuredModel(options: ClaudeOptions): StructuredModel {
         messages,
         maxTokens: MAX_TOKENS,
         format: { type: 'json_schema', schema },
+        ...(request.think && { think: true }),
       },
       signal,
     )
@@ -100,7 +101,7 @@ export function claudeStructuredModel(options: ClaudeOptions): StructuredModel {
   return {
     name: model,
     async generate<T>(
-      { purpose, system, user, schema }: StructuredRequest<T>,
+      { purpose, system, user, schema, think }: StructuredRequest<T>,
       signal: AbortSignal,
     ) {
       const own = jsonSchemaOf(schema as z.ZodType) as JsonSchema
@@ -111,7 +112,12 @@ export function claudeStructuredModel(options: ClaudeOptions): StructuredModel {
       for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
         let reply: Awaited<ReturnType<typeof complete>>
         try {
-          reply = await complete({ purpose, system }, messages, sent, signal)
+          reply = await complete(
+            { purpose, system, ...(think && { think }) },
+            messages,
+            sent,
+            signal,
+          )
         } catch (cause) {
           if (cause instanceof ClaudeError) usage = addTokens(usage, cause.usage)
           if (signal.aborted) {

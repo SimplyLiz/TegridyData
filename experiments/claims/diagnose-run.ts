@@ -25,7 +25,7 @@ import { requestOf, runChecks } from './check-runner.ts'
 import { classifyCases } from './classify-cases.ts'
 import {
   classify,
-  claudeThinking,
+  claudeReplies,
   type DiagnosisRow,
   isStored,
   promptOf,
@@ -93,7 +93,9 @@ await main(async (signal) => {
   if (teil !== 'pruefung' && teil !== 'einordnung') throw new Error('--teil pruefung|einordnung')
   const isClaude = modell.startsWith('claude-')
   if (isClaude && teil === 'einordnung') throw new Error('Nur für Qwen vorgesehen')
-  if (thinking && isClaude && modell !== 'claude-sonnet-5-5') throw new Error('Nur für Sonnet')
+  if (isClaude && thinking !== (modell === 'claude-sonnet-5-5')) {
+    throw new Error('Wie in der App: Sonnet nur mit --thinking, Haiku nur ohne')
+  }
 
   const results = join(import.meta.dirname, 'results')
   const wanted = (id: string) => nur.length === 0 || nur.includes(id)
@@ -135,8 +137,7 @@ await main(async (signal) => {
 
   const startedAt = new Date().toISOString()
   let replies: Reply[] = []
-  const claude =
-    isClaude && thinking ? claudeThinking(leasedFetch(process.env.ANTHROPIC_BASE_URL)) : null
+  const claude = isClaude ? claudeReplies(leasedFetch(process.env.ANTHROPIC_BASE_URL)) : null
   const model = (() => {
     if (isClaude) {
       if (!isClaudeModel(modell)) throw new Error(`${modell}: unbekannt`)

@@ -41,11 +41,13 @@ function swap(system: string, from: string, to: string, name: string): string {
   return system.replace(from, () => to)
 }
 
-/** V1 tauscht die Definition von „löst ab“, V2 zusätzlich die von `sameAttribute`. */
+/**
+ * V1 ist seit 2026-12-16 der Prompt der App. V0 setzt die frühere Definition von „löst ab“ wieder ein,
+ * V2 ändert zusätzlich zu V1 die von `sameAttribute`.
+ */
 export function promptOf(variant: Variant, system: string): string {
-  if (variant === 'V0') return system
-  const v1 = swap(system, REPLACES_V0, REPLACES_V1, 'löst ab')
-  return variant === 'V1' ? v1 : swap(v1, SAME_V0, SAME_V2, 'sameAttribute')
+  if (variant === 'V0') return swap(system, REPLACES_V1, REPLACES_V0, 'löst ab')
+  return variant === 'V1' ? system : swap(system, SAME_V0, SAME_V2, 'sameAttribute')
 }
 
 export const withVariant = (model: StructuredModel, variant: Variant): StructuredModel => ({
@@ -92,14 +94,8 @@ export function thinkingFetch(
   }
 }
 
-/** Satz aus Anthropics Anleitung zu Sonnet 5.5 für Aufgaben mit JSON-Ausgabe. */
-const THINK_FIRST = 'Think the problem through before you answer.'
-
-/**
- * Schaltet Claude auf adaptives Thinking und liest den Strom mit. `max_tokens` bleibt, wie die App es
- * setzt, sonst passte die Reservierung im Budget nicht.
- */
-export function claudeThinking(doFetch: typeof fetch): {
+/** Liest mit, was Claude antwortet. Thinking schaltet seit 2026-12-16 der Adapter der App ein. */
+export function claudeReplies(doFetch: typeof fetch): {
   fetch: typeof fetch
   wrap: (model: StructuredModel) => StructuredModel
   /** Erst vollständig, wenn `generate` fertig ist. */
@@ -132,13 +128,7 @@ export function claudeThinking(doFetch: typeof fetch): {
   }
   return {
     fetch: async (url, init) => {
-      const body = JSON.parse(String(init?.body))
-      const sent = {
-        ...body,
-        thinking: { type: 'adaptive' },
-        output_config: { ...body.output_config, effort: 'high' },
-      }
-      const response = await doFetch(url, { ...init, body: JSON.stringify(sent) })
+      const response = await doFetch(url, init)
       // Ein abgebrochener Strom fällt schon im Adapter auf.
       pending.push(read(response.clone()).catch(() => {}))
       return response
@@ -147,8 +137,7 @@ export function claudeThinking(doFetch: typeof fetch): {
       name: model.name,
       async generate(request, signal) {
         try {
-          const system = `${request.system}\n\n${THINK_FIRST}`
-          return await model.generate({ ...request, system }, signal)
+          return await model.generate(request, signal)
         } finally {
           await Promise.all(pending)
           pending = []

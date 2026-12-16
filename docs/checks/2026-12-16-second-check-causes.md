@@ -1,6 +1,6 @@
 # Second check: causes of the false conflicts, and one last test
 
-As of 2026-12-16 · branch `evaluation` · causes read from existing raw data and code, then one last test with Sonnet · **app prompt and model settings unchanged** · builds on the [diagnosis](2026-12-16-second-check-diagnosis.md)
+As of 2026-12-16 · branch `evaluation` · causes read from existing raw data and code, then one last test with Sonnet · adopted in the app afterwards · builds on the [diagnosis](2026-12-16-second-check-diagnosis.md)
 
 **Result.** Extraction and source text are fine in all 9 pairs. The error is in the second check: it lets "document B replaces document A" count as "these two statements answer the same question". Our own instruction for `sameAttribute` says so. The rule that should stop this depends on `sameAttribute`, so it never fires.
 
@@ -79,7 +79,7 @@ On the 15 clear pairs Sonnet was run on: 10 harmless, 1 contradiction, 4 replace
 
 - **"Without thinking" is correct.** Anthropic: "In a request without tools, `between_tools` means the model answers without thinking first." It is not merely hidden thinking.
 - Anthropic recommends against `between_tools` for JSON tasks that need several steps. It recommends adaptive thinking and the line "Think the problem through before you answer." Sonnet was therefore tested in an unfavourable setting.
-- **The adapter does not support this yet.** Thinking is fixed per model, and effort is never sent. It does handle the rest: it reads only text blocks, and `max_tokens` and `refusal` count as failures.
+- **The adapter did not support this at the time.** Thinking was fixed per model, and effort was never sent. It does handle the rest: it reads only text blocks, and `max_tokens` and `refusal` count as failures.
 - Not recorded: stop reason, returned model ID, block types, quotes. No call failed, so no stop reason was `max_tokens` or `refusal`.
 
 Sources: [prompting Sonnet 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-sonnet-5-5), [thinking](https://platform.claude.com/docs/en/build-with-claude/thinking), [structured outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs).
@@ -150,9 +150,14 @@ With thinking, V1 covers the 15 stored pairs and the 13 labelled real conflicts.
 
 Raw data: `experiments/claims/results/diagnose-pruefung-claude-sonnet-5-5-thinking-*.jsonl`, with full replies.
 
-## If it is adopted
+## Adopted in the app
+
+Since 2026-12-16 on branch `evaluation`: V1 is the prompt of the second check for all models, and Sonnet thinks in the second check. Compared offline for one pair, the app's request is identical to the measured one, apart from the random block markers. Comparison and extraction are unchanged. **Not yet tried in the app with real documents.**
+
+`pnpm versuch:diagnose` follows the app: V1 is now the app's prompt and V0 restores the old one. Sonnet runs only with `--thinking`. The numbers without thinking need commit `f506365` or earlier.
+
 
 - **The prompt is shared by all models.** V1 without thinking barely changes Qwen (9 to 8 of 17 false) and loses one more real conflict with Haiku.
-- **One model does everything.** `ANCS_KNOWLEDGE_MODEL` sets extraction, comparison and second check together. Sonnet for the second check alone needs a small change.
+- **One model does everything.** `ANCS_KNOWLEDGE_MODEL` sets extraction, comparison and second check together. Sonnet for the second check alone, with a cheaper model for the rest, needs a small change and is not built.
 - **Old verdicts.** With a local model, a new `RELATE_VERSION` repeats extraction as well, because both versions share one hash. With Claude, finished documents are **not** repeated and old verdicts stay. For the hand-in, a fresh import of the demo documents is enough.
-- **`docs/user/setup.md` recommends Haiku for the knowledge layer.** That is the weakest setting measured here, and the only one that resolved an open conflict.
+- **Qwen and Haiku still make false replacements.** `docs/user/setup.md` now recommends Sonnet and names this limit. Not built: a rule that shows "replaces" as "unclear" unless subject and attribute have literally the same names. It would also turn 3 of the 4 real replacements among the 15 stored pairs into "unclear".

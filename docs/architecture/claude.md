@@ -11,7 +11,7 @@ Claude costs money and is off by default. Each side is switched on separately:
 | `ANCS_ANSWER_MODEL` | the same | Answers and rewriting of follow-up questions |
 | `ANCS_CLAUDE_RUN` | any text | Name of the run in the cost list. Default: `server` plus the start time |
 
-Intended: Haiku for knowledge, Sonnet for answers. Where a variable is missing, `ANCS_DEV_MODEL` still applies; without that, the app shows passages and extracts nothing. Embeddings are independent of this and stay local with bge-m3.
+Intended: Sonnet for both. Haiku makes too many false replacements in the second check, see [causes and last test](../checks/2026-12-16-second-check-causes.md). One variable sets the model for extraction, comparison and second check together. Where a variable is missing, `ANCS_DEV_MODEL` still applies; without that, the app shows passages and extracts nothing. Embeddings are independent of this and stay local with bge-m3.
 
 The key comes from the admin area (`/admin`). If none is stored there, `ANTHROPIC_API_KEY` from the environment is used, for example through `keymaster exec`.
 
@@ -28,7 +28,7 @@ The key comes from the admin area (`/admin`). If none is stored there, `ANTHROPI
 3. **A restart starts nothing.** Interrupted runs wait for a click. If the model or a prompt changes, finished documents keep their old results instead of being extracted again. To renew one, delete the source and upload it again.
 4. **$3 in total**, see "Cost limit".
 
-The app does not estimate the price of a document before the start. For orientation: with Qwen's token counts, a Novara document of about 70,000 tokens in and 6,000 out costs about $0.01 with Haiku and $0.20 with Sonnet.
+The app does not estimate the price of a document before the start. For orientation: with Qwen's token counts, a Novara document of about 70,000 tokens in and 6,000 out costs about $0.01 with Haiku and $0.20 with Sonnet. That was calculated without thinking, which adds about $0.01 per second check.
 
 A local model (`ANCS_DEV_MODEL`) costs nothing and still extracts by itself.
 
@@ -40,7 +40,7 @@ A local model (`ANCS_DEV_MODEL`) costs nothing and still extracts by itself.
 
 Order: read the key, reserve the worst case, send, count. All calls are streamed, also the structured ones, so there is only one way of counting.
 
-- **Thinking is off.** Haiku takes `disabled`, Sonnet rejects that and takes `between_tools`. No `temperature` is sent, the models reject it.
+- **Thinking is off, except in the second check with Sonnet.** A request with `think: true` gets adaptive thinking, effort `high` and one line asking the model to think first. Only `checkPair` sets it, and only Sonnet follows it, because only Sonnet was measured. Thinking counts towards `max_tokens` (8,000); the longest measured output had 1,747. Otherwise Haiku takes `disabled`, and Sonnet rejects that and takes `between_tools`. No `temperature` is sent, the models reject it.
 - **Structured output:** the API does not accept length limits in the schema. The SDK moves them into the description, zod still checks every reply. A reply in the wrong form gets one correction round, as with the development model. The API does not guarantee upper and lower case of fixed values, so only that is corrected beforehand.
 - **End of a reply:** `refusal` becomes `abgelehnt`, `max_tokens` and a full context window become `abgeschnitten`. Neither is repeated.
 - **No model fallback** after a refusal, although the API offers one. The fallback would be billed at the price of another model that the reservation does not know.
@@ -55,7 +55,7 @@ Order: read the key, reserve the worst case, send, count. All calls are streamed
 3. After the call, the real cost replaces the reservation. Attempts rejected with an HTTP error count 0. Attempts without any reply count in full, because it is unknown whether they are billed. If a stream breaks off, the output counts up to `max_tokens`.
 4. If the process dies during a call, the reservation stays.
 
-So the count is never too low as long as the prices are right, and the limit can stop calls that would have fitted. Calculated, not measured: one second check reserves about $0.02 with Haiku and $0.36 with Sonnet, an answer from Sonnet about $0.10 to $0.25. So Sonnet calls are refused well before the $1 is used up.
+So the count is never too low as long as the prices are right, and the limit can stop calls that would have fitted. Calculated, not measured: one second check reserves about $0.02 with Haiku and $0.36 with Sonnet, an answer from Sonnet about $0.10 to $0.25. So Sonnet calls are refused well before the limit is used up.
 
 Two counts exist on purpose: `usage_event` feeds the cost view in `/admin` with the tokens the API reported, per installation. The budget file is the brake and also contains assumed costs. After broken calls, the budget shows more.
 
@@ -78,7 +78,7 @@ pnpm versuch:gegenpruefung --echt --modell claude-sonnet-5-5 --nur lauf3
 It needs `ANTHROPIC_API_KEY` and a release for `gegenpruefung`. One check with Sonnet reserves about $0.36, so the Sonnet run needs a release of about $0.50 although it costs far less. Each row stores the result before and after the two rules against false conflicts, so their effect is visible separately. Based on Qwen's numbers (about 3,300 tokens in, 220 out per check), all 29 pairs with Haiku cost about $0.01 and the 9 pairs with Sonnet about $0.08. Claude counts tokens differently.
 
 ## Not checked yet
-- Whether the real API accepts the schemas. `src/claims/claude-schemas.test.ts` checks them against the documented limits; the undocumented limits on complexity remain.
-- Whether the tracked numbers match `usage` and the Console.
+- Whether the real API accepts the schemas for extraction and comparison. The one for the second check works (more than 150 calls). `src/claims/claude-schemas.test.ts` checks all of them against the documented limits.
+- Whether the tracked numbers match the Console. They match Keymaster's count, except for one interrupted call that the app deliberately counts at the maximum.
 - How many tokens Claude counts for our texts. The estimates are based on Qwen tokens.
 - Whether the cache takes effect, how long a call takes, how often the rate limit is hit.
