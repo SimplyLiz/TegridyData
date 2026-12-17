@@ -4,24 +4,25 @@ Started on 15 December 2026. Times are commit times (UTC+1).
 
 ## About this journal
 
-**The project.** TegridyData (working title until 17 December: ANCS Demo, repository name Everlast) is a notebook for company documents, similar in principle to NotebookLM. You upload PDF, DOCX, Markdown and text files, ask questions, and get answers whose citations open the original and highlight the quoted passage. The addition we set out to build is conflict handling: ordinary document search finds two contradictory decisions (one says 54 EUR, a later one says 62 EUR) and states one price. ANCS Demo should show the conflict, say what is missing to resolve it, and change its answer when a document settles the question. The goal is stated in [section 1 of the plan](plans/2026-12-15-plan.md). The project is a prototype for one user.
+**The project.** TegridyData (working title until 17 December: ANCS Demo, repository name Everlast) is a notebook for company documents, similar in principle to NotebookLM. You upload PDF, DOCX, Markdown and text files, ask questions, and get answers whose citations open the original and highlight the quoted passage. The addition we set out to build is conflict handling: ordinary document search finds two contradictory decisions (one says 54 EUR, a later one says 62 EUR) and states one price. ANCS Demo should show the conflict, say what is missing to resolve it, and change its answer when a document settles the question. The goal is stated in [section 1 of the plan](plans/2026-12-15-plan.md). The project is a prototype, planned for one user; since 16 December each user sees only their own notebooks.
 
-**How to read it.** The entries are in time order, one per milestone. Each says what we set out to do, what happened, and what we learned or changed, and ends with the commits and reports. Where a document does not record why something changed, the entry says what changed and leaves the reason out. Failures and flawed measurements are kept in, because the later entries refer back to them. In the entries, "A" is the variant that puts all documents into the model's context (long context), and "B" is the variant that uses the app's hybrid search (RAG). "C" is B plus conflict logic and does not exist yet.
+**How to read it.** The entries are in time order, one per milestone. Each says what we set out to do, what happened, and what we learned or changed, and ends with the commits and reports. Where a document does not record why something changed, the entry says what changed and leaves the reason out. Failures and flawed measurements are kept in, because the later entries refer back to them. In the entries, "A" is the variant that puts all documents into the model's context (long context), and "B" is the variant that uses the app's hybrid search (RAG). "C" is B plus the passages of known conflicts, "D" adds the conflict notes; both were built later ([measurement](architecture/measurement.md)).
 
-**How it is kept.** One entry per milestone, appended at the end. Older entries are not rewritten. Interim numbers live here, each with its date, sample size and the note that it is interim. The final numbers are collected in [user/benchmarks.md](user/benchmarks.md). All numbers below come from development cases, with one answer model that is a local one (Qwen4-35B-A3B on a local GPU machine). They do not apply to Claude, which is not connected yet.
+**How it is kept.** One entry per milestone, appended at the end. Older entries are not rewritten. Interim numbers live here, each with its date, sample size and the note that it is interim. The final numbers are collected in [user/benchmarks.md](user/benchmarks.md). All numbers below come from development cases, with one answer model that is a local one (Qwen4-35B-A3B on a local GPU machine). They do not apply to Claude, which was connected later (entry 22).
 
 ## Where things are
 
 | Topic | Path |
 |---|---|
 | Plan (goal, rules, architecture, measurement design, phases) | [plans/2026-12-15-plan.md](plans/2026-12-15-plan.md) |
-| Roadmap: what exists, what comes next | [ROADMAP.md](ROADMAP.md) |
-| Current state and next steps | [HANDOFF.md](HANDOFF.md) |
+| Research after the hand-in | [RESEARCH-BACKLOG.md](RESEARCH-BACKLOG.md) |
+| Current state and next steps | [ROADMAP.md](ROADMAP.md) |
 | Decisions | [decisions/0001-embeddings.md](decisions/0001-embeddings.md), [decisions/0002-keyword-search.md](decisions/0002-keyword-search.md) |
-| Architecture, per phase | [architecture/phase-1.md](architecture/phase-1.md), [phase-2.md](architecture/phase-2.md), [admin.md](architecture/admin.md), [phase-3.md](architecture/phase-3.md) |
+| Architecture, per phase | [architecture/phase-1.md](architecture/phase-1.md), [phase-2.md](architecture/phase-2.md), [admin.md](architecture/admin.md), [phase-3.md](architecture/phase-3.md), [claude.md](architecture/claude.md) |
+| Evaluation rules | [evaluation/PROTOCOL.md](evaluation/PROTOCOL.md) |
 | How the A versus B measurement works | [architecture/measurement.md](architecture/measurement.md) |
-| Check reports | [a versus b](checks/2026-12-15-a-versus-b.md), [Qwen quotes](checks/2026-12-15-qwen-quotes.md), [follow-up questions](checks/2026-12-15-follow-up-questions.md), [real contracts](checks/2026-12-15-real-contracts.md), [Word numbering](checks/2026-12-15-word-numbering.md) |
-| Documentation for readers | [user/](user/): [how-it-works](user/how-it-works.md), [architecture](user/architecture.md), [usage](user/usage.md), [setup](user/setup.md), [benchmarks](user/benchmarks.md), [research](user/research.md), [novara](user/novara.md) |
+| Check reports, dated | [checks/](checks/) |
+| Documentation for readers | [user/](user/): [how-it-works](user/how-it-works.md), [architecture](user/architecture.md), [usage](user/usage.md), [setup](user/setup.md), [deploy](user/deploy.md), [benchmarks](user/benchmarks.md), [research](user/research.md), [novara](user/novara.md) |
 | Test cases (60, split into development and held-out), document pairs for the knowledge diff | [../evals/](../evals/README.md) |
 | Novara acceptance suite (11 documents, 8 steps) | [../demo/novara/](../demo/novara/README.md), checked by [../evals/novara.test.ts](../evals/novara.test.ts) |
 | Experiments and their raw results | [../experiments/](../experiments/): `positions`, `embeddings`, `keywords`, `quotes`, `followups`, `variants`, `claims`; each has a `results/` folder where a run was recorded |
@@ -379,6 +380,8 @@ Details: [second check diagnosis](checks/2026-12-16-second-check-diagnosis.md), 
 8. **A `basis` field for statements, and decisions that do not carry over** (entries 11 and 13, `b1a7648`, `45cf5e0`). Both are additions to the plan, the first prompted by the false conflicts in the first measurement. [phase 3 architecture](architecture/phase-3.md).
 
 ## Open at this point
+
+> **Later:** written after entry 24 and not updated since. Several points below were done on 16 and 17 December: multi-user, the second check with V2 and thinking ([night run](checks/2026-12-17-night-run.md)), a development run of A to D, the deployment at tegridydata.lisawelsch.com, cost limits of $15 in total and $5 per account. The current state is in the [roadmap](ROADMAP.md).
 
 State after entry 24. Plans and priorities are in the [roadmap](ROADMAP.md). Sources: [user/novara.md](user/novara.md), [checks/2026-12-16-novara-problems.md](checks/2026-12-16-novara-problems.md), [checks/2026-12-16-claim-extraction.md](checks/2026-12-16-claim-extraction.md), and the repository. [HANDOFF.md](HANDOFF.md) was last updated in `3446910` and does not cover entries 15 to 19.
 

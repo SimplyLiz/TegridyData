@@ -1,16 +1,16 @@
 # 0001: Embeddings via OpenAI, bge-m3 locally for now
 
-As of 2026-12-15 · Decided by Lisa, model size still open
+As of 2026-12-17 · Decided by Lisa on 2026-12-15 · Since 2026-12-17 the model is chosen in `/admin` ([admin.md](../architecture/admin.md#design-decisions)), the server setup chooses `text-embedding-3-small` ([deploy.md](../user/deploy.md))
 
 **Decision:** On the Hetzner server the embeddings come from OpenAI. While developing on the Mac, bge-m3 runs via Ollama for now, without key or cost. No embedding model runs on the server.
 
 **Consequences:**
 - Vectors from different models are not comparable. Model and dimension are stored with every embedding. The search only compares vectors of the same model, a switch means re-embedding.
 - Recall measured with bge-m3 does not apply to the server. Thresholds, measurement A/B/C and the held-out cases run with the OpenAI model.
-- Document texts and search queries go to two providers: Anthropic and OpenAI. The README and the upload dialog name both.
+- Document texts and search queries can go to two providers: Anthropic and OpenAI. The data-flow notice in the app names the providers that are configured.
 - If OpenAI is down, the keyword search remains. The search status is then `teilweise` (partial).
 
-**Open, to be decided by experiment 2:** `text-embedding-3-small` (1536 dimensions, about $0.02 per million tokens) or `text-embedding-3-large` (3072, about $0.13). Prices derived from the pages per dollar in the OpenAI docs.
+**Open, to be decided by experiment 2 (the OpenAI part has not run):** `text-embedding-3-small` (1536 dimensions, about $0.02 per million tokens) or `text-embedding-3-large` (3072, about $0.13). Prices derived from the pages per dollar in the OpenAI docs.
 
 ## Experiment 2, bge-m3 part
 

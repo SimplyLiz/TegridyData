@@ -1,6 +1,6 @@
 # Phase 1: Structure
 
-As of 2026-12-15. Supplements section 4 of the plan with what the code fixes.
+As of 2026-12-17. Supplements section 4 of the [plan](../plans/2026-12-15-plan.md) with what the code fixes. Later additions: [phase-2.md](phase-2.md), [phase-3.md](phase-3.md), [admin.md](admin.md), [claude.md](claude.md).
 
 ## Modules
 | Path | Responsibility |
@@ -20,11 +20,11 @@ As of 2026-12-15. Supplements section 4 of the plan with what the code fixes.
 - **SQLite via `node:sqlite`.** No native dependency, FTS5 including trigram is built in. WAL, foreign keys on.
 - **Node runs TypeScript directly.** Only the interface is built (`web/dist`), the server serves it.
 - **Positions are UTF-16 units everywhere**, half-open, relative to `document_text.text`. Whether the Claude API counts the same way is for experiment 1 to settle. A conversion then belongs in the Claude adapter and nowhere else.
-- **Answers without Claude:** Until it is released, the model `fundstellen` runs. It outputs the best passages verbatim with a quote and formulates nothing. The interface marks this.
-- **Embeddings:** local bge-m3. A vector is only valid together with its model name, the search never compares across models.
+- **Answers without a language model:** If none is configured, the model `fundstellen` runs. It outputs the best passages verbatim with a quote and formulates nothing. The interface marks this.
+- **Embeddings:** bge-m3 via Ollama by default, OpenAI as an option ([admin.md](admin.md), [decision 0001](../decisions/0001-embeddings.md)). A vector is only valid together with its model name, the search never compares across models.
 - **Selection:** A new version is selected in one transaction after step 4, and the previous one of the same source is unselected. Whoever selects by hand afterwards may select several versions.
 - **PDF and DOCX files are read in a process of their own** (`src/extract/isolated.ts`), one at a time, limited to 60 s and 448 MB in total. A thread was not enough: its limit ignores buffers, and a full heap took the server down. An import that three server starts did not survive is given up.
-- **Passages** have at most 2400 characters. Paragraphs up to that size stay whole.
+- **Passages:** a heading always starts a new one, paragraphs are combined up to 800 characters. A longer paragraph or table stays whole up to 2400 characters and is split beyond that (`src/passages/split.ts`).
 - **Revision** increases with every change to sources or selection.
 
 ## HTTP
@@ -43,5 +43,11 @@ Everything under `/api`, except login and session only with a valid cookie. Erro
 | `DELETE /sources/:id` | | `NotebookView` |
 | `GET /versions/:id/original` | | original file |
 | `GET /texts/:id` | | `DocumentTextView` |
-| `GET /notebooks/:id/answers` | | `AnswerView[]`, oldest first |
-| `POST /notebooks/:id/questions` | `{ question }` | SSE of `AnswerStreamEvent` |
+| `GET /chats/:id/answers` | | `AnswerView[]`, oldest first. Until phase 2 under `/notebooks/:id/answers` |
+| `POST /chats/:id/questions` | `{ question }` | SSE of `AnswerStreamEvent`. Until phase 2 under `/notebooks/:id/questions` |
+
+## Known gaps
+- Vertical text in a PDF: the proportional highlight computes horizontally. PDF text cannot be selected with the mouse.
+- Multi-line table cells can get mixed line by line in the extraction.
+- The browser tests run in Chromium only. Safari has been used by hand, Firefox not. The hidden password entry in the terminal is untested.
+- Behind a reverse proxy set `ANCS_TRUST_PROXY=1`, otherwise everyone shares the per-address login limit. The limit also counts per account.

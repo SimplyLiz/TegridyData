@@ -1,6 +1,6 @@
 # Measuring the variants
 
-As of 2026-12-16. Implements section 8 of the plan. C and D are built but not measured yet. Code: `experiments/variants/`.
+As of 2026-12-17. Implements section 8 of the [plan](../plans/2026-12-15-plan.md). Code: `experiments/variants/`. B against D ran once on the development cases ([night run](../checks/2026-12-17-night-run.md)); a run of A to D with three runs (`results/2026-12-17T02-04-27.294Z.jsonl`) is not evaluated yet.
 
 Hypotheses, metrics, grading and the rules for the holdout: [evaluation protocol](../evaluation/PROTOCOL.md).
 
@@ -22,6 +22,8 @@ Steps 1 and 2 are preceded by `NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt keymaste
 1. `pnpm versuch:varianten [--varianten A,B] [--laeufe 3] [--faelle N|id,id] [--teil dev|holdout] [--weiter <file>]`: writes every answer to `results/` immediately. `--faelle` takes a number, spread over the families, or case IDs. `--weiter` repeats what failed and fetches what is missing. Options not named again are kept. The variants rotate from case to case. `--teil holdout` opens the holdout, refuses C and needs committed code; steps 2 and 3 read the split from the file.
 2. `pnpm versuch:varianten:bewerten <file>`: puts the verdicts alongside, one file per judge and prompt. Calling it again resumes. At the end, `….stichprobe.md` is created for the manual check, and `….schluessel.json` with variants and the judge's verdicts. The sample itself shows neither.
 3. `pnpm versuch:varianten:auswerten <file> [--urteile <file>]`: tables on the console, also without verdicts.
+
+**Retrieval audit without answers:** `node experiments/variants/audit.ts <challenge|stress>` checks which evidence B's context contains, needs only Ollama. With `--wissen` it also extracts the knowledge (on LisaPC) and reports what C adds and which notes D gives. Progress goes to `results/audit-….wissen.log`, the knowledge is kept and reused. Result: [retrieval audit](../checks/2026-12-16-retrieval-audit.md).
 
 After a run with C or D, `node experiments/variants/kette.ts <file>` writes `<file>.kette.md`, without network: for each case the claims at the expected evidence, the stored relations, conflicts, added passages, notes, answers and citations. It also lists every conflict found and how often C and D send a different request than B.
 

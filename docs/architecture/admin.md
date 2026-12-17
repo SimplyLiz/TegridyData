@@ -18,7 +18,7 @@ All variables are optional. If one is set but invalid, the server does not start
 |---|---|
 | `ANCS_MASTER_KEY` | encrypts the API keys. Without it, none can be stored |
 | `ANCS_RESTART_ON_SETTINGS` | `1`: the server exits after a saved model change, for a supervisor to restart it |
-| `ANCS_EMBEDDINGS` | overridden by a choice in `/admin`. `bge-m3` (default, via Ollama), `text-embedding-3-small` or `text-embedding-3-large`. OpenAI needs `ANCS_MASTER_KEY` and the key from `/admin`. A change re-embeds all sources on startup. So store the key beforehand, otherwise these imports fail and have to be repeated one by one |
+| `ANCS_EMBEDDINGS` | overridden by a choice in `/admin`. `bge-m3` (default, via Ollama), `text-embedding-3-small` or `text-embedding-3-large`. OpenAI needs `ANCS_MASTER_KEY`, the key from `/admin` and a release for `embeddings` ([claude.md](claude.md#safeguards-against-a-cost-explosion)). A change re-embeds all sources on startup. So store the key beforehand, otherwise these imports fail and have to be repeated one by one |
 
 Write these into `.env` once (it is in `.gitignore`), without any values appearing in the terminal:
 

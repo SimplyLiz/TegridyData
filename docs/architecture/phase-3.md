@@ -1,6 +1,6 @@
 # Phase 3: Knowledge
 
-As of 2026-12-15, under construction. Implements 5.3 and 5.4 of the plan. Development uses Qwen on LisaPC. Claude follows later through the same interface.
+As of 2026-12-17. Built and running in the app. Implements 5.3 and 5.4 of the [plan](../plans/2026-12-15-plan.md). Developed with Qwen on LisaPC; Claude uses the same interface ([claude.md](claude.md)).
 
 ## Building blocks
 | Location | Job |
@@ -8,7 +8,7 @@ As of 2026-12-15, under construction. Implements 5.3 and 5.4 of the plan. Develo
 | `src/model/structured.ts` | `StructuredModel`: system prompt, user text and zod schema go in, a checked object and the usage come out |
 | `src/import/match.ts` | Comparison of two versions: which passage appears word for word under the same heading path in the other version, and where. Independent of passage boundaries, so `splitPassages` stays unchanged |
 | `src/claims/extract.ts` | Step 5: passage → claims with a literal quote as evidence. No database |
-| `src/claims/relate.ts` | Step 6: candidate pairs → relations, including a cross-check. No database |
+| `src/claims/relate.ts` | Step 6: candidate pairs → relations, including a second check (`checkPair`, with thinking, definition V2 since `caf0b85`). "Supersedes" and "compatible" only count with a quote that states them. No database |
 | `src/claims/candidates.ts` | Choice of the candidate pairs and of the places that could settle a conflict. Pure functions, they decide nothing |
 | `src/claims/state.ts` | State from relations and decisions. Pure function |
 | `src/claims/queue.ts` | Background run for steps 5 and 6, one loop over all notebooks |
@@ -19,7 +19,7 @@ As of 2026-12-15, under construction. Implements 5.3 and 5.4 of the plan. Develo
 If step 5 or 6 fails, the document stays searchable. That is why the extraction (`erschliessen`, "open up") has its own run (`knowledge_run`) and changes nothing in `import_run`.
 
 ## In the running app
-`src/server/main.ts` creates the queue when `ANCS_KNOWLEDGE_MODEL` (Claude, see [claude.md](claude.md)) or `ANCS_DEV_MODEL` is set; Claude takes precedence. With Claude nothing starts by itself: every document waits for "Wiederholen", also after a restart, so the rows "server start" and "searchable" below only apply to a local model. Without either, `KnowledgeView.available` is false, retry answers 409, and documents, search and answers work as before. Runs left waiting from an earlier start with a model are then not shown, because nobody works on them.
+`src/server/main.ts` creates the queue when a knowledge model is configured: Claude through `/admin` or `ANCS_KNOWLEDGE_MODEL` ([admin.md](admin.md#design-decisions)), or the development model through `ANCS_DEV_MODEL`; Claude takes precedence. With Claude nothing starts by itself: every document waits for "Wiederholen", also after a restart, so the rows "server start" and "searchable" below only apply to a local model. Without either, `KnowledgeView.available` is false, retry answers 409, and documents, search and answers work as before. Runs left waiting from an earlier start with a model are then not shown, because nobody works on them.
 
 | Event | Effect on the queue |
 |---|---|
@@ -95,4 +95,4 @@ From the measurement of A against B, each as a general class and not as a rule f
 - supersession without an evidence location
 
 ## Measurement
-C is B plus conflict logic. Claims as an additional search path are a single comparison inside C. Baseline A and B is the frozen run in `docs/checks/`. A change to search, splitting or the answer prompt invalidates it. A targeted search for counter-evidence as a separate loop stays out, as the plan says.
+C is B plus conflict logic. Claims as an additional search path are a single comparison inside C. Baseline A and B is the frozen run in [baseline A versus B](../checks/2026-12-16-baseline-a-versus-b.md). A change to search, splitting or the answer prompt invalidates it. A targeted search for counter-evidence as a separate loop stays out, as the plan says.

@@ -1,9 +1,9 @@
 # Claude connection
 
-As of 2026-12-16. The second check has run against the real API on fixed pairs. **Extraction, comparison and answers have only run against a simulated API**, a whole document with Claude is [prepared, not run](../checks/2026-12-16-app-test-03-04-08.md).
+As of 2026-12-17. The second check has run against the real API on fixed pairs. **Extraction, comparison and answers have only run against a simulated API**, a whole document with Claude is [prepared, not run](../checks/2026-12-16-app-test-03-04-08.md).
 
 ## Switching it on
-Claude costs money and is off by default. Each side is switched on separately:
+Claude costs money and is off by default. Each side is switched on separately, in `/admin` or by environment variable; a choice in `/admin` wins ([admin.md](admin.md#design-decisions)):
 
 | Variable | Values | Effect |
 |---|---|---|
@@ -11,7 +11,7 @@ Claude costs money and is off by default. Each side is switched on separately:
 | `ANCS_ANSWER_MODEL` | the same | Answers and rewriting of follow-up questions |
 | `ANCS_CLAUDE_RUN` | any text | Name of the run in the cost list. Default: `server` plus the start time |
 
-Intended: Sonnet for both. Haiku makes too many false replacements in the second check, see [causes and last test](../checks/2026-12-16-second-check-causes.md). One variable sets the model for extraction, comparison and second check together. Where a variable is missing, `ANCS_DEV_MODEL` still applies; without that, the app shows passages and extracts nothing. Embeddings are independent of this and stay local with bge-m3.
+Intended: Sonnet for both. Haiku makes too many false replacements in the second check, see [causes and last test](../checks/2026-12-16-second-check-causes.md). One variable sets the model for extraction, comparison and second check together. Where a variable is missing, `ANCS_DEV_MODEL` still applies; without that, the app shows passages and extracts nothing. Embeddings are chosen separately (bge-m3 locally or OpenAI, [admin.md](admin.md#starting)).
 
 The key comes from the admin area (`/admin`). If none is stored there, `ANTHROPIC_API_KEY` from the environment is used, for example through `keymaster exec`.
 

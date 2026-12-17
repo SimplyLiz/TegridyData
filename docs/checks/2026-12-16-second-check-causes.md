@@ -1,5 +1,7 @@
 # Second check: causes of the false conflicts, and one last test
 
+> **Later:** the app now uses definition V2 instead of V1 (`caf0b85`), and the local model thinks in the second check too. Measured with Qwen in the [night run](2026-12-17-night-run.md), not with Claude.
+
 As of 2026-12-16 · branch `evaluation` · causes read from existing raw data and code, then one last test with Sonnet · adopted in the app afterwards · builds on the [diagnosis](2026-12-16-second-check-diagnosis.md)
 
 **Result.** Extraction and source text are fine in all 9 pairs. The error is in the second check: it lets "document B replaces document A" count as "these two statements answer the same question". Our own instruction for `sameAttribute` says so. The rule that should stop this depends on `sameAttribute`, so it never fires.

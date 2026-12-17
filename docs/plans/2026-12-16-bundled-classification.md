@@ -1,5 +1,7 @@
 # Plan: classify several statements in one call
 
+> **Later:** parked by Lisa on 2026-12-16 (`de904ff`), the branch `buendeln` was removed. Listed in the [research backlog](../RESEARCH-BACKLOG.md#3-speed-and-cost).
+
 As of 2026-12-16 · Branch `buendeln`, from `main` at `1be4454` · Approved by Lisa: build it as an experiment and measure it with Qwen on LisaPC. **Not approved:** any paid call, and any change to how the app classifies.
 
 **Status: parked by Lisa on 2026-12-16.** The three parts under "What gets built" are done. The measurement has not started and needs a new go-ahead, see [roadmap](../ROADMAP.md#later).

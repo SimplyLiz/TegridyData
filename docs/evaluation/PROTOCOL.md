@@ -6,7 +6,7 @@ Three questions, answered separately. A good result on one is no evidence for an
 
 | Level | Question | Evidence |
 |---|---|---|
-| System quality | Does ANCS Demo meet the product requirements? | Section 7, tests and the Novara run |
+| System quality | Does TegridyData meet the product requirements? | Section 7, tests and the Novara run |
 | Answer quality | Are answers correct, complete and verifiable? | Sections 3 and 4 |
 | Architecture | Does the knowledge layer beat good conventional RAG? | B against D, section 2 |
 
@@ -20,8 +20,8 @@ All variants use the same answer model, system prompt, documents, temperature an
 |---|---|---|---|
 | **A** Long context | All active documents in full | No | Runs |
 | **B** Hybrid RAG | The app's search, `TOP_K` | No | Runs |
-| **C** Counterparts only | B, plus the passages of known conflicts that the search missed | No | Built, not measured |
-| **D** Full app | As C | Yes: both sides, state, precedence, evidence | Built, not measured |
+| **C** Counterparts only | B, plus the passages of known conflicts that the search missed | No | Retrieval audit only ([audit](../checks/2026-12-16-retrieval-audit.md)) |
+| **D** Full app | As C | Yes: both sides, state, precedence, evidence | One run against B, read by hand, not graded ([night run](../checks/2026-12-17-night-run.md)) |
 
 - **B against D is the primary comparison.** B is the app's own search, not a weakened one.
 - C separates two possible causes: D is better because the model *sees* more evidence (C also improves), or because it is *told* the state (only D improves). C is diagnostic. It runs on the development cases and the counterevidence stress pack, never on the holdout.
@@ -91,7 +91,7 @@ Reported as absolute numbers with denominator. There is no overall score.
 
 Also read by a person: every false supersession, every invalid citation, and all holdout cases where judge and person disagree. Agreement between judge and person is reported. A second person for conflict and validity cases is desirable; agreement between the two is then reported as well.
 
-Blinding has a limit: conflict notes can influence the wording of D. Labels from the interface are removed, the style stays.
+Blinding has a limit: conflict notes can influence the wording of D. Labels from the interface are removed, the style stays. Outside raters, such as ChatGPT, never get the key of the blinded sample; their ratings stay unchanged and are not ground truth.
 
 **State of the judge, 2026-12-16:** prompt `e03ed6af` is not frozen and is not used for C and D. Measured against reference verdicts for 120 calibration answers, it rejects 18 correct answers and accepts 4 of 12 wrong ones. The reference verdicts come from a Claude session, not from a person. A third version is being built and has not been measured yet: it checks against the documents, uses a fixed list of essential facts per case and has "unsure" as a verdict of its own. It is validated on 20 other development cases, without the holdout. "Unsure" counts as neither right nor wrong, is listed separately and goes to a person. That validation covers answers of A and B only. Before the freeze the judge is also checked on development answers of D that were given conflict notes, because their wording differs.
 
@@ -184,7 +184,7 @@ The requirements are those of the original assignment, received on 2026-12-16. I
 | # | Requirement | Evidence today | Status |
 |---|---|---|---|
 | 1 | Create, rename, delete notebooks | `e2e/notebooks` (mock) | Run against the real server open. The last notebook cannot be deleted, by design |
-| 2 | Upload PDFs and process them | `e2e/belege`, `e2e/quellen` (mock), Novara run with PDF, DOCX and MD | Met. Known defect: two-column PDF D23 |
+| 2 | Upload PDFs and process them | `e2e/belege`, `e2e/quellen` (mock), Novara run with PDF, DOCX and MD | Met. The two-column PDF D23 is fixed (section 9) |
 | 3 | Answers with citations | `e2e/belege`, `e2e/antwort` (mock), Novara run | Met |
 | 4 | Jump from the citation to the passage | `e2e/belege`, `e2e/quellen` (mock), Novara run | Met. Same quote twice in one document (M11) open |
 | 5 | Follow-up questions in the same thread | `e2e/chat`, `e2e/chats` (mock) | Run against the real server open |
@@ -201,7 +201,7 @@ The requirements are those of the original assignment, received on 2026-12-16. I
 
 Release checklist:
 - [x] C and D in the harness, holdout selectable in `run.ts`, `bewerten.ts` and `auswerten.ts`
-- [ ] Development run with A, B, C, D
+- [ ] Development run with A, B, C, D: run on 2026-12-17 (`experiments/variants/results/2026-12-17T02-04-27.294Z.jsonl`), not graded or reported
 - [ ] New judge validated, checked against the manual sample and frozen
 - [ ] Challenge pack: smoke set, then all cases
 - [ ] Novara demo complete in the real app

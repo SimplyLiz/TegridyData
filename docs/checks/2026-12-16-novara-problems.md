@@ -1,5 +1,7 @@
 # Open problems after the Novara acceptance
 
+> **Later:** the limit is now $15 in total and $5 per account, and Sonnet is recommended for the knowledge layer ([claude.md](../architecture/claude.md)). The false conflicts were addressed with definition V2 and thinking in the second check ([night run](2026-12-17-night-run.md)).
+
 As of 2026-12-16 · commit `3edbc3c` · run 3 · Qwen4-35B-A3B on LisaPC
 
 This is a basis for discussion. Nothing proposed here has been built or decided. The runs themselves are recorded in [user/novara.md](../user/novara.md).

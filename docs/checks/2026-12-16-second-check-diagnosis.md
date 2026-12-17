@@ -1,5 +1,7 @@
 # Why does the second check report false conflicts?
 
+> **Later:** continued in [causes and last test](2026-12-16-second-check-causes.md). The app has since changed: thinking in the second check, definition V2 ([night run](2026-12-17-night-run.md)).
+
 As of 2026-12-16 · branch `evaluation` · measurement only, the app is unchanged · Qwen `qwen4-35b-a3b` on LisaPC, one pass per pair at temperature 0
 
 **Result for Qwen: mainly the missing thinking, only partly our definition.** On the 9 pairs where the app's setting reports a false conflict, the narrower definition fixes 2 and thinking fixes 6. Of the 3 left, the narrower definition together with thinking fixes 2 more. No real conflict was lost in any setting that was tested on them. The two missed conflicts are found only with thinking and the register passage together.

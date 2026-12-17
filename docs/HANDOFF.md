@@ -1,6 +1,6 @@
 # Handoff: start of the build
 
-> Current state and order of work: [ROADMAP.md](ROADMAP.md). This file was last fully updated before the journal entries 15 to 21 and is kept for the technical details.
+> **Historical:** the session handoff of 15 and 16 December, kept because the [journal](journal.md) cites it. Not maintained, and much of it is out of date: Claude has been called, phase 3 runs in the app, the product is called TegridyData and is deployed. Current state and open work: [ROADMAP.md](ROADMAP.md). The known gaps below moved to [phase-1.md](architecture/phase-1.md#known-gaps) and [phase-2.md](architecture/phase-2.md#known-gaps).
 
 As of 2026-12-15, the first two points below added on 2026-12-16 · Current plan: [ROADMAP.md](ROADMAP.md)
 
