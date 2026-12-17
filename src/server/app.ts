@@ -32,7 +32,7 @@ import type { Store, User } from '../store/store.ts'
 import { type AdminDeps, adminRoutes } from './admin-routes.ts'
 import { detectKind } from './file-kind.ts'
 import { type ErrorCode, fail, readJson, refuse } from './http.ts'
-import { LoginLimit } from './login-limit.ts'
+import { LoginLimits } from './login-limit.ts'
 import { NO_PASSWORD, passwordCheck } from './password.ts'
 
 export const MAX_FILE_BYTES = 20 * 1024 * 1024
@@ -134,7 +134,7 @@ function displayName(raw: string): string {
 
 export function createApp(deps: AppDeps): Hono<Env> {
   const { store, log } = deps
-  const limit = new LoginLimit()
+  const limit = new LoginLimits()
   const app = new Hono<Env>()
 
   // Das Token ist zufällig und lang, ein einfacher Hash genügt.
@@ -234,7 +234,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
   app.post('/api/login', async (c) => {
     const { name, password } = await readJson(c, loginBody)
     const address = clientAddress(c)
-    const wait = limit.attempt(address)
+    const wait = limit.attempt(address, name)
     if (wait > 0) {
       c.header('Retry-After', String(wait))
       return fail(c, 429, 'Zu viele Fehlversuche. Bitte später erneut versuchen.')
@@ -242,7 +242,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
     const user = store.userByName(name)
     const matches = await passwordCheck(user?.passwordHash ?? NO_PASSWORD)(password)
     if (!user || !matches) return fail(c, 401, 'Name oder Passwort ist falsch.')
-    limit.success(address)
+    limit.success(address, name)
     const token = randomBytes(32).toString('base64url')
     store.createSession(tokenHash(token), user.id, Date.now() + SESSION_SECONDS * 1000)
     setCookie(c, COOKIE, token, {
