@@ -243,6 +243,29 @@ class Driver {
     })
   }
 
+  /** Hat die Quelle nur eine Fassung, steht der Knopf bei ihren Aktionen, sonst in der Zeile. */
+  async openDiff(version: VersionView): Promise<void> {
+    const { sources: all } = await this.notebook()
+    const single = all.some((s) => s.versions.length === 1 && s.versions[0]?.id === version.id)
+    if (single) {
+      await sources(this.page)
+        .getByRole('button', { name: `Aktionen für ${versionTitle(version)}`, exact: true })
+        .click()
+    }
+    const place = single
+      ? sourceItem(this.page, versionTitle(version)).first()
+      : await this.row(version)
+    await place.getByRole('button', { name: 'Änderungen am Wissen' }).click()
+  }
+
+  /** Konflikte einer Antwort. Mehrere geklärte stehen hinter einer Zeile und werden aufgeklappt. */
+  async cards(answer: AnswerView): Promise<Locator> {
+    const article = this.article(answer)
+    const toggle = article.locator('.settled-toggle[aria-expanded="false"]')
+    if ((await toggle.count()) > 0) await toggle.click()
+    return article.locator('.conflict, .conflict-line')
+  }
+
   async versionOf(document: string): Promise<VersionView | undefined> {
     const { sources: all } = await this.notebook()
     return all.flatMap((s) => s.versions).find((v) => documentNumber(v.fileName) === document)
@@ -475,9 +498,7 @@ class Driver {
         `Diff view of ${document} in the UI`,
         `${empty ? 'empty' : 'shows changes'}, as on the server`,
         async () => {
-          await (await this.row(version))
-            .getByRole('button', { name: 'Änderungen am Wissen' })
-            .click()
+          await this.openDiff(version)
           const pane = this.page.getByRole('region', { name: 'Änderungen am Wissen', exact: true })
           await expect(pane.getByRole('heading', { name: versionTitle(version) })).toBeVisible()
           if (empty) await expect(unchanged).toBeVisible({ timeout: UI_MS })
@@ -530,7 +551,7 @@ class Driver {
       )
       if (wanted || !ui.pass) checks.push(ui)
       // Die Preisfrage zeigt in jedem Schritt, wie der Konflikt im Verlauf steht.
-      const card = this.article(answer).locator('.conflict, .conflict-line').first()
+      const card = (await this.cards(answer)).first()
       const price = suite.steps[0]?.questions.find((q) => q.status === 'widerspruch')?.id
       if (wanted || (id === price && (await card.count()) > 0)) {
         await (wanted ? this.article(answer) : card).scrollIntoViewIfNeeded()
@@ -620,15 +641,17 @@ class Driver {
   ): Promise<Check> {
     const article = this.article(answer)
     const count = answer.knowledge?.conflicts.length ?? 0
-    const cards = article.locator('.conflict, .conflict-line')
     const check = await uiCheck(
       'Answer in the UI',
       `final, ${count} conflicts shown, as on the server`,
       async () => {
         await expect(article).toBeVisible({ timeout: UI_MS })
-        await expect(cards).toHaveCount(count, { timeout: UI_MS })
+        await expect(async () => {
+          await expect(await this.cards(answer)).toHaveCount(count, { timeout: 1_000 })
+        }).toPass({ timeout: UI_MS })
       },
     )
+    const cards = await this.cards(answer)
     if (count > 0) await attempt(() => cards.first().scrollIntoViewIfNeeded({ timeout: UI_MS }))
     screenshots.push(await this.shot(step.id, id))
     return check
