@@ -26,7 +26,7 @@ The key comes from the admin area (`/admin`). If none is stored there, `ANTHROPI
    Only Lisa decides this. No script or server calls it.
 2. **Each document is started by hand.** With Claude as the knowledge model, an uploaded document becomes searchable as usual, but is not extracted. It shows "Noch nicht ausgewertet, denn das kostet Geld", and "Wiederholen" starts exactly this document. New versions work the same way.
 3. **A restart starts nothing.** Interrupted runs wait for a click. If the model or a prompt changes, finished documents keep their old results instead of being extracted again. To renew one, delete the source and upload it again.
-4. **$3 in total**, see "Cost limit".
+4. **$15 in total**, see "Cost limit".
 
 The app does not estimate the price of a document before the start. For orientation: with Qwen's token counts, a Novara document of about 70,000 tokens in and 6,000 out costs about $0.01 with Haiku and $0.20 with Sonnet. That was calculated without thinking, which adds about $0.01 per second check.
 
@@ -48,9 +48,9 @@ Order: read the key, reserve the worst case, send, count. All calls are streamed
 - **Prompt cache:** instructions are cached from the second call with the same instructions and schema. Writing costs a quarter more than normal input, so a single call would lose money. The second check has its own schema for every pair (it names both statements), so it never uses the cache. Whether the instructions are long enough for the cache has not been measured.
 
 ## Cost limit
-`LIMIT_USD = 3` in `src/admin/budget.ts`. It covers everything together: server, scripts, all data folders, all restarts. The count is in `~/.ancs/claude-budget.db`, deliberately outside the data folder, because an empty app would otherwise start at zero. There is no variable to raise it; that takes a change in the code. Deleting the file resets the count.
+`LIMIT_USD = 15` in `src/admin/budget.ts`, three accounts at `ACCOUNT_LIMIT_USD` each. It covers everything together: server, scripts, all data folders, all restarts. The count is in `~/.ancs/claude-budget.db`, deliberately outside the data folder, because an empty app would otherwise start at zero. There is no variable to raise it; that takes a change in the code. Deleting the file resets the count.
 
-**Per account:** `ACCOUNT_LIMIT_USD = 5` in the same file, in total and not per month, on top of the limits above. As long as `LIMIT_USD` is lower, the total stops calls first. Answers and document evaluation count for the owner of the notebook (`src/admin/account.ts`). On the server, a call without an account is refused. Scripts work for nobody and only have the total limit. Calls from before this limit belong to no account.
+**Per account:** `ACCOUNT_LIMIT_USD = 5` in the same file, in total and not per month, on top of the limits above. Answers and document evaluation count for the owner of the notebook (`src/admin/account.ts`). On the server, a call without an account is refused. Scripts work for nobody and only have the total limit. Calls from before this limit belong to no account.
 
 **Document length:** `MAX_TEXT_CHARS = 100,000` in `src/import/queue.ts`, checked after reading and before anything is embedded or evaluated. The file size says little about the cost: a 20 MB text file would otherwise pass.
 

@@ -22,7 +22,7 @@ const call = {
   attempts: 3,
 } as const
 
-test('das Limit beträgt drei Dollar', () => expect(LIMIT_USD).toBe(3))
+test('das Limit beträgt fünfzehn Dollar, drei Konten zu je fünf', () => expect(LIMIT_USD).toBe(15))
 
 test('ohne Freigabe geht nichts hinaus', () => {
   const budget = open()

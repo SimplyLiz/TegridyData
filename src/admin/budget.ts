@@ -8,8 +8,8 @@ import type { TokenCounts, UsagePurpose } from '../shared/admin.ts'
 import { currentAccount } from './account.ts'
 import { costUsd } from './prices.ts'
 
-/** Für alle Läufe, Skripte und Datenordner auf diesem Rechner zusammen. Erhöhen heißt: hier ändern. */
-export const LIMIT_USD = 3
+/** Für alle Läufe, Skripte und Datenordner auf diesem Rechner zusammen: drei Konten zu je `ACCOUNT_LIMIT_USD`. Erhöhen heißt: hier ändern. */
+export const LIMIT_USD = 15
 
 /** Je Konto, insgesamt und nicht je Monat. Gilt zusätzlich zu `LIMIT_USD` und den Freigaben. */
 export const ACCOUNT_LIMIT_USD = 5
