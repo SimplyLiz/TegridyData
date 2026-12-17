@@ -112,6 +112,26 @@ describe('kein Konflikt', () => {
       findConflicts(stock, computeStates(stock), topics(' gegenstand des beschlusses')),
     ).toMatchObject([{ claimIds: ['A', 'B'], status: 'aufgelöst' }])
   })
+
+  it('wird Verträgliches zu verschiedenen Merkmalen nicht zum Konflikt, wenn sein Beleg wegfällt', () => {
+    // Novara: Dokument 08 abgewählt, „54 €“ stand plötzlich gegen „Geschäftsjahr 2027“.
+    const claims = [
+      testClaim('A', { attribute: 'Preis' }),
+      testClaim('B', { attribute: 'Geschäftsjahr' }),
+      'C',
+    ]
+    const stock = testStock(claims, [rel('A vereinbar B', 'vC')], { off: ['vC'] })
+    expect(short(stock)).toEqual([])
+    expect(computeStates(stock).claims.get('A')?.state).not.toBe('umstritten')
+    const same = [
+      testClaim('A', { attribute: 'Preis' }),
+      testClaim('B', { attribute: ' preis' }),
+      'C',
+    ]
+    expect(short(testStock(same, [rel('A vereinbar B', 'vC')], { off: ['vC'] }))).toEqual([
+      ['A B', 'offen', null],
+    ])
+  })
 })
 
 describe('zu klären und entschieden', () => {

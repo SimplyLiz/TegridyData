@@ -8,6 +8,8 @@ export interface Claim {
   versionId: string
   modality: Modality
   supported: Supported
+  /** Merkmal der Aussage. Fehlt es, gelten zwei Aussagen als zum selben Merkmal. */
+  attribute?: string
 }
 
 interface RelationBase {
@@ -159,6 +161,9 @@ export function computeStates(input: StateInput): StateResult {
   const hasEffect = (id: string) => isActive(id) && claims.get(id)?.supported !== 'nein'
   const holds = (id: string) => claims.get(id)?.modality === 'gilt'
   const isUnchecked = (id: string) => claims.get(id)?.supported === 'ungeprüft'
+  const topic = (id: string) => claims.get(id)?.attribute?.trim().toLowerCase()
+  const sameTopic = (a: string, b: string) =>
+    topic(a) === undefined || topic(b) === undefined || topic(a) === topic(b)
 
   const pairs = new Map<string, Pair>()
   function pairOf(a: string, b: string): Pair {
@@ -215,8 +220,12 @@ export function computeStates(input: StateInput): StateResult {
         evidenceVersionIds.every((v) => input.activeVersionIds.has(v))
       if (kind === 'unklar') unclear.push(id)
       else if (kind === 'widerspricht') contradicting.push(id)
-      else if (kind === 'vereinbar') (proven ? compatible : contradicting).push(id)
-      else if (kind === 'löst ab') {
+      else if (kind === 'vereinbar') {
+        // Ohne Beleg fällt nur die Klärung zweier Werte desselben Merkmals weg. Bei verschiedenen
+        // Merkmalen stand nie ein Streit im Raum, wie in `findConflicts`.
+        if (proven) compatible.push(id)
+        else if (sameTopic(a, b)) contradicting.push(id)
+      } else if (kind === 'löst ab') {
         if (!proven || isUnchecked(a) || isUnchecked(b)) contradicting.push(id)
         else if (hasEffect(a) && holds(a)) {
           const partial = relation.extent === 'teilweise'
