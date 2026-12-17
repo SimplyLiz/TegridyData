@@ -88,8 +88,21 @@ log(
 )
 const openAiModel = isOpenAiEmbedding(embeddings) ? embeddings : undefined
 const recordUsage = usageRecorder(store.admin, log)
+/** Eine Kostenbremse für alles Bezahlte, erst geöffnet, wenn etwas Bezahltes eingestellt ist. */
+let paid: Budget | undefined
+const paidBudget = (): Budget =>
+  (paid ??= new Budget({
+    path: budgetPath(),
+    accountLimitUsd: ACCOUNT_LIMIT_USD,
+    run: env.ANCS_CLAUDE_RUN || `server ${new Date().toISOString()}`,
+  }))
 const embedder = openAiModel
-  ? openAiEmbedder({ model: openAiModel, apiKey: () => keys.reveal('openai'), recordUsage })
+  ? openAiEmbedder({
+      model: openAiModel,
+      apiKey: () => keys.reveal('openai'),
+      recordUsage,
+      budget: paidBudget(),
+    })
   : ollamaEmbedder({ ...(env.OLLAMA_URL && { baseUrl: env.OLLAMA_URL }), recordUsage })
 if (openAiModel && !keys.reveal('openai')) {
   log('Kein lesbarer OpenAI-Schlüssel: Importe scheitern, bis er im Admin-Bereich hinterlegt ist')
@@ -120,11 +133,7 @@ const answerEndpoint = running.answerModel.source === 'default' ? endpoint : nul
 const knowledgeEndpoint = running.knowledgeModel.source === 'default' ? endpoint : null
 const claude = (claudeAnswers || claudeKnowledge) && {
   apiKey: () => keys.reveal('anthropic') ?? (env.ANTHROPIC_API_KEY || null),
-  budget: new Budget({
-    path: budgetPath(),
-    accountLimitUsd: ACCOUNT_LIMIT_USD,
-    run: env.ANCS_CLAUDE_RUN || `server ${new Date().toISOString()}`,
-  }),
+  budget: paidBudget(),
   recordUsage,
   log,
 }

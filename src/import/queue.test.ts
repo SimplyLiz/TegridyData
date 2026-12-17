@@ -2,6 +2,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { currentAccount } from '../admin/account.ts'
 import { ExtractError, type Extractor } from '../extract/extract.ts'
 import { txtExtractor } from '../extract/txt.ts'
 import { searchInput } from '../passages/input.ts'
@@ -43,6 +44,25 @@ describe('Ablauf', () => {
         'Ordnung > Urlaub > Übertrag\n\n## Übertrag\n\nBis 31. März.',
       ],
     ])
+  })
+
+  it('indexiert unter dem Konto des Notebooks, damit bezahlte Embeddings dessen Grenze treffen', async () => {
+    const accounts: (string | null)[] = []
+    const inner = fakeEmbedder()
+    const t = setup({
+      embedder: {
+        model: inner.model,
+        embed: (texts, kind) => {
+          accounts.push(currentAccount())
+          return inner.embed(texts, kind)
+        },
+      },
+    })
+    t.register('Ordnung.txt', 'Text')
+    t.imports.wake(t.notebookId)
+    await t.imports.idle()
+    expect(accounts).toEqual([t.store.ownerOf(t.notebookId)])
+    expect(accounts[0]).not.toBeNull()
   })
 
   it('bildet Eingabe und Hash fest', () => {

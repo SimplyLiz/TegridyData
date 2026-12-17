@@ -1,4 +1,4 @@
-/** Harte Obergrenze für alles, was Claude kostet. Vertrag: docs/architecture/claude.md */
+/** Harte Obergrenze für alles, was Geld kostet: Claude und OpenAI-Embeddings. Vertrag: docs/architecture/claude.md */
 import { mkdirSync } from 'node:fs'
 import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -15,13 +15,14 @@ export const LIMIT_USD = 15
 export const ACCOUNT_LIMIT_USD = 5
 
 /** Wofür Lisa Geld einzeln freigibt. Ohne Freigabe geht kein Aufruf hinaus. */
-export const USE_CASES = ['antworten', 'wissen', 'gegenpruefung'] as const
+export const USE_CASES = ['antworten', 'wissen', 'gegenpruefung', 'embeddings'] as const
 export type UseCase = (typeof USE_CASES)[number]
 
 /** Absichtlich nicht im Datenordner: Eine leere App finge sonst wieder bei null an. */
 export const budgetPath = (): string => join(homedir(), '.ancs', 'claude-budget.db')
 
-const PROVIDER = 'anthropic'
+/** Bezahlte Anbieter. Lokale Modelle kosten nichts und laufen nicht durch das Budget. */
+export type PaidProvider = 'anthropic' | 'openai'
 
 export class BudgetError extends Error {
   override name = 'BudgetError'
@@ -35,6 +36,8 @@ export class AccountLimitError extends BudgetError {
 export interface PlannedCall {
   useCase: UseCase
   purpose: UsagePurpose
+  /** Ohne Angabe Anthropic. */
+  provider?: PaidProvider
   model: string
   /** Obergrenze für einen einzelnen Versuch. */
   worst: TokenCounts
@@ -175,8 +178,15 @@ export class Budget {
   }
 
   /** Wirft `BudgetError`, wenn der schlimmste Fall nicht mehr passt. Dann darf nichts hinausgehen. */
-  reserve({ useCase, purpose, model, worst, attempts }: PlannedCall): Reservation {
-    const single = costUsd(PROVIDER, model, worst)
+  reserve({
+    useCase,
+    purpose,
+    provider = 'anthropic',
+    model,
+    worst,
+    attempts,
+  }: PlannedCall): Reservation {
+    const single = costUsd(provider, model, worst)
     if (single === null) {
       throw new BudgetError(`Für ${model} ist kein Preis hinterlegt, der Aufruf unterbleibt.`)
     }
@@ -213,7 +223,7 @@ export class Budget {
     return {
       settle: ({ usage, unanswered, ok }) => {
         const tokens = usage ?? NO_TOKENS
-        const cost = (costUsd(PROVIDER, model, tokens) ?? 0) + unanswered * single
+        const cost = (costUsd(provider, model, tokens) ?? 0) + unanswered * single
         this.#db
           .prepare(
             `UPDATE call SET status = ?, cost_usd = ?, input_tokens = ?, output_tokens = ?,

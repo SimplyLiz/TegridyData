@@ -17,7 +17,7 @@ import type {
 import type { AdminStore } from '../store/admin.ts'
 import type { Env } from './app.ts'
 import { fail, readJson } from './http.ts'
-import { LoginLimit } from './login-limit.ts'
+import { LoginLimit, LoginLimits } from './login-limit.ts'
 import { passwordCheck } from './password.ts'
 
 const COOKIE = 'ancs_admin'
@@ -53,7 +53,7 @@ const USAGE_DAYS = new Map<string | undefined, UsageDays>([
 /** Alles unter /api/admin. Herkunft, Größe und normale Session prüft `app.ts` davor. */
 export function adminRoutes(deps: AdminRouteDeps): Hono<Env> {
   const { store, keys, models, sessionHash, clientAddress } = deps
-  const loginLimit = new LoginLimit()
+  const loginLimit = new LoginLimits()
   const testLimit = new LoginLimit()
   const cookie = { path: '/api/admin', secure: deps.secureCookie }
   const app = new Hono<Env>()
@@ -82,13 +82,13 @@ export function adminRoutes(deps: AdminRouteDeps): Hono<Env> {
     const user = c.get('user')
     if (!user.admin) return fail(c, 403, 'Dieses Konto hat keinen Zugang zum Admin-Bereich.')
     const address = clientAddress(c)
-    const wait = loginLimit.attempt(address)
+    const wait = loginLimit.attempt(address, user.id)
     if (wait > 0) {
       return tooMany(c, wait, 'Zu viele Fehlversuche. Bitte später erneut versuchen.')
     }
     if (!(await passwordCheck(user.passwordHash)(password)))
       return fail(c, 403, 'Das Passwort ist falsch.')
-    loginLimit.success(address)
+    loginLimit.success(address, user.id)
     const token = randomBytes(32).toString('base64url')
     const expiresAt = Date.now() + SESSION_SECONDS * 1000
     // Die normale Session kann während der Prüfung geendet haben.

@@ -5,7 +5,7 @@ import type { Extractor } from '../extract/extract.ts'
 import { txtExtractor } from '../extract/txt.ts'
 import type { AnswerStreamEvent, AnswerView, NotebookView } from '../shared/api.ts'
 import { createApp, MAX_FILE_BYTES } from './app.ts'
-import { MAX_FAILURES, WINDOW_MS } from './login-limit.ts'
+import { ACCOUNT_MAX_FAILURES, MAX_FAILURES, WINDOW_MS } from './login-limit.ts'
 import { hashPassword, passwordCheck } from './password.ts'
 import { fakeEmbedder, scriptedModel, setup } from './test-setup.ts'
 
@@ -212,6 +212,22 @@ describe('Login', () => {
     for (let i = 0; i < MAX_FAILURES; i++) await from(`9.9.9.${i}, 2.2.2.2`)
     expect((await from('8.8.8.8, 2.2.2.2')).status).toBe(429)
     expect((await from('8.8.8.8, 3.3.3.3')).status).toBe(401)
+  })
+
+  it('begrenzt Fehlversuche je Konto, auch über viele Adressen', async () => {
+    const t = await start({ loggedOut: true, trustProxy: true })
+    const from = (ip: string, password = 'falsch') =>
+      t.login(password, { headers: { 'x-forwarded-for': ip } })
+    for (let i = 0; i < ACCOUNT_MAX_FAILURES; i++) {
+      expect((await from(`7.7.${i}.1`)).status).toBe(401)
+    }
+    expect((await from('7.7.99.1', PASSWORD)).status).toBe(429)
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.now() + WINDOW_MS + 1000 })
+    try {
+      expect((await from('7.7.99.1', PASSWORD)).status).toBe(200)
+    } finally {
+      vi.useRealTimers()
+    }
   })
 })
 

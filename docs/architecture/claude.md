@@ -18,7 +18,7 @@ The key comes from the admin area (`/admin`). If none is stored there, `ANTHROPI
 ## Safeguards against a cost explosion
 **Where the money goes.** A question never sends all documents: only the passages the search finds (10, plus a few keyword hits and, for questions about a section number, that section), known conflicts and at most 10 earlier turns. The expensive part is the knowledge layer. It reads every passage once and then compares every statement with up to 10 candidates, about 95 % of the input tokens in Novara run 3. That is a one-time cost per document, but it used to start by itself.
 
-1. **Nothing is released by default.** Switching Claude on is not enough. Each use case needs its own amount: `antworten` (answers), `wissen` (knowledge layer), `gegenpruefung` (pair script). Without it, nothing is sent.
+1. **Nothing is released by default.** Switching Claude on is not enough. Each use case needs its own amount: `antworten` (answers), `wissen` (knowledge layer), `gegenpruefung` (pair script), `embeddings` (OpenAI embeddings for imports and search). Without it, nothing is sent. OpenAI embeddings run through the same budget: before each batch they reserve one token per UTF-8 byte, the most a text can have, and settle with the tokens OpenAI reports. They count against the account limit and the $15 like Claude calls.
    ```sh
    pnpm claude:freigeben wissen 0.10    # replaces what is left of the previous release
    pnpm claude:freigeben wissen 0       # takes it back
