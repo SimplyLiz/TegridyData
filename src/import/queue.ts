@@ -89,9 +89,13 @@ export class ImportQueue {
     while (this.#running.size > 0) await Promise.all(this.#running.values())
   }
 
-  /** Ab jetzt kein Schreibzugriff mehr. Der Stand bleibt `laeuft` und wird beim Start fortgesetzt. */
+  /**
+   * Geordnetes Ende: Laufende Importe warten wieder und werden beim Start fortgesetzt, ohne als
+   * Absturz zu zählen. Danach kein Schreibzugriff mehr.
+   */
   stop(): void {
     this.#stopped = true
+    this.#store.pauseImports()
   }
 
   async #work(notebookId: string): Promise<void> {
