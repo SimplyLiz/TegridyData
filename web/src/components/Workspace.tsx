@@ -20,7 +20,7 @@ import type { NotebookState } from '../hooks/useNotebook.ts'
 import { usePanes } from '../hooks/usePanes.ts'
 import type { useUploads } from '../hooks/useUploads.ts'
 import { numberCitations } from '../lib/answer.ts'
-import { coverageOf } from '../lib/knowledge.ts'
+import { coverageOf, pendingOf } from '../lib/knowledge.ts'
 import { titlesOf } from '../lib/title.ts'
 import { Chat } from './Chat.tsx'
 import { Evidence, type Opened } from './Evidence.tsx'
@@ -191,7 +191,13 @@ export function Workspace(props: Props) {
     ...(panes.evidenceWidth && { '--beleg-breite': `${panes.evidenceWidth}px` }),
   } as CSSProperties
 
-  const areas: { id: string; label: string; current: boolean; onShow: () => void }[] = [
+  const areas: {
+    id: string
+    label: string
+    pending?: ReturnType<typeof pendingOf>
+    current: boolean
+    onShow: () => void
+  }[] = [
     {
       id: 'quellen',
       label: 'Quellen',
@@ -207,6 +213,7 @@ export function Workspace(props: Props) {
     {
       id: 'konflikte',
       label: 'Konflikte',
+      pending: pendingOf(knowledge.view),
       current: area === 'mitte' && !inChat,
       onShow: () => (inChat ? show({ kind: 'übersicht' }) : setArea('mitte')),
     },
@@ -330,7 +337,7 @@ export function Workspace(props: Props) {
         )}
         {evidenceShown && opened.kind !== 'document' && <Thread />}
         <nav className="areas" aria-label="Bereiche">
-          {areas.map(({ id, label, current, onShow }) => (
+          {areas.map(({ id, label, pending, current, onShow }) => (
             <button
               key={id}
               type="button"
@@ -338,6 +345,12 @@ export function Workspace(props: Props) {
               onClick={onShow}
             >
               {label}
+              {pending && (
+                <span className="badge">
+                  {pending.count}
+                  <span className="sr-only"> {pending.label}</span>
+                </span>
+              )}
             </button>
           ))}
         </nav>

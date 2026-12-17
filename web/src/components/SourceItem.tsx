@@ -10,7 +10,7 @@ import {
   importSteps,
   isImporting,
 } from '../lib/format.ts'
-import { isReconciled, runOf, versionStatus } from '../lib/knowledge.ts'
+import { isReconciled, type KnowledgeSource, runOf, versionStatus } from '../lib/knowledge.ts'
 import { fileTitle, versionTitle } from '../lib/title.ts'
 import { FilePicker } from './FilePicker.tsx'
 import { Icon } from './Icon.tsx'
@@ -37,6 +37,7 @@ export function SourceItem(props: Props) {
   const [panel, setPanel] = useState<'zu' | 'aktionen' | 'loeschen'>('zu')
   const [showOlder, setShowOlder] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const { knowledge, show } = useKnowledgeContext()
   const keep = useRef<HTMLButtonElement>(null)
   const more = useRef<HTMLButtonElement>(null)
   const [newest, ...older] = source.versions
@@ -82,6 +83,7 @@ export function SourceItem(props: Props) {
     <VersionRow
       version={version}
       number={source.versions.length - source.versions.indexOf(version)}
+      single={source.versions.length === 1}
       label={label}
       open={version.documentTextId !== null && version.documentTextId === openTextId}
       onSelect={(selected) => void select(version, selected)}
@@ -112,6 +114,18 @@ export function SourceItem(props: Props) {
       <div id={panelId} hidden={panel === 'zu'} className="source-panel">
         {panel === 'aktionen' && (
           <div className="row-actions">
+            <p className="version-meta">
+              {kindLabel(newest.kind)}, hinzugefügt am {formatDateTime(newest.createdAt)}
+            </p>
+            {source.versions.length === 1 && hasChanges(newest, knowledge) && (
+              <button
+                type="button"
+                className="button small"
+                onClick={() => show({ kind: 'diff', versionId: newest.id })}
+              >
+                Änderungen am Wissen
+              </button>
+            )}
             <FilePicker
               onFiles={(files) => {
                 onNewVersion(files)
@@ -217,8 +231,14 @@ export function SourceItem(props: Props) {
   )
 }
 
+/** Ob sich zeigen lässt, was die Fassung am Wissen geändert hat. */
+const hasChanges = (version: VersionView, { view, unsupported }: KnowledgeSource) =>
+  !unsupported && view?.available !== false && isReconciled(runOf(view, version.id))
+
 interface VersionRowProps {
   version: VersionView
+  /** Einzige Fassung ihrer Quelle. Art und Datum stehen dann nur bei den Aktionen. */
+  single: boolean
   /** Zählt ab der ältesten Fassung. */
   number: number
   label: string
@@ -229,7 +249,7 @@ interface VersionRowProps {
 }
 
 function VersionRow(props: VersionRowProps) {
-  const { version, number, label, open, onSelect, onRetry, onOpen } = props
+  const { version, single, number, label, open, onSelect, onRetry, onOpen } = props
   const searchable = version.import.status === 'durchsuchbar'
   return (
     <div className="version">
@@ -247,16 +267,16 @@ function VersionRow(props: VersionRowProps) {
           className="version-title"
           disabled={version.documentTextId === null}
           aria-current={open || undefined}
+          title={`${version.fileName}, hinzugefügt am ${formatDateTime(version.createdAt)}`}
           onClick={onOpen}
         >
           {label}
         </button>
-        <p
-          className="version-meta"
-          title={`${version.fileName}, hinzugefügt am ${formatDateTime(version.createdAt)}`}
-        >
-          {kindLabel(version.kind)}, Fassung {number}, {formatRecent(version.createdAt)}
-        </p>
+        {!single && (
+          <p className="version-meta">
+            Fassung {number}, {formatRecent(version.createdAt)}
+          </p>
+        )}
         {version.pagesWithoutText.length > 0 && (
           <p className="unreadable">
             {version.pagesWithoutText.length === 1 ? 'Seite' : 'Seiten'}{' '}
@@ -265,7 +285,7 @@ function VersionRow(props: VersionRowProps) {
           </p>
         )}
         <ImportProgress view={version.import} />
-        {searchable && <KnowledgeStatus version={version} />}
+        {searchable && <KnowledgeStatus version={version} single={single} />}
         {version.import.status === 'fehler' && version.import.retryable && (
           <button type="button" className="button small" onClick={onRetry}>
             Erneut versuchen
@@ -277,7 +297,7 @@ function VersionRow(props: VersionRowProps) {
 }
 
 /** Erschließen läuft nach dem Import. Durchsuchbar ist die Fassung dann schon. */
-function KnowledgeStatus({ version }: { version: VersionView }) {
+function KnowledgeStatus({ version, single }: { version: VersionView; single: boolean }) {
   const { knowledge, show } = useKnowledgeContext()
   const [error, setError] = useState<string | null>(null)
   const { text, tone } = versionStatus(version, knowledge)
@@ -285,7 +305,7 @@ function KnowledgeStatus({ version }: { version: VersionView }) {
   const available = !knowledge.unsupported && knowledge.view?.available !== false
   return (
     <>
-      <p className="knowledge-status" data-tone={tone}>
+      <p className={tone === 'normal' ? 'sr-only' : 'knowledge-status'} data-tone={tone}>
         {text}
       </p>
       {available && tone === 'läuft' && run && run.total > 0 && (
@@ -311,7 +331,7 @@ function KnowledgeStatus({ version }: { version: VersionView }) {
           Erschließen wiederholen
         </button>
       )}
-      {available && isReconciled(run) && (
+      {!single && hasChanges(version, knowledge) && (
         <button
           type="button"
           className="link small-link"

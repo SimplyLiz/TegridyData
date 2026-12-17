@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { ConflictView } from '../../../../src/shared/knowledge.ts'
 import {
   conflictTitle,
@@ -22,10 +23,9 @@ export function StatusTag({ conflict, text }: { conflict: ConflictView; text?: s
   )
 }
 
-/** Konflikt in einer Antwort. Offen steht er mit beiden Werten da, erledigt in einer Zeile. */
+/** Offener Konflikt in einer Antwort, mit beiden Werten. */
 export function ConflictCard({ conflict }: { conflict: ConflictView }) {
   const { show } = useKnowledgeContext()
-  if (!isOpen(conflict)) return <SettledConflict conflict={conflict} />
   return (
     <section className="conflict" aria-label={`Konflikt: ${topicOf(conflict)}`}>
       <header>
@@ -58,7 +58,32 @@ export function ConflictCard({ conflict }: { conflict: ConflictView }) {
   )
 }
 
-export function SettledConflict({ conflict }: { conflict: ConflictView }) {
+/** Geklärte Konflikte einer Antwort. Mehrere stehen hinter einer Zeile, damit die Antwort vorn bleibt. */
+export function SettledConflicts({ conflicts }: { conflicts: ConflictView[] }) {
+  const [shown, setShown] = useState(false)
+  const lines = conflicts.map((conflict) => (
+    <SettledConflict key={conflict.id} conflict={conflict} />
+  ))
+  if (conflicts.length < 2) return lines
+  const resolved = conflicts.every(({ status }) => status === 'aufgelöst')
+  return (
+    <div className="settled">
+      <button
+        type="button"
+        className="settled-toggle"
+        aria-expanded={shown}
+        onClick={() => setShown(!shown)}
+      >
+        <Icon name="check" />
+        {conflicts.length} Konflikte {resolved ? 'aufgelöst' : 'geklärt'}
+        <Icon name="down" />
+      </button>
+      {shown && lines}
+    </div>
+  )
+}
+
+function SettledConflict({ conflict }: { conflict: ConflictView }) {
   const { show } = useKnowledgeContext()
   const [evidence] = conflict.evidence
   return (

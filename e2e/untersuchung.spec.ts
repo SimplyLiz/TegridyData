@@ -72,7 +72,11 @@ test('offen: beide Aussagen gleichwertig, Quellen kommen danach zurück', async 
 test('schmal: Aussagen untereinander, Beleg öffnet das ganze Fenster', async ({ page }) => {
   await uploadNovara(page, '03', '04')
   await page.setViewportSize({ width: 390, height: 844 })
-  await page.getByRole('navigation', { name: 'Bereiche' }).getByText('Konflikte').click()
+  const tab = page.getByRole('navigation', { name: 'Bereiche' }).getByRole('button', {
+    name: /^Konflikte/,
+  })
+  await expect(tab).toHaveText('Konflikte1 offen')
+  await tab.click()
   await page.getByRole('button', { name: 'Konflikt untersuchen', exact: true }).click()
   const view = investigation(page)
   const [first, second] = await Promise.all(

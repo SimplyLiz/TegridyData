@@ -46,18 +46,30 @@ describe('Markdown', () => {
 
   it('setzt Belege hinter das letzte sichtbare Zeichen ihres Stücks', () => {
     expect(render([{ text: 'Es sind **62 €**', after: chip(1) }, { text: ' im Monat.' }])).toBe(
-      '<p>Es sind <strong>62 €<i>1</i></strong> im Monat.</p>',
+      '<p>Es sind <strong>62 <span class="held">€<i>1</i></span></strong> im Monat.</p>',
     )
     expect(
       render([
         { text: '- a\n', after: chip(1) },
         { text: '- b', after: chip(2) },
       ]),
-    ).toBe('<ul><li><p>a<i>1</i></p></li><li><p>b<i>2</i></p></li></ul>')
+    ).toBe(
+      '<ul><li><p><span class="held">a<i>1</i></span></p></li><li><p><span class="held">b<i>2</i></span></p></li></ul>',
+    )
     const table = [{ text: '| A |\n|---|\n| x |\n', after: chip(1) }, { text: '| y |' }]
-    expect(render(table)).toContain('<td>x<i>1</i></td></tr><tr><td>y</td>')
+    expect(render(table)).toContain(
+      '<td><span class="held">x<i>1</i></span></td></tr><tr><td>y</td>',
+    )
     expect(render([{ text: '[a](https://x.y)', after: chip(1) }])).toContain('a</a><i>1</i>')
     expect(render([{ text: '', after: chip(1) }, { text: 'a' }])).toBe('<p><i>1</i></p><p>a</p>')
+  })
+
+  it('hält Belege am letzten Wort, außer es ist sehr lang', () => {
+    expect(render([{ text: 'Es gilt weiter.', after: chip(1) }])).toBe(
+      '<p>Es gilt <span class="held">weiter.<i>1</i></span></p>',
+    )
+    const long = 'x'.repeat(40)
+    expect(render([{ text: long, after: chip(1) }])).toBe(`<p>${long}<i>1</i></p>`)
   })
 
   it('gestaltet Stücke auch über Auszeichnungen hinweg', () => {

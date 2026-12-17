@@ -223,8 +223,22 @@ class Renderer {
       current = next
       const after = anchors?.get(index)
       if (after) {
-        push(index + 1)
-        output.push(...after)
+        const word = /\S+$/.exec(node.value.slice(from, index + 1))
+        // Ein sehr langes Wort, etwa eine Adresse, muss umbrechen können.
+        if (word && word[0].length <= longestHeld) {
+          push(from + word.index)
+          const held = output.length
+          push(index + 1)
+          output.push(
+            <span key={`held-${index}`} className="held">
+              {output.splice(held)}
+              {after}
+            </span>,
+          )
+        } else {
+          push(index + 1)
+          output.push(...after)
+        }
       }
     }
     push(node.value.length)
@@ -263,6 +277,9 @@ class Renderer {
     return this.ranges.find(({ start, end }) => position >= start && position < end)
   }
 }
+
+/** Bis zu dieser Länge bleibt ein Wort mit seinen Belegnummern in einer Zeile. */
+const longestHeld = 24
 
 interface MarkedProps {
   children: string
