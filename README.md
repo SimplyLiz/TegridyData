@@ -104,7 +104,7 @@ Details: [How it works](docs/user/how-it-works.md), [Architecture](docs/user/arc
 
 ## Results
 
-Measured with the local Qwen model only, on 40 self-written development cases; nothing measured with Claude yet. Giving the model only what the app's search finds needs 18 % of the input tokens of giving it all documents, at about the same quality. A first, unblinded look at answers with the knowledge layer added found 5 better, 2 slightly worse, the rest equal. Both are small, exploratory results.
+Measured with the local Qwen model only, on 40 self-written development cases; no end-to-end answer benchmark with Claude yet (only the contradiction check, see above). Giving the model only what the app's search finds needs 18 % of the input tokens of giving it all documents, at about the same quality. A first, unblinded look at answers with the knowledge layer added found 5 better, 2 slightly worse, the rest equal. Both are small, exploratory results.
 
 All figures, including the bad ones, and how to reproduce them: [Tests and benchmarks](docs/user/benchmarks.md).
 
