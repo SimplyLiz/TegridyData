@@ -217,6 +217,9 @@ describe('Einordnung', () => {
       'Preisänderungen vorbehalten.',
       'Änderungen vorbehalten.',
       'Die Werte wurden nicht geändert.',
+      'Wie geht man vor?',
+      'Gehen Sie wie folgt vor:',
+      'So geht man bei einem Ausfall vor.',
       'Die Lösung kostet ab 62 Euro.',
       'Es dürfen nicht mehr als 5 Lampen an einem Kreis hängen.',
     ]
@@ -230,6 +233,7 @@ describe('Einordnung', () => {
       'Blatt LX-01 ist abgelo\u0308st.',
       'Massgeblich ist nur dieses Blatt.',
       'Bei Abweichungen geht dieses Blatt vor.',
+      'Diese Regelung geht der Betriebsvereinbarung vor.',
     ]
     for (const note of proven) expect([note, await kindFor(note)]).toEqual([note, ['löst ab']])
   })

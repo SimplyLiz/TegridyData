@@ -489,7 +489,8 @@ const REPLACES = new RegExp(
     String.raw`(?<!${START}nicht\s+)${START}(?:ab)?(?:geändert|änder(?:t|n|te|ten|ung|ungen))${END}(?!\s+vorbehalten)`,
     separable('lös(?:t|en|te|ten)', 'ab'),
     separable('heb(?:t|en)|hob(?:en)?', 'auf'),
-    separable('geh(?:t|en)|ging(?:en)?', 'vor'),
+    // „geht dieses Blatt vor.“, aber nicht „Wie geht man vor?“ oder „Gehen Sie wie folgt vor:“.
+    String.raw`${START}(?:geh(?:t|en)|ging(?:en)?)${END}(?:(?!${START}(?:man|wie|so)${END})[^.;!?])*?${START}vor(?=\s*(?:[.,;:!)]|$))`,
   ].join('|'),
   'iu',
 )
