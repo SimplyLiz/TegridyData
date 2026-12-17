@@ -17,7 +17,7 @@ The image sets `ANCS_START=demo`, `ANCS_TRUST_PROXY=1` and `ANCS_RESTART_ON_SETT
 ## Update
 
 ```sh
-git archive hetzner | ssh klippster 'tar -x -C /opt/tegridydata'
+git archive main | ssh klippster 'tar -x -C /opt/tegridydata'
 ssh klippster 'cd /opt/tegridydata/deploy && docker compose -p tegridydata up -d --build'
 ```
 

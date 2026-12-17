@@ -11,7 +11,7 @@ Tests check whether the code works correctly (counted on 17 December 2026). Benc
 | Unit, property and integration | 1,120 tests | Extraction, quote positions including umlauts and emoji, search, import, login, knowledge states |
 | Browser (Playwright, Chromium) | 39 tests | Upload, questions, jumping to citations, notebooks, chats, admin area |
 
-The browser tests run against a simulated server, or against a real one if you choose. No test needs an API key. Safari and Firefox have not been tested.
+The browser tests run against a simulated server, or against a real one if you choose. No test needs an API key. They run in Chromium only; Safari and Firefox are checked by hand at most.
 
 ```sh
 pnpm check                              # types, style, tests
