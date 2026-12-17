@@ -81,6 +81,28 @@ export class AdminStore {
     return Number(this.#db.prepare('DELETE FROM api_key WHERE id = ?').run(id).changes) > 0
   }
 
+  // --- Einstellungen ---
+
+  settings(): Record<string, string> {
+    const rows = this.#db.prepare('SELECT key, value FROM setting').all() as {
+      key: string
+      value: string
+    }[]
+    return Object.fromEntries(rows.map((row) => [row.key, row.value]))
+  }
+
+  /** null löscht die Einstellung: Dann gilt wieder die Umgebungsvariable oder der Standard. */
+  setSetting(key: string, value: string | null): void {
+    if (value === null) this.#db.prepare('DELETE FROM setting WHERE key = ?').run(key)
+    else {
+      this.#db
+        .prepare(
+          'INSERT INTO setting (key, value) VALUES (?, ?) ON CONFLICT (key) DO UPDATE SET value = excluded.value',
+        )
+        .run(key, value)
+    }
+  }
+
   // --- Tokens ---
 
   addUsage(at: number, row: UsageRow): void {

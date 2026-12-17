@@ -31,9 +31,8 @@ export function ApiKeys() {
     <section aria-labelledby="keys-title" className="admin-section" aria-busy={!view && !error}>
       <h2 id="keys-title">API-Schlüssel</h2>
       <p className="admin-intro">
-        {appName} benutzt diese Schlüssel noch nicht. Antworten entstehen derzeit ohne Claude,
-        direkt aus den gefundenen Textstellen. Du kannst Schlüssel hier schon hinterlegen und
-        testen.
+        {appName} benutzt diese Schlüssel für die Modelle, die du unten wählst: Anthropic für
+        Claude, OpenAI für die OpenAI-Embeddings. Sie liegen verschlüsselt auf dem Server.
       </p>
       {error && (
         <div className="notice notice-error">

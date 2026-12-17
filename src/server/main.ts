@@ -6,6 +6,13 @@ import { serve } from '@hono/node-server'
 import { ACCOUNT_LIMIT_USD, Budget, budgetPath, usd } from '../admin/budget.ts'
 import { parseMasterKey } from '../admin/crypto.ts'
 import { ApiKeys } from '../admin/keys.ts'
+import {
+  isOpenAiEmbedding,
+  ModelSettings,
+  type Resolved,
+  type ResolvedModels,
+  resolveModels,
+} from '../admin/models.ts'
 import { usageRecorder } from '../admin/usage.ts'
 import { Answers } from '../answer/answers.ts'
 import { claudeAnswerModel } from '../answer/claude.ts'
@@ -13,7 +20,7 @@ import { openAiCompatibleModel } from '../answer/openai-compatible.ts'
 import { passagesOnlyModel } from '../answer/passages-only.ts'
 import { KnowledgeQueue } from '../claims/queue.ts'
 import { ollamaEmbedder } from '../embeddings/ollama.ts'
-import { OPENAI_MODELS, openAiEmbedder } from '../embeddings/openai.ts'
+import { openAiEmbedder } from '../embeddings/openai.ts'
 import { docxExtractor } from '../extract/docx.ts'
 import { isolated } from '../extract/isolated.ts'
 import { mdExtractor } from '../extract/md.ts'
@@ -21,7 +28,7 @@ import { pdfExtractor } from '../extract/pdf.ts'
 import { txtExtractor } from '../extract/txt.ts'
 import { ImportQueue } from '../import/queue.ts'
 import { consoleLog as log } from '../log.ts'
-import { CLAUDE_MODELS, isClaudeModel } from '../model/claude.ts'
+import { isClaudeModel } from '../model/claude.ts'
 import { claudeStructuredModel } from '../model/claude-structured.ts'
 import { openAiStructuredModel } from '../model/structured.ts'
 import { originalFiles } from '../store/files.ts'
@@ -30,6 +37,8 @@ import { createApp } from './app.ts'
 import { askStart, demoDataDir, type Start, startFrom } from './start.ts'
 
 const SHUTDOWN_MS = 5000
+/** Zeit für die Antwort auf das Speichern, bevor der Server sich beendet. */
+const RESTART_DELAY_MS = 200
 
 function exitWith(message: string): never {
   console.error(message)
@@ -42,14 +51,6 @@ try {
   if (env.ANCS_MASTER_KEY) masterKey = parseMasterKey(env.ANCS_MASTER_KEY)
 } catch (error) {
   exitWith((error as Error).message)
-}
-const embeddings = env.ANCS_EMBEDDINGS || 'bge-m3'
-const openAiModel = OPENAI_MODELS.find((model) => model === embeddings)
-if (!openAiModel && embeddings !== 'bge-m3') {
-  exitWith(`ANCS_EMBEDDINGS ist ungültig. Möglich: bge-m3, ${OPENAI_MODELS.join(', ')}`)
-}
-if (openAiModel && !masterKey) {
-  exitWith(`ANCS_EMBEDDINGS=${openAiModel} braucht ANCS_MASTER_KEY für den OpenAI-Schlüssel`)
 }
 const port = Number(env.PORT || 4173)
 if (!Number.isInteger(port) || port < 1 || port > 65535) exitWith(`PORT ist ungültig: ${env.PORT}`)
@@ -69,6 +70,23 @@ mkdirSync(dataDir, { recursive: true, mode: 0o700 })
 const store = new Store(join(dataDir, 'ancs.db'))
 const files = originalFiles(join(dataDir, 'originals'))
 const keys = new ApiKeys({ store: store.admin, masterKey })
+// Admin-Bereich vor Umgebung vor Standard; Gespeichertes wirkt erst beim nächsten Start.
+let running: ResolvedModels
+try {
+  running = resolveModels({
+    saved: store.admin.settings(),
+    env,
+    masterKey: masterKey !== null,
+    log,
+  })
+} catch (error) {
+  exitWith((error as Error).message)
+}
+const embeddings = running.embeddings.value
+log(
+  `Modelle: Antworten ${running.answerModel.value} (${running.answerModel.source}), Wissensebene ${running.knowledgeModel.value} (${running.knowledgeModel.source}), Embeddings ${embeddings} (${running.embeddings.source})`,
+)
+const openAiModel = isOpenAiEmbedding(embeddings) ? embeddings : undefined
 const recordUsage = usageRecorder(store.admin, log)
 const embedder = openAiModel
   ? openAiEmbedder({ model: openAiModel, apiKey: () => keys.reveal('openai'), recordUsage })
@@ -94,16 +112,12 @@ const endpoint = devModel && {
   recordUsage,
 }
 /** Claude kostet Geld und ist deshalb nur an, wenn es ausdrücklich eingestellt ist. */
-function claudeModelFrom(name: 'ANCS_ANSWER_MODEL' | 'ANCS_KNOWLEDGE_MODEL') {
-  const value = env[name]
-  if (!value) return null
-  if (!isClaudeModel(value)) {
-    exitWith(`${name} ist ungültig. Möglich: ${CLAUDE_MODELS.join(', ')}`)
-  }
-  return value
-}
-const claudeAnswers = claudeModelFrom('ANCS_ANSWER_MODEL')
-const claudeKnowledge = claudeModelFrom('ANCS_KNOWLEDGE_MODEL')
+const claudeModel = ({ value }: Resolved) => (isClaudeModel(value) ? value : null)
+const claudeAnswers = claudeModel(running.answerModel)
+const claudeKnowledge = claudeModel(running.knowledgeModel)
+// Das Entwicklungsmodell springt nur ein, wo weder Admin noch Umgebung etwas gewählt haben.
+const answerEndpoint = running.answerModel.source === 'default' ? endpoint : null
+const knowledgeEndpoint = running.knowledgeModel.source === 'default' ? endpoint : null
 const claude = (claudeAnswers || claudeKnowledge) && {
   apiKey: () => keys.reveal('anthropic') ?? (env.ANTHROPIC_API_KEY || null),
   budget: new Budget({
@@ -124,14 +138,14 @@ if (claude) {
 const knowledgeModel =
   claude && claudeKnowledge
     ? claudeStructuredModel({ ...claude, useCase: 'wissen', model: claudeKnowledge })
-    : endpoint
-      ? openAiStructuredModel(endpoint)
+    : knowledgeEndpoint
+      ? openAiStructuredModel(knowledgeEndpoint)
       : null
 const model =
   claude && claudeAnswers
     ? claudeAnswerModel({ ...claude, useCase: 'antworten', model: claudeAnswers })
-    : endpoint
-      ? openAiCompatibleModel(endpoint)
+    : answerEndpoint
+      ? openAiCompatibleModel(answerEndpoint)
       : passagesOnlyModel
 const answers = new Answers({ store, embedder, model, log, knowledge: knowledgeModel !== null })
 // Ohne Modell wird nichts erschlossen; Dokumente, Suche und Antworten gehen trotzdem.
@@ -160,11 +174,24 @@ const app = createApp({
   answers,
   knowledge,
   kinds: extractors.map((e) => e.kind),
-  admin: { keys },
+  admin: {
+    keys,
+    models: new ModelSettings({
+      store: store.admin,
+      keys,
+      env,
+      running,
+      // Ein Dienst mit Neustart (Docker `restart: unless-stopped`, systemd) holt den Server zurück.
+      restart:
+        env.ANCS_RESTART_ON_SETTINGS === '1'
+          ? () => setTimeout(() => void shutdown('Neue Modellwahl'), RESTART_DELAY_MS)
+          : null,
+    }),
+  },
   dataFlow: {
     search: openAiModel ? 'openai' : 'eigen',
-    answers: claudeAnswers ? 'anthropic' : endpoint ? 'eigen' : null,
-    knowledge: claudeKnowledge ? 'anthropic' : endpoint ? 'eigen' : null,
+    answers: claudeAnswers ? 'anthropic' : answerEndpoint ? 'eigen' : null,
+    knowledge: claudeKnowledge ? 'anthropic' : knowledgeEndpoint ? 'eigen' : null,
   },
   secureCookie: env.ANCS_INSECURE_COOKIE !== '1',
   trustProxy: env.ANCS_TRUST_PROXY === '1',

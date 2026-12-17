@@ -29,7 +29,7 @@ LISAPC_API_KEY=…
 **Tried against the real API only for the contradiction check on fixed test pairs.** Evaluating a whole document and answering questions with Claude have so far only been tested against a simulated API. Claude is off until you switch it on.
 
 1. Set `ANCS_MASTER_KEY` as described below for OpenAI, open the admin area and enter the Anthropic key there.
-2. Add to `.env` and restart:
+2. Choose the models under "Modelle" in `/admin` (see [Choosing models in /admin](#choosing-models-in-admin)), or add to `.env` and restart:
    ```
    ANCS_KNOWLEDGE_MODEL=claude-sonnet-5-5
    ANCS_ANSWER_MODEL=claude-sonnet-5-5
@@ -51,11 +51,21 @@ The OpenAI key does not go into `.env`. You enter it in the admin area, where it
    printf 'ANCS_MASTER_KEY=%s\n' "$(openssl rand -base64 32)" >> .env
    ```
 2. Start the server, log in with an admin account, open `/admin` and enter the key.
-3. Add `ANCS_EMBEDDINGS=text-embedding-3-small` to `.env` and restart.
+3. Choose `text-embedding-3-small` under "Modelle" in `/admin`, or add `ANCS_EMBEDDINGS=text-embedding-3-small` to `.env`, and restart.
 
 The order matters: after the switch, ANCS Demo embeds all sources again and needs the key to do so. Keep the master key separate from your backups. If you lose it, you have to enter the API keys again.
 
 The OpenAI path is covered by tests, but we have not measured its search quality yet.
+
+## Choosing models in /admin
+The section "Modelle" in `/admin` chooses three things: the model for the answers, the model for the knowledge layer and contradiction check, and the embeddings for the search. The choice is stored in the database and applies from the next start of the server.
+
+- **Order:** a choice made in `/admin` wins over the environment variable (`ANCS_ANSWER_MODEL`, `ANCS_KNOWLEDGE_MODEL`, `ANCS_EMBEDDINGS`), which wins over the default. Each field shows where its value comes from.
+- **Options:** answers and knowledge layer: `off` or one of the Claude models; embeddings: `bge-m3`, `text-embedding-3-small`, `text-embedding-3-large`. `off` chosen in `/admin` means no language model at all, also not `ANCS_DEV_MODEL`; that one only fills in where neither `/admin` nor the environment chooses anything.
+- **Keys first:** Claude can only be chosen once an Anthropic key is stored (or `ANTHROPIC_API_KEY` is set), OpenAI embeddings only with `ANCS_MASTER_KEY` and a stored OpenAI key.
+- **Restart:** with `ANCS_RESTART_ON_SETTINGS=1`, the server ends itself cleanly (exit code 0) after saving a change, and your process supervisor starts it again (Docker `restart: unless-stopped`, systemd `Restart=always`). Without it, the page says that a restart is needed.
+- **Changing embeddings** re-embeds all sources of all accounts after the restart. That takes a while, and with OpenAI it costs money.
+- If a stored value cannot be used at startup (unknown, or OpenAI embeddings without `ANCS_MASTER_KEY`), the server logs it and uses the environment variable or the default instead of refusing to start.
 
 ## Accounts
 Each account sees only its own notebooks. Accounts live in the database, so your own data and the demo each have their own; add `--demo` for the demo. The commands also work while the server is running.
@@ -79,11 +89,12 @@ The first admin account takes over all notebooks without an owner: the demo, or 
 | `ANCS_DATA_DIR` | `data` | Folder for the database and original files |
 | `ANCS_START` | asks in a terminal, otherwise `eigene` | `eigene` starts with your own data, `demo` with the bundled demo |
 | `HOST`, `PORT` | `127.0.0.1`, `4173` | Server address |
-| `ANCS_EMBEDDINGS` | `bge-m3` | Also `text-embedding-3-small` or `text-embedding-3-large` |
+| `ANCS_EMBEDDINGS` | `bge-m3` | Also `text-embedding-3-small` or `text-embedding-3-large`. A choice in `/admin` takes precedence |
 | `OLLAMA_URL` | `http://localhost:11434` | Ollama address |
 | `ANCS_DEV_MODEL` | off | Name of the local language model. It writes the answers and extracts the claims for the contradiction check; without it, that check is off |
-| `ANCS_KNOWLEDGE_MODEL` | off | `claude-sonnet-5-5` (recommended) or `claude-haiku-5-5` for the contradiction check. Takes precedence over `ANCS_DEV_MODEL` |
-| `ANCS_ANSWER_MODEL` | off | The same models, for the answers. Takes precedence over `ANCS_DEV_MODEL` |
+| `ANCS_KNOWLEDGE_MODEL` | off | `claude-sonnet-5-5` (recommended) or `claude-haiku-5-5` for the contradiction check. Takes precedence over `ANCS_DEV_MODEL`. A choice in `/admin` takes precedence over this variable |
+| `ANCS_ANSWER_MODEL` | off | The same models, for the answers. Takes precedence over `ANCS_DEV_MODEL`. A choice in `/admin` takes precedence over this variable |
+| `ANCS_RESTART_ON_SETTINGS` | off | `1`: after a model choice is saved in `/admin`, the server exits with code 0 so the supervisor restarts it |
 | `ANTHROPIC_API_KEY` | none | Used for Claude if no key is stored in the admin area |
 | `ANCS_CLAUDE_RUN` | start time | Name of the run in the list of `pnpm claude:kosten` |
 | `LISAPC_URL` | address of our test machine | OpenAI-compatible endpoint, including `/v1` |
@@ -121,4 +132,5 @@ There is no ready-made server package yet. If you run your own server:
 | "Noch kein Konto" (no account yet) in the log | Create one with `pnpm konto anlegen`, with `--demo` if the server runs the demo |
 | The login page comes back after logging in (depends on the browser) | `ANCS_INSECURE_COOKIE=1` is missing for local use without HTTPS |
 | Import fails while indexing | Ollama is not running, `bge-m3` is missing, or the OpenAI key is missing |
-| "Noch ist kein Sprachmodell angeschlossen" (no language model connected) | Neither `ANCS_ANSWER_MODEL` nor `ANCS_DEV_MODEL` is set |
+| "Noch ist kein Sprachmodell angeschlossen" (no language model connected) | No answer model chosen in `/admin`, and neither `ANCS_ANSWER_MODEL` nor `ANCS_DEV_MODEL` is set |
+| `Einstellung … übergangen` in the log | A model stored in `/admin` cannot be used; the environment variable or default applies. Choose again in `/admin` |

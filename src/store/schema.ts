@@ -472,4 +472,11 @@ export const MIGRATIONS: string[] = [
     expires_at INTEGER NOT NULL
   ) STRICT;
   `,
+  // Einstellungen aus dem Admin-Bereich, etwa die Modelle. Wirksam nach einem Neustart.
+  `
+  CREATE TABLE setting (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+  ) STRICT;
+  `,
 ]
