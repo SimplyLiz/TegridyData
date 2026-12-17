@@ -21,7 +21,7 @@ All variants use the same answer model, system prompt, documents, temperature an
 | **A** Long context | All active documents in full | No | Runs |
 | **B** Hybrid RAG | The app's search, `TOP_K` | No | Runs |
 | **C** Counterparts only | B, plus the passages of known conflicts that the search missed | No | Retrieval audit only ([audit](../checks/2026-12-16-retrieval-audit.md)) |
-| **D** Full app | As C | Yes: both sides, state, precedence, evidence | One run against B, read by hand, not graded ([night run](../checks/2026-12-17-night-run.md)) |
+| **D** Full app | As C | Yes: both sides, state, precedence, evidence | One run against B, exploratory non-blinded review by Claude, not graded ([night run](../checks/2026-12-17-night-run.md)) |
 
 - **B against D is the primary comparison.** B is the app's own search, not a weakened one.
 - C separates two possible causes: D is better because the model *sees* more evidence (C also improves), or because it is *told* the state (only D improves). C is diagnostic. It runs on the development cases and the counterevidence stress pack, never on the holdout.
