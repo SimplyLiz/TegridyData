@@ -25,7 +25,7 @@ Prototype, as of 17 December 2026.
 | Answers and contradiction check with Claude | connected, off by default, with cost limits. Against the real API only the second check on fixed pairs has been measured |
 | Several users, each with their own notebooks | works |
 | Conflicts, superseded statements and knowledge diff | work in the app, still report some false conflicts |
-| Public demo | server setup prepared, [deployment](docs/user/deploy.md) |
+| Public demo | online at <https://tegridydata.lisawelsch.com>, login required. Full acceptance on the server is still open |
 
 ## What sets TegridyData apart
 
