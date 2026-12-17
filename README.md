@@ -4,18 +4,18 @@
 
 **Live demo:** <https://tegridydata.lisawelsch.com>. Accounts are by invitation only. Each account gets its own copy of the demo notebook "Novara". To run it on your own machine, see [Run the demo locally](#run-the-demo-locally) (about five minutes).
 
-![TegridyData: sources on the left, the question with its citation in the middle, the original with the highlighted passage on the right](docs/user/images/app.png)
+![The tour below in 35 seconds: a citation opens the highlighted passage, the €54 vs €62 conflict is settled by document 08, unticking 08 reopens it](docs/user/images/tour.gif)
 
-*Benchmark documents of the fictional company Norvelt (`evals/documents/`), shown without a language model, so the app displays verbatim passages. The interface is in German.*
+*The local demo without a language model, recorded with `pnpm tour:gif`. The interface is in German.*
 
 ## Three-minute tour
 
 Open the notebook "Novara": eleven documents of a fictional software company, with a chat that has already been answered.
 
 1. **Citations.** In the chat, click a citation number next to an answer. The original opens with the quoted passage highlighted. Every quote was checked against the original before it was shown.
-2. **Contradictions.** Board resolution BR-041 sets the Enterprise price at €54, BR-042 sets it at €62, and neither says that it replaces the other. Open the conflicts: the clarification (document 08) settles it in favour of €62, and the app cites the passage that does so.
-3. **Take the evidence away.** Untick document 08 in the source list. The conflict is open again right away, because a later date alone never decides anything.
-4. **Restraint.** Read the answers to "Wie hoch ist das Budget für eine Expansion nach Japan?" and "Wurde ein Premium-Tarif für 89 € beschlossen?". No document contains a Japan budget, and the premium tariff was rejected. The app does not make up an answer to either question.
+2. **Contradictions.** Board resolution BR-041 sets the Enterprise price at €54, BR-042 sets it at €62, and neither says that it replaces the other. Click **Konflikte** at the top right: under **Geklärt** (settled), the clarification "Verbindliche Klarstellung" (document 08) decides it in favour of €62, and **Ansehen** shows the passage that does so.
+3. **Take the evidence away.** Untick "Verbindliche Klarstellung" in the source list. The conflict is open again right away, because a later date alone never decides anything.
+4. **Restraint.** Read the answers to "Wie hoch ist das Budget für eine Expansion nach Japan?" and "Wurde ein Premium-Tarif für 89 € beschlossen?". No document contains a Japan budget, and the premium tariff was rejected. Neither answer invents a figure or a decision.
 5. **Follow-up questions** ("Und ab wann gilt das?") work as soon as a language model is connected. Browsing the demo works without one.
 
 ## The nine requirements
@@ -39,6 +39,10 @@ Checked against a real server with a local language model on 17/18 December 2026
 TegridyData works like NotebookLM: you upload documents, ask questions and get answers with citations. Clicking a citation opens the original with the quoted passage highlighted.
 
 It also handles a problem that plain document search ignores: **company knowledge contradicts itself.** One decision says €54, a later one says €62, and neither says whether it replaces the other. TegridyData does not pick a price. It shows the conflict, says what is missing to settle it, and changes its answer once a document or the user settles it.
+
+![TegridyData: sources on the left, the question with its citation in the middle, the original with the highlighted passage on the right](docs/user/images/app.png)
+
+*Benchmark documents of the fictional company Norvelt (`evals/documents/`), shown without a language model, so the app displays verbatim passages.*
 
 ## Features
 
