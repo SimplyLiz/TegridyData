@@ -43,7 +43,7 @@ test('vom Upload über die Frage zur markierten Stelle', async ({ page }) => {
 
   await page.goto('/')
   await page.getByLabel('Name', { exact: true }).fill(process.env.E2E_USER ?? 'mock')
-  await page.getByLabel('Passwort').fill(password)
+  await page.getByLabel('Passwort', { exact: true }).fill(password)
   await page.getByRole('button', { name: 'Anmelden' }).click()
 
   const sources = page.getByRole('region', { name: 'Quellen' })

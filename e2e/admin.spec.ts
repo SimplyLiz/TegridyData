@@ -1,5 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 import type { UsageView } from '../src/shared/admin.ts'
+import { CHAT_URL } from './app.ts'
 
 test.skip(
   Boolean(process.env.E2E_BASE_URL) && process.env.E2E_ADMIN !== '1',
@@ -211,7 +212,7 @@ test('überholte Antworten und leerer Zeitraum', async ({ page }) => {
 test('Zurück und Vor wechseln zwischen Notebook und Admin', async ({ page }) => {
   await page.goto('/')
   await login(page)
-  await expect(page).toHaveURL(/\/n\//)
+  await expect(page).toHaveURL(CHAT_URL)
   const notebook = page.url()
   await page.getByRole('link', { name: 'Admin' }).click()
   await expect(page).toHaveURL(/\/admin$/)

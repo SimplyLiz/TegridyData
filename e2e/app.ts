@@ -3,12 +3,16 @@ import { fileURLToPath } from 'node:url'
 import { crc32 } from 'node:zlib'
 import { expect, type Page } from '@playwright/test'
 
+/** Erst mit dem Chat steht die Adresse fest: Die App ergänzt ihn per `replace`. */
+export const CHAT_URL = /\/n\/[^/]+\/c\/[^/]+$/
+
 export async function login(page: Page, path = '/') {
   await page.goto(path)
   await page.getByLabel('Name', { exact: true }).fill(process.env.E2E_USER ?? 'mock')
   await page.getByLabel('Passwort', { exact: true }).fill(process.env.E2E_PASSWORD ?? 'mock')
   await page.getByRole('button', { name: 'Anmelden' }).click()
   await expect(chatMenu(page)).toBeVisible()
+  await expect(page).toHaveURL(CHAT_URL)
 }
 
 export const menu = (page: Page) => page.getByRole('button', { name: /^Notebook: / })
@@ -22,6 +26,7 @@ export async function createNotebook(page: Page, name: string) {
   await page.getByLabel('Name des neuen Notebooks').fill(name)
   await page.keyboard.press('Enter')
   await expect(menu(page)).toHaveText(`Notebook: ${name}`)
+  await expect(page).toHaveURL(CHAT_URL)
 }
 
 export async function switchTo(page: Page, name: string) {
