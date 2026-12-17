@@ -10,7 +10,13 @@ services:
       - data:/data
       - budget:/home/node/.ancs
     networks: [deploy_default]
-    mem_limit: 768m
+    # Server und Lese-Prozess (src/extract/isolated.ts) teilen sich diese Grenze. Wird sie
+    # erreicht, beendet der Kernel den größten Prozess, im schlimmsten Fall den Server.
+    # Gemessen (2026-12-17, lokal, Demo-Daten): Server 100-170 MB ruhig, 310 MB Spitze bei 80
+    # gleichzeitigen Abrufen. Lese-Prozess: Wächter bei 448 MB RSS, prüft alle 20 ms und lag
+    # dabei bis zu 50 MB darüber. Dazu Upload-Puffer (Datei bis 20 MB, mehrfach kopiert).
+    # 310 + 500 + 80 = 890 MB, also 1 GB mit etwas Luft. Kleiner nur mit kleinerem maxRssMb.
+    mem_limit: 1g
 
 volumes:
   data:

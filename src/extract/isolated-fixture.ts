@@ -34,3 +34,9 @@ export const slow = broken(async () => {
   await new Promise((done) => setTimeout(done, 200))
   return { text: `${start}-${Date.now()}`, boxes: [], pages: [], pagesWithoutText: [] }
 })
+
+/** Wie ein Kernel, der bei vollem Container den Prozess beendet. */
+export const killedFromOutside = broken(async () => {
+  process.kill(process.pid, 'SIGKILL')
+  return new Promise(() => {})
+})
