@@ -1,5 +1,7 @@
 # Deployment
 
+[← README](../../README.md)
+
 TegridyData runs at https://tegridydata.lisawelsch.com on the Hetzner server `klippster`, as its own Docker Compose stack next to the other sites. Caddy from the `deploy` stack terminates TLS and forwards to the app in the network `deploy_default`.
 
 | Path on the server | Content |

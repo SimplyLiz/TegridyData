@@ -2,13 +2,13 @@
 
 [← README](../../README.md)
 
-Tests check whether the code works correctly. Benchmarks check how good search and answers are. All benchmark figures are interim results from development, from 15 and 16 December 2026, with the local Qwen4-35B-A3B. Claude has not been measured as the answer model.
+Tests check whether the code works correctly (counted on 17 December 2026). Benchmarks check how good search and answers are. All benchmark figures are interim results from development, from 15 and 16 December 2026, with the local Qwen4-35B-A3B. Claude has not been measured as the answer model.
 
 ## Automated tests
 
 | Type | Scope | Covers |
 |---|---|---|
-| Unit, property and integration | 1,102 tests | Extraction, quote positions including umlauts and emoji, search, import, login, knowledge states |
+| Unit, property and integration | 1,120 tests | Extraction, quote positions including umlauts and emoji, search, import, login, knowledge states |
 | Browser (Playwright, Chromium) | 39 tests | Upload, questions, jumping to citations, notebooks, chats, admin area |
 
 The browser tests run against a simulated server, or against a real one if you choose. No test needs an API key. Safari and Firefox have not been tested.
@@ -50,6 +50,9 @@ There are six more document pairs with known changes for the knowledge diff. It 
 | False conflicts | 3 of 84 | 4 of 84 | Language model |
 
 The last three rows are weak evidence: the same model answers and judges, and the judge [rejected 18 of 99 correct answers](../checks/2026-12-16-judge-calibration.md). [Full report](../checks/2026-12-16-baseline-a-versus-b.md), [first run with its mistakes](../checks/2026-12-15-a-versus-b.md)
+
+## Answers with the knowledge layer
+A first look, not a measurement: on 17 December the 40 development cases were answered once with the app's search alone and once with the conflict notes of the knowledge layer added. Read by Claude, which knew which variant was which: 5 answers better, 2 slightly worse, the rest equal, at 25 % more input tokens. This does not show that the knowledge layer improves answers. [Report](../checks/2026-12-17-night-run.md)
 
 ## Search
 bge-m3, 132 passages, 76 expected pieces of evidence. The table shows how many appear among the first results.

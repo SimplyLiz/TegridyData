@@ -8,7 +8,7 @@ It also takes on a problem that ordinary document search handles badly: **compan
 
 ![TegridyData: sources on the left, the question with its citation in the middle, the original with the highlighted passage on the right](docs/user/images/app.png)
 
-*A real run with test documents from the fictional company Norvelt, shown without a language model: TegridyData then displays verbatim passages. The interface is in German.*
+*A real run with benchmark documents from the fictional company Norvelt (`evals/documents/`), shown without a language model: TegridyData then displays verbatim passages. The interface is in German. The bundled demo uses a different fictional company, Novara.*
 
 ## Status
 
@@ -108,6 +108,7 @@ Then open <http://127.0.0.1:4173>. You will find more sample documents in `evals
 | [How it works](docs/user/how-it-works.md) | From document to cited answer |
 | [Architecture](docs/user/architecture.md) | Modules, data storage, decisions, security |
 | [Tests and benchmarks](docs/user/benchmarks.md) | What is tested, results, limits, how to reproduce |
+| [Deployment](docs/user/deploy.md) | How the public demo runs on the server: Docker, update, backup |
 | [Roadmap](docs/ROADMAP.md) | What exists, what comes next, open questions |
 | [`experiments/`](experiments/) | Measurement scripts and raw results behind the reports. Not part of the app |
 | [Development journal](docs/journal.md) | How the project developed, with decisions, wrong turns and interim results |

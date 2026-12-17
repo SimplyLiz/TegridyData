@@ -36,4 +36,4 @@ We would measure correct answers, detected and invented conflicts, correct refus
 The gap stays the same or grows in C, or it only shrinks because the large model gets worse. That would be a useful result too.
 
 ## What already exists
-Swappable models, test cases with evidence, and the benchmark setup for A and B. Still missing are variant C, a larger test set and runs with more models.
+Swappable models, test cases with evidence, and the benchmark setup for A, B and the knowledge-layer variants (`experiments/variants/`). First exploratory runs with the local model only are in the [benchmarks](benchmarks.md#answers-with-the-knowledge-layer). Still missing are a larger test set, an independent judge and runs with more models.

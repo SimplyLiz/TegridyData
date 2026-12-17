@@ -4,7 +4,7 @@
 
 Novara Systems is a fictional company with eleven documents: annual report, price policies, board resolutions, meeting minutes, a customer contract and a product catalogue. The suite checks whether TegridyData handles the complete workflow: upload, conflict, clarification, new versions and withdrawal of a source.
 
-**Status, 16 December 2026:** The suite is defined and its expected evidence is verified. It has not yet been run through the app. Results will be added here, including failures.
+**Status, 17 December 2026:** The suite is defined, its expected evidence is verified, and it has been run through the app five times with the local model. The core workflow works; the remaining deviations are listed below.
 
 ## What is in the repository
 
@@ -54,7 +54,7 @@ It is a controlled demo and was known during development. It shows whether the w
 
 ## What it has already revealed
 
-Before the first run, we sent all eleven files through extraction. Amounts, tables and section numbers arrived intact in the texts we read. Comparing versions 1.0 and 1.1 of the price policy exposed a problem: the contents are identical, but two of three passages counted as changed because the version and date in the page header are part of the extracted text. The comparison of versions has to ignore running headers and footers. The fix is in progress.
+Before the first run, we sent all eleven files through extraction. Amounts, tables and section numbers arrived intact in the texts we read. Comparing versions 1.0 and 1.1 of the price policy exposed a problem: the contents are identical, but two of three passages counted as changed because the version and date in the page header are part of the extracted text. The comparison of versions now ignores running headers and footers.
 
 ## Recorded runs
 
@@ -100,6 +100,10 @@ The further conflicts that are wrong or unhelpful:
 Run 2 also contained an error the script did not notice: the answer on the 2026 price named PR-2027 v2.0 as authoritative for 2026, although the text says PR-2026. It did not recur in run 3. The answer prompt was not changed, so it can happen again.
 
 The results vary from run to run even with the same code. One clean comparison run is not proof that form errors are gone for good.
+
+### Night run, 17 December
+
+Two more runs on commit `caf0b85`, one without and one with thinking in the second check (prompt V2). With thinking, the false conflict relations dropped from 5 to 0 and the €54/€62 conflict stayed intact. Deviations rose from 13 to 16, mostly because the suite allows only one pair for a replacement that several documents state. One real gap showed in both runs: document 11 replaces a sentence of document 06, but the app never compares the two, so the earlier €49 answer is not marked as outdated. A new question gets €57. [Report](../checks/2026-12-17-night-run.md)
 
 The open problems and possible solutions are collected in [checks/2026-12-16-novara-problems.md](../checks/2026-12-16-novara-problems.md).
 

@@ -127,7 +127,7 @@ When started in a terminal, the server asks whether to use your own data or the 
 - Documents, citations, contradictions and the existing chat work without a language model. New questions need the embedding model, and written answers need a language model.
 - If `ANCS_EMBEDDINGS` is not `bge-m3`, the demo documents are embedded again. With `ANCS_DEV_MODEL` set to another model than the one used for the demo (`qwen4-35b-a3b`), the claims are extracted again, which takes a while.
 
-The demo comes from a [Novara run](novara.md) with a local model on 16 December 2026. Its answers and claims are unedited, flaws included: one answer is marked as incomplete, and four reported contradictions are not expected by the suite, one of which is still open. Maintainers rebuild it with `pnpm demo:datenbank <data folder of a run>`.
+The demo comes from a [Novara run](novara.md) with a local model on 16 December 2026. Its answers and claims are unedited, flaws included: one of the 16 answers is marked as incomplete. The verdicts on its 9 stored relations were redone on 17 December with the current second check: with all documents selected, the demo shows no open conflict, but 2 of the 4 settled conflicts it lists are not real ones ([report](../checks/2026-12-17-night-run.md)). Maintainers rebuild it with `pnpm demo:datenbank <data folder of a run>`.
 
 ## Where your data goes
 - **bge-m3 and a local language model:** content stays on your own machines.
@@ -138,7 +138,7 @@ The demo comes from a [Novara run](novara.md) with a local model on 16 December 
 The app shows the matching notice below the source list. It follows from the configured models.
 
 ## Running it on a server
-There is no ready-made server package yet. If you run your own server:
+The repository contains a `Dockerfile` and `deploy/compose.yml`. [Deployment](deploy.md) describes how the public demo uses them. On any server:
 - Put it behind a reverse proxy with HTTPS, set `ANCS_TRUST_PROXY=1` and leave out `ANCS_INSECURE_COOKIE`.
 - Back up the whole data folder, ideally while the server is stopped. The database and the original files belong together.
 

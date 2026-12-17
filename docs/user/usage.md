@@ -29,5 +29,7 @@ A notebook groups sources on one topic and can hold several chats. They share th
 
 Stay on the page while an answer is being written: reloading or closing the tab cancels it.
 
-## In progress
-Conflicts between documents, superseded statements, and an overview of what a new document changes. [How it works](how-it-works.md#conflicts-in-progress) describes the plan.
+## Conflicts and changes
+Once a language model is connected for the knowledge layer, TegridyData compares the statements in your sources. Conflicts appear as **Offen** (open), **Zu klären** (to be clarified), resolved by a passage, or decided by you. You can give one statement precedence or discard the conflict, and revoke that decision later. For a new version, the diff shows what changed in substance. Unticking a source takes its statements out of the comparison right away.
+
+Some reported conflicts are false. Check them against the original. [How it works](how-it-works.md#conflicts-and-changes) explains the steps.
