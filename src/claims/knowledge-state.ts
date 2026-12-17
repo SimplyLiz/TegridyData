@@ -42,7 +42,7 @@ export function knowledgeState(store: Store, notebookId: string): KnowledgeState
     },
     activeVersionIds: input.activeVersionIds,
     isActive: (id) => selected.has(id),
-    conflicts: findConflicts(input, states),
+    conflicts: findConflicts(input, states, claims),
     evidenceOf: ({ resolvedBy }) => resolvedBy.flatMap((id) => relations.get(id)?.evidence ?? []),
     claimView,
     conflictView: (conflict) => toConflictView(knowledge, conflict, claimView),

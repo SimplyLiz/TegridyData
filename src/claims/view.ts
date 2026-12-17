@@ -275,7 +275,7 @@ export function knowledgeView(
   const states = computeStates(knowledge.input)
   const claimView = claimViews(knowledge, states)
   const successors = successorsIn(store, knowledge)
-  const conflicts = findConflicts(knowledge.input, states).map((conflict) =>
+  const conflicts = findConflicts(knowledge.input, states, knowledge.claims).map((conflict) =>
     toConflictView(knowledge, conflict, claimView),
   )
   return {
@@ -331,7 +331,10 @@ export function knowledgeDiffView(
   const judge = (activeVersionIds: ReadonlySet<string>) => {
     const stock: StateInput = { ...input, activeVersionIds, decisions: [] }
     const states = computeStates(stock)
-    return { conflicts: findConflicts(stock, states), claimView: claimViews(knowledge, states) }
+    return {
+      conflicts: findConflicts(stock, states, knowledge.claims),
+      claimView: claimViews(knowledge, states),
+    }
   }
   const without = judge(before)
   const within = judge(after)

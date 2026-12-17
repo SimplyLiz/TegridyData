@@ -49,13 +49,14 @@ describe('Klärung durch ein drittes Dokument', () => {
     expect(conflicts(stock([]))[0]?.id).toBe(conflicts(stock(['vC']))[0]?.id)
   })
 
-  it('löst die neue Aussage selbst eine Seite ab, ist der alte Konflikt auch aufgelöst', () => {
+  it('löst die neue Aussage selbst eine Seite ab, ist der alte Konflikt aufgelöst und bleibt einer', () => {
     const relations = [clash, rel('C löst ab A'), rel('C gleich B')]
     const list = conflicts(testStock(['A', 'B', 'C'], relations))
     expect(list).toMatchObject([
       { claimIds: ['A', 'B'], status: 'aufgelöst', preferredId: 'B', resolvedBy: ['C löst ab A'] },
-      { claimIds: ['A', 'C'], status: 'aufgelöst', preferredId: 'C', resolvedBy: ['C löst ab A'] },
     ])
+    expect(list).toHaveLength(1)
+    expect(list[0]?.relationIds).toContain('C löst ab A')
     expect(short(testStock(['A', 'B', 'C'], relations, { off: ['vC'] }))).toEqual([
       ['A B', 'offen', null],
     ])
@@ -96,6 +97,20 @@ describe('kein Konflikt', () => {
       testStock(['A', testClaim('B', { modality: 'abgelehnt' }), 'C'], relations)
     expect(short(stock([rel('A vereinbar B', 'vC')]))).toEqual([])
     expect(short(stock([rel('A widerspricht B'), rel('A vereinbar B', 'vC')]))).toEqual([])
+  })
+
+  it('ist Verträgliches zu verschiedenen Merkmalen, auch mit Beleg aus einem dritten Dokument', () => {
+    // Novara: „regelt ausschließlich den Standardpreis“ und „beide betreffen denselben Standardpreis“.
+    const stock = testStock(['A', 'B', 'C'], [rel('A vereinbar B', 'vC')])
+    const topics = (b: string) =>
+      new Map([
+        ['A', { attribute: 'Gegenstand des Beschlusses' }],
+        ['B', { attribute: b }],
+      ])
+    expect(findConflicts(stock, computeStates(stock), topics('Gegenstand'))).toEqual([])
+    expect(
+      findConflicts(stock, computeStates(stock), topics(' gegenstand des beschlusses')),
+    ).toMatchObject([{ claimIds: ['A', 'B'], status: 'aufgelöst' }])
   })
 })
 

@@ -104,11 +104,11 @@ describe('Konflikte im Diff', () => {
     }
   })
 
-  it('zeigt „löst ab“ mit der neuen Aussage und den damit geklärten fremden Konflikt', () => {
+  it('wiederholt die neue Aussage die bevorzugte Seite, klärt sie den Konflikt und bestätigt diese', () => {
     const relations = [clash, rel('N1 löst ab A'), rel('N1 gleich B')]
     expect(diff({ others: ['A', 'B'], own: ['N1'], relations })).toEqual([
       ['klärt', 'A', 'B'],
-      ['löst ab', 'A', 'N1'],
+      ['bestätigt', 'B', 'N1'],
     ])
   })
 

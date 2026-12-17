@@ -75,9 +75,14 @@ export function mainRelations(
  * - Paare, die sich nie widersprachen. `vereinbar` gilt nur als aufgelöst, wenn eine andere
  *   Relation dagegen sprach oder der Beleg aus einem dritten Dokument stammt.
  */
-export function findConflicts(input: StateInput, result: StateResult): Conflict[] {
+export function findConflicts(
+  input: StateInput,
+  result: StateResult,
+  attributes?: ReadonlyMap<string, Pick<RelatedClaim, 'attribute'>>,
+): Conflict[] {
   const order = new Map(input.claims.map((c, i) => [c.id, i]))
   const claims = new Map(input.claims.map((c) => [c.id, c]))
+  const topic = (id: string) => attributes?.get(id)?.attribute.trim().toLowerCase()
   const hasEffect = (id: string) => {
     const claim = claims.get(id)
     return !!claim && claim.supported !== 'nein' && input.activeVersionIds.has(claim.versionId)
@@ -139,7 +144,12 @@ export function findConflicts(input: StateInput, result: StateResult): Conflict[
       const reason = has(reasons, 'überholt', 'teilweise überholt')
       if (reason) {
         const resolvedBy = reason.relationIds
-        return { status: 'aufgelöst', preferredId: winner, resolvedBy, decisionId: null }
+        return {
+          status: 'aufgelöst',
+          preferredId: winner,
+          resolvedBy,
+          decisionId: null,
+        }
       }
     }
     // Nur noch einseitig: Die andere Seite ist durch eine dritte Aussage überholt.
@@ -157,34 +167,89 @@ export function findConflicts(input: StateInput, result: StateResult): Conflict[
     }
     const compatible = relations.filter((r) => r.kind === 'vereinbar' && isProven(r))
     const own = ids.map((id) => claims.get(id)?.versionId)
+    // Ein Beleg aus einem dritten Dokument klärt nur zwei Werte desselben Merkmals. Bei anderen
+    // Merkmalen stand nie ein Streit im Raum, das Modell hat bloß Verträgliches `vereinbar` genannt.
+    const sameTopic = !attributes || topic(a) === topic(b)
     // Was nur vorgeschlagen oder abgelehnt ist, widerspricht nicht: Da gab es nichts aufzulösen.
     const clarified =
       relations.some((r) => r.kind === 'unklar') ||
       (ids.every((id) => claims.get(id)?.modality === 'gilt') &&
         (relations.some((r) => r.kind !== 'vereinbar') ||
-          compatible.some((r) => r.evidenceVersionIds.some((id) => !own.includes(id)))))
+          (sameTopic &&
+            compatible.some((r) => r.evidenceVersionIds.some((id) => !own.includes(id))))))
     if (compatible.length === 0 || !clarified) return null
-    return { ...open, status: 'aufgelöst', resolvedBy: compatible.map((r) => r.id).sort() }
+    return {
+      ...open,
+      status: 'aufgelöst',
+      resolvedBy: compatible.map((r) => r.id).sort(),
+    }
   }
 
-  return [...pairs]
-    .flatMap(([id, pair]): Conflict[] => {
-      const verdict = judge(pair)
-      if (!verdict) return []
-      // Auch die übrigen Gründe beider Seiten: Sie stehen beim Entscheiden in derselben Liste und
-      // wären sonst gleich danach „neu“ und damit zu prüfen.
-      const relationIds = new Set([
-        ...pair.relations.map((r) => r.id),
-        ...pair.ids.flatMap((side) =>
-          reasonsOf(side).flatMap((r) => (r.state === 'zu klären' ? [] : r.relationIds)),
-        ),
-        ...pair.decisions.flatMap((d) => result.reviews.get(d.id)?.relationIds ?? []),
-      ])
-      return [{ id, claimIds: pair.ids, ...verdict, relationIds: [...relationIds].sort() }]
-    })
-    .sort(
-      (x, y) =>
-        (order.get(x.claimIds[0]) ?? 0) - (order.get(y.claimIds[0]) ?? 0) ||
-        (order.get(x.claimIds[1]) ?? 0) - (order.get(y.claimIds[1]) ?? 0),
+  // Wiederholt ein Dokument einen Wert (`gleich`), ist das kein neuer Streit: Sagen B und C beide
+  // 62 € und ist A mit 54 € abgelöst, steht ein aufgelöster Konflikt da, nicht zwei. Er bleibt beim ersten Paar und trägt
+  // die Relationen aller zusammengelegten.
+  const parent = new Map<string, string>()
+  const classOf = (id: string): string => {
+    const up = parent.get(id) ?? id
+    if (up === id) return id
+    const top = classOf(up)
+    parent.set(id, top)
+    return top
+  }
+  for (const { kind, a, b } of input.relations) {
+    if (kind === 'gleich' && hasEffect(a) && hasEffect(b)) parent.set(classOf(a), classOf(b))
+  }
+  const merged = new Map<string, Conflict>()
+  for (const conflict of listed()) {
+    const [a, b] = conflict.claimIds.map(classOf)
+    const preferred = conflict.preferredId && classOf(conflict.preferredId)
+    // Nur aufgelöste: Offene und zu klärende entscheidet der Nutzer Paar für Paar.
+    const key =
+      a === b || conflict.status !== 'aufgelöst'
+        ? conflict.id
+        : `${[a, b].sort().join(ID_SEPARATOR)}|${preferred}`
+    const first = merged.get(key)
+    const union = (x: string[], y: string[]) => [...new Set([...x, ...y])].sort()
+    merged.set(
+      key,
+      first
+        ? {
+            ...first,
+            resolvedBy: union(first.resolvedBy, conflict.resolvedBy),
+            relationIds: union(first.relationIds, conflict.relationIds),
+          }
+        : conflict,
     )
+  }
+  return [...merged.values()]
+
+  function listed(): Conflict[] {
+    return [...pairs]
+      .flatMap(([id, pair]): Conflict[] => {
+        const verdict = judge(pair)
+        if (!verdict) return []
+        // Auch die übrigen Gründe beider Seiten: Sie stehen beim Entscheiden in derselben Liste und
+        // wären sonst gleich danach „neu“ und damit zu prüfen.
+        const relationIds = new Set([
+          ...pair.relations.map((r) => r.id),
+          ...pair.ids.flatMap((side) =>
+            reasonsOf(side).flatMap((r) => (r.state === 'zu klären' ? [] : r.relationIds)),
+          ),
+          ...pair.decisions.flatMap((d) => result.reviews.get(d.id)?.relationIds ?? []),
+        ])
+        return [
+          {
+            id,
+            claimIds: pair.ids,
+            ...verdict,
+            relationIds: [...relationIds].sort(),
+          },
+        ]
+      })
+      .sort(
+        (x, y) =>
+          (order.get(x.claimIds[0]) ?? 0) - (order.get(y.claimIds[0]) ?? 0) ||
+          (order.get(x.claimIds[1]) ?? 0) - (order.get(y.claimIds[1]) ?? 0),
+      )
+  }
 }
