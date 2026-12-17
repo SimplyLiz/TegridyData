@@ -21,6 +21,7 @@ import { inputDocuments } from './format.ts'
 import type { RelateInput } from './relate-format.ts'
 
 const never = new AbortController().signal
+const REPLACED = 'Das ersetzt den alten Beschluss.'
 
 /** Der Testfallsatz mit einer Relation zwischen altem und neuem Preis. */
 function priceSplit(type: 'widerspricht' | 'löst-ab', deselected: string[] = []): Split {
@@ -186,6 +187,7 @@ const reply = (fields: object) => ({
 
 function pricePair(): CheckCase {
   const split = priceSplit('löst-ab')
+  split.documents.set('test/neu.txt', `${PRICE_NEW}\n\n${REPLACED}\n`)
   const [pair] = labelledPairs(split, inputWith(split, ['Preis'])).pairs
   if (!pair) throw new Error('Paar fehlt')
   return pair
@@ -214,7 +216,7 @@ test('speichert Ergebnis, Stand vor den Regeln, Seite, Verbrauch und Fehler', as
     reply({
       verdict: 'löst ab',
       current: labelsIn(user).find((label) => label.includes(winner)),
-      evidence: [{ place: 1, quote: 'Der Monitor kostet' }],
+      evidence: [{ place: 1, quote: REPLACED }],
     })
   const [right] = (await rowsOf([pair], replaced('62'))).rows
   expect(right).toMatchObject({

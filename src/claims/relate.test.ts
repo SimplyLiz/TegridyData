@@ -155,15 +155,44 @@ describe('Einordnung', () => {
   })
 
   test('ein Zitat nur aus dem Dokument eines anderen Kandidaten belegt „vereinbar“ nicht', async () => {
-    const third = testDocument('d', 'Die Lampe hat 70 Watt.', [{ quote: '70 Watt' }], {
-      date: '2000-06-01',
-    })
-    const cited = { evidence: [{ place: 3, quote: 'Die Lampe hat 70 Watt.' }], question: 'Wo?' }
+    const third = testDocument(
+      'd',
+      'Die Lampe hat 70 Watt.\n\nNur im Bad.',
+      [{ quote: '70 Watt' }],
+      {
+        date: '2000-06-01',
+      },
+    )
+    const cited = { evidence: [{ place: 3, quote: 'Nur im Bad.' }], question: 'Wo?' }
     const model = replies('vereinbar', check(), cited)
     const { relations } = await reconcile(model, [a, third, b])
     const kinds = Object.fromEntries(relations.map((r) => [r.b, r.kind]))
     expect(kinds).toEqual({ a1: 'unklar', d1: 'vereinbar' })
     expect(model.requests.filter(({ user }) => isCheck(user))).toHaveLength(1)
+  })
+
+  test('„vereinbar“ bei verschiedenen Werten braucht mehr als die Aussagen selbst', async () => {
+    const cited = (quote: string) => ({ evidence: [{ place: 1, quote }], question: 'Was gilt?' })
+    const self = replies('vereinbar', check(), cited('Die Lampe hat 60 Watt.'))
+    expect((await reconcile(self, [a, b])).relations).toMatchObject([{ kind: 'unklar' }])
+    expect(self.requests.filter(({ user }) => isCheck(user))).toHaveLength(1)
+    const other = replies('vereinbar', check(), cited('Das gilt nur im Keller.'))
+    expect((await reconcile(other, [a, b])).relations).toMatchObject([{ kind: 'vereinbar' }])
+  })
+
+  test('ein Zitat, das nur den neuen Wert nennt, belegt keine Ablösung', async () => {
+    const kindFor = async (sentence: string) => {
+      const next = testDocument('b', sentence, [{ quote: '60 Watt', value: '60', unit: 'Watt' }], {
+        title: 'Datenblatt Neu',
+        date: '2001-05-05',
+      })
+      const evidence = [1, 2].map((place) => ({ place, quote: sentence }))
+      const model = replies('widerspricht', check({ verdict: 'löst ab', current: 2, evidence }))
+      return (await reconcile(model, [a, next])).relations.map((r) => r.kind)
+    }
+    expect(await kindFor('Die Lampe hat 60 Watt.')).toEqual(['widerspricht'])
+    expect(await kindFor('Die Lampe hat 60 Watt statt 40 Watt.')).toEqual(['löst ab'])
+    expect(await kindFor('Die Lampe hat nicht mehr 40, sondern 60 Watt.')).toEqual(['löst ab'])
   })
 
   test('ein Zitat aus einer wortgleichen Fassung gilt in der Fassung des Paars', async () => {
@@ -180,7 +209,7 @@ describe('Einordnung', () => {
     )
     const documents = [a, c, b]
     for (const place of [2, 3]) {
-      const cited = { evidence: [{ place, quote: 'Die Lampe hat 40 Watt.' }], question: null }
+      const cited = { evidence: [{ place, quote: 'Blatt LX-01' }], question: null }
       const { relations } = await reconcile(replies('vereinbar', check(), cited), documents)
       expect(relations.map((r) => [r.b, r.kind]).sort()).toEqual([
         ['a1', 'vereinbar'],
@@ -447,8 +476,20 @@ describe('Regeln gegen Scheinkonflikte', () => {
 
   test('bei gleichem Wert bleibt eine belegte Ablösung oder Vereinbarkeit', async () => {
     const evidence = [{ place: 2, quote: same }]
-    const replaced = { verdict: 'löst ab', current: 2, evidence }
-    expect(await kindsOf(twins, replaced)).toEqual(['löst ab', 'löst ab', 'löst ab'])
+    const [first, second] = twins as [TestDocument, TestDocument]
+    const note = 'Es ersetzt das Blatt LX-01.'
+    const { text } = second.document
+    const noted = testDocument(
+      'b',
+      `${text} ${note}`,
+      second.claims.map((c) => ({ ...c, quote: same })),
+      {
+        date: '2001-01-01',
+      },
+    )
+    const proof = [{ place: 2, quote: note }]
+    const replaced = { verdict: 'löst ab', current: 2, evidence: proof }
+    expect(await kindsOf([first, noted], replaced)).toEqual(['löst ab', 'löst ab', 'löst ab'])
     const compatible = { verdict: 'vereinbar', evidence }
     expect(await kindsOf(twins, compatible)).toEqual(['vereinbar', 'vereinbar', 'vereinbar'])
   })

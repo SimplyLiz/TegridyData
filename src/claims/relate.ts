@@ -464,6 +464,22 @@ function saysMoreThanDate(documents: RelateDocuments, evidence: Evidence): boole
   return words.some((word) => !DATE_WORDS.has(word))
 }
 
+/** Wortstämme, mit denen ein Satz eine andere Regelung ersetzt oder ihr vorgeht. */
+const REPLACES =
+  /ersetz|ablös|abgelöst|lös\p{L}*\s.*\bab\b|aufheb|aufgehoben|hebt\s.*\bauf\b|außer kraft|vorrang|geht?\s.*\bvor\b|anstelle|an die stelle|statt|nicht mehr|bisher|überholt|gegenstandslos|hinfällig|ungültig|änder|korrigier|berichtig|maßgeblich|supersed|replac|revok|no longer|instead of|prevail/isu
+
+/** Gibt das Zitat nur wieder, was eine der beiden Aussagen selbst sagt? */
+const restates = (sides: Sides, { documentTextId, start, end }: Evidence) =>
+  sides.some((c) => c.documentTextId === documentTextId && start < c.end && c.start < end)
+
+/** „Der Preis beträgt 62 Euro“ belegt einen Wert, aber nicht, dass er einen anderen ablöst. */
+function provesReplacement(documents: RelateDocuments, sides: Sides, evidence: Evidence): boolean {
+  if (!saysMoreThanDate(documents, evidence)) return false
+  if (!restates(sides, evidence)) return true
+  const { text } = documentOf(documents, { ...evidence, passageStart: evidence.start })
+  return REPLACES.test(text.slice(evidence.start, evidence.end))
+}
+
 const holds = (claim: RelateClaim) => claim.modality === 'gilt'
 
 type Sides = readonly [RelateClaim, RelateClaim]
@@ -482,18 +498,19 @@ function ordered(documents: RelateDocuments, a: RelateClaim, b: RelateClaim): Si
 /** Was das Modell sagt, zählt nur mit Beleg. Sonst bleibt der Konflikt offen. */
 function settle(
   documents: RelateDocuments,
-  [first, second]: Sides,
+  sides: Sides,
   check: Check,
   places: readonly Place[],
   labels: readonly [string, string],
 ): NewRelation {
+  const [first, second] = sides
   const { verdict, current, extent, question } = check
   const pair = { a: first.id, b: second.id }
   const own = new Set([first.documentTextId, second.documentTextId])
   const evidence = locateEvidence(documents, places, check.evidence, own)
   if (verdict === 'löst ab' && current !== null) {
     const [winner, loser] = current === labels[0] ? [first, second] : [second, first]
-    if (holds(winner) && evidence.some((e) => saysMoreThanDate(documents, e))) {
+    if (holds(winner) && evidence.some((e) => provesReplacement(documents, sides, e))) {
       return { a: winner.id, b: loser.id, kind: 'löst ab', extent, question: null, evidence }
     }
   }
@@ -530,6 +547,10 @@ const QUALIFIER = new RegExp(
 
 const plain = (text: string | null) =>
   text === null ? null : text.normalize('NFKC').replace(/\s+/g, ' ').trim().toLowerCase()
+
+/** Gleiches Merkmal, anderer Wert: Das sieht nach einem Widerspruch aus. */
+const givesOtherValue = (a: RelateClaim, b: RelateClaim) =>
+  plain(a.attribute) === plain(b.attribute) && plain(a.value) !== plain(b.value)
 
 /**
  * Zwei Aussagen mit demselben Wert widersprechen sich nicht. Das gilt nur, wenn sonst nichts sie
@@ -770,9 +791,12 @@ export async function reconcileClaim(
       const own = new Set([claim.documentTextId, candidate.documentTextId])
       const evidence = kind === 'vereinbar' ? locateEvidence(documents, places, cited, own) : []
       // Hier liegen auch die Stellen der anderen Kandidaten vor. Ein Zitat nur aus ihnen belegt nichts
-      // über dieses Paar, das entscheidet erst die Gegenprüfung.
+      // über dieses Paar, das entscheidet erst die Gegenprüfung. Ebenso, wenn nur die Aussagen selbst
+      // zitiert sind, obwohl sie
+      // demselben Merkmal verschiedene Werte geben: Sonst verschwände ein Widerspruch nach einem Aufruf.
+      const opposed = givesOtherValue(claim, candidate)
       const ownEvidence = evidence.some(
-        ({ documentTextId: id }) => id === claim.documentTextId || id === candidate.documentTextId,
+        (e) => own.has(e.documentTextId) && !(opposed && restates([claim, candidate], e)),
       )
       if (kind === 'vereinbar' && ownEvidence) {
         relations.push({ ...pair, kind, question: null, evidence })
