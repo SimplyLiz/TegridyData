@@ -47,7 +47,11 @@ test('Wissensstand und Änderungen nennen einen Fehler und laden erneut', async 
 
   const changes = /\/versions\/[^/]+\/diff$/
   await page.route(changes, (route) => route.fulfill(broken))
-  await sources(page).getByRole('button', { name: 'Änderungen am Wissen' }).first().click()
+  await sources(page)
+    .getByRole('button', { name: /^Aktionen für/ })
+    .first()
+    .click()
+  await sources(page).getByRole('button', { name: 'Änderungen am Wissen' }).click()
   const diff = page.getByRole('region', { name: 'Änderungen am Wissen' })
   await expect(diff.getByRole('alert')).toContainText(
     'Ob sich am Wissen etwas geändert hat, ist offen',

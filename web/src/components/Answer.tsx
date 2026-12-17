@@ -1,3 +1,4 @@
+import { Fragment } from 'react'
 import type { AnswerSegment, AnswerView, CitationView } from '../../../src/shared/api.ts'
 import type { AnswerKnowledge } from '../../../src/shared/knowledge.ts'
 import {
@@ -12,7 +13,7 @@ import { isOpen } from '../lib/knowledge.ts'
 import { CopyAnswer } from './CopyAnswer.tsx'
 import { Icon } from './Icon.tsx'
 import { KindIcon } from './KindIcon.tsx'
-import { ConflictCard } from './knowledge/ConflictCard.tsx'
+import { ConflictCard, SettledConflicts } from './knowledge/ConflictCard.tsx'
 import { coverageText } from './knowledge/Coverage.tsx'
 import { useKnowledgeContext } from './knowledge/context.ts'
 import { Markdown } from './Markdown.tsx'
@@ -181,14 +182,17 @@ export function Answer(props: Props) {
                 after: (segment.invalidCitation || segment.citations.length > 0) && (
                   <>
                     {segment.invalidCitation && <InvalidTag />}
-                    {segment.citations.map((citation) => (
-                      <Chip
-                        key={citation.id}
-                        citation={citation}
-                        number={numberOf(citation)}
-                        active={numberOf(citation) === activeNumber}
-                        onOpen={onOpen}
-                      />
+                    {segment.citations.map((citation, index) => (
+                      <Fragment key={citation.id}>
+                        {/* Die Nummern kleben am letzten Wort. Lange Reihen dürfen trotzdem umbrechen. */}
+                        {index > 0 && index % 3 === 0 && <wbr />}
+                        <Chip
+                          citation={citation}
+                          number={numberOf(citation)}
+                          active={numberOf(citation) === activeNumber}
+                          onOpen={onOpen}
+                        />
+                      </Fragment>
                     ))}
                   </>
                 ),
@@ -200,9 +204,7 @@ export function Answer(props: Props) {
       {open.map((conflict) => (
         <ConflictCard key={conflict.id} conflict={conflict} />
       ))}
-      {settled.map((conflict) => (
-        <ConflictCard key={conflict.id} conflict={conflict} />
-      ))}
+      <SettledConflicts conflicts={settled} />
 
       {!verbatim && list.length > 0 && (
         <ul className="citation-list" aria-label="Belege">

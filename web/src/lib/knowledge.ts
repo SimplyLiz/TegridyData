@@ -62,16 +62,18 @@ export function coverageOf(
 export const runOf = (view: KnowledgeView | null, versionId: string) =>
   view?.runs.find((run) => run.versionId === versionId)
 
-/** Status einer durchsuchbaren Fassung in einer Zeile. */
+/** Status einer durchsuchbaren Fassung in einer Zeile. `normal` heißt: Niemand muss etwas wissen. */
 export function versionStatus(
   version: VersionView,
   { view, error, unsupported }: KnowledgeSource,
-): { text: string; tone: 'ruhig' | 'läuft' | 'fehler' } {
+): { text: string; tone: 'normal' | 'ruhig' | 'läuft' | 'fehler' } {
   const searchable = 'Durchsuchbar'
-  if (version.import.status !== 'durchsuchbar') return { text: '', tone: 'ruhig' }
-  if (unsupported || view?.available === false) return { text: searchable, tone: 'ruhig' }
+  if (version.import.status !== 'durchsuchbar') return { text: '', tone: 'normal' }
+  if (unsupported || view?.available === false) return { text: searchable, tone: 'normal' }
   if (!view)
-    return { text: error ? `${searchable}, Wissensstand unbekannt` : searchable, tone: 'ruhig' }
+    return error
+      ? { text: `${searchable}, Wissensstand unbekannt`, tone: 'ruhig' }
+      : { text: searchable, tone: 'normal' }
   const run = runOf(view, version.id)
   if (!run) return { text: `${searchable}, Wissen noch nicht erschlossen`, tone: 'ruhig' }
   const progress = run.total > 0 ? ` ${run.done} von ${run.total}` : ''
@@ -88,7 +90,7 @@ export function versionStatus(
       tone: 'läuft',
     }
   return isReconciled(run)
-    ? { text: `${searchable}, Wissen erschlossen`, tone: 'ruhig' }
+    ? { text: `${searchable}, Wissen erschlossen`, tone: 'normal' }
     : { text: `${searchable}, Wissen noch nicht abgeglichen`, tone: 'ruhig' }
 }
 
@@ -115,6 +117,14 @@ export function outranked(conflict: ConflictView): ClaimView | null {
 }
 
 export const isOpen = ({ status }: ConflictView) => status === 'offen' || status === 'zu klären'
+
+/** Was im Notebook auf eine Entscheidung wartet. null, wenn nichts offen ist. */
+export function pendingOf(view: KnowledgeView | null): { count: number; label: string } | null {
+  const open = view?.conflicts.filter(isOpen).length ?? 0
+  if (open > 0) return { count: open, label: 'offen' }
+  const reviews = view?.decisions.filter((decision) => decision.review).length ?? 0
+  return reviews > 0 ? { count: reviews, label: 'zu prüfen' } : null
+}
 
 /** Was ein Konflikt in der Überschrift sagt. */
 export function conflictTitle(conflict: ConflictView): string {

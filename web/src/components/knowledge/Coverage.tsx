@@ -52,6 +52,20 @@ export function CoverageNote({ conflicts }: { conflicts: number }) {
         </div>
       )
     case 'nicht verfügbar':
+      // Frühere Ergebnisse bleiben stehen. Offen ist dann nur, was seitdem dazugekommen ist.
+      if (knowledge.view && knowledge.view.conflicts.length > 0)
+        return (
+          <div className="coverage coverage-unknown">
+            <Icon name="empty" />
+            <div>
+              <p className="search-title">Neue Quellen werden gerade nicht geprüft</p>
+              <p>
+                Die Konflikte unten stammen aus einer früheren Prüfung. Für weitere fehlt ein Modell
+                zum Erschließen. Suchen und Fragen geht trotzdem.
+              </p>
+            </div>
+          </div>
+        )
       return (
         <div className="coverage coverage-unknown">
           <Icon name="empty" />

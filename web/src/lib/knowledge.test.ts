@@ -24,6 +24,7 @@ import {
   missingForClarity,
   orderedClaims,
   outranked,
+  pendingOf,
   proposedChoice,
   resolutionText,
   samePeriod,
@@ -195,9 +196,11 @@ describe('Status einer Fassung', () => {
     })
     expect(status({ status: 'wartet' }).tone).toBe('läuft')
     expect(status({}).text).toBe('Durchsuchbar, Wissen erschlossen')
-    expect(status({ step: 'erschliessen' }).text).toBe(
-      'Durchsuchbar, Wissen noch nicht abgeglichen',
-    )
+    expect(status({}).tone).toBe('normal')
+    expect(status({ step: 'erschliessen' })).toEqual({
+      text: 'Durchsuchbar, Wissen noch nicht abgeglichen',
+      tone: 'ruhig',
+    })
   })
 
   it('behauptet ohne Auskunft nichts über das Wissen', () => {
@@ -248,6 +251,16 @@ describe('Konflikte', () => {
     expect(conflictTitle(conflict({ status: 'entschieden', preferredId: 'a' }))).toBe(
       'Von dir entschieden: Vorrang',
     )
+  })
+
+  it('zählt, was auf eine Entscheidung wartet', () => {
+    const view = knowledge([])
+    expect(pendingOf(null)).toBeNull()
+    expect(pendingOf({ ...view, conflicts: [conflict({ status: 'aufgelöst' })] })).toBeNull()
+    expect(pendingOf({ ...view, conflicts: [conflict(), conflict()] })).toEqual({
+      count: 2,
+      label: 'offen',
+    })
   })
 
   it('sagt immer, was zur Klärung fehlt', () => {

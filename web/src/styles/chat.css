@@ -75,6 +75,10 @@
   white-space: pre-wrap;
 }
 
+.answer-text .held {
+  white-space: nowrap;
+}
+
 .answer-text .chip {
   margin: 0 0.1875rem 0 0.3125rem;
   font-style: normal;
