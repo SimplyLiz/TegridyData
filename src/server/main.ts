@@ -179,7 +179,7 @@ const server = serve({ fetch: app.fetch, port, hostname }, () => {
   imports.resume()
   knowledge?.resume()
   log(
-    `ANCS Demo läuft auf http://${hostname}:${port}, Daten in ${dataDir}, Embeddings: ${embedder.model}`,
+    `TegridyData läuft auf http://${hostname}:${port}, Daten in ${dataDir}, Embeddings: ${embedder.model}`,
   )
   if (store.users().length === 0) {
     const demo = start === 'demo' ? ' --demo' : ''
