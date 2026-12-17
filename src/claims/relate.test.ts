@@ -195,6 +195,45 @@ describe('Einordnung', () => {
     expect(await kindFor('Die Lampe hat nicht mehr 40, sondern 60 Watt.')).toEqual(['löst ab'])
   })
 
+  test('nur ganze Wörter sprechen eine Ablösung aus, nicht Wortteile oder Nebenbedeutungen', async () => {
+    const kindFor = async (note: string) => {
+      const next = testDocument(
+        'b',
+        `Die Lampe hat 60 Watt. ${note}`,
+        [{ quote: '60 Watt', value: '60', unit: 'Watt' }],
+        { title: 'Datenblatt Neu', date: '2001-05-05' },
+      )
+      const evidence = [{ place: 2, quote: note }]
+      const model = replies('widerspricht', check({ verdict: 'löst ab', current: 2, evidence }))
+      return (await reconcile(model, [a, next])).relations.map((r) => r.kind)
+    }
+    const open = [
+      'Die Erstattung erfolgt binnen 14 Tagen.',
+      'Reparatur nur in der Werkstatt.',
+      'Die Ausstattung umfasst ein Netzteil.',
+      'Der Betrieb im Freien ist gestattet.',
+      'Die Schulung findet montags statt.',
+      'Lieferung in alle Länder der EU.',
+      'Preisänderungen vorbehalten.',
+      'Änderungen vorbehalten.',
+      'Die Werte wurden nicht geändert.',
+      'Die Lösung kostet ab 62 Euro.',
+      'Es dürfen nicht mehr als 5 Lampen an einem Kreis hängen.',
+    ]
+    for (const note of open) expect([note, await kindFor(note)]).toEqual([note, ['widerspricht']])
+    const proven = [
+      'Es ersetzt das Blatt LX-01.',
+      'Anstatt 40 Watt gilt jetzt dieser Wert.',
+      'Dieses Blatt löst das Blatt LX-01 ab.',
+      'Die Angabe wurde geändert.',
+      'Blatt LX-01 tritt ausser Kraft.',
+      'Blatt LX-01 ist abgelo\u0308st.',
+      'Massgeblich ist nur dieses Blatt.',
+      'Bei Abweichungen geht dieses Blatt vor.',
+    ]
+    for (const note of proven) expect([note, await kindFor(note)]).toEqual([note, ['löst ab']])
+  })
+
   test('ein Zitat aus einer wortgleichen Fassung gilt in der Fassung des Paars', async () => {
     // c ist eine Layout-Revision von a: gleicher Text, eigene Aussage. Das Modell nennt für beide
     // Kandidaten dieselbe Stelle. Hinge der Beleg an der anderen Fassung, fiele er beim Abwählen weg.
@@ -346,17 +385,46 @@ describe('Gegenprüfung', () => {
   })
 
   test('Vorrang hat die Seite, deren Kennung das Modell nennt', async () => {
-    const evidence = [{ place: 2, quote: 'Das gilt nur im Keller.' }]
+    const note = 'Bei Abweichungen geht das jeweils geltende Blatt vor.'
+    const noted = testDocument(
+      'b',
+      `${b.document.text}\n\n${note}`,
+      [{ quote: '60 Watt', value: '60', unit: 'Watt' }],
+      {
+        title: 'Datenblatt Neu',
+        date: '2001-05-05',
+      },
+    )
+    const evidence = [{ place: 2, quote: note }]
+    const replaced = (fields: Reply) =>
+      reconcile(replies('löst Kandidat ab', check(fields)), [a, noted])
     for (const [current, winner] of [
       [1, 'a1'],
       [2, 'b1'],
     ] as const) {
-      const reply = { verdict: 'löst ab', current, evidence }
-      const { relations } = await run(reply, 'löst Kandidat ab')
+      const { relations } = await replaced({ verdict: 'löst ab', current, evidence })
       expect(relations).toMatchObject([{ kind: 'löst ab', a: winner }])
     }
-    const { relations } = await run({ verdict: 'löst ab', evidence }, 'löst Kandidat ab')
+    const { relations } = await replaced({ verdict: 'löst ab', evidence })
     expect(relations).toMatchObject([{ kind: 'widerspricht' }])
+  })
+
+  test('eine Bedingung oder ein Wert von anderer Stelle belegt keine Ablösung', async () => {
+    const noted = testDocument(
+      'b',
+      'Blatt LX-02\n\nDie Lampe hat 60 Watt.\n\nTabelle: Leistung 60 Watt',
+      [{ quote: '60 Watt', value: '60', unit: 'Watt' }],
+      { title: 'Datenblatt Neu', date: '2001-05-05' },
+    )
+    for (const [documents, quote] of [
+      [[a, b], 'Das gilt nur im Keller.'],
+      [[a, noted], 'Tabelle: Leistung 60 Watt'],
+    ] as const) {
+      const evidence = [{ place: 2, quote }]
+      const model = replies('löst Kandidat ab', check({ verdict: 'löst ab', current: 2, evidence }))
+      const { relations } = await reconcile(model, [...documents])
+      expect(relations).toMatchObject([{ kind: 'widerspricht' }])
+    }
   })
 
   test('ohne auffindbaren Beleg wird aus „löst ab“ ein Widerspruch', async () => {

@@ -464,20 +464,49 @@ function saysMoreThanDate(documents: RelateDocuments, evidence: Evidence): boole
   return words.some((word) => !DATE_WORDS.has(word))
 }
 
-/** Wortstämme, mit denen ein Satz eine andere Regelung ersetzt oder ihr vorgeht. */
-const REPLACES =
-  /ersetz|ablös|abgelöst|lös\p{L}*\s.*\bab\b|aufheb|aufgehoben|hebt\s.*\bauf\b|außer kraft|vorrang|geht?\s.*\bvor\b|anstelle|an die stelle|statt|nicht mehr|bisher|überholt|gegenstandslos|hinfällig|ungültig|änder|korrigier|berichtig|maßgeblich|supersed|replac|revok|no longer|instead of|prevail/isu
+/** Wortgrenzen auch für Umlaute und ß: `\b` kennt nur ASCII-Buchstaben. */
+const START = String.raw`(?<!\p{L})`
+const END = String.raw`(?!\p{L})`
+/** Satzglied endet: Ein abgetrenntes Verbteil steht dort („löst die alte ab.“), „ab 62 Euro“ nicht. */
+const CLAUSE_END = String.raw`\s*(?:[.,;:!?)]|$)`
+/** Trennbares Verb, dessen Partikel am Ende desselben Satzglieds steht. */
+const separable = (verb: string, particle: string) =>
+  `${START}(?:${verb})${END}[^.;!?]*?${START}${particle}(?=${CLAUSE_END})`
+
+/**
+ * Wörter und Wendungen, mit denen ein Satz eine andere Regelung ersetzt oder ihr vorgeht. Nur ganze
+ * Wörter oder Wortanfänge, sonst träfe „statt“ die Werkstatt und „änder“ die Länder.
+ */
+const REPLACES = new RegExp(
+  [
+    String.raw`${START}(?:ersetz|ablös|abgelöst|aufheb|aufgehoben|vorrang|überholt|gegenstandslos|hinfällig|ungültig|korrigier|berichtig|ma(?:ß|ss)geblich|bisher|anstelle|an\s+(?:die\s+)?stelle|stattdessen|supersed|replac|revok|prevail|no\s+longer|instead\s+of)`,
+    // „60 statt 40 Watt“, aber nicht „findet montags statt.“
+    `${START}(?:an)?statt${END}(?!${CLAUSE_END})`,
+    String.raw`${START}au(?:ß|ss)er\s+kraft${END}`,
+    // „nicht mehr als 5 Personen“ ist eine Obergrenze, keine Ablösung.
+    String.raw`${START}nicht\s+mehr${END}(?!\s+als${END})`,
+    // „wird geändert“, „Änderung“, aber nicht „nicht geändert“ oder „Änderungen vorbehalten“.
+    String.raw`(?<!${START}nicht\s+)${START}(?:ab)?(?:geändert|änder(?:t|n|te|ten|ung|ungen))${END}(?!\s+vorbehalten)`,
+    separable('lös(?:t|en|te|ten)', 'ab'),
+    separable('heb(?:t|en)|hob(?:en)?', 'auf'),
+    separable('geh(?:t|en)|ging(?:en)?', 'vor'),
+  ].join('|'),
+  'iu',
+)
 
 /** Gibt das Zitat nur wieder, was eine der beiden Aussagen selbst sagt? */
 const restates = (sides: Sides, { documentTextId, start, end }: Evidence) =>
   sides.some((c) => c.documentTextId === documentTextId && start < c.end && c.start < end)
 
-/** „Der Preis beträgt 62 Euro“ belegt einen Wert, aber nicht, dass er einen anderen ablöst. */
-function provesReplacement(documents: RelateDocuments, sides: Sides, evidence: Evidence): boolean {
+/**
+ * „Der Preis beträgt 62 Euro“ belegt einen Wert, aber nicht, dass er einen anderen ablöst. Das gilt
+ * auch, wenn das Zitat nicht die Stelle der Aussage ist: Tabelle, Überschrift oder Wiederholung nennen
+ * denselben Wert nur noch einmal. Darum muss jedes Zitat die Ablösung selbst aussprechen.
+ */
+function provesReplacement(documents: RelateDocuments, evidence: Evidence): boolean {
   if (!saysMoreThanDate(documents, evidence)) return false
-  if (!restates(sides, evidence)) return true
   const { text } = documentOf(documents, { ...evidence, passageStart: evidence.start })
-  return REPLACES.test(text.slice(evidence.start, evidence.end))
+  return REPLACES.test(text.slice(evidence.start, evidence.end).normalize('NFC'))
 }
 
 const holds = (claim: RelateClaim) => claim.modality === 'gilt'
@@ -510,7 +539,7 @@ function settle(
   const evidence = locateEvidence(documents, places, check.evidence, own)
   if (verdict === 'löst ab' && current !== null) {
     const [winner, loser] = current === labels[0] ? [first, second] : [second, first]
-    if (holds(winner) && evidence.some((e) => provesReplacement(documents, sides, e))) {
+    if (holds(winner) && evidence.some((e) => provesReplacement(documents, e))) {
       return { a: winner.id, b: loser.id, kind: 'löst ab', extent, question: null, evidence }
     }
   }
