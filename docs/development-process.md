@@ -1,6 +1,6 @@
 # Development process
 
-TegridyData was built in about three days, from 15 to 17 December 2026, with AI coding agents (Claude Code) doing most of the implementation. This page says how the work was organised, what the agents did, and what was decided and checked by a person.
+TegridyData was built in about three days, from 15 to 17 December 2026, with AI coding agents (Claude Code) doing most of the implementation. This page says how the work was organised and where agent work has limits.
 
 ## How the work was organised
 
