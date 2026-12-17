@@ -1,4 +1,4 @@
-import { type FormEvent, useState } from 'react'
+import { type FormEvent, useEffect, useState } from 'react'
 import type { SessionView } from '../../../src/shared/api.ts'
 import { api, messageOf } from '../api.ts'
 import { appName } from '../lib/app.ts'
@@ -17,6 +17,14 @@ export function Login({ expired, hasDraft, onLoggedIn }: Props) {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [shown, setShown] = useState(false)
+
+  // Dunkler Seitenhintergrund nur, solange die Anmeldung steht. Per Klasse statt
+  // `body:has(.login)`: Safari wertet `:has()` nach dem Wechsel in die App nicht neu aus,
+  // der Body blieb dunkel und schien durch Kopfzeile und Seitenleiste.
+  useEffect(() => {
+    document.body.classList.add('is-landing')
+    return () => document.body.classList.remove('is-landing')
+  }, [])
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()

@@ -43,7 +43,7 @@
   color: var(--ink);
 }
 
-body:has(> #root > .login) {
+body.is-landing {
   background: #0d0b1a;
 }
 
