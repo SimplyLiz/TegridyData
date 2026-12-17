@@ -2,7 +2,7 @@
 
 [← README](../../README.md)
 
-ANCS Demo always needs an embedding model. A language model is optional: without one, the app shows verbatim passages instead of written answers.
+TegridyData always needs an embedding model. A language model is optional: without one, the app shows verbatim passages instead of written answers.
 
 ## Requirements
 - Node 24 (see `.node-version`) and pnpm
@@ -11,7 +11,7 @@ ANCS Demo always needs an embedding model. A language model is optional: without
 The [quick start](../../README.md#quick-start) covers the basic installation. The steps below extend the same `.env` file. It is listed in `.gitignore` and must never be committed.
 
 ## Language model: local
-ANCS Demo uses the OpenAI-compatible endpoint `/v1/chat/completions`. It has been tested with Qwen4-35B-A3B.
+TegridyData uses the OpenAI-compatible endpoint `/v1/chat/completions`. It has been tested with Qwen4-35B-A3B.
 
 ```sh
 ANCS_DEV_MODEL=qwen4-35b-a3b
@@ -22,8 +22,8 @@ LISAPC_API_KEY=…
 - The model name must match the name on your server.
 - `LISAPC_API_KEY` must be set even if your server doesn't require a key. Any value will do in that case.
 - `LISAPC_` is the name of our test machine.
-- ANCS Demo sends `chat_template_kwargs` to turn off long reasoning. Your server must accept or ignore this field.
-- If the server uses its own certificate, Node needs the certificate file via `NODE_EXTRA_CA_CERTS`. Set this variable in the shell before starting ANCS Demo.
+- TegridyData sends `chat_template_kwargs` to turn off long reasoning. Your server must accept or ignore this field.
+- If the server uses its own certificate, Node needs the certificate file via `NODE_EXTRA_CA_CERTS`. Set this variable in the shell before starting TegridyData.
 
 ## Language model: Claude
 **Tried against the real API only for the contradiction check on fixed test pairs.** Evaluating a whole document and answering questions with Claude have so far only been tested against a simulated API. Claude is off until you switch it on.
@@ -41,7 +41,7 @@ LISAPC_API_KEY=…
 
 With Claude, the contradiction check does not start by itself. Each document shows "Noch nicht ausgewertet" (not evaluated yet) until you start it with "Wiederholen" (retry).
 
-A fixed limit of $3 applies to everything together, also across restarts. When it is reached, no more requests are sent. `pnpm claude:kosten` shows what has been used. Details: [Claude connection](../architecture/claude.md).
+A fixed limit of $15 applies to everything together and $5 to each account, also across restarts. When it is reached, no more requests are sent. `pnpm claude:kosten` shows what has been used. Details: [Claude connection](../architecture/claude.md).
 
 ## Embeddings: OpenAI instead of Ollama
 The OpenAI key does not go into `.env`. You enter it in the admin area, where it is stored encrypted.
@@ -53,7 +53,7 @@ The OpenAI key does not go into `.env`. You enter it in the admin area, where it
 2. Start the server, log in with an admin account, open `/admin` and enter the key.
 3. Choose `text-embedding-3-small` under "Modelle" in `/admin`, or add `ANCS_EMBEDDINGS=text-embedding-3-small` to `.env`, and restart.
 
-The order matters: after the switch, ANCS Demo embeds all sources again and needs the key to do so. Keep the master key separate from your backups. If you lose it, you have to enter the API keys again.
+The order matters: after the switch, TegridyData embeds all sources again and needs the key to do so. Keep the master key separate from your backups. If you lose it, you have to enter the API keys again.
 
 The OpenAI path is covered by tests, but we have not measured its search quality yet.
 

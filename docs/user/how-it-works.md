@@ -4,12 +4,12 @@
 
 ## From document to index
 1. **Store.** The original stays unchanged. A new version is added alongside it and does not overwrite it.
-2. **Read.** ANCS Demo extracts the text and records where it came from, including page and coordinates for PDFs. PDF and DOCX files are read in a separate thread, so a problematic file cannot block the server.
+2. **Read.** TegridyData extracts the text and records where it came from, including page and coordinates for PDFs. PDF and DOCX files are read in a separate thread, so a problematic file cannot block the server.
 3. **Split.** The text is divided into passages at paragraph breaks, usually up to 800 characters. Each passage knows the headings above it.
 4. **Index.** Each passage gets a vector that represents its meaning and an entry in the keyword index.
 
 ## From question to answer
-1. **Understand the question.** Using the chat history, "And in Linz?" becomes a self-contained search query. If that fails, ANCS Demo searches with the original question.
+1. **Understand the question.** Using the chat history, "And in Linz?" becomes a self-contained search query. If that fails, TegridyData searches with the original question.
 2. **Search.** The 10 best matches by meaning are always kept. Up to 3 keyword matches are added, plus the section itself if the question names a section number.
 3. **Write.** The model receives only these passages. It is told to cite every statement, point out conflicts and not guess when information is missing.
 4. **Check.** Code looks up every quote in the original. Anything that doesn't match is not shown as a citation.

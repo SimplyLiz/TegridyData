@@ -23,7 +23,7 @@ As of 2026-12-15. Supplements section 4 of the plan with what the code fixes.
 - **Answers without Claude:** Until it is released, the model `fundstellen` runs. It outputs the best passages verbatim with a quote and formulates nothing. The interface marks this.
 - **Embeddings:** local bge-m3. A vector is only valid together with its model name, the search never compares across models.
 - **Selection:** A new version is selected in one transaction after step 4, and the previous one of the same source is unselected. Whoever selects by hand afterwards may select several versions.
-- **PDFs are read in a thread of their own** (`src/extract/isolated.ts`), limited to 60 s and 512 MB. Third-party files do not block the server.
+- **PDF and DOCX files are read in a process of their own** (`src/extract/isolated.ts`), one at a time, limited to 60 s and 448 MB in total. A thread was not enough: its limit ignores buffers, and a full heap took the server down. An import that three server starts did not survive is given up.
 - **Passages** have at most 2400 characters. Paragraphs up to that size stay whole.
 - **Revision** increases with every change to sources or selection.
 
