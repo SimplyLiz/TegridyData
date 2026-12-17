@@ -101,16 +101,19 @@ describe('kein Konflikt', () => {
 
   it('ist Verträgliches zu verschiedenen Merkmalen, auch mit Beleg aus einem dritten Dokument', () => {
     // Novara: „regelt ausschließlich den Standardpreis“ und „beide betreffen denselben Standardpreis“.
-    const stock = testStock(['A', 'B', 'C'], [rel('A vereinbar B', 'vC')])
-    const topics = (b: string) =>
-      new Map([
-        ['A', { attribute: 'Gegenstand des Beschlusses' }],
-        ['B', { attribute: b }],
-      ])
-    expect(findConflicts(stock, computeStates(stock), topics('Gegenstand'))).toEqual([])
-    expect(
-      findConflicts(stock, computeStates(stock), topics(' gegenstand des beschlusses')),
-    ).toMatchObject([{ claimIds: ['A', 'B'], status: 'aufgelöst' }])
+    const stock = (b: string) =>
+      testStock(
+        [
+          testClaim('A', { attribute: 'Gegenstand des Beschlusses' }),
+          testClaim('B', { attribute: b }),
+          'C',
+        ],
+        [rel('A vereinbar B', 'vC')],
+      )
+    expect(conflicts(stock('Gegenstand'))).toEqual([])
+    expect(conflicts(stock(' gegenstand des beschlusses'))).toMatchObject([
+      { claimIds: ['A', 'B'], status: 'aufgelöst' },
+    ])
   })
 
   it('wird Verträgliches zu verschiedenen Merkmalen nicht zum Konflikt, wenn sein Beleg wegfällt', () => {

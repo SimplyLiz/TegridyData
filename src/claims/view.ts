@@ -275,7 +275,7 @@ export function knowledgeView(
   const states = computeStates(knowledge.input)
   const claimView = claimViews(knowledge, states)
   const successors = successorsIn(store, knowledge)
-  const conflicts = findConflicts(knowledge.input, states, knowledge.claims).map((conflict) =>
+  const conflicts = findConflicts(knowledge.input, states).map((conflict) =>
     toConflictView(knowledge, conflict, claimView),
   )
   return {
@@ -332,7 +332,7 @@ export function knowledgeDiffView(
     const stock: StateInput = { ...input, activeVersionIds, decisions: [] }
     const states = computeStates(stock)
     return {
-      conflicts: findConflicts(stock, states, knowledge.claims),
+      conflicts: findConflicts(stock, states),
       claimView: claimViews(knowledge, states),
     }
   }

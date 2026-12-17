@@ -1,6 +1,7 @@
 /** Konfliktliste aus Relationen, Entscheidungen und berechnetem Zustand. Reine Funktion. */
 import type { ConflictStatus } from '../shared/knowledge.ts'
 import type { Decision, Reason, Relation, StateInput, StateResult, Supported } from './state.ts'
+import { sameTopic } from './state.ts'
 
 export interface Conflict {
   id: string
@@ -75,14 +76,9 @@ export function mainRelations(
  * - Paare, die sich nie widersprachen. `vereinbar` gilt nur als aufgelöst, wenn eine andere
  *   Relation dagegen sprach oder der Beleg aus einem dritten Dokument stammt.
  */
-export function findConflicts(
-  input: StateInput,
-  result: StateResult,
-  attributes?: ReadonlyMap<string, Pick<RelatedClaim, 'attribute'>>,
-): Conflict[] {
+export function findConflicts(input: StateInput, result: StateResult): Conflict[] {
   const order = new Map(input.claims.map((c, i) => [c.id, i]))
   const claims = new Map(input.claims.map((c) => [c.id, c]))
-  const topic = (id: string) => attributes?.get(id)?.attribute.trim().toLowerCase()
   const hasEffect = (id: string) => {
     const claim = claims.get(id)
     return !!claim && claim.supported !== 'nein' && input.activeVersionIds.has(claim.versionId)
@@ -169,13 +165,13 @@ export function findConflicts(
     const own = ids.map((id) => claims.get(id)?.versionId)
     // Ein Beleg aus einem dritten Dokument klärt nur zwei Werte desselben Merkmals. Bei anderen
     // Merkmalen stand nie ein Streit im Raum, das Modell hat bloß Verträgliches `vereinbar` genannt.
-    const sameTopic = !attributes || topic(a) === topic(b)
+    const related = sameTopic(claims.get(a), claims.get(b))
     // Was nur vorgeschlagen oder abgelehnt ist, widerspricht nicht: Da gab es nichts aufzulösen.
     const clarified =
       relations.some((r) => r.kind === 'unklar') ||
       (ids.every((id) => claims.get(id)?.modality === 'gilt') &&
         (relations.some((r) => r.kind !== 'vereinbar') ||
-          (sameTopic &&
+          (related &&
             compatible.some((r) => r.evidenceVersionIds.some((id) => !own.includes(id))))))
     if (compatible.length === 0 || !clarified) return null
     return {
