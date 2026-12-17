@@ -1,0 +1,98 @@
+{
+  "phase": "nachher",
+  "startedAt": "2026-12-17T23:09:50.138Z",
+  "baseUrl": "http://127.0.0.1:4190",
+  "viewport": {
+    "width": 390,
+    "height": 844
+  },
+  "notebook": {
+    "name": "Abnahme 2026-12-17 23:08",
+    "url": "http://127.0.0.1:4190/n/d1e723a7-8911-49b6-a022-4dc2e42773be/c/4171f9d3-ba55-41a2-a35b-9193e38491d6"
+  },
+  "sources": [
+    "Preisrichtlinie v1.0",
+    "Kaputt"
+  ],
+  "turns": [
+    {
+      "question": "Was kostet der Enterprise-Tarif im Monat?",
+      "text": "Der Enterprise-Tarif kostet im Geltungszeitraum 54 Euro netto pro Monat. Die Umsatzsteuer wird zusätzlich ausgewiesen.",
+      "status": "fertig",
+      "citations": 2,
+      "shown": "Was kostet der Enterprise-Tarif im Monat? Der Enterprise-Tarif kostet im Geltungszeitraum 54 Euro netto pro Monat.1 Die Umsatzsteuer wird zusätzlich ausgewiesen.2 1 PDF Preisrichtlinie v1.0, Seite 1 Der monatliche Standardpreis für den Enterprise-Tarif beträgt im Geltungszeitraum 54 Euro netto. 2 PDF Preisrichtlinie v1.0, Seite 2 Die Umsatzsteuer wird nach den anwendbaren Vorschriften zusätzlich ausgewiesen. Fertig, alle Verweise geprüft Noch nicht vollständig abgeglichen, 1 von 1 Fassung offen Mit Belegen kopieren"
+    },
+    {
+      "question": "Und ab wann gilt das?",
+      "text": "Die Richtlinie gilt für neue Unternehmensverträge mit Leistungsbeginn vom 1. Januar 2026 bis einschließlich 31. Dezember 2026.\n\nFür den Zeitraum ab dem 1. Januar 2027 trifft die Richtlinie keine Aussage zu Standardpreisen; dafür ist ein gesonderter Vorstandsbeschluss erforderlich.",
+      "status": "fertig",
+      "citations": 2,
+      "shown": "Und ab wann gilt das? Die Richtlinie gilt für neue Unternehmensverträge mit Leistungsbeginn vom 1. Januar 2026 bis einschließlich 31. Dezember 2026.1 Für den Zeitraum ab dem 1. Januar 2027 trifft die Richtlinie keine Aussage zu Standardpreisen; dafür ist ein gesonderter Vorstandsbeschluss erforderlich.2 1 PDF Preisrichtlinie v1.0, Seite 1 Diese Richtlinie beschreibt die Standardpreise für neue Unternehmensverträge mit Leistungsbeginn vom 1. Januar 2026 bis einschließlich 31. Dezember 2026. 2 PDF Preisrichtlinie v1.0, Seite 1 Die Richtlinie trifft keine Aussage zu Standardpreisen ab dem 1. Januar 2027. Für diese ist ein gesonderter Vorstandsbeschluss erforderlich. Fertig, alle Verweise geprüft Noch nicht vollständig abgeglichen, 1 von 1 Fassung offen Mit Belegen kopieren"
+    },
+    {
+      "question": "Wie heißt der Hund des Geschäftsführers?",
+      "text": "Zu dieser Frage enthält keine der Passagen eine Information.",
+      "status": "fertig",
+      "citations": 0,
+      "shown": "Wie heißt der Hund des Geschäftsführers? Zu dieser Frage enthält keine der Passagen eine Information. Fertig, ohne Belege Gepunktet: ohne Beleg Mit Belegen kopieren"
+    }
+  ],
+  "uploadErrors": {},
+  "checks": [
+    {
+      "name": "Kein waagerechtes Überlaufen: Anmeldung",
+      "pass": true,
+      "observed": "scrollWidth 390, innerWidth 390"
+    },
+    {
+      "name": "Notebook öffnet sich",
+      "pass": true,
+      "observed": "Abnahme 2026-12-17 23:08"
+    },
+    {
+      "name": "Kein waagerechtes Überlaufen: Notebook",
+      "pass": true,
+      "observed": "scrollWidth 390, innerWidth 390"
+    },
+    {
+      "name": "Beide Quellen sind noch da",
+      "pass": true,
+      "observed": "jetzt: Preisrichtlinie v1.0 | Kaputt; vorher: Preisrichtlinie v1.0 | Kaputt"
+    },
+    {
+      "name": "Kein waagerechtes Überlaufen: Quellen",
+      "pass": true,
+      "observed": "scrollWidth 390, innerWidth 390"
+    },
+    {
+      "name": "Antwort noch da, gleicher Text: Was kostet der Enterprise-Tarif im Monat?",
+      "pass": true,
+      "observed": "unverändert, 2 Belege"
+    },
+    {
+      "name": "Antwort noch da, gleicher Text: Und ab wann gilt das?",
+      "pass": true,
+      "observed": "unverändert, 2 Belege"
+    },
+    {
+      "name": "Antwort noch da, gleicher Text: Wie heißt der Hund des Geschäftsführers?",
+      "pass": true,
+      "observed": "unverändert, 0 Belege"
+    },
+    {
+      "name": "Kein waagerechtes Überlaufen: Chat",
+      "pass": true,
+      "observed": "scrollWidth 390, innerWidth 390"
+    },
+    {
+      "name": "Beleg öffnet das Original mit sichtbarer Markierung: nach-neustart",
+      "pass": true,
+      "observed": "2 Belege, Markierung „“"
+    },
+    {
+      "name": "Kein waagerechtes Überlaufen: Original (nach-neustart)",
+      "pass": true,
+      "observed": "scrollWidth 390, innerWidth 390"
+    }
+  ]
+}

@@ -177,21 +177,21 @@ The [first audit](../checks/2026-12-16-retrieval-audit.md) covers B: it misses n
 
 ## 7. Product requirements
 
-"Mock" means: browser test against the simulated server. That proves the interface, not the server. For the release the same tests also run against a real server (`E2E_BASE_URL`).
+"Mock" means: browser test against the simulated server. That proves the interface, not the server. "Real" means: the same tests, or the acceptance script, against a real server with the local model; see [ACCEPTANCE.md](ACCEPTANCE.md) for the run of 2026-12-17/18.
 
 The requirements are those of the original assignment, received on 2026-12-16. It expects no further functions.
 
 | # | Requirement | Evidence today | Status |
 |---|---|---|---|
-| 1 | Create, rename, delete notebooks | `e2e/notebooks` (mock) | Run against the real server open. The last notebook cannot be deleted, by design |
-| 2 | Upload PDFs and process them | `e2e/belege`, `e2e/quellen` (mock), Novara run with PDF, DOCX and MD | Met. The two-column PDF D23 is fixed (section 9) |
-| 3 | Answers with citations | `e2e/belege`, `e2e/antwort` (mock), Novara run | Met |
-| 4 | Jump from the citation to the passage | `e2e/belege`, `e2e/quellen` (mock), Novara run | Met. Same quote twice in one document (M11) open |
-| 5 | Follow-up questions in the same thread | `e2e/chat`, `e2e/chats` (mock) | Run against the real server open |
-| 6 | Everything still there after a reload | Reload in `e2e` (mock), resuming after a restart in the queue tests | Restart of the real server open |
+| 1 | Create, rename, delete notebooks | `e2e/notebooks` (mock and real) | Met. The last notebook cannot be deleted, by design |
+| 2 | Upload PDFs and process them | `e2e/belege`, `e2e/quellen` (mock and real), acceptance run with a PDF, Novara run with PDF, DOCX and MD | Met. The two-column PDF D23 is fixed (section 9) |
+| 3 | Answers with citations | `e2e/belege` (mock and real), `e2e/antwort` (mock), acceptance run, Novara run | Met |
+| 4 | Jump from the citation to the passage | `e2e/belege`, `e2e/quellen` (mock and real), acceptance run on a phone, Novara run | Met. Same quote twice in one document (M11) open |
+| 5 | Follow-up questions in the same thread | `e2e/chat`, `e2e/chats` (mock and real); acceptance run: "Und ab wann gilt das?" answered from the earlier turn | Met |
+| 6 | Everything still there after a reload | Reload in `e2e` (mock) and in the acceptance run; after stopping and restarting the real server, notebook, sources, chat and answers unchanged | Met |
 | 7 | **Login, so that each user sees only their own notebooks** | A second account gets 404 on every route with an ID and changes nothing; the test fails if a new route is missing from it (`src/server/multi-user.test.ts`) | Met |
-| 8 | Understandable errors | `e2e/wissen-fehler`, `e2e/quellen` (mock) | Broken file and "no matching passage" against the real server open |
-| 9 | Usable on a phone | Width 390 px: the chat does not overflow (mock) | Whole flow at 390 px open |
+| 8 | Understandable errors | `e2e/wissen-fehler` (mock), `e2e/quellen` (mock and real); acceptance run: a broken PDF shows "Die PDF ist beschädigt oder keine PDF-Datei.", a question without a matching passage gets a refusal without citations | Met. The refusal's wording varies between runs |
+| 9 | Usable on a phone | Acceptance run at 390 × 844: upload, question, citation, follow-up, errors, reload and restart without horizontal overflow | Met |
 
 **On 7:** The product gets several users, each with their own notebooks (decision by the owner, 2026-12-16). Built and tested the same day. Separation between notebooks is not separation between users and is not presented as such.
 
@@ -205,7 +205,7 @@ Release checklist:
 - [ ] New judge validated, checked against the manual sample and frozen
 - [ ] Challenge pack: smoke set, then all cases
 - [ ] Novara demo complete in the real app
-- [ ] Section 7: restart and mobile flow tested, browser tests against the real server
+- [x] Section 7: restart and mobile flow tested, browser tests against the real server ([ACCEPTANCE.md](ACCEPTANCE.md))
 - [ ] Holdout run with A, B, D and blind grading
 - [ ] Results, configuration and limits in the README
 
