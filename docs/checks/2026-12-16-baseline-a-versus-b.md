@@ -1,6 +1,6 @@
 # Baseline A versus B with Qwen
 
-As of 2026-12-16 · Qwen4-35B-A3B on LisaPC as answer model and as judge · 40 development cases, three runs, temperature 0 · answers produced with code `8dd077a`
+As of 2026-12-16 · Qwen4-35B-A3B on the local test machine as answer model and as judge · 40 development cases, three runs, temperature 0 · answers produced with code `8dd077a`
 
 **Result:** B names slightly more of the expected facts, cites slightly more of the expected evidence, is almost twice as fast and needs 18 % of the input tokens. Whether B gives better answers is open: the stricter judge rejects correct answers too, so its "Correct" row is not a result yet. The numbers do not apply to Claude.
 

@@ -1,6 +1,6 @@
 # Quotes with the development model
 
-As of 2026-12-15 · Qwen4-35B-A3B (Q4) on LisaPC · 40 development cases, 10 passages from the search by meaning, temperature 0, one run
+As of 2026-12-15 · Qwen4-35B-A3B (Q4) on the local test machine · 40 development cases, 10 passages from the search by meaning, temperature 0, one run
 
 **Result:** Qwen quotes verbatim well enough to develop answers, streaming and evidence without API costs. In content it makes mistakes. The numbers do not apply to Claude.
 

@@ -2,7 +2,7 @@
 
 As of 17 December 2026. **Release mode:** we finish the prototype and hand it in. The architecture is frozen. Everything that is research has moved to the [research backlog](RESEARCH-BACKLOG.md).
 
-This page is the single place for status and open work. How we got here is in the [journal](journal.md), the technical reference in [architecture/](architecture/), the evaluation rules in [evaluation/PROTOCOL.md](evaluation/PROTOCOL.md). rubik reads the sections "Next" and "Later" and every open checkbox on this page, at most five bullets per section.
+This page is the single place for status and open work. How we got here is in the [journal](journal.md), the technical reference in [architecture/](architecture/), the evaluation rules in [evaluation/PROTOCOL.md](evaluation/PROTOCOL.md).
 
 ## Goal
 
@@ -25,10 +25,11 @@ Someone at Everlast opens a link and finds a small, finished product: a notebook
 - [x] If false "supersedes" relations remain: exactly one attempt with the narrower definition, checked on the same labelled pairs. Done with V1 on Sonnet; the app now uses V2 with thinking, measured with Qwen only ([night run](checks/2026-12-17-night-run.md))
 - [x] Relations without sufficient evidence are never settled knowledge: "supersedes" and "compatible" need a quote that states it, otherwise the pair stays an open conflict (`settle` in `src/claims/relate.ts`). "To be clarified" is not passed to the answer model (`src/answer/knowledge.ts`)
 - [x] Budget for the public demo: $15 in total and $5 per account, enforced in code ([claude.md](architecture/claude.md#cost-limit))
-- [ ] With Claude as the knowledge model, every document is still started by hand, so a visitor's own upload is not evaluated by itself. Keep or change: see "Decisions for Lisa"
+- [x] With a paid knowledge model (Claude) nothing is evaluated by itself: new uploads and outdated runs are held with the message that evaluation costs money, and "Wiederholen" starts it per document (`src/claims/queue.ts`). Intended, so that only the user decides about spending
+- [x] No self-registration: only the operator creates accounts (`pnpm konto anlegen`) and hands out the invitations
 
 ### 2. Deployment
-On the Hetzner server, with OpenAI embeddings ([decision](decisions/0001-embeddings.md)). Setup: [deploy.md](user/deploy.md).
+On a small server, with OpenAI embeddings ([decision](decisions/0001-embeddings.md)). Setup: [deploy.md](user/deploy.md).
 - [x] Domain: `tegridydata.lisawelsch.com`
 - [x] HTTPS through Caddy, `ANCS_TRUST_PROXY=1` in the image, secure cookie (default), keys in `deploy/.env` on the server, not in the repository
 - [x] Novara notebook prepared: the image starts with the demo, every account gets its own copy. No fixed answers and no rules for single documents
@@ -37,7 +38,7 @@ On the Hetzner server, with OpenAI embeddings ([decision](decisions/0001-embeddi
 
 ### 3. Requirements of the assignment
 The nine requirements and their evidence are in [PROTOCOL.md, section 7](evaluation/PROTOCOL.md#7-product-requirements). Open against the real server:
-- [x] Requirement 7, each user sees only their own notebooks (decided by Lisa on 2026-12-16). Every route checks the owner, a test proves that a second user gets nothing
+- [x] Requirement 7, each user sees only their own notebooks (decided on 2026-12-16). Every route checks the owner, a test proves that a second user gets nothing
 - [ ] Notebooks, follow-up questions, reload and restart (1, 5, 6, T20)
 - [ ] Broken file, no matching passage and Claude not reachable give an understandable message (8)
 - [ ] The whole flow at 390 px (9, T20)
@@ -56,11 +57,6 @@ One complete pass, every deviation is written down:
 - [ ] T17: closing part of the journal (the last entry is 24, from 16 December)
 - [ ] The knowledge-layer results (Novara, stress pack, B against D) are not in [benchmarks.md](user/benchmarks.md) yet, only below
 - [x] No claim of being better than NotebookLM, and no claim that the knowledge layer improves answers. Neither was measured
-
-## Decisions for Lisa
-
-- **Automatic evaluation on the server.** With Claude as the knowledge model, each document waits for a click on "Wiederholen". Keep this for the public demo, or let uploads start by themselves under the $5 account limit?
-- **Claude on the server.** Which models are switched on in `/admin`, and how much is released per use case (`pnpm claude:freigeben`).
 
 ## What we can already show
 
@@ -90,7 +86,6 @@ After the hand-in, details in the [research backlog](RESEARCH-BACKLOG.md):
 
 - `evals/holdout/` stays closed.
 - The baseline `baseline-ab-qwen` is never changed.
-- No paid call without a release by Lisa for that use case. No session raises a limit by itself.
-- No push and no pull request without asking.
+- No paid call without a release for that use case (`pnpm claude:freigeben`). Limits are only raised in code.
 - No large schema change and no new large experiment before the hand-in.
-- Use the existing branches. One run at a time on LisaPC, agreed between the sessions.
+- Use the existing branches. One run at a time on the local test machine.

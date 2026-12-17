@@ -2,14 +2,14 @@
 
 [← README](../../README.md)
 
-Tests check whether the code works correctly (counted on 17 December 2026). Benchmarks check how good search and answers are. All benchmark figures are interim results from development, from 15 and 16 December 2026, with the local Qwen4-35B-A3B. Claude has not been measured as the answer model.
+Tests check whether the code works correctly. Benchmarks check how good search and answers are. All benchmark figures are interim results from development, from 15 and 16 December 2026, with the local Qwen4-35B-A3B. Claude has not been measured as the answer model.
 
 ## Automated tests
 
-| Type | Scope | Covers |
-|---|---|---|
-| Unit, property and integration | 1,120 tests | Extraction, quote positions including umlauts and emoji, search, import, login, knowledge states |
-| Browser (Playwright, Chromium) | 39 tests | Upload, questions, jumping to citations, notebooks, chats, admin area |
+| Type | Covers |
+|---|---|
+| Unit, property and integration | Extraction, quote positions including umlauts and emoji, search, import, login, knowledge states |
+| Browser (Playwright, Chromium) | Upload, questions, jumping to citations, notebooks, chats, admin area |
 
 The browser tests run against a simulated server, or against a real one if you choose. No test needs an API key. They run in Chromium only; Safari and Firefox are checked by hand at most.
 

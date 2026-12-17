@@ -1,6 +1,6 @@
 # Judge calibration, interim report
 
-As of 16 December 2026, 13:20. Lisa stopped the runs here to review what exists. **No judge version is frozen.** The 240 frozen baseline answers are unchanged (tag `baseline-ab-qwen`, sha256 `964b1d67…`).
+As of 16 December 2026, 13:20. The operator stopped the runs here to review what exists. **No judge version is frozen.** The 240 frozen baseline answers are unchanged (tag `baseline-ab-qwen`, sha256 `964b1d67…`).
 
 ## In short
 
@@ -18,7 +18,7 @@ As of 16 December 2026, 13:20. Lisa stopped the runs here to review what exists.
 | 3, calibrated | `74124888` | sees the documents, grades each sentence, code derives the result | 120 of 120 calibration answers |
 | 3, with the conflict rule | `a0ec461a` | one more sentence in the claims prompt | 70 of 120, stopped |
 
-All versions use Qwen4-35B-A3B on LisaPC, the same model that wrote the answers. Version 3 runs at temperature 0, without thinking, with at most 4,000 output tokens. The run for `74124888` took 31 minutes (about 15 seconds and 4 calls per answer) and had no failed requests.
+All versions use Qwen4-35B-A3B on the local test machine, the same model that wrote the answers. Version 3 runs at temperature 0, without thinking, with at most 4,000 output tokens. The run for `74124888` took 31 minutes (about 15 seconds and 4 calls per answer) and had no failed requests.
 
 ## ChatGPT against judge version 2
 
@@ -141,7 +141,7 @@ Of the 8 answers, our reference confirms 4 as wrong (A 1, B 3), all from one que
 
 **Do not use any judge version for the final evaluation yet.** Version 3 is the better instrument on everything measured so far, but the evidence comes from its own development cases. Before it is used:
 
-1. Grade the remaining 50 calibration answers, then apply the acceptance rule and freeze the version. About 13 minutes on LisaPC.
+1. Grade the remaining 50 calibration answers, then apply the acceptance rule and freeze the version. About 13 minutes on the local test machine.
 2. Only then open the filled-in validation sample (40 answers, 20 other cases) and compare.
 3. Grade the 120 validation answers. About 31 minutes.
 4. Decide whether version 1 is still worth a run: 120 calls for the 40 validation answers, 720 for all 240.
@@ -154,7 +154,7 @@ Raw data: `experiments/variants/results/2026-12-15T22-33-41.547Z*`. With `B` set
 ```
 node experiments/variants/pruefung/referenz.ts $B.kalibrierung.referenz.json $B.urteile-qwen4-35b-a3b-74124888.jsonl --einzeln
 node experiments/variants/pruefung/fassungen.ts $B.jsonl $B.urteile-qwen4-35b-a3b-e03ed6af.jsonl $B.urteile-qwen4-35b-a3b-74124888.jsonl --einzeln
-node experiments/variants/richter/bewerten.ts $B.jsonl --nur kalibrierung   # resumes, needs LisaPC
+node experiments/variants/richter/bewerten.ts $B.jsonl --nur kalibrierung   # resumes, needs the local test machine
 ```
 
 The blinded validation sample is `$B.validierung.stichprobe.md` with `$B.validierung.dokumente.md`. Do not open a filled-in copy before the judge is frozen.

@@ -4,7 +4,7 @@ Started on 15 December 2026. Times are commit times (UTC+1).
 
 ## About this journal
 
-**The project.** TegridyData (working title until 17 December: ANCS Demo, repository name Everlast) is a notebook for company documents, similar in principle to NotebookLM. You upload PDF, DOCX, Markdown and text files, ask questions, and get answers whose citations open the original and highlight the quoted passage. The addition we set out to build is conflict handling: ordinary document search finds two contradictory decisions (one says 54 EUR, a later one says 62 EUR) and states one price. ANCS Demo should show the conflict, say what is missing to resolve it, and change its answer when a document settles the question. The goal is stated in [section 1 of the plan](plans/2026-12-15-plan.md). The project is a prototype, planned for one user; since 16 December each user sees only their own notebooks.
+**The project.** TegridyData is a notebook for company documents, similar in principle to NotebookLM. You upload PDF, DOCX, Markdown and text files, ask questions, and get answers whose citations open the original and highlight the quoted passage. The addition we set out to build is conflict handling: ordinary document search finds two contradictory decisions (one says 54 EUR, a later one says 62 EUR) and states one price. TegridyData should show the conflict, say what is missing to resolve it, and change its answer when a document settles the question. The goal is stated in [section 1 of the plan](plans/2026-12-15-plan.md). The project is a prototype, planned for one user; since 16 December each user sees only their own notebooks.
 
 **How to read it.** The entries are in time order, one per milestone. Each says what we set out to do, what happened, and what we learned or changed, and ends with the commits and reports. Where a document does not record why something changed, the entry says what changed and leaves the reason out. Failures and flawed measurements are kept in, because the later entries refer back to them. In the entries, "A" is the variant that puts all documents into the model's context (long context), and "B" is the variant that uses the app's hybrid search (RAG). "C" is B plus the passages of known conflicts, "D" adds the conflict notes; both were built later ([measurement](architecture/measurement.md)).
 
@@ -175,7 +175,7 @@ Commits: `ed2da26`, `dceeab2`, `54885bf`, `bcacf63`, `b1a7648`, `fc3e1c5`, `40ee
 
 **Set out to:** write the README and the user pages with measured values and the research question.
 
-**What happened.** `84efe75` added the README and seven pages under `docs/user/`, and `fe29fd2` put them into English; merged in `1b22ca2`. The README status table says: conflicts, superseded statements and the knowledge diff are "in progress, not visible in the app yet"; answers with Claude are "planned, not connected yet"; embeddings via OpenAI are "both built, only bge-m3 measured". [user/research.md](user/research.md) states a research question (does structured knowledge narrow the gap between small and large models, by comparing A, B and C for each model) and says plainly that there are no results yet. [user/benchmarks.md](user/benchmarks.md) lists the figures from entries 2, 4, 8 and 9 including "What went wrong", and states that 624 unit and integration tests and 25 browser tests (Chromium only) pass.
+**What happened.** `84efe75` added the README and seven pages under `docs/user/`, and `fe29fd2` put them into English; merged in `1b22ca2`. The README status table says: conflicts, superseded statements and the knowledge diff are "in progress, not visible in the app yet"; answers with Claude are "planned, not connected yet"; embeddings via OpenAI are "both built, only bge-m3 measured". [user/research.md](user/research.md) states a research question (does structured knowledge narrow the gap between small and large models, by comparing A, B and C for each model) and says plainly that there are no results yet. [user/benchmarks.md](user/benchmarks.md) lists the figures from entries 2, 4, 8 and 9 including "What went wrong", and lists the unit, integration and browser tests (Chromium only).
 
 Commits: `84efe75`, `fe29fd2`, `1b22ca2`.
 
@@ -208,7 +208,7 @@ Commits: `42485ea`, `08b4bff`, `50143f7`.
 - Result in the report: the model finds almost everything (9 missed statements). Numbers are copied correctly and tables are split correctly. The fields around the value are the weak part: 140 of 572 claims (24 %) have a defect that can cause a wrong or a missed contradiction. The largest cause is negation: 53 of 57 negated claims say "not" twice. Of 56 document-wide conditions, 34 do not apply to the whole document. 223 claims (39 %) have no defect apart from a possible missing year.
 - The report says the output was not ready for conflict detection until negation, period and conditions were fixed. It recommends nine prompt changes and lists changes that code can make by itself.
 - `470b5a0` made the extraction more precise and added code that cleans up unambiguous errors (`src/claims/normalize.ts`, with tests). Its message names the report as the reason, with the double negations and the single rules taken as conditions for the whole document. `0eca210` added a second run ([experiments/claims/results/2026-12-15T23-33-38.044Z.jsonl](../experiments/claims/results/2026-12-15T23-33-38.044Z.jsonl)) and removed the remaining double negations in code.
-- The second run (519 claims, according to the session handoff) has not been read against the text. Its error rate is unknown. The 24 % applies to the first run only.
+- The second run (519 claims, according to the handoff notes) has not been read against the text. Its error rate is unknown. The 24 % applies to the first run only.
 - Speed in the first run: median 34.5 s per document, median 6.3 s per passage (successful calls only). The documents are short, median 1,346 characters. The report extrapolates about 4 minutes for a document of 10,000 characters and labels this an extrapolation, not a measurement.
 
 **Wrong turn.** In the first run, three passages failed with HTTP 502, which led to entry 16.
@@ -241,9 +241,9 @@ Commits: `962b180`, `f91f24e`.
 
 Commits: `033537a`, `b9fcffd`, `a9178dc`, `3140b56`, `9410068`, `e82a645`, `a6e5ff7`, `e78677b`, `8e42302`, `6bfa5c8`, `8d83602`, `dc02d22`, `e875ded`, `e140e07`, `9e5547a`, `ec4b5bc`, `b9d026e`, `aa39bde`, `7431ab6`, `ff3122d`, `f284c69`, `7f9acfe`, `97d17a7`, `1d80161`, `1c78812`, `8575ae3`. Architecture: [architecture/phase-3.md](architecture/phase-3.md).
 
-### 18. Hostname outage: `lisapc.lan` instead of `lisa-linux.local` (16 Dec)
+### 18. Hostname outage of the local test machine (16 Dec)
 
-**What happened.** The name `lisa-linux.local` of the GPU machine stopped resolving. The session handoff records it and says to use `lisapc.lan`. No document or commit gives the time, the cause or the end of the outage. In the code the default address is still `https://lisa-linux.local:8080/v1` (`src/server/main.ts`, `experiments/variants/lisapc.ts`). The environment variable `LISAPC_URL` overrides it, and the later runs set it to the `lisapc.lan` address. No commit changed the default, and none is needed for the override.
+**What happened.** The host name of the GPU machine stopped resolving. The handoff notes record it and name a replacement address. No document or commit gives the time, the cause or the end of the outage. In the code the default address is still the old one (`src/server/main.ts`, `experiments/variants/lisapc.ts`). The environment variable `LISAPC_URL` overrides it, and the later runs set it to the replacement address. No commit changed the default, and none is needed for the override.
 
 ### 19. Novara acceptance in the real app, three runs (16 Dec, 00:55 to 12:34)
 
@@ -274,7 +274,7 @@ Commits: `bba06b3`, `99b6420`, `820a9b5`, `57ba0fe`, `72dd15c`, `51c3a49`, `849e
 **What happened.**
 
 - Before the run, a bug in the judge was fixed (`f91f24e`): the server reports broken JSON from the model as HTTP 502, and the judge took that for a connection error. It would have repeated the same request unchanged, and grading could have stayed open for good.
-- All four known misjudgments were gone, so the judge graded all 240 answers. Ten requests failed because LisaPC was briefly unreachable, and were repeated.
+- All four known misjudgments were gone, so the judge graded all 240 answers. Ten requests failed because the local test machine was briefly unreachable, and were repeated.
 - Checked by code, B names 106 of 108 fact groups (A: 103) and needs 18 % of the input tokens.
 - **What went wrong:** reading twelve rejected answers by hand showed that the judge now rejects correct answers too. One verdict lists an error and adds "no error" in the same sentence. Its "Correct" row is therefore not reported as a result.
 - **Decision:** the answers are frozen, the judge is not. It is adjusted only after the blind sample has been filled in by hand, so that it follows human verdicts and not our impression.
@@ -292,7 +292,7 @@ Report: [baseline A versus B](checks/2026-12-16-baseline-a-versus-b.md). Tag: `b
 - The rebuilt judge reads the documents and grades sentence by sentence. "Contradicted" counts only with a verbatim passage found by code. On 120 calibration answers it rejected all 12 wrong ones and 2 of 99 correct ones (before: 8 of 12, and 18 of 99). The reference is our own and not blind.
 - **Found on the way:** at temperature 0 and with identical input, the citation verdict changed for 12 of 70 answers.
 - **Wrong turn:** the rerun for one changed sentence repeated all four model calls per answer, although only one had changed. It would have taken about a third less time with the unchanged parts reused.
-- Lisa stopped the rerun after 70 of 120 answers, and the C/D audit after 35 seconds, to review the whole state first. The audit produced nothing, because the default address of LisaPC did not resolve.
+- The operator stopped the rerun after 70 of 120 answers, and the C/D audit after 35 seconds, to review the whole state first. The audit produced nothing, because the default address of the local test machine did not resolve.
 - In parallel, the evaluation branch added variants C and D to the harness, a protocol, the retrieval audit and the fix for two-column PDFs (`fc458fd`). All branches were merged, and the [roadmap](ROADMAP.md) was created.
 
 **Decision:** no judge version is frozen. The acceptance rule was written before the rerun and cannot be applied to a partial result.
@@ -301,7 +301,7 @@ Reports: [judge calibration](checks/2026-12-16-judge-calibration.md), [retrieval
 
 ### 22. Claude is connected, but only to a simulated API (16 Dec, afternoon)
 
-**Set out to:** repair cost tracking, connect Claude, build the two rules against false conflicts, and then start a small paid run. Lisa then decided to build and document everything first, without the run, and to evaluate and plan again afterwards.
+**Set out to:** repair cost tracking, connect Claude, build the two rules against false conflicts, and then start a small paid run. The operator then decided to build and document everything first, without the run, and to evaluate and plan again afterwards.
 
 **What happened.**
 
@@ -313,7 +313,7 @@ Reports: [judge calibration](checks/2026-12-16-judge-calibration.md), [retrieval
 
 **Found on the way:** the second check has its own schema for each pair, so Claude's prompt cache cannot help there. And a changed prompt or model made the server extract all documents again at the start, which would now cost money.
 
-**Corrected the same day:** Lisa did not accept a warning in the documentation for that. With Claude, no document is extracted by itself any more, not after an upload and not after a restart. Every use case needs its own released amount, and the default is zero.
+**Corrected the same day:** The operator did not accept a warning in the documentation for that. With Claude, no document is extracted by itself any more, not after an upload and not after a restart. Every use case needs its own released amount, and the default is zero.
 
 **Not shown:** whether any of it works with the real Claude, and whether the second rule hides real conflicts. One correct replacement from run 3 depends on the model not answering "different attribute".
 
@@ -331,11 +331,11 @@ Details: [Claude connection](architecture/claude.md). Commits: `63e0773`, `7fef7
 
 **Corrected:** "2,305 of 2,666 pairs unrelated" included 483 relations that were only copied to a new document version. It is 1,894 of 2,183. The mistake surfaced because the first recalculation showed 130 pairs in a call that allows 10.
 
-**Decision (Lisa):** build bundling as an experiment and measure it with Qwen. No paid calls, no change to the app.
+**Decision:** build bundling as an experiment and measure it with Qwen. No paid calls, no change to the app.
 
 **Not shown:** whether the model still judges every pair correctly in longer lists. Only 13 pairs test for missed conflicts, so even a clean result stays weak. (First counted as 15. The dry run showed that the candidate selection never offers two of the labelled conflicts, `homeoffice-tage-kassel` and `reise-bahnklasse`.)
 
-**Later the same day:** dry run, bundled classification and comparison script are built (`d6edf57`). Lisa parked the measurement, no model was called.
+**Later the same day:** dry run, bundled classification and comparison script are built (`d6edf57`). The operator parked the measurement, no model was called.
 
 Plan: [bundled classification](plans/2026-12-16-bundled-classification.md).
 
@@ -350,9 +350,9 @@ Plan: [bundled classification](plans/2026-12-16-bundled-classification.md).
 - No real conflict was lost in any setting tested on them.
 - The two missed conflicts (Atlas, Mosaik) are found only with thinking and the register passage together. Either one alone finds neither.
 
-**Cut short:** the full plan would have blocked LisaPC for about 6 hours. Lisa limited it to 30 minutes, so there is one pass per pair and no measure of variation.
+**Cut short:** the full plan would have blocked the local test machine for about 6 hours. The operator limited it to 30 minutes, so there is one pass per pair and no measure of variation.
 
-**Mistake on the way:** the first claim on the machine also blocked heavy work of other sessions on the Mac, although only LisaPC was needed. It was replaced after about two minutes.
+**Mistake on the way:** the first claim on the machine also blocked other heavy work on the Mac, although only the local test machine was needed. It was replaced after about two minutes.
 
 **Claude, later the same day.** One pass without thinking, Haiku 5.5 on all 37 pairs and Sonnet 5.5 on the 17 stored ones.
 
@@ -360,7 +360,7 @@ Plan: [bundled classification](plans/2026-12-16-bundled-classification.md).
 - The narrower definition takes Sonnet from 6 to 3 false conflicts out of 10, with none of 5 real ones lost. Haiku stays almost the same (11 to 10 of 17) and loses real ones: 1 of 18 with today's definition, 2 with the narrower one.
 - So the title of this entry holds for Qwen, but the definition has a larger share than Qwen alone showed.
 
-**Cost and access:** $0.59 in total, Haiku $0.06 and Sonnet $0.53. Keymaster reported the first lease request ($5) as declined by Lisa. She then chose one with $1. The first call failed with 401 because the stored key was no longer valid, so the runs used a second key that Lisa named.
+**Cost and access:** $0.59 in total, Haiku $0.06 and Sonnet $0.53. The first lease request ($5) was declined; the operator then chose one with $1. The first call failed with 401 because the stored key was no longer valid, so the runs used a second key that Lisa named.
 
 **Not shown:** how the narrower definition with thinking treats real conflicts, what thinking costs per document, and how Claude does with thinking. Nothing was built in, further work waits until after the hand-in.
 

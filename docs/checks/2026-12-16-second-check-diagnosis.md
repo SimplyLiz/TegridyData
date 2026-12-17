@@ -2,7 +2,7 @@
 
 > **Later:** continued in [causes and last test](2026-12-16-second-check-causes.md). The app has since changed: thinking in the second check, definition V2 ([night run](2026-12-17-night-run.md)).
 
-As of 2026-12-16 · branch `evaluation` · measurement only, the app is unchanged · Qwen `qwen4-35b-a3b` on LisaPC, one pass per pair at temperature 0
+As of 2026-12-16 · branch `evaluation` · measurement only, the app is unchanged · Qwen `qwen4-35b-a3b` on the local test machine, one pass per pair at temperature 0
 
 **Result for Qwen: mainly the missing thinking, only partly our definition.** On the 9 pairs where the app's setting reports a false conflict, the narrower definition fixes 2 and thinking fixes 6. Of the 3 left, the narrower definition together with thinking fixes 2 more. No real conflict was lost in any setting that was tested on them. The two missed conflicts are found only with thinking and the register passage together.
 
@@ -48,7 +48,7 @@ A lost real conflict weighs more than a false one. The set is small and known. I
 
 ## Changes to the plan, made during the run
 
-- The full matrix with three repetitions was dropped: with thinking it would have taken about 6 hours, based on the first call. Lisa limited LisaPC to 30 minutes. So there is **one pass**, and nothing here measures variation between repetitions.
+- The full matrix with three repetitions was dropped: with thinking it would have taken about 6 hours, based on the first call. The run on the local test machine was limited to 30 minutes. So there is **one pass**, and nothing here measures variation between repetitions.
 - With thinking, V0 ran first on the 9 false pairs and three real ones, then on two more real ones and all 20 labelled pairs. Not run with thinking: `lauf3-42725097` and the two disputable pairs.
 - V1 with thinking ran **only on the 3 pairs that were still wrong**. It was not tested on real conflicts, so it is not known whether this combination loses any.
 - The stress pack audit the 8 pairs come from is a partial state: 24 of 42 documents were processed.
@@ -109,7 +109,7 @@ Without the register passage the text does not say what the code stands for, so 
 | V0, no thinking | 37 | 230 | 5.8 |
 | V0, thinking | 34 | 1,927 | 25 |
 
-The longest output had 8,914 tokens. The app stops at 8,000 (`MAX_TOKENS`), so this check would have failed there. The experiment allowed 24,000. The times are rough: other programs were running on the Mac, and the load on LisaPC was not recorded.
+The longest output had 8,914 tokens. The app stops at 8,000 (`MAX_TOKENS`), so this check would have failed there. The experiment allowed 24,000. The times are rough: other programs were running on the Mac, and the load on the local test machine was not recorded.
 
 ## What this does not show
 
@@ -178,4 +178,4 @@ On the same 10 unrelated stored pairs, Qwen without thinking reports 9 (V0) and 
 | Haiku | 75 | 226 | 2.2 | $0.0008 | $0.061 |
 | Sonnet | 34 | 199 | 2.6 | $0.0155 | $0.527 |
 
-Together $0.59 of the app's limit of $1, including the test call. Keymaster's own count agrees. An earlier test call failed with HTTP 401 because the stored API key was no longer valid. It cost nothing and is not in the raw data.
+Together $0.59 of the app's limit of $1, including the test call. The secret store's own count agrees. An earlier test call failed with HTTP 401 because the stored API key was no longer valid. It cost nothing and is not in the raw data.

@@ -1,10 +1,10 @@
 # Plan: classify several statements in one call
 
-> **Later:** parked by Lisa on 2026-12-16 (`de904ff`), the branch `buendeln` was removed. Listed in the [research backlog](../RESEARCH-BACKLOG.md#3-speed-and-cost).
+> **Later:** parked on 2026-12-16 (`de904ff`), the branch `buendeln` was removed. Listed in the [research backlog](../RESEARCH-BACKLOG.md#3-speed-and-cost).
 
-As of 2026-12-16 · Branch `buendeln`, from `main` at `1be4454` · Approved by Lisa: build it as an experiment and measure it with Qwen on LisaPC. **Not approved:** any paid call, and any change to how the app classifies.
+As of 2026-12-16 · Branch `buendeln`, from `main` at `1be4454` · Approved: build it as an experiment and measure it with Qwen on the local test machine. **Not approved:** any paid call, and any change to how the app classifies.
 
-**Status: parked by Lisa on 2026-12-16.** The three parts under "What gets built" are done. The measurement has not started and needs a new go-ahead, see [roadmap](../ROADMAP.md#later).
+**Status: parked on 2026-12-16.** The three parts under "What gets built" are done. The measurement has not started and needs a new go-ahead, see [roadmap](../ROADMAP.md#later).
 
 ## Why
 
@@ -88,12 +88,12 @@ The current candidate selection returns exactly the stored candidates for all 21
 
 ## Before it goes into the app
 
-1. More labelled conflicts, above all ones that are only visible in context. New development cases, never from `evals/holdout/`. Number and content are agreed with Lisa.
-2. The same comparison with Haiku, **only after Lisa releases it**. Qwen does not tell whether Haiku forgets entries in longer lists. Calculated for run 3: about $0.11 per round today and about $0.06 with bundles. The cost limit reserves more than that.
+1. More labelled conflicts, above all ones that are only visible in context. New development cases, never from `evals/holdout/`. Number and content are agreed with the operator.
+2. The same comparison with Haiku, **only after it is released**. Qwen does not tell whether Haiku forgets entries in longer lists. Calculated for run 3: about $0.11 per round today and about $0.06 with bundles. The cost limit reserves more than that.
 3. Then the queue: progress is saved per statement today and would be saved per bundle. Re-checking earlier conflicts (`conflictsFor`) stays per statement.
 
 ## Limits
 
-- One run at a time on LisaPC, agreed with the other sessions.
+- One run at a time on the local test machine.
 - Answer prompt, search and `src/passages/split.ts` stay frozen.
 - Results go to `docs/checks/`, with a journal entry, also if the idea fails.

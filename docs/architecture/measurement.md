@@ -17,13 +17,13 @@ C and D need extracted and compared documents. The app's own queue does this bef
 A further variant is a function "case → passages" in `VARIANTS`. The documents go through the real import, for A and B into a temporary folder. If the extracted text differs from the original, the run aborts, because otherwise the evidence locations would shift.
 
 ## Commands
-Steps 1 and 2 are preceded by `NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt keymaster exec LISAPC_API_KEY --reason "…" --`. Step 1 also needs Ollama with `bge-m3`.
+Steps 1 and 2 need `LISAPC_URL` and `LISAPC_API_KEY` in the environment, and `NODE_EXTRA_CA_CERTS` if the model server uses its own certificate. Step 1 also needs Ollama with `bge-m3`.
 
 1. `pnpm versuch:varianten [--varianten A,B] [--laeufe 3] [--faelle N|id,id] [--teil dev|holdout] [--weiter <file>]`: writes every answer to `results/` immediately. `--faelle` takes a number, spread over the families, or case IDs. `--weiter` repeats what failed and fetches what is missing. Options not named again are kept. The variants rotate from case to case. `--teil holdout` opens the holdout, refuses C and needs committed code; steps 2 and 3 read the split from the file.
 2. `pnpm versuch:varianten:bewerten <file>`: puts the verdicts alongside, one file per judge and prompt. Calling it again resumes. At the end, `….stichprobe.md` is created for the manual check, and `….schluessel.json` with variants and the judge's verdicts. The sample itself shows neither.
 3. `pnpm versuch:varianten:auswerten <file> [--urteile <file>]`: tables on the console, also without verdicts.
 
-**Retrieval audit without answers:** `node experiments/variants/audit.ts <challenge|stress>` checks which evidence B's context contains, needs only Ollama. With `--wissen` it also extracts the knowledge (on LisaPC) and reports what C adds and which notes D gives. Progress goes to `results/audit-….wissen.log`, the knowledge is kept and reused. Result: [retrieval audit](../checks/2026-12-16-retrieval-audit.md).
+**Retrieval audit without answers:** `node experiments/variants/audit.ts <challenge|stress>` checks which evidence B's context contains, needs only Ollama. With `--wissen` it also extracts the knowledge (on the local test machine) and reports what C adds and which notes D gives. Progress goes to `results/audit-….wissen.log`, the knowledge is kept and reused. Result: [retrieval audit](../checks/2026-12-16-retrieval-audit.md).
 
 After a run with C or D, `node experiments/variants/kette.ts <file>` writes `<file>.kette.md`, without network: for each case the claims at the expected evidence, the stored relations, conflicts, added passages, notes, answers and citations. It also lists every conflict found and how often C and D send a different request than B.
 

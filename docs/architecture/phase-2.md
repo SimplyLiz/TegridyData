@@ -26,18 +26,17 @@ When an upload without `sourceId` becomes searchable for the first time, the ser
   - TXT and PDF stay plain text.
 - `parseMarkdown` parses long texts in parts, otherwise the time grows more than proportionally.
 
-## Development model on LisaPC
+## Development model on the local test machine
 Only for development. Claude is connected separately ([claude.md](claude.md)) and takes precedence where it is switched on. Without either, it stays at `fundstellen`.
 
 ```sh
-security find-certificate -a -c "Madison Heimnetz CA" -p > ~/.madison-ca/ca.crt   # once, Node does not read the keychain here
-NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt ANCS_DEV_MODEL=qwen4-35b-a3b \
-  keymaster exec LISAPC_API_KEY --reason "TegridyData local" -- pnpm server
+NODE_EXTRA_CA_CERTS=<ca.crt of the model server> ANCS_DEV_MODEL=qwen4-35b-a3b \
+  LISAPC_URL=<endpoint>/v1 LISAPC_API_KEY=<key> pnpm server
 ```
 
 - `src/answer/openai-compatible.ts` talks to the OpenAI-compatible interface, `LISAPC_URL` changes the address. The model name must match the loaded profile.
 - Quotes arrive as `<zitat nr="2">…</zitat>` in the text. `src/answer/quote-tags.ts` looks them up in the passages and always passes on the passage's wording. Only different whitespace and quotation marks are tolerated. After that, the same quote checking runs as for any model.
-- LisaPC has one slot: if another session uses it, the answer waits.
+- The local test machine has one slot: if another request uses it, the answer waits.
 - Measurement: [Qwen quotes](../checks/2026-12-15-qwen-quotes.md).
 
 ## Chats

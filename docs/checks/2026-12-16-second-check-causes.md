@@ -168,7 +168,7 @@ Since 2026-12-16 on branch `evaluation`: V1 is the prompt of the second check fo
 
 ## Qwen: V2 with thinking, fixed in advance
 
-Added on 2026-12-16, 22:40, before the first call. No Claude calls. LisaPC, at most 40 minutes.
+Added on 2026-12-16, 22:40, before the first call. No Claude calls. On the local test machine, at most 40 minutes.
 
 **Why.** The committed demo database holds verdicts from before the change. Two of its four conflicts shown as resolved are wrong (`97fdd570`, and `42725097` with `e2d8d44f`). Without Claude only Qwen can judge them again, and with V1 and thinking it still reports two false replacements (`5f13ab47`, `97fdd570`), both with `sameAttribute: true`. V2 changes exactly that field and never ran with Qwen.
 
@@ -183,7 +183,7 @@ The comparison for step 1 is the V1 run of 20:34 UTC (21:34 local time) on the s
 
 ### Result
 
-**V2 meets the rule, with a small margin.** 73 calls in 38.5 minutes, no invalid output. A first start failed on the host name `lisa-linux.local` before any call.
+**V2 meets the rule, with a small margin.** 73 calls in 38.5 minutes, no invalid output. A first start failed on the host name of the local test machine before any call.
 
 | Qwen with thinking, all 37 pairs, one pass each | V1 | V2 |
 |---|---|---|
@@ -217,7 +217,7 @@ All three real pairs were right in all six passes.
 
 ### Adopted: V2
 
-Decided by Lisa on 2026-12-16. V2 is the prompt of the second check for all models, on branch `evaluation`. `pnpm versuch:diagnose` follows: V2 is the app's prompt, V1 and V0 restore the earlier ones.
+Decided on 2026-12-16. V2 is the prompt of the second check for all models, on branch `evaluation`. `pnpm versuch:diagnose` follows: V2 is the app's prompt, V1 and V0 restore the earlier ones.
 
 - **Risk with Sonnet:** V2 was checked on 5 real conflicts only, V1 on 18. No error in either.
 - **Old verdicts:** a local instance evaluates its documents again at the next start. With Claude they stay as they are.

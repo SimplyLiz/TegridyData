@@ -1,6 +1,6 @@
 # Claim extraction with the development model
 
-As of 2026-12-16 · Qwen4-35B-A3B on LisaPC · 28 development documents, 132 passages, 572 claims, one run · every claim read against its passage by one reader
+As of 2026-12-16 · Qwen4-35B-A3B on the local test machine · 28 development documents, 132 passages, 572 claims, one run · every claim read against its passage by one reader
 
 **Result:** The model finds almost everything. I counted 9 missed statements against 572 extracted claims. Numbers are copied correctly, tables are split correctly, and the one proposal that was voted down is recognised. The fields around the value are the weak part. 140 claims (24 %) carry a defect that can cause a wrong or a missed contradiction. The largest single cause is negation: 53 of 57 negated claims say "not" twice. The search for document-wide conditions is worse than the claims themselves: 34 of 56 conditions do not apply to the whole document, and some of them spread into claims as a wrong scope or period. The output is not ready for conflict detection until negation, period and conditions are fixed.
 

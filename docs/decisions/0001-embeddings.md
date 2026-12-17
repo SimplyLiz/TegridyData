@@ -1,8 +1,8 @@
 # 0001: Embeddings via OpenAI, bge-m3 locally for now
 
-As of 2026-12-17 · Decided by Lisa on 2026-12-15 · Since 2026-12-17 the model is chosen in `/admin` ([admin.md](../architecture/admin.md#design-decisions)), the server setup chooses `text-embedding-3-small` ([deploy.md](../user/deploy.md))
+As of 2026-12-17 · Decided on 2026-12-15 · Since 2026-12-17 the model is chosen in `/admin` ([admin.md](../architecture/admin.md#design-decisions)), the server setup chooses `text-embedding-3-small` ([deploy.md](../user/deploy.md))
 
-**Decision:** On the Hetzner server the embeddings come from OpenAI. While developing on the Mac, bge-m3 runs via Ollama for now, without key or cost. No embedding model runs on the server.
+**Decision:** On the server the embeddings come from OpenAI. While developing on the Mac, bge-m3 runs via Ollama for now, without key or cost. No embedding model runs on the server.
 
 **Consequences:**
 - Vectors from different models are not comparable. Model and dimension are stored with every embedding. The search only compares vectors of the same model, a switch means re-embedding.

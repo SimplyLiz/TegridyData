@@ -149,7 +149,7 @@ The [first audit](../checks/2026-12-16-retrieval-audit.md) covers B: it misses n
 - Temperature 0, three runs per case and variant. At temperature 0 the repeats mostly show fluctuation of the server, not the spread of the model.
 - The variants of a case run one after the other in rotating order, so that no variant always profits from the prompt cache.
 - Timeouts and failed answers stay in the denominator. Infrastructure failures are repeated **and** counted.
-- No external API without Lisa's explicit approval. Local inference on LisaPC runs serially and never displaces a running job.
+- No external API without the operator's explicit approval. Local inference runs serially and never displaces a running job.
 
 **Analysis**
 - The unit is the **case**, not the answer. 20 cases with three runs are 20 cases. For the judge's figures a case counts as right if at least two of three runs are right; cases that flip are listed.

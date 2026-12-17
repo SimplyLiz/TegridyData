@@ -13,7 +13,7 @@ Claude costs money and is off by default. Each side is switched on separately, i
 
 Intended: Sonnet for both. Haiku makes too many false replacements in the second check, see [causes and last test](../checks/2026-12-16-second-check-causes.md). One variable sets the model for extraction, comparison and second check together. Where a variable is missing, `ANCS_DEV_MODEL` still applies; without that, the app shows passages and extracts nothing. Embeddings are chosen separately (bge-m3 locally or OpenAI, [admin.md](admin.md#starting)).
 
-The key comes from the admin area (`/admin`). If none is stored there, `ANTHROPIC_API_KEY` from the environment is used, for example through `keymaster exec`.
+The key comes from the admin area (`/admin`). If none is stored there, `ANTHROPIC_API_KEY` from the environment is used, for example injected from a secret store.
 
 ## Safeguards against a cost explosion
 **Where the money goes.** A question never sends all documents: only the passages the search finds (10, plus a few keyword hits and, for questions about a section number, that section), known conflicts and at most 10 earlier turns. The expensive part is the knowledge layer. It reads every passage once and then compares every statement with up to 10 candidates, about 95 % of the input tokens in Novara run 3. That is a one-time cost per document, but it used to start by itself.
@@ -23,7 +23,7 @@ The key comes from the admin area (`/admin`). If none is stored there, `ANTHROPI
    pnpm claude:freigeben wissen 0.10    # replaces what is left of the previous release
    pnpm claude:freigeben wissen 0       # takes it back
    ```
-   Only Lisa decides this. No script or server calls it.
+   Only the operator decides this. No script or server calls it.
 2. **Each document is started by hand.** With Claude as the knowledge model, an uploaded document becomes searchable as usual, but is not extracted. It shows "Noch nicht ausgewertet, denn das kostet Geld", and "Wiederholen" starts exactly this document. New versions work the same way.
 3. **A restart starts nothing.** Interrupted runs wait for a click. If the model or a prompt changes, finished documents keep their old results instead of being extracted again. To renew one, delete the source and upload it again.
 4. **$15 in total**, see "Cost limit".
@@ -83,6 +83,6 @@ It needs `ANTHROPIC_API_KEY` and a release for `gegenpruefung`. One check with S
 
 ## Not checked yet
 - Whether the real API accepts the schemas for extraction and comparison. The one for the second check works (more than 150 calls). `src/claims/claude-schemas.test.ts` checks all of them against the documented limits.
-- Whether the tracked numbers match the Console. They match Keymaster's count, except for one interrupted call that the app deliberately counts at the maximum.
+- Whether the tracked numbers match the Console. They match the secret store's count, except for one interrupted call that the app deliberately counts at the maximum.
 - How many tokens Claude counts for our texts. The estimates are based on Qwen tokens.
 - Whether the cache takes effect, how long a call takes, how often the rate limit is hit.

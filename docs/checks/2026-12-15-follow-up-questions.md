@@ -1,6 +1,6 @@
 # Rewriting follow-up questions
 
-As of 2026-12-15 · Qwen4-35B-A3B on LisaPC · 20 self-written conversations on development cases, 36 pieces of evidence, 132 passages, search by meaning only
+As of 2026-12-15 · Qwen4-35B-A3B on the local test machine · 20 self-written conversations on development cases, 36 pieces of evidence, 132 passages, search by meaning only
 
 **Result:** Rewritten, all evidence is found among the first 10. With the raw follow-up question, 5 are missing. The numbers do not apply to Claude.
 

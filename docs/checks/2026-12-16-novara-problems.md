@@ -2,7 +2,7 @@
 
 > **Later:** the limit is now $15 in total and $5 per account, and Sonnet is recommended for the knowledge layer ([claude.md](../architecture/claude.md)). The false conflicts were addressed with definition V2 and thinking in the second check ([night run](2026-12-17-night-run.md)).
 
-As of 2026-12-16 · commit `3edbc3c` · run 3 · Qwen4-35B-A3B on LisaPC
+As of 2026-12-16 · commit `3edbc3c` · run 3 · Qwen4-35B-A3B on the local test machine
 
 This is a basis for discussion. Nothing proposed here has been built or decided. The runs themselves are recorded in [user/novara.md](../user/novara.md).
 
@@ -11,7 +11,7 @@ This is a basis for discussion. Nothing proposed here has been built or decided.
 ## Decided on 16 December 2026
 
 - Claude (answers and knowledge layer) and OpenAI (embeddings) run in the final version. Qwen stays the development model, to save money.
-- Speed work that only helps LisaPC (4A and 4B below) is dropped for now. Parallel calls (4C) come after Claude is connected.
+- Speed work that only helps the local test machine (4A and 4B below) is dropped for now. Parallel calls (4C) come after Claude is connected.
 - The rules for problems 1 and 2 are to be built.
 - A test against the real APIs is approved with a total budget of $5. Starting point: Claude Haiku 5.5 for the knowledge layer, Claude Sonnet 5.5 for answers, `text-embedding-3-small` for embeddings.
 
@@ -79,8 +79,8 @@ Classification spends about two thirds of its time reading. In run 3, 1,894 of 2
 | Option | Expected gain | Effort and risk |
 |---|---|---|
 | **A. Reuse the fixed instructions from the server cache** | Estimated 10 to 15 % | Low. First requests currently read everything again, only follow-up requests use the cache. Why is not yet investigated |
-| **B. Several statements of one passage in one call** | Potentially the largest on LisaPC, not estimated | Medium. Longer output, and the model already loses candidates in lists of ten. Must be measured for quality |
-| **C. Parallel calls** | Large with a hosted model, none on LisaPC with one slot | Medium. Statements of one document currently see the relations found before them, so the order has to be rethought |
+| **B. Several statements of one passage in one call** | Potentially the largest on the local test machine, not estimated | Medium. Longer output, and the model already loses candidates in lists of ten. Must be measured for quality |
+| **C. Parallel calls** | Large with a hosted model, none on the local test machine with one slot | Medium. Statements of one document currently see the relations found before them, so the order has to be rethought |
 | D. Fewer candidates by a similarity threshold | Small | Not recommended. "Same" pairs go down to a similarity of 0.56, unrelated pairs have a median of 0.70. A threshold would lose real matches |
 
 For a live demo, the first seven documents should be loaded beforehand. The clarification then takes 2 to 3 minutes.
@@ -110,7 +110,7 @@ Run 2 also named PR-2027 instead of PR-2026 as authoritative for 2026. The scrip
 
 The same code gives different statements, relations and answers on each run, although temperature is 0. After the fixes, 174 recorded classifications needed 20 follow-up requests and none failed. That is a recalculation of recorded outputs plus one complete run, not a guarantee.
 
-**Proposal:** after the next changes, run the acceptance three times unattended and report the range. That is about two hours on LisaPC.
+**Proposal:** after the next changes, run the acceptance three times unattended and report the range. That is about two hours on the local test machine.
 
 ### 8. Final model
 

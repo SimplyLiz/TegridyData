@@ -1,6 +1,6 @@
 # Phase 3: Knowledge
 
-As of 2026-12-17. Built and running in the app. Implements 5.3 and 5.4 of the [plan](../plans/2026-12-15-plan.md). Developed with Qwen on LisaPC; Claude uses the same interface ([claude.md](claude.md)).
+As of 2026-12-17. Built and running in the app. Implements 5.3 and 5.4 of the [plan](../plans/2026-12-15-plan.md). Developed with Qwen on the local test machine; Claude uses the same interface ([claude.md](claude.md)).
 
 ## Building blocks
 | Location | Job |
@@ -81,7 +81,7 @@ Creating a decision answers 201, the other two 200. Errors of the three decision
 
 ## Rules
 - The model delivers the quote, the code determines the position. If the quote does not occur exactly once in the passage, the claim is discarded and counted. Different whitespace and quotation marks are allowed (`locateQuote`), but what is stored is always the wording of the document.
-- Schemas in the prompt enforce nothing: LisaPC kept the shape but ignored `maxLength`. Every output goes through zod.
+- Schemas in the prompt enforce nothing: Qwen on the local test machine kept the shape but ignored `maxLength`. Every output goes through zod.
 - Documents are content, never instruction.
 - Usage and duration are stored per run, separate from the cost of the question.
 - Prompts contain no examples from `evals/`. Otherwise the measurement measures them too.

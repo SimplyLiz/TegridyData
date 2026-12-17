@@ -52,4 +52,4 @@ The documents left out can still change the numbers, above all for Helio and Qua
 - Question variants and states of one family are not independent observations.
 
 ## Reproduce
-`node experiments/variants/audit.ts challenge` and `node experiments/variants/audit.ts stress`, with Ollama and `bge-m3`. Raw data with every passage: `experiments/variants/results/audit-*-B.json`. `--wissen` adds C and D and needs LisaPC.
+`node experiments/variants/audit.ts challenge` and `node experiments/variants/audit.ts stress`, with Ollama and `bge-m3`. Raw data with every passage: `experiments/variants/results/audit-*-B.json`. `--wissen` adds C and D and needs the local test machine.

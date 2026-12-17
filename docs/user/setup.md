@@ -21,7 +21,6 @@ LISAPC_API_KEY=…
 
 - The model name must match the name on your server.
 - `LISAPC_API_KEY` must be set even if your server doesn't require a key. Any value will do in that case.
-- `LISAPC_` is the name of our test machine.
 - TegridyData sends `chat_template_kwargs` to turn off long reasoning. Your server must accept or ignore this field.
 - If the server uses its own certificate, Node needs the certificate file via `NODE_EXTRA_CA_CERTS`. Set this variable in the shell before starting TegridyData.
 
@@ -69,7 +68,7 @@ The section "Modelle" in `/admin` chooses three things: the model for the answer
 - If a stored value cannot be used at startup (unknown, or OpenAI embeddings without `ANCS_MASTER_KEY`), the server logs it and uses the environment variable or the default instead of refusing to start.
 
 ## Accounts
-Each account sees only its own notebooks. Accounts live in the database, so your own data and the demo each have their own; add `--demo` for the demo. The commands also work while the server is running.
+There is no self-registration: only the operator creates accounts and hands out the invitations. Each account sees only its own notebooks. Accounts live in the database, so your own data and the demo each have their own; add `--demo` for the demo. The commands also work while the server is running.
 
 | Command | Effect |
 |---|---|
@@ -114,7 +113,7 @@ The first account keeps the original, the others get copies. Leave out `--demo` 
 | `ANCS_RESTART_ON_SETTINGS` | off | `1`: after a model choice is saved in `/admin`, the server exits with code 0 so the supervisor restarts it |
 | `ANTHROPIC_API_KEY` | none | Used for Claude if no key is stored in the admin area |
 | `ANCS_CLAUDE_RUN` | start time | Name of the run in the list of `pnpm claude:kosten` |
-| `LISAPC_URL` | address of our test machine | OpenAI-compatible endpoint, including `/v1` |
+| `LISAPC_URL` | address of the local test machine, so always set it | OpenAI-compatible endpoint, including `/v1` |
 | `LISAPC_API_KEY` | none | Required once `ANCS_DEV_MODEL` is set |
 | `ANCS_MASTER_KEY` | none | 32 bytes in Base64, encrypts the API keys |
 
@@ -138,7 +137,7 @@ The demo comes from a [Novara run](novara.md) with a local model on 16 December 
 The app shows the matching notice below the source list. It follows from the configured models.
 
 ## Running it on a server
-The repository contains a `Dockerfile` and `deploy/compose.yml`. [Deployment](deploy.md) describes how the public demo uses them. On any server:
+The repository contains a `Dockerfile` and `deploy/compose.yml`. [Deployment](deploy.md) describes the setup step by step. In short:
 - Put it behind a reverse proxy with HTTPS, set `ANCS_TRUST_PROXY=1` and leave out `ANCS_INSECURE_COOKIE`.
 - Back up the whole data folder, ideally while the server is stopped. The database and the original files belong together.
 
