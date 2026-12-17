@@ -117,9 +117,14 @@ test('D schickt Zeichen für Zeichen dasselbe wie C, dazu nur den Hinweisblock',
   const c = JSON.parse(await requestBody('test', of('C').request))
   const d = JSON.parse(await requestBody('test', of('D').request))
   const user = d.messages.at(-1)
-  const block = /### Bekannte Widersprüche\n[\s\S]*?### Ende Bekannte Widersprüche\n\n/
+  const block =
+    /### Bekannte Widersprüche [0-9a-f]{12}\n[\s\S]*?### Ende Bekannte Widersprüche [0-9a-f]{12}\n\n/
   expect(user.content).toMatch(block)
-  user.content = user.content.replace(block, '')
+  // Die Kennung der Begrenzer hängt auch am Hinweisblock, sie unterscheidet sich also.
+  const withoutIds = (text: string) => text.replace(/^(### .*?) [0-9a-f]{12}\b/gm, '$1')
+  user.content = withoutIds(user.content.replace(block, ''))
+  const cUser = c.messages.at(-1)
+  cUser.content = withoutIds(cUser.content)
   expect(d).toEqual(c)
 })
 

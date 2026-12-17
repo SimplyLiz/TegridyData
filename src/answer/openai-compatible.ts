@@ -72,13 +72,10 @@ export function rewriteMessages(question: string, history: Turn[]): PromptMessag
   ]
 }
 
-/** Zeilen, die im Prompt wie das Ende einer Passage oder wie ein eigener Teil aussähen. */
-const LOOKS_LIKE_MARKER =
-  /^[^\p{L}\p{N}\n]*#[^\p{L}\p{N}\n]*(ende\s+)?(passage|bekannte\s+widersprüche)/imu
-
 /**
- * Zusatz für alle Begrenzer, sobald ein Dokument sie nachahmt. Er hängt am ganzen Inhalt, ein
- * Dokument kann ihn also nicht vorwegnehmen. Sonst leer, der gemessene Prompt bleibt dann gleich.
+ * Zusatz für alle Begrenzer. Er hängt am ganzen Inhalt, den Dokumente beisteuern, auch an den
+ * Zitaten der Konflikthinweise. Ein Dokument kann ihn also nicht vorwegnehmen und so weder das Ende
+ * einer Passage noch einen eigenen Teil vortäuschen. Dieselbe Anfrage ergibt denselben Prompt.
  */
 function markerId({ passages, conflicts }: AnswerRequest): string {
   const texts = [...passages, ...(conflicts?.passages ?? [])].flatMap((p) => [
@@ -86,8 +83,11 @@ function markerId({ passages, conflicts }: AnswerRequest): string {
     ...p.headings,
     p.text,
   ])
-  if (!texts.some((text) => LOOKS_LIKE_MARKER.test(text))) return ''
-  return ` ${createHash('sha256').update(JSON.stringify(texts)).digest('hex').slice(0, 12)}`
+  const quotes = (conflicts?.notes ?? []).flatMap((note) => note.sides.map((side) => side.quoted))
+  return ` ${createHash('sha256')
+    .update(JSON.stringify([texts, quotes]))
+    .digest('hex')
+    .slice(0, 12)}`
 }
 
 function passagesText(passages: AnswerPassage[], id: string, offset = 0): string {
