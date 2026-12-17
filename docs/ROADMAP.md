@@ -6,7 +6,7 @@ This page is the single place for status and open work. How we got here is in th
 
 ## Goal
 
-Someone at Everlast opens a link and finds a small, finished product: a notebook for company documents whose answers can be checked against the original, and which shows contradictions between documents instead of guessing.
+Someone opens a link and finds a small, finished product: a notebook for company documents whose answers can be checked against the original, and which shows contradictions between documents instead of guessing.
 
 **Rule for every further change:** it has to make the hand-in more reliable, more usable or more complete. Otherwise it goes to the backlog.
 

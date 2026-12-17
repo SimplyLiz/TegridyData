@@ -56,10 +56,10 @@ The current candidate selection returns exactly the stored candidates for all 21
 
 ## What gets built
 
-1. **Dry run first.** A script in `experiments/claims` rebuilds the classification inputs from `~/.cache/everlast/data3/everlast.db` (read-only) and prints size, calls and pairs for bundle sizes 1, 2, 3, 4 and whole passage. It must reproduce the table above. A deviation is explained before any model call.
+1. **Dry run first.** A script in `experiments/claims` rebuilds the classification inputs from the database of Novara run 3 (read-only) and prints size, calls and pairs for bundle sizes 1, 2, 3, 4 and whole passage. It must reproduce the table above. A deviation is explained before any model call.
    - Skip run 9, it only copied relations.
    - For all kinds except `löst ab`, `a` is the statement that was classified. For `löst ab`, `a` is the replacing statement.
-   - The scratch script behind the table is `~/.cache/everlast/kosten-sim/sim.ts`. It expects a copy of `src/` next to it with extra exports. Use it as a reference, do not commit it.
+   - The scratch script behind the table was kept outside the repository. It expects a copy of `src/` next to it with extra exports. Use it as a reference, do not commit it.
 2. **Bundled classification** next to today's, not instead of it. Input: up to 3 statements of one passage, their surroundings once, each candidate and each passage once.
    - The reply has **one result list per statement**, each with `unrelated` and `results`.
    - The check that every candidate is judged exactly once stays, per statement. A correction round names statement and number.

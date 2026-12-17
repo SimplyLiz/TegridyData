@@ -90,7 +90,7 @@ To give three accounts the demo, each with its own copy, on a fresh demo folder:
 
 ```sh
 pnpm konto anlegen lisa --admin --demo                     # takes over the demo notebook "Novara"
-pnpm konto anlegen everlast --demo --kopie Novara --von lisa
+pnpm konto anlegen guest --demo --kopie Novara --von lisa
 pnpm konto anlegen demo --demo --kopie Novara --von lisa
 ```
 

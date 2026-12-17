@@ -71,7 +71,7 @@ pnpm claude:kosten --lauf NAME     # every call of one run
 Prices and their source: [admin.md](admin.md).
 
 ## Comparing models on the second check
-`pnpm versuch:gegenpruefung` runs only the second check of the pair comparison, on 29 fixed pairs: the 9 conflict relations from Novara run 3 (from `~/.cache/everlast/data3`) and the 20 labelled relations from `evals/cases`. All 29 were matched to extracted statements. Without `--echt` it only prints the pairs and the size of the input (379,594 characters per model).
+`pnpm versuch:gegenpruefung` runs only the second check of the pair comparison, on 29 fixed pairs: the 9 conflict relations from Novara run 3 and the 20 labelled relations from `evals/cases`. All 29 were matched to extracted statements. Without `--echt` it only prints the pairs and the size of the input (379,594 characters per model).
 
 ```sh
 pnpm claude:freigeben gegenpruefung 0.10
