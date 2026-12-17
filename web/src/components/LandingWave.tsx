@@ -61,12 +61,14 @@ export function LandingWave() {
           if (x < -4 || x > width + 4) continue
           const rise = narrow ? 0 : across ** 2 * depth * 0.55 * (1 - near * 0.6)
           const y = horizon + near ** 1.35 * depth - lift * depth * 0.38 * scale - rise
-          const fade = Math.min(1, near * 4) ** 2
+          // Zum linken Rand hin läuft die Welle sanft aus, damit kein Kamm hart abbricht.
+          const edge = Math.min(1, Math.max(0, x / (width * 0.3))) ** 1.5
+          const fade = Math.min(1, near * 4) ** 2 * edge
           const level = Math.min(
             buckets - 1,
             Math.floor((0.26 + 0.74 * crest ** 1.4) * fade * buckets),
           )
-          const radius = (0.55 + 1.7 * scale) * (0.75 + 0.6 * crest)
+          const radius = (0.55 + 1.7 * scale) * (0.75 + 0.6 * crest) * Math.min(1, edge * 2)
           const path = paths[level]
           path?.moveTo(x + radius, y)
           path?.arc(x, y, radius, 0, Math.PI * 2)

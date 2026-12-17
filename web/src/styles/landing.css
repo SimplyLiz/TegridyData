@@ -33,8 +33,8 @@
   grid-template-columns: minmax(0, 1fr);
   grid-template-areas: "brand" "intro" "form" "points" "stage";
   align-content: start;
-  gap: 2rem;
-  padding: 1.5rem max(1.25rem, (100% - 80rem) / 2) 3rem;
+  gap: 1.5rem;
+  padding: 1.25rem max(1.25rem, (100% - 80rem) / 2) 2rem;
   background:
     radial-gradient(48rem 34rem at 100% 0%, rgb(124 77 255 / 0.3), transparent 65%),
     radial-gradient(26rem 48rem at 104% 62%, rgb(155 108 255 / 0.16), transparent 70%),
@@ -507,32 +507,57 @@ body:has(> #root > .login) {
   }
 }
 
-/* Breit: Text links, Karte rechts, das Fenster schräg unten links und angeschnitten. */
+/*
+ * Breit: Text links, Karte rechts, das Fenster schräg unten links und angeschnitten.
+ * Alles passt in eine Bildschirmhöhe: Abstände und Überschrift wachsen mit der Höhe mit,
+ * die Karte reicht bis in die Zeile des Fensters, das Fenster nimmt den Rest.
+ */
 @media (min-width: 60rem) {
   .login {
-    grid-template-columns: minmax(0, 1fr) minmax(22rem, 25rem);
+    grid-template-columns: minmax(0, 1fr) minmax(21rem, 24rem);
+    grid-template-rows: auto auto auto minmax(0, 1fr);
     grid-template-areas:
       "brand brand"
       "intro form"
       "points form"
-      "stage stage";
+      "stage form";
     column-gap: clamp(3rem, 5vw, 5rem);
-    row-gap: 2.25rem;
-    padding-top: 1.75rem;
+    row-gap: clamp(1rem, 3.4vh, 2.5rem);
+    padding-top: clamp(1rem, 3vh, 2rem);
     padding-bottom: 0;
   }
 
-  .login-brand {
-    margin-bottom: 0.5rem;
+  .login-intro {
+    gap: clamp(0.625rem, 1.8vh, 1.125rem);
+  }
+
+  .login h1 {
+    font-size: clamp(2.25rem, min(5vw, 8vh), 4.75rem);
   }
 
   .login-form {
-    align-self: center;
+    align-self: start;
     justify-self: end;
+    gap: clamp(0.5rem, 1.3vh, 0.875rem);
+    padding: clamp(1.25rem, 3.4vh, 2rem) clamp(1.5rem, 2.4vw, 2.25rem);
   }
 
   .login-form-brand {
     display: flex;
+    margin-bottom: 0;
+  }
+
+  .login-hint {
+    margin-bottom: clamp(0.125rem, 1vh, 0.75rem);
+  }
+
+  .login input,
+  .login-submit.button.primary {
+    min-height: clamp(2.625rem, 5.6vh, 3rem);
+  }
+
+  .login-submit.button.primary {
+    margin-top: clamp(0.25rem, 1.2vh, 0.75rem);
   }
 
   .login-points {
@@ -557,42 +582,67 @@ body:has(> #root > .login) {
     border-left: 0;
   }
 
+  /* Das Fenster füllt die letzte Zeile und reicht 3rem über die Unterkante hinaus. */
   .login-stage {
-    width: min(100%, 60rem);
-    margin-top: 0.5rem;
-    margin-bottom: -3.5rem;
+    align-self: stretch;
+    width: min(100%, 56rem);
+    margin-top: 0;
     perspective: 2200px;
   }
 
   .specimen {
-    grid-template-columns: minmax(0, 1fr) 3.5rem minmax(0, 1.2fr);
+    grid-template-columns: minmax(0, 1fr) 3rem minmax(0, 1.25fr);
     grid-template-areas:
       "bar bar bar"
-      "chat thread paper"
-      "caption caption caption";
+      "chat thread paper";
+    grid-template-rows: auto auto;
+    align-content: start;
     align-items: center;
-    padding-bottom: 3.5rem;
+    height: calc(100% + 3rem);
+    padding-bottom: 1.5rem;
     transform-origin: 0 100%;
-    transform: rotateX(16deg) rotateY(9deg) rotateZ(-2deg);
+    transform: rotateX(14deg) rotateY(8deg) rotateZ(-1.5deg);
   }
 
   .specimen-bar {
     grid-area: bar;
+    padding-block: 0.5rem;
+  }
+
+  /* Die Bildunterschrift rückt rechts in die Titelleiste. */
+  .specimen figcaption {
+    grid-area: bar;
+    justify-self: end;
+    padding: 0 1rem;
+    font-size: 0.75rem;
   }
 
   .specimen-chat {
     grid-area: chat;
-    padding: 1.5rem 0 0 1.5rem;
+    gap: 0.625rem;
+    padding: 1.125rem 0 0 1.25rem;
+    font-size: clamp(0.8125rem, 1.55vh, 0.9375rem);
+  }
+
+  .specimen-answer {
+    padding: 0.75rem 0.875rem;
   }
 
   .specimen-paper {
     grid-area: paper;
-    margin: 1.5rem 1.5rem 0 0;
+    gap: 0.5rem;
+    margin: 1.125rem 1.25rem 0 0;
+    padding: 0.875rem 1rem 0.875rem;
   }
 
-  .specimen figcaption {
-    grid-area: caption;
-    padding: 1rem 1.5rem 0;
+  .specimen-source,
+  .specimen-conflict {
+    font-size: 0.75rem;
+  }
+
+  .specimen-original {
+    font-size: clamp(0.9375rem, 1.9vh, 1.0625rem);
+    line-height: 1.5;
   }
 
   /* Waagrecht: vom Antwortfeld hinüber zum Papier. */
@@ -601,7 +651,7 @@ body:has(> #root > .login) {
     justify-self: stretch;
     width: auto;
     height: 2px;
-    margin-top: 1.5rem;
+    margin-top: 1.125rem;
     transform-origin: left;
   }
 
@@ -613,6 +663,13 @@ body:has(> #root > .login) {
     from {
       scale: 0 1;
     }
+  }
+}
+
+/* Hoch genug: genau eine Bildschirmhöhe, das Fenster wird unten angeschnitten. */
+@media (min-width: 60rem) and (min-height: 40rem) {
+  .login {
+    height: 100dvh;
   }
 }
 

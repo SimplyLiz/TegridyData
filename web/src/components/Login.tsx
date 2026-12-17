@@ -68,7 +68,7 @@ export function Login({ expired, hasDraft, onLoggedIn }: Props) {
           <span className="login-tile">
             <Icon name="document" />
           </span>
-          <strong>Nur Dokumente sind Quellen</strong>
+          <strong>Nur aus Dokumenten</strong>
           <span>Was das Modell schreibt, wird nie selbst Wissen.</span>
         </li>
       </ul>
