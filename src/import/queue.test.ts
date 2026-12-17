@@ -208,7 +208,8 @@ describe('Fehler und Wiederaufnahme', () => {
     expect(first.logs).toEqual([])
 
     const second = setup({ dir, dbPath })
-    expect(second.versionView(id).import).toMatchObject({ status: 'laeuft', done: 16, total: 20 })
+    // Geordnet beendet: wartet wieder und zählt nicht als Absturz.
+    expect(second.versionView(id).import).toMatchObject({ status: 'wartet', done: 16, total: 20 })
     second.imports.resume()
     await second.imports.idle()
     expect(second.versionView(id).import).toMatchObject({ status: 'durchsuchbar', done: 20 })
@@ -230,6 +231,42 @@ describe('Fehler und Wiederaufnahme', () => {
     expect(t.versionView(id).import).toMatchObject({ status: 'fehler', retryable: true })
     expect(t.store.retryImport(id)).toBe(true)
     expect(t.store.nextImport(t.notebookId)).toBe(id)
+  })
+
+  it('zählt nach einer Wiederholung von vorn', () => {
+    const t = setup()
+    const id = t.register('a.txt', 'Text')
+    const crash = () => {
+      t.store.beginImportStep(id, 'lesen')
+      t.store.requeueImports('fake')
+    }
+    for (let i = 1; i < MAX_INTERRUPTIONS; i++) crash()
+    t.store.beginImportStep(id, 'lesen')
+    t.store.failImport(id, 'Netz weg', true)
+    t.store.retryImport(id)
+    crash()
+    expect(t.versionView(id).import.status).toBe('wartet')
+  })
+
+  it('zählt ein geordnetes Ende nicht als Absturz', () => {
+    const t = setup()
+    const id = t.register('a.txt', 'Text')
+    for (let i = 1; i <= MAX_INTERRUPTIONS; i++) {
+      t.store.beginImportStep(id, 'lesen')
+      t.store.pauseImports()
+      t.store.requeueImports('fake')
+    }
+    expect(t.versionView(id).import.status).toBe('wartet')
+  })
+
+  it('gibt neues Einbetten einer durchsuchbaren Fassung nie als Fehler auf', async () => {
+    const t = setup()
+    const id = await t.importText('a.txt', 'Text')
+    for (let i = 1; i <= MAX_INTERRUPTIONS; i++) {
+      t.store.beginImportStep(id, 'indexieren')
+      t.store.requeueImports('fake')
+    }
+    expect(t.versionView(id)).toMatchObject({ selected: true, import: { status: 'wartet' } })
   })
 
   it('Regel 8: bettet bei neuem Modell neu ein, ohne die Auswahl zu ändern', async () => {

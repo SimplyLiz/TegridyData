@@ -46,6 +46,12 @@ describe('isolated', () => {
     expect(error.message).toContain('Speicher')
   }, 20_000)
 
+  it('meldet ein Ende von außen nicht als zu viel Speicher, sondern zum Wiederholen', async () => {
+    const error = await failure('killedFromOutside')
+    expect(error).not.toBeInstanceOf(ExtractError)
+    expect(error.message).toContain('SIGKILL')
+  })
+
   it('liest serverweit nur eine Datei gleichzeitig', async () => {
     const slow = isolated(pdfExtractor, FIXTURE, 'slow')
     const spans = await Promise.all([slow.extract(none), slow.extract(none)])

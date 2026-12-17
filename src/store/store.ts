@@ -644,18 +644,21 @@ export class Store {
 
   /**
    * Beim Start: Unterbrochene Importe warten wieder, aber nicht endlos: Reißt eine Datei den Server
-   * mit, würde sie ihn sonst nach jedem Neustart erneut beenden. Durchsuchbare Fassungen, denen Vektoren des
+   * mit, würde sie ihn sonst nach jedem Neustart erneut beenden. Gezählt wird nur, was beim Start
+   * noch `laeuft`, also ein Absturz; ein geordnetes Ende setzt vorher `pauseImports`. Schon einmal
+   * durchsuchbare Fassungen zählen nicht: Ihre Datei wurde bereits gelesen, und als Fehler stünden
+   * sie bei einem neuen Einbetten grundlos rot da. Durchsuchbare Fassungen, denen Vektoren des
    * aktuellen Modells fehlen, werden neu eingebettet.
    */
   requeueImports(model: string): void {
     this.#transaction(() => {
       this.#run(
-        `UPDATE import_run SET status = 'wartet', interrupted = interrupted + 1
+        `UPDATE import_run SET status = 'wartet', interrupted = interrupted + (published = 0)
          WHERE status = 'laeuft'`,
       )
       this.#run(
         `UPDATE import_run SET status = 'fehler', retryable = 1, interrupted = 0, error = ?
-         WHERE status = 'wartet' AND interrupted >= ?`,
+         WHERE status = 'wartet' AND published = 0 AND interrupted >= ?`,
         'Der Server wurde beim Einlesen mehrmals beendet. Bitte wiederholen oder die Datei prüfen.',
         MAX_INTERRUPTIONS,
       )
@@ -667,6 +670,11 @@ export class Store {
         model,
       )
     })
+  }
+
+  /** Geordnetes Ende: Laufende Importe warten wieder, ohne als Absturz zu zählen. */
+  pauseImports(): void {
+    this.#run(`UPDATE import_run SET status = 'wartet' WHERE status = 'laeuft'`)
   }
 
   /** Nächster wartender Import des Notebooks, älteste Fassung zuerst. */
@@ -696,7 +704,8 @@ export class Store {
   failImport(versionId: string, error: string, retryable: boolean): boolean {
     return (
       this.#run(
-        `UPDATE import_run SET status = 'fehler', error = ?, retryable = ? WHERE version_id = ?`,
+        `UPDATE import_run SET status = 'fehler', error = ?, retryable = ?, interrupted = 0
+         WHERE version_id = ?`,
         error,
         retryable ? 1 : 0,
         versionId,
@@ -708,7 +717,7 @@ export class Store {
   retryImport(versionId: string): boolean {
     return (
       this.#run(
-        `UPDATE import_run SET status = 'wartet', error = NULL, retryable = 0
+        `UPDATE import_run SET status = 'wartet', error = NULL, retryable = 0, interrupted = 0
          WHERE version_id = ? AND status = 'fehler'`,
         versionId,
       ) > 0

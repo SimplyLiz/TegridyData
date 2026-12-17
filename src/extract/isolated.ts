@@ -26,6 +26,8 @@ const CHILD = fileURLToPath(new URL('./read-process.ts', import.meta.url))
 const TOO_MUCH_MEMORY = 'Die Datei ist zu aufwendig: Das Lesen braucht zu viel Speicher.'
 /** So endet V8, wenn der Heap voll ist: je nach System als Signal oder als Code. */
 const ABORT_EXIT_CODE = 134
+/** Damit beendet der Wächter im Lese-Prozess ihn bei zu viel Speicher. */
+export const WATCHDOG_SIGNAL = 'SIGUSR2'
 
 const children = new Set<ChildProcess>()
 process.on('exit', () => {
@@ -53,6 +55,7 @@ export function isolated(
   options: IsolationOptions = {},
 ): Extractor {
   const timeoutMs = options.timeoutMs ?? 60_000
+  // Passt zu mem_limit in deploy/compose.yml: Wer das hier erhöht, erhöht auch dort.
   const maxRssMb = options.maxRssMb ?? 448
   const maxHeapMb = options.maxHeapMb ?? 320
 
@@ -77,9 +80,11 @@ export function isolated(
         )
         child.once('message', (message) => resolve(message as ReadReply))
         child.once('error', reject)
+        // Ein SIGKILL kommt nicht vom Wächter, sondern von außen, etwa vom Kernel bei vollem
+        // Container. Dann liegt es nicht unbedingt an der Datei: Wiederholen ist sinnvoll.
         child.once('exit', (code, signal) =>
           reject(
-            signal === 'SIGKILL' || signal === 'SIGABRT' || code === ABORT_EXIT_CODE
+            signal === WATCHDOG_SIGNAL || signal === 'SIGABRT' || code === ABORT_EXIT_CODE
               ? new ExtractError(TOO_MUCH_MEMORY)
               : new Error(`Lese-Prozess endete mit ${signal ?? `Code ${code}`}`),
           ),
