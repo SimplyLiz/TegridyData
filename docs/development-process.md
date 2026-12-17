@@ -2,14 +2,6 @@
 
 TegridyData was built in about three days, from 15 to 17 December 2026, with AI coding agents (Claude Code) doing most of the implementation. This page says how the work was organised, what the agents did, and what was decided and checked by a person.
 
-## My role
-
-<!-- TODO (Lisa): two or three paragraphs in your own words. Suggested points:
-     - what you designed yourself (product goal, the conflict-handling idea, the measurement design)
-     - which decisions you made during the build (examples are in the journal wherever it says "the operator": stopping runs, parking the bundled classification, refusing a documentation-only warning, the $1 lease instead of $5, the cost limits)
-     - what you reviewed yourself (code, reports, measurements) and what you did not
-     - where you overruled or corrected an agent -->
-
 ## How the work was organised
 
 - **Design first.** The [design](design.md) was written before the first line of code, reviewed twice externally, and then frozen: during the build only concrete errors were fixed, with no further planning rounds. Where the build deviated from it is recorded in the [journal](journal.md#turning-points).
