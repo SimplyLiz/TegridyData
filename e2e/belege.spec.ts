@@ -71,6 +71,8 @@ test('vom Upload über die Frage zur markierten Stelle', async ({ page }) => {
     await citation.click()
     await expect(evidence.getByRole('heading', { name: new RegExp(title) })).toBeVisible()
     await expect(evidence.getByTestId('mark').first()).toBeInViewport()
+    // Gescrollt wird nur das Dokument, die Seite bleibt stehen und die Kopfleiste oben.
+    await expect.poll(async () => (await page.locator('.topbar').boundingBox())?.y).toBe(0)
     if (title === 'mietvertrag') {
       const marked = evidence.locator('.pdf-page', { has: page.getByTestId('mark') }).first()
       await expect(marked.locator('canvas')).toBeVisible()

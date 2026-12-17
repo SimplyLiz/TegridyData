@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import type { ConflictView } from '../../../../src/shared/knowledge.ts'
 import { type EvidencePassage, type EvidenceRole, evidenceGroups } from '../../lib/knowledge.ts'
+import { scrollWithin } from '../../lib/scroll.ts'
 import { Icon } from '../Icon.tsx'
 import { KindIcon } from '../KindIcon.tsx'
 import { useKnowledgeContext } from './context.ts'
@@ -67,7 +68,7 @@ function Passage({ passage, titled }: { passage: EvidencePassage; titled: boolea
 
   // Gewählt wird sie auch über den Verweis im Vergleich. Ohne sie im Bild gäbe es keinen Faden.
   useEffect(() => {
-    if (active) box.current?.scrollIntoView({ block: 'nearest' })
+    if (active && box.current) scrollWithin(box.current, 'nearest')
   }, [active])
 
   const page = place.page === null ? null : `Seite ${place.page}`

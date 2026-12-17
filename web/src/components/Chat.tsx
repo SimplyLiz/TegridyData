@@ -4,6 +4,7 @@ import type { AnswersState } from '../hooks/useAnswers.ts'
 import { supportedKinds } from '../lib/fileKinds.ts'
 import { searchScope } from '../lib/format.ts'
 import { usePrivacyNote } from '../lib/privacy.ts'
+import { scrollWithin } from '../lib/scroll.ts'
 import { Answer, answerElementId } from './Answer.tsx'
 import { Composer } from './Composer.tsx'
 import { FilePicker } from './FilePicker.tsx'
@@ -62,7 +63,7 @@ export function Chat(props: Props) {
     const target = document.getElementById(answerElementId(targetId))
     if (!target) return
     following.current = false
-    target.scrollIntoView({ block: 'start' })
+    scrollWithin(target, 'start')
     target.focus({ preventScroll: true })
     onTargetShown()
   }, [targetId, answers, onTargetShown])
