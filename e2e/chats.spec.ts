@@ -22,7 +22,10 @@ test('mehrere Chats in einem Notebook', async ({ page }) => {
   const done = await ask(page, one)
   await expect(done.getByText(/^Fertig/)).toBeVisible()
   await expect(chatMenu(page)).toHaveText(`Chat: ${one}`)
-  await done.getByRole('button', { name: new RegExp(`miete-${run}`) }).click()
+  await done
+    .getByRole('button', { name: new RegExp(`miete-${run}`) })
+    .first()
+    .click()
   await expect(page.locator('.evidence')).toBeVisible()
   const slow = await ask(page, `Und im Jahr ${run}? !langsam`)
   await question(page).fill('Entwurf Eins')

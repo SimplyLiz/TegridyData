@@ -82,7 +82,10 @@ test('nichts aus einem Notebook taucht im anderen auf', async ({ page }) => {
 
   // Beleg offen, Entwurf im Feld, Antwort und Upload laufen: so wird gewechselt.
   const done = await ask(page, `Wie hoch ist die Miete ${run}?`)
-  await done.getByRole('button', { name: new RegExp(`miete-${run}`) }).click()
+  await done
+    .getByRole('button', { name: new RegExp(`miete-${run}`) })
+    .first()
+    .click()
   await expect(page.getByTestId('mark')).toContainText('900 €')
   const asked = `Was kostet die Miete ${run}? !langsam`
   const slow = await ask(page, asked)

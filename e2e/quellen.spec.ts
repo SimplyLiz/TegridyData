@@ -115,13 +115,23 @@ for (const [ending, file] of [
     const text = `* Zuschlag ${run} gilt *nicht* am Wochenende, siehe **Anlage**.`
     await upload(page, `zuschlag.${ending}`, file(text))
     const answer = await ask(page, `Wann gilt der Zuschlag ${run}?`)
-    await expect(answer.locator('.finding').first()).toContainText(text)
+    // Fundstellen stehen nur ohne Modell in der Antwort; mit Modell zählt die Stelle im Original.
+    if (!process.env.E2E_BASE_URL) {
+      await expect(answer.locator('.finding').first()).toContainText(text)
+    }
     await answer
       .getByRole('button', { name: /zuschlag/ })
       .first()
       .click()
     await expect(page.locator('.original-text')).toHaveText(text)
-    await expect(page.getByTestId('mark')).toHaveText(text)
+    const mark = page.getByTestId('mark')
+    if (!process.env.E2E_BASE_URL) {
+      await expect(mark).toHaveText(text)
+    } else {
+      // Ein Modell zitiert oft nur einen Teil; markiert ist wörtlich, was es zitiert hat.
+      await expect(mark).toContainText('*nicht*')
+      expect(text).toContain(await mark.textContent())
+    }
   })
 }
 

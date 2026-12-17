@@ -11,8 +11,9 @@ export default defineConfig({
   testDir: 'e2e',
   outputDir: 'node_modules/.cache/playwright',
   workers: 1,
-  timeout: 120_000,
-  expect: { timeout: 15_000 },
+  timeout: external ? 300_000 : 120_000,
+  // Ein echtes Modell braucht für eine Antwort oft länger als 15 s, besonders mit nur einem Slot.
+  expect: { timeout: external ? 90_000 : 15_000 },
   use: { baseURL, locale: 'de-DE', viewport: { width: 1360, height: 850 } },
   projects: [{ name: 'chromium', use: { browserName: 'chromium' } }],
   ...(external
