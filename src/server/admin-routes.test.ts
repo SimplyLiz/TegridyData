@@ -41,7 +41,7 @@ async function start(options: Options = {}) {
   })
   const webRoot = join(t.dir, 'dist')
   mkdirSync(webRoot, { recursive: true })
-  writeFileSync(join(webRoot, 'index.html'), '<title>ANCS Demo</title>')
+  writeFileSync(join(webRoot, 'index.html'), '<title>TegridyData</title>')
   const app = createApp({
     ...t,
     kinds: ['txt'],
@@ -211,7 +211,7 @@ describe('Admin-Session', () => {
     const t = await start({ loggedOut: true })
     const { status, text } = await t.request('GET', '/admin')
     expect(status).toBe(200)
-    expect(text).toContain('<title>ANCS Demo</title>')
+    expect(text).toContain('<title>TegridyData</title>')
   })
 })
 

@@ -34,7 +34,7 @@ async function start(
   const webRoot = join(t.dir, 'dist')
   if (options.web) {
     mkdirSync(join(webRoot, 'assets'), { recursive: true })
-    writeFileSync(join(webRoot, 'index.html'), '<title>ANCS Demo</title>')
+    writeFileSync(join(webRoot, 'index.html'), '<title>TegridyData</title>')
     writeFileSync(join(webRoot, 'assets', 'pdf.worker-abc.mjs'), 'export {}')
   }
   const app = createApp({
@@ -567,7 +567,7 @@ describe('Oberfläche', () => {
     const t = await start({ web: true, loggedOut: true })
     for (const path of ['/', '/quelle/1']) {
       const response = await t.request('GET', path)
-      expect(await response.text()).toContain('ANCS Demo')
+      expect(await response.text()).toContain('TegridyData')
       expect(response.headers.get('cache-control')).toBe('no-cache')
       const csp = response.headers.get('content-security-policy')
       expect(csp).toContain("default-src 'self'")
