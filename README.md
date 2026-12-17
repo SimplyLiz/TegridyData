@@ -1,16 +1,44 @@
 # TegridyData
 
-**Ask questions about your own documents and check every answer against the original.**
+**A notebook for company documents that answers with verified citations and shows where the documents contradict each other, instead of picking one side.**
 
-TegridyData is a notebook for company documents, similar in principle to NotebookLM: upload documents, ask questions, get answers with citations. Clicking a citation opens the original with the quoted passage highlighted.
-
-It also handles a problem that plain document search ignores: **company knowledge contradicts itself.** One decision says €54, a later one says €62, and neither says whether it replaces the other. TegridyData does not pick a price. It shows the conflict, says what is missing to settle it, and changes its answer once a document or the user settles it.
-
-**Live demo:** <https://tegridydata.lisawelsch.com>. Accounts are by invitation only; each account gets its own copy of the demo notebook "Novara".
+**Live demo:** <https://tegridydata.lisawelsch.com>. Accounts are by invitation only. Each account gets its own copy of the demo notebook "Novara". To run it on your own machine, see [Run the demo locally](#run-the-demo-locally) (about five minutes).
 
 ![TegridyData: sources on the left, the question with its citation in the middle, the original with the highlighted passage on the right](docs/user/images/app.png)
 
 *Benchmark documents of the fictional company Norvelt (`evals/documents/`), shown without a language model, so the app displays verbatim passages. The interface is in German.*
+
+## Three-minute tour
+
+Open the notebook "Novara": eleven documents of a fictional software company, with a chat that has already been answered.
+
+1. **Citations.** In the chat, click a citation number next to an answer. The original opens with the quoted passage highlighted. Every quote was checked against the original before it was shown.
+2. **Contradictions.** Board resolution BR-041 sets the Enterprise price at €54, BR-042 sets it at €62, and neither says that it replaces the other. Open the conflicts: the clarification (document 08) settles it in favour of €62, and the app cites the passage that does so.
+3. **Take the evidence away.** Untick document 08 in the source list. The conflict is open again right away, because a later date alone never decides anything.
+4. **Restraint.** Read the answers to "Wie hoch ist das Budget für eine Expansion nach Japan?" and "Wurde ein Premium-Tarif für 89 € beschlossen?". No document contains a Japan budget, and the premium tariff was rejected. The app does not make up an answer to either question.
+5. **Follow-up questions** ("Und ab wann gilt das?") work as soon as a language model is connected. Browsing the demo works without one.
+
+## The nine requirements
+
+| # | Requirement | Status |
+|---|---|---|
+| 1 | Create, rename, delete notebooks | Met |
+| 2 | Upload PDFs and process them | Met (also DOCX, Markdown, TXT) |
+| 3 | Answers with citations | Met, every quote is checked against the original |
+| 4 | Jump from the citation to the passage | Met. Open: the same quote appearing twice in one document |
+| 5 | Follow-up questions in the same thread | Met |
+| 6 | Everything still there after a reload | Met, also after a server restart |
+| 7 | Login, each user sees only their own notebooks | Met |
+| 8 | Understandable errors | Met |
+| 9 | Usable on a phone | Met, checked at 390 × 844 |
+
+Checked against a real server with a local language model on 17/18 December 2026: [acceptance run](docs/evaluation/ACCEPTANCE.md), evidence per requirement in [the evaluation protocol](docs/evaluation/PROTOCOL.md#7-product-requirements).
+
+## What it is
+
+TegridyData works like NotebookLM: you upload documents, ask questions and get answers with citations. Clicking a citation opens the original with the quoted passage highlighted.
+
+It also handles a problem that plain document search ignores: **company knowledge contradicts itself.** One decision says €54, a later one says €62, and neither says whether it replaces the other. TegridyData does not pick a price. It shows the conflict, says what is missing to settle it, and changes its answer once a document or the user settles it.
 
 ## Features
 
@@ -76,9 +104,9 @@ Measured with the local Qwen model only, on 40 self-written development cases; n
 
 All figures, including the bad ones, and how to reproduce them: [Tests and benchmarks](docs/user/benchmarks.md).
 
-## Quick start
+## Run the demo locally
 
-You need Node 24, pnpm and [Ollama](https://ollama.com). This starts the bundled demo locally, without a language model.
+You need Node 24, pnpm and [Ollama](https://ollama.com). This starts the bundled demo without a language model. Copy the block as it is:
 
 ```sh
 ollama pull bge-m3
@@ -86,15 +114,19 @@ pnpm install
 pnpm web:build
 
 touch .env && chmod 600 .env
-printf 'ANCS_INSECURE_COOKIE=1\n' >> .env       # local use without HTTPS only
-pnpm konto anlegen <name> --admin --demo        # asks for a password, at least 12 characters
+printf 'ANCS_INSECURE_COOKIE=1\n' >> .env    # local use without HTTPS only
+pnpm konto anlegen demo --admin --demo       # asks for a password, at least 12 characters
 
 node --env-file=.env src/server/main.ts --demo
 ```
 
-Open <http://127.0.0.1:4173> and log in. The demo notebook "Novara" has eleven documents, detected conflicts and a chat with answered questions; browsing it needs no language model, new questions need Ollama.
+Open <http://127.0.0.1:4173> and log in as `demo`. Then follow the [three-minute tour](#three-minute-tour). Browsing the demo needs no language model; new questions need Ollama.
 
-For your own data, leave out `--demo` in both commands and start with `--eigene`; without either flag the server asks in the terminal. Sample documents are in `evals/documents/`. Written answers, Claude, OpenAI embeddings, more accounts and all settings: [Setup](docs/user/setup.md). Running it on a server with Docker: [Deployment](docs/user/deploy.md).
+> **Both commands need `--demo`.** The demo has its own database. An account created without `--demo` lands in the database for your own data and does not exist when the server starts with the demo, so the login fails.
+
+### Your own data
+
+Leave out `--demo` in both commands and start the server with `--eigene`; without either flag the server asks in the terminal. Sample documents are in `evals/documents/`. Written answers, Claude, OpenAI embeddings, more accounts and all settings: [Setup](docs/user/setup.md). Running it on a server with Docker: [Deployment](docs/user/deploy.md).
 
 ### Development
 
