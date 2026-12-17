@@ -166,6 +166,33 @@ describe('Einordnung', () => {
     expect(model.requests.filter(({ user }) => isCheck(user))).toHaveLength(1)
   })
 
+  test('ein Zitat aus einer wortgleichen Fassung gilt in der Fassung des Paars', async () => {
+    // c ist eine Layout-Revision von a: gleicher Text, eigene Aussage. Das Modell nennt für beide
+    // Kandidaten dieselbe Stelle. Hinge der Beleg an der anderen Fassung, fiele er beim Abwählen weg.
+    const c = testDocument(
+      'c',
+      a.document.text,
+      [{ quote: '40 Watt', value: '40', unit: 'Watt' }],
+      {
+        title: 'Datenblatt Alt, Layout neu',
+        date: '2000-01-01',
+      },
+    )
+    const documents = [a, c, b]
+    for (const place of [2, 3]) {
+      const cited = { evidence: [{ place, quote: 'Die Lampe hat 40 Watt.' }], question: null }
+      const { relations } = await reconcile(replies('vereinbar', check(), cited), documents)
+      expect(relations.map((r) => [r.b, r.kind]).sort()).toEqual([
+        ['a1', 'vereinbar'],
+        ['c1', 'vereinbar'],
+      ])
+      for (const relation of relations) {
+        const own = relation.b.slice(0, 1)
+        expect(relation.evidence.map((e) => e.documentTextId)).toEqual([own])
+      }
+    }
+  })
+
   test.each(['vorgeschlagen', 'abgelehnt', 'hypothetisch'] as const)(
     '%s widerspricht nicht und löst nicht ab',
     async (modality) => {

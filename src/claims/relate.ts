@@ -405,16 +405,30 @@ const evidenceKey = ({ documentTextId, start, end }: Evidence) =>
 /**
  * Alle Belege oder keiner: Ein erfundenes Zitat entwertet auch die übrigen. Nennt das Modell die
  * falsche Nummer, gilt das Zitat nur, wenn es sonst an genau einer Stelle steht.
+ *
+ * Steht das Zitat an genau einer Stelle der Dokumente des Paars (`own`), gilt es dort. Sonst hinge der
+ * Beleg an einer wortgleichen anderen Fassung, und wäre die abgewählt, fiele das Urteil weg.
  */
 export function locateEvidence(
   documents: RelateDocuments,
   places: readonly Place[],
   cited: Cited,
+  own: ReadonlySet<string> = new Set(),
 ): Evidence[] {
   const result = new Map<string, Evidence>()
   for (const { place, quote } of cited) {
     const named = places[place - 1]
-    let found = named ? locateIn(documents, named, quote) : null
+    let found = named && own.has(named.documentTextId) ? locateIn(documents, named, quote) : null
+    if (!found) {
+      const inOwn = new Map(
+        places.flatMap((p) => {
+          const evidence = own.has(p.documentTextId) ? locateIn(documents, p, quote) : null
+          return evidence ? [[evidenceKey(evidence), evidence] as const] : []
+        }),
+      )
+      found = inOwn.size === 1 ? ([...inOwn.values()][0] ?? null) : null
+    }
+    if (!found && named) found = locateIn(documents, named, quote)
     if (!found) {
       const others = new Map(
         places.flatMap((other) => {
@@ -475,7 +489,8 @@ function settle(
 ): NewRelation {
   const { verdict, current, extent, question } = check
   const pair = { a: first.id, b: second.id }
-  const evidence = locateEvidence(documents, places, check.evidence)
+  const own = new Set([first.documentTextId, second.documentTextId])
+  const evidence = locateEvidence(documents, places, check.evidence, own)
   if (verdict === 'löst ab' && current !== null) {
     const [winner, loser] = current === labels[0] ? [first, second] : [second, first]
     if (holds(winner) && evidence.some((e) => saysMoreThanDate(documents, e))) {
@@ -752,7 +767,8 @@ export async function reconcileClaim(
         relations.push({ ...pair, kind, question: null, evidence: [] })
         continue
       }
-      const evidence = kind === 'vereinbar' ? locateEvidence(documents, places, cited) : []
+      const own = new Set([claim.documentTextId, candidate.documentTextId])
+      const evidence = kind === 'vereinbar' ? locateEvidence(documents, places, cited, own) : []
       // Hier liegen auch die Stellen der anderen Kandidaten vor. Ein Zitat nur aus ihnen belegt nichts
       // über dieses Paar, das entscheidet erst die Gegenprüfung.
       const ownEvidence = evidence.some(
