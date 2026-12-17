@@ -1,4 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
+import { forAccount } from '../admin/account.ts'
+import { AccountLimitError, Budget, BudgetError } from '../admin/budget.ts'
 import type { UsageEvent } from '../admin/usage.ts'
 import { type OpenAiOptions, openAiEmbedder } from './openai.ts'
 
@@ -71,5 +73,47 @@ describe('openAiEmbedder', () => {
     const t = embedder(() => Response.json({ data, usage: { prompt_tokens: 3 } }))
     await expect(t.instance.embed(['a', 'b'], 'passage')).rejects.toThrow(message)
     expect(t.usage).toHaveLength(1)
+  })
+
+  describe('mit Budget', () => {
+    const budget = (accountLimitUsd = 1) => {
+      const b = new Budget({ path: ':memory:', run: 'test', accountLimitUsd })
+      b.release('embeddings', 1)
+      return b
+    }
+    // 0,02 $ je Million Tokens
+    const usd = (tokens: number) => (tokens * 0.02) / 1_000_000
+
+    it('rechnet die gemeldeten Tokens gegen Konto und Freigabe ab', async () => {
+      const b = budget()
+      const t = embedder(good, { budget: b })
+      await forAccount('u1', () => t.instance.embed(['äb', 'c'], 'passage'))
+      expect(b.accountSpentUsd('u1')).toBeCloseTo(usd(7), 12)
+      expect(b.calls()).toMatchObject([{ status: 'fertig', purpose: 'import', inputTokens: 7 }])
+    })
+
+    it('geht ohne Freigabe, ohne Konto oder über dem Kontolimit nicht hinaus', async () => {
+      const unreleased = new Budget({ path: ':memory:', run: 'test', accountLimitUsd: 1 })
+      const t1 = embedder(good, { budget: unreleased })
+      await expect(forAccount('u1', () => t1.instance.embed(['a'], 'frage'))).rejects.toThrow(
+        BudgetError,
+      )
+      const t2 = embedder(good, { budget: budget() })
+      await expect(t2.instance.embed(['a'], 'frage')).rejects.toThrow(/keinem Konto/)
+      // Vier Bytes kosten im schlimmsten Fall mehr als das Limit.
+      const t3 = embedder(good, { budget: budget(usd(3)) })
+      await expect(forAccount('u1', () => t3.instance.embed(['abcd'], 'frage'))).rejects.toThrow(
+        AccountLimitError,
+      )
+      for (const t of [t1, t2, t3]) expect(t.doFetch).not.toHaveBeenCalled()
+    })
+
+    it('zählt ohne gemeldete Tokens den schlimmsten Fall, ein Byte je Token', async () => {
+      const b = budget()
+      const t = embedder(() => new Response('kaputt', { status: 500 }), { budget: b })
+      await expect(forAccount('u1', () => t.instance.embed(['äb'], 'passage'))).rejects.toThrow()
+      expect(b.accountSpentUsd('u1')).toBeCloseTo(usd(3), 12)
+      expect(b.calls()).toMatchObject([{ status: 'gescheitert' }])
+    })
   })
 })

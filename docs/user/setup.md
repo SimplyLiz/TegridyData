@@ -52,6 +52,7 @@ The OpenAI key does not go into `.env`. You enter it in the admin area, where it
    ```
 2. Start the server, log in with an admin account, open `/admin` and enter the key.
 3. Choose `text-embedding-3-small` under "Modelle" in `/admin`, or add `ANCS_EMBEDDINGS=text-embedding-3-small` to `.env`, and restart.
+4. Release an amount, otherwise imports and search refuse to call OpenAI: `pnpm claude:freigeben embeddings 0.50`. Embedding the Novara documents costs well under one cent with `text-embedding-3-small`; the amount mainly caps what uploads by other accounts can cost. Each account also counts against its own $5 limit.
 
 The order matters: after the switch, TegridyData embeds all sources again and needs the key to do so. Keep the master key separate from your backups. If you lose it, you have to enter the API keys again.
 

@@ -1,4 +1,6 @@
+import type { Budget } from '../admin/budget.ts'
 import type { UsageRecorder } from '../admin/usage.ts'
+import { NO_TOKENS } from '../model/structured.ts'
 import type { Embedder, EmbedKind } from './embedder.ts'
 
 export const OPENAI_MODELS = ['text-embedding-3-small', 'text-embedding-3-large'] as const
@@ -11,7 +13,13 @@ export interface OpenAiOptions {
   batchSize?: number
   fetch?: typeof fetch
   recordUsage?: UsageRecorder
+  /** Ohne Budget geht jeder Aufruf hinaus; nur für Skripte und Tests. Der Server gibt immer eins mit. */
+  budget?: Budget
 }
+
+/** Ein Token umfasst mindestens ein Byte UTF-8, mehr Tokens als Bytes kann ein Text nicht haben. */
+const worstTokens = (texts: string[]): number =>
+  texts.reduce((sum, text) => sum + Buffer.byteLength(text, 'utf8'), 0)
 
 const TIMEOUT_MS = 60_000
 
@@ -49,19 +57,35 @@ export function openAiEmbedder(options: OpenAiOptions): Embedder {
   }
 
   async function embedBatch(texts: string[], kind: EmbedKind): Promise<Float32Array[]> {
-    const body = (await request(texts)) as {
-      data?: unknown
-      usage?: { prompt_tokens?: unknown }
-    } | null
-    const tokens = body?.usage?.prompt_tokens
-    // Vor der Prüfung der Vektoren: Bezahlt ist der Aufruf auch, wenn sie unbrauchbar sind.
-    if (typeof tokens === 'number' && Number.isSafeInteger(tokens) && tokens >= 0) {
-      options.recordUsage?.({
-        purpose: kind === 'passage' ? 'import' : 'suche',
-        provider: 'openai',
-        model,
-        inputTokens: tokens,
+    const purpose = kind === 'passage' ? 'import' : 'suche'
+    // Wirft BudgetError, bevor etwas hinausgeht.
+    const reservation = options.budget?.reserve({
+      useCase: 'embeddings',
+      purpose,
+      provider: 'openai',
+      model,
+      worst: { ...NO_TOKENS, inputTokens: worstTokens(texts) },
+      attempts: 1,
+    })
+    let tokens: number | null = null
+    let body: { data?: unknown; usage?: { prompt_tokens?: unknown } } | null
+    try {
+      body = (await request(texts)) as typeof body
+      const reported = body?.usage?.prompt_tokens
+      if (typeof reported === 'number' && Number.isSafeInteger(reported) && reported >= 0) {
+        tokens = reported
+      }
+    } finally {
+      // Ohne gemeldete Tokens ist unbekannt, was berechnet wurde: Dann zählt der schlimmste Fall.
+      reservation?.settle({
+        usage: tokens === null ? null : { ...NO_TOKENS, inputTokens: tokens },
+        unanswered: tokens === null ? 1 : 0,
+        ok: tokens !== null,
       })
+    }
+    // Vor der Prüfung der Vektoren: Bezahlt ist der Aufruf auch, wenn sie unbrauchbar sind.
+    if (tokens !== null) {
+      options.recordUsage?.({ purpose, provider: 'openai', model, inputTokens: tokens })
     }
     const rows = body?.data
     if (!Array.isArray(rows) || rows.length !== texts.length) {

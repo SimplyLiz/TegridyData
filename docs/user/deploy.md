@@ -8,9 +8,9 @@ TegridyData runs at https://tegridydata.lisawelsch.com on the Hetzner server `kl
 | `/opt/tegridydata/deploy/.env` | `ANCS_MASTER_KEY`, mode 600, never in git |
 | `/opt/server/sites/tegridydata.caddy` | Copy of `deploy/tegridydata.caddy` |
 | Volume `tegridydata_data` | Database and original files (`/data`, the demo in `/data/demo`) |
-| Volume `tegridydata_budget` | Claude spending (`~/.ancs`), so the limit survives restarts |
+| Volume `tegridydata_budget` | Claude and OpenAI spending (`~/.ancs`), so the limit survives restarts |
 
-The image sets `ANCS_START=demo`, `ANCS_TRUST_PROXY=1` and `ANCS_RESTART_ON_SETTINGS=1`: a model change in `/admin` stops the server, and Docker starts it again with the new setting. The server has no Ollama, so search needs OpenAI embeddings: store the OpenAI key in `/admin`, then choose `text-embedding-3-small`. The demo is embedded again once.
+The image sets `ANCS_START=demo`, `ANCS_TRUST_PROXY=1` and `ANCS_RESTART_ON_SETTINGS=1`: a model change in `/admin` stops the server, and Docker starts it again with the new setting. The server has no Ollama, so search needs OpenAI embeddings: store the OpenAI key in `/admin`, release an amount for embeddings (`docker exec tegridydata-tegridydata-1 node scripts/claude-freigeben.ts embeddings 0.50`), then choose `text-embedding-3-small`. The demo is embedded again once, on the account of the first admin.
 
 ## Update
 

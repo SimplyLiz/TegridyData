@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto'
 import { setImmediate } from 'node:timers/promises'
+import { forAccount } from '../admin/account.ts'
+import { AccountLimitError, BudgetError } from '../admin/budget.ts'
 import type { Embedder } from '../embeddings/embedder.ts'
 import { ExtractError, type Extractor } from '../extract/extract.ts'
 import type { Log } from '../log.ts'
@@ -114,7 +116,11 @@ export class ImportQueue {
     const steps: [ImportStep, () => Promise<void> | void][] = [
       ['lesen', () => this.#read(version)],
       ['zerlegen', () => this.#split(version)],
-      ['indexieren', () => this.#index(version)],
+      // Unter dem Konto des Notebooks: Bezahlte Embeddings zählen gegen dessen Grenze.
+      [
+        'indexieren',
+        () => forAccount(this.#store.ownerOf(version.notebookId), () => this.#index(version)),
+      ],
     ]
     const first = steps.findIndex(([step]) => step === version.step)
     for (const [step, run] of steps.slice(Math.max(first, 0))) {
@@ -127,7 +133,13 @@ export class ImportQueue {
         this.#log(`Import ${versionId}: Schritt „${step}“ gescheitert`, error)
         this.#store.failImport(
           versionId,
-          error instanceof ExtractError ? error.message : STEP_ERRORS[step],
+          error instanceof ExtractError
+            ? error.message
+            : error instanceof AccountLimitError
+              ? 'Das Kostenlimit deines Kontos ist erreicht.'
+              : error instanceof BudgetError
+                ? 'Für Embeddings ist kein ausreichender Betrag freigegeben.'
+                : STEP_ERRORS[step],
           !(error instanceof ExtractError),
         )
         return
