@@ -1,6 +1,6 @@
 # Phase 1: Structure
 
-As of 2026-12-17. Supplements section 4 of the [plan](../plans/2026-12-15-plan.md) with what the code fixes. Later additions: [phase-2.md](phase-2.md), [phase-3.md](phase-3.md), [admin.md](admin.md), [claude.md](claude.md).
+As of 2026-12-17. Supplements section 4 of the [plan](../design.md) with what the code fixes. Later additions: [phase-2.md](phase-2.md), [phase-3.md](phase-3.md), [admin.md](admin.md), [claude.md](claude.md).
 
 ## Modules
 | Path | Responsibility |

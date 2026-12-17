@@ -1,8 +1,6 @@
-# Plan: NotebookLM with conflict detection
+# Design: a document notebook with conflict detection
 
-> **Later:** the plan this project was built from, kept as written. Current state and open work: [ROADMAP.md](../ROADMAP.md). The product is now called TegridyData; deviations from the plan are listed in the [journal](../journal.md#turning-points).
-
-As of 2026-12-15 · Status: ready to build, entry point `docs/HANDOFF.md`
+> The design this project was built from, written on 2026-12-15 before the first line of code and kept as written. The product is now called TegridyData. Where the build deviated from it is listed in the [journal](journal.md#turning-points); the current state is in [status and limitations](status.md).
 
 ## 1. Goal
 

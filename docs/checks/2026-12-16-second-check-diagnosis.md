@@ -124,7 +124,7 @@ The longest output had 8,914 tokens. The app stops at 8,000 (`MAX_TOKENS`), so t
 
 Switching the second check to Haiku would not help: it makes the same errors and adds new ones.
 
-Both belong to the time after the hand-in, see the [research backlog](../RESEARCH-BACKLOG.md).
+Both are listed under [future work](../future-work.md).
 
 ## Reproduce
 

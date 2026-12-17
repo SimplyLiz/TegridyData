@@ -1,6 +1,6 @@
 # Measuring the variants
 
-As of 2026-12-17. Implements section 8 of the [plan](../plans/2026-12-15-plan.md). Code: `experiments/variants/`. B against D ran once on the development cases ([night run](../checks/2026-12-17-night-run.md)); a run of A to D with three runs (`results/2026-12-17T02-04-27.294Z.jsonl`) is not evaluated yet.
+As of 2026-12-17. Implements section 8 of the [plan](../design.md). Code: `experiments/variants/`. B against D ran once on the development cases ([night run](../checks/2026-12-17-night-run.md)); a run of A to D with three runs (`results/2026-12-17T02-04-27.294Z.jsonl`) is not evaluated yet.
 
 Hypotheses, metrics, grading and the rules for the holdout: [evaluation protocol](../evaluation/PROTOCOL.md).
 

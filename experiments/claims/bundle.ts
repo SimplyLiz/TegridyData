@@ -1,6 +1,6 @@
 /**
  * Versuch: mehrere Aussagen einer Passage in einem Aufruf einordnen, neben dem heutigen Einordnen aus
- * `src/claims/relate.ts`. Plan: docs/plans/2026-12-16-bundled-classification.md
+ * `src/claims/relate.ts`. Plan: experiments/claims/bundling.md
  */
 import * as z from 'zod'
 import type { RelateClaim, RelateDocuments } from '../../src/claims/candidates.ts'

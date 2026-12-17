@@ -48,4 +48,4 @@ Detailed reasoning: [embeddings](../decisions/0001-embeddings.md), [keyword sear
 **API costs:** nothing is sent without a released amount per use, and a fixed limit applies to the installation and to each account ([details](setup.md#language-model-claude)). There is no daily or monthly limit, and the usage view in `/admin` shows the whole installation, not single accounts.
 
 ## For developers
-The technical contracts, including HTTP routes, are in [`docs/architecture/`](../architecture/). The full plan is in [`docs/plans/`](../plans/2026-12-15-plan.md).
+The technical contracts, including HTTP routes, are in [`docs/architecture/`](../architecture/). The original design is in [`docs/design.md`](../design.md).

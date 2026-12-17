@@ -14,7 +14,7 @@ export const LIMIT_USD = 15
 /** Je Konto, insgesamt und nicht je Monat. Gilt zusätzlich zu `LIMIT_USD` und den Freigaben. */
 export const ACCOUNT_LIMIT_USD = 5
 
-/** Wofür Lisa Geld einzeln freigibt. Ohne Freigabe geht kein Aufruf hinaus. */
+/** Wofür der Betreiber Geld einzeln freigibt. Ohne Freigabe geht kein Aufruf hinaus. */
 export const USE_CASES = ['antworten', 'wissen', 'gegenpruefung', 'embeddings'] as const
 export type UseCase = (typeof USE_CASES)[number]
 

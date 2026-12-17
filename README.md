@@ -46,7 +46,7 @@ Prototype, feature-complete for the release, as of 17 December 2026.
 | Embeddings: bge-m3 (local) or OpenAI `text-embedding-3` | both built; only bge-m3 measured |
 | Public demo with Docker | online |
 
-Open work and known gaps: [Roadmap](docs/ROADMAP.md).
+What works, what was measured and what does not work yet: [Status and limitations](docs/status.md).
 
 ## How it works
 
@@ -115,7 +115,10 @@ For your own data, leave out `--demo` in both commands and start with `--eigene`
 | [Tests and benchmarks](docs/user/benchmarks.md) | What is tested, results, limits, how to reproduce |
 | [Deployment](docs/user/deploy.md) | Docker, reverse proxy, update, backup |
 | [Novara acceptance suite](docs/user/novara.md) | The full workflow on eleven documents and its recorded runs |
-| [Roadmap](docs/ROADMAP.md) | Status, open work, known gaps |
+| [Status and limitations](docs/status.md) | What works, what was measured, known gaps |
+| [Design](docs/design.md) | The original design, written before the first line of code |
+| [Future work](docs/future-work.md) | Open research questions beyond the prototype |
+| [Development process](docs/development-process.md) | How the project was built with AI agents, and who decided what |
 | [Research question](docs/user/research.md) | What we want to study after the prototype |
 | [Development journal](docs/journal.md) | Decisions, wrong turns and interim results along the way |
 | [`docs/architecture/`](docs/architecture/), [`docs/checks/`](docs/checks/) | Technical contracts and individual measurement reports |

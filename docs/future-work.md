@@ -1,6 +1,6 @@
-# Research backlog
+# Future work
 
-As of 17 December 2026. Everything here waits until after the hand-in. Nothing is lost: each entry says what we know, what is open and where to start. The release plan is in [ROADMAP.md](ROADMAP.md), the wider question in [research.md](user/research.md).
+As of 17 December 2026. Open research questions beyond the prototype: what is known, what is open, and where to start. The wider question is in [research.md](user/research.md), the current state in [status and limitations](status.md).
 
 ## 1. Knowledge model
 
@@ -47,6 +47,6 @@ The same identifier alone never proves identity. The mapping is not stored as kn
 - New methods against hallucinations.
 
 ## 3. Speed and cost
-- **Bundled classification:** dry run and comparison script are built, no model was called. 48.6 % of today's input for this step. Measure once the input of the classification is settled. [Plan](plans/2026-12-16-bundled-classification.md)
+- **Bundled classification:** dry run and comparison script are built, no model was called. 48.6 % of today's input for this step. Measure once the input of the classification is settled. [Experiment](../experiments/claims/bundling.md)
 - **Candidate selection** never offers two labelled conflicts (`homeoffice-tage-kassel`, `reise-bahnklasse`), nor Novara 11 against 06, so the outdated Alpenblick answer is not marked ([night run](checks/2026-12-17-night-run.md)).
 - Parallel calls, and comparing fewer statements such as file numbers, dates and publishers. Measure first that no conflict is lost.

@@ -1,10 +1,8 @@
-# Plan: classify several statements in one call
+# Experiment: classify several statements in one call
 
-> **Later:** parked on 2026-12-16 (`de904ff`), the branch `buendeln` was removed. Listed in the [research backlog](../RESEARCH-BACKLOG.md#3-speed-and-cost).
+Designed on 2026-12-16 as an experiment, to be measured with Qwen on the local test machine only. It does not change how the app classifies.
 
-As of 2026-12-16 · Branch `buendeln`, from `main` at `1be4454` · Approved: build it as an experiment and measure it with Qwen on the local test machine. **Not approved:** any paid call, and any change to how the app classifies.
-
-**Status: parked on 2026-12-16.** The three parts under "What gets built" are done. The measurement has not started and needs a new go-ahead, see [roadmap](../ROADMAP.md#later).
+**Status:** the three parts under "What gets built" are done, the measurement has not been run. Listed under [future work](../../docs/future-work.md#3-speed-and-cost).
 
 ## Why
 
@@ -48,7 +46,7 @@ The current candidate selection returns exactly the stored candidates for all 21
 | Bundle statements of one passage? | Yes, up to 3 | They share their surroundings, and the code never compares them with each other. No context is lost. |
 | Why 3 and not the whole passage? | Start small | Qwen already left out candidates in lists of ten. Up to 140 pairs in one call is a different task. Larger bundles only after 3 has passed. |
 | Prefilter on short statements? | No | The instructions and short statements alone are 48 % of today's input. On top of whole-passage bundles it saves nothing, and it can drop a conflict that is only visible in context. |
-| Similarity threshold? | No | Real pairs lie below the typical value of unrelated ones, see [Novara problems](../checks/2026-12-16-novara-problems.md#4-waiting-time). |
+| Similarity threshold? | No | Real pairs lie below the typical value of unrelated ones, see [Novara problems](../../docs/checks/2026-12-16-novara-problems.md#4-waiting-time). |
 | Skip pairs within one document? | No | They are 42 % of the pairs and gave no conflict in run 3, but contradictions inside a document are part of the product. One run does not justify removing them. |
 | Haiku for classification, Sonnet for the second check? | Open | Sonnet only sees what Haiku reports. It helps against false conflicts, not against missed ones, and roughly doubles the Haiku cost. Only if Haiku's second check proves worse. |
 | Prompt cache | Nothing to build | The instructions are roughly 860 tokens, above the minimum of 512 for Haiku 5.5 and Sonnet 5.5. Whether it takes effect is unmeasured. |
@@ -88,7 +86,7 @@ The current candidate selection returns exactly the stored candidates for all 21
 
 ## Before it goes into the app
 
-1. More labelled conflicts, above all ones that are only visible in context. New development cases, never from `evals/holdout/`. Number and content are agreed with the operator.
+1. More labelled conflicts, above all ones that are only visible in context. New development cases, never from `evals/holdout/`.
 2. The same comparison with Haiku, **only after it is released**. Qwen does not tell whether Haiku forgets entries in longer lists. Calculated for run 3: about $0.11 per round today and about $0.06 with bundles. The cost limit reserves more than that.
 3. Then the queue: progress is saved per statement today and would be saved per bundle. Re-checking earlier conflicts (`conflictsFor`) stays per statement.
 

@@ -1,6 +1,6 @@
 # Phase 3: Knowledge
 
-As of 2026-12-17. Built and running in the app. Implements 5.3 and 5.4 of the [plan](../plans/2026-12-15-plan.md). Developed with Qwen on the local test machine; Claude uses the same interface ([claude.md](claude.md)).
+As of 2026-12-17. Built and running in the app. Implements 5.3 and 5.4 of the [plan](../design.md). Developed with Qwen on the local test machine; Claude uses the same interface ([claude.md](claude.md)).
 
 ## Building blocks
 | Location | Job |

@@ -1,11 +1,11 @@
 /**
  * Mehrere Aussagen einer Passage in einem Aufruf einordnen: Übersieht das Modell dann Konflikte?
- * Plan und Regeln: docs/plans/2026-12-16-bundled-classification.md
+ * Plan und Regeln: experiments/claims/bundling.md
  *
  * pnpm versuch:buendel [--nur lauf3]               Größen und beurteilte Paare, ohne Modell
  * pnpm versuch:buendel --auswerten <datei>         Auswertung eines Laufs, auch eines halben
  *
- * Echter Lauf auf LisaPC, etwa 1,5 Stunden, vorher mit den anderen Sitzungen abstimmen:
+ * Echter Lauf auf LisaPC, etwa 1,5 Stunden, belegt die GPU in der Zeit allein:
  *
  * NODE_EXTRA_CA_CERTS=~/.madison-ca/ca.crt keymaster exec LISAPC_API_KEY --reason "…" -- \
  *   pnpm versuch:buendel --echt [--groesse 3] [--runden 3] [--nur lauf3|gelabelt] [--weiter <datei>]

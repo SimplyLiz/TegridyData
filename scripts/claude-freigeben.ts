@@ -1,6 +1,6 @@
 /**
  * Gibt Geld für genau einen Usecase frei: `pnpm claude:freigeben wissen 0.10`. Ersetzt den Rest der
- * vorigen Freigabe, 0 nimmt sie zurück. Nur Lisa entscheidet das, kein Skript ruft es auf.
+ * vorigen Freigabe, 0 nimmt sie zurück. Nur der Betreiber entscheidet das, kein Skript ruft es auf.
  */
 import { Budget, budgetPath, USE_CASES, usd } from '../src/admin/budget.ts'
 

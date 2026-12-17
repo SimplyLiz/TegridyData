@@ -4,7 +4,7 @@ Started on 15 December 2026. Times are commit times (UTC+1).
 
 ## About this journal
 
-**The project.** TegridyData is a notebook for company documents, similar in principle to NotebookLM. You upload PDF, DOCX, Markdown and text files, ask questions, and get answers whose citations open the original and highlight the quoted passage. The addition we set out to build is conflict handling: ordinary document search finds two contradictory decisions (one says 54 EUR, a later one says 62 EUR) and states one price. TegridyData should show the conflict, say what is missing to resolve it, and change its answer when a document settles the question. The goal is stated in [section 1 of the plan](plans/2026-12-15-plan.md). The project is a prototype, planned for one user; since 16 December each user sees only their own notebooks.
+**The project.** TegridyData is a notebook for company documents, similar in principle to NotebookLM. You upload PDF, DOCX, Markdown and text files, ask questions, and get answers whose citations open the original and highlight the quoted passage. The addition we set out to build is conflict handling: ordinary document search finds two contradictory decisions (one says 54 EUR, a later one says 62 EUR) and states one price. TegridyData should show the conflict, say what is missing to resolve it, and change its answer when a document settles the question. The goal is stated in [section 1 of the design](design.md). The project is a prototype, planned for one user; since 16 December each user sees only their own notebooks.
 
 **How to read it.** The entries are in time order, one per milestone. Each says what we set out to do, what happened, and what we learned or changed, and ends with the commits and reports. Where a document does not record why something changed, the entry says what changed and leaves the reason out. Failures and flawed measurements are kept in, because the later entries refer back to them. In the entries, "A" is the variant that puts all documents into the model's context (long context), and "B" is the variant that uses the app's hybrid search (RAG). "C" is B plus the passages of known conflicts, "D" adds the conflict notes; both were built later ([measurement](architecture/measurement.md)).
 
@@ -14,9 +14,10 @@ Started on 15 December 2026. Times are commit times (UTC+1).
 
 | Topic | Path |
 |---|---|
-| Plan (goal, rules, architecture, measurement design, phases) | [plans/2026-12-15-plan.md](plans/2026-12-15-plan.md) |
-| Research after the hand-in | [RESEARCH-BACKLOG.md](RESEARCH-BACKLOG.md) |
-| Current state and next steps | [ROADMAP.md](ROADMAP.md) |
+| Design (goal, rules, architecture, measurement design, phases) | [design.md](design.md) |
+| Future work | [future-work.md](future-work.md) |
+| Current state and limitations | [status.md](status.md) |
+| How the project was built | [development-process.md](development-process.md) |
 | Decisions | [decisions/0001-embeddings.md](decisions/0001-embeddings.md), [decisions/0002-keyword-search.md](decisions/0002-keyword-search.md) |
 | Architecture, per phase | [architecture/phase-1.md](architecture/phase-1.md), [phase-2.md](architecture/phase-2.md), [admin.md](architecture/admin.md), [phase-3.md](architecture/phase-3.md), [claude.md](architecture/claude.md) |
 | Evaluation rules | [evaluation/PROTOCOL.md](evaluation/PROTOCOL.md) |
@@ -56,7 +57,7 @@ Commits: `ee0bdca`, `d08feb2`.
 
 **What happened.** `5bc4d08` fixed the contracts and layout ([architecture/phase-1.md](architecture/phase-1.md)): SQLite through `node:sqlite`, positions as UTF-16 units everywhere, a new version selected in one transaction after step 4, and the shared types in `src/shared/api.ts`. `7b03768` added server, import, search, login and PDF extraction. `d0bcaed` moved PDF reading into its own thread, capped the number of passages and reported pages without text. `502fafc` added the interface with highlighted citations, an end-to-end test, and retry only where it makes sense.
 
-**Decisions of this entry.** Until a language model is connected, the answer model is `fundstellen`: it prints the best passages verbatim with a quote and formulates nothing, and the interface says so. The plan had listed this phase as ending in a deployment ("step 2 of the demo runs on the server"). The handoff states that phase 1 runs locally, without Claude, OpenAI and deployment. The plan's phase 0 finish condition and this change of order are both recorded as facts; the reason for bringing phase 1 forward is not written down beyond "Phase 1 was brought forward, the experiments stay open" ([HANDOFF.md](HANDOFF.md)).
+**Decisions of this entry.** Until a language model is connected, the answer model is `fundstellen`: it prints the best passages verbatim with a quote and formulates nothing, and the interface says so. The plan had listed this phase as ending in a deployment ("step 2 of the demo runs on the server"). The handoff states that phase 1 runs locally, without Claude, OpenAI and deployment. The plan's phase 0 finish condition and this change of order are both recorded as facts; the reason for bringing phase 1 forward is not written down beyond "Phase 1 was brought forward, the experiments stay open" (handoff notes, in the git history).
 
 Commits: `5bc4d08`, `7b03768`, `d0bcaed`, `502fafc`.
 
@@ -293,7 +294,7 @@ Report: [baseline A versus B](checks/2026-12-16-baseline-a-versus-b.md). Tag: `b
 - **Found on the way:** at temperature 0 and with identical input, the citation verdict changed for 12 of 70 answers.
 - **Wrong turn:** the rerun for one changed sentence repeated all four model calls per answer, although only one had changed. It would have taken about a third less time with the unchanged parts reused.
 - The operator stopped the rerun after 70 of 120 answers, and the C/D audit after 35 seconds, to review the whole state first. The audit produced nothing, because the default address of the local test machine did not resolve.
-- In parallel, the evaluation branch added variants C and D to the harness, a protocol, the retrieval audit and the fix for two-column PDFs (`fc458fd`). All branches were merged, and the [roadmap](ROADMAP.md) was created.
+- In parallel, the evaluation branch added variants C and D to the harness, a protocol, the retrieval audit and the fix for two-column PDFs (`fc458fd`). All branches were merged, and a release checklist was created.
 
 **Decision:** no judge version is frozen. The acceptance rule was written before the rerun and cannot be applied to a partial result.
 
@@ -337,7 +338,7 @@ Details: [Claude connection](architecture/claude.md). Commits: `63e0773`, `7fef7
 
 **Later the same day:** dry run, bundled classification and comparison script are built (`d6edf57`). The operator parked the measurement, no model was called.
 
-Plan: [bundled classification](plans/2026-12-16-bundled-classification.md).
+Experiment: [bundled classification](../experiments/claims/bundling.md).
 
 ### 24. Why conflicts are false: mostly the missing thinking (16 Dec, afternoon)
 
@@ -371,30 +372,14 @@ Details: [second check diagnosis](checks/2026-12-16-second-check-diagnosis.md), 
 ## Turning points
 
 1. **Reciprocal Rank Fusion was dropped for a supplement** (entry 4, `30d949e`). Equal-weight fusion lost evidence (68 instead of 75 of 76 at k = 10, interim, bge-m3). Vector hits stay, and up to 3 keyword hits are added. [decision 0002](decisions/0002-keyword-search.md).
-2. **Phase 1 before the experiments, and without deployment** (entry 3). The plan ordered phase 0 first; the handoff records that phase 1 was brought forward and runs locally. [HANDOFF.md](HANDOFF.md).
+2. **Phase 1 before the experiments, and without deployment** (entry 3). The plan ordered phase 0 first; the handoff records that phase 1 was brought forward and runs locally.
 3. **Embeddings through OpenAI on the server, bge-m3 locally** (entry 1, `492ca31`). Decided before experiment 2, so the recall measured with bge-m3 does not transfer. [decision 0001](decisions/0001-embeddings.md).
-4. **Answers from a local model, Claude later** (entry 8, `e4f0d84`). Formulated answers, follow-up questions, the A versus B measurement and phase 3 are all developed against a local model, so the numbers do not apply to Claude. [HANDOFF.md](HANDOFF.md).
+4. **Answers from a local model, Claude later** (entry 8, `e4f0d84`). Formulated answers, follow-up questions, the A versus B measurement and phase 3 are all developed against a local model, so the numbers do not apply to Claude.
 5. **Number questions get the whole section** (entry 7, `3a13016`, `daa8a51`). Found by testing real contracts, not by the written cases. [real contracts](checks/2026-12-15-real-contracts.md).
 6. **A stricter judge** (entry 11, `1ead47d`). The first A versus B run's judge counted invented conflicts as correct, so "correct" is now derived by code from partial verdicts. [a versus b](checks/2026-12-15-a-versus-b.md), [measurement](architecture/measurement.md).
 7. **Passage-independent version matching** (entry 11, `fc3e1c5`). The per-passage hash in the plan reports phantom changes if only line breaks move the passage boundaries. [phase 3 architecture](architecture/phase-3.md).
 8. **A `basis` field for statements, and decisions that do not carry over** (entries 11 and 13, `b1a7648`, `45cf5e0`). Both are additions to the plan, the first prompted by the false conflicts in the first measurement. [phase 3 architecture](architecture/phase-3.md).
 
-## Open at this point
+## After entry 24
 
-> **Later:** written after entry 24 and not updated since. Several points below were done on 16 and 17 December: multi-user, the second check with V2 and thinking ([night run](checks/2026-12-17-night-run.md)), a development run of A to D, the deployment at tegridydata.lisawelsch.com, cost limits of $15 in total and $5 per account. The current state is in the [roadmap](ROADMAP.md).
-
-State after entry 24. Plans and priorities are in the [roadmap](ROADMAP.md). Sources: [user/novara.md](user/novara.md), [checks/2026-12-16-novara-problems.md](checks/2026-12-16-novara-problems.md), [checks/2026-12-16-claim-extraction.md](checks/2026-12-16-claim-extraction.md), and the repository. [HANDOFF.md](HANDOFF.md) was last updated in `3446910` and does not cover entries 15 to 19.
-
-- **Claude has only been called for the second check** (entry 24). There is no run with Claude as answer model, judge or extractor. The measurement needs a judge that is not the same model as the answer model. All Novara runs and both extraction runs used Qwen only.
-- **Experiment 1 (character positions) has not run against the real API,** and the OpenAI embeddings are built but not measured. The choice between the small and the large OpenAI model is open, and so is the question whether the keyword supplement and the word-stem choice hold with OpenAI embeddings.
-- **A versus B:** the baseline is frozen and was graded by a judge that is too strict (entry 20). The rebuilt judge is not frozen (entry 21). Not done: the validation sample, the held-out cases, the individual comparison without keyword search, costs in money and import costs.
-- **Phase 3 is built and runs in the app.** Done: extraction of statements, storage, state function, version matching without running headers, `relate.ts` (the pair comparison with a second check), queue, knowledge view, knowledge diff, decisions, answers that know their conflicts. Missing:
-  - Scope and period in the relation schema: the `relation` table in `src/store/schema.ts` has neither.
-  - T12, the pair comparison as its own measurement. The experiment `versuch:paare` exists (`b9fcffd`), but it has not been run to a result. Two partial runs were aborted and not committed (session handoff).
-  - The stop rule check for apparent contradictions from the plan (section 305 of the plan), which needs T12.
-  - Measurement C (variant C in the A versus B set-up). The answer prompt takes known contradictions (`e140e07`), but no measurement of it exists.
-  - The second extraction run (T11, 519 claims) has not been read against the text.
-- **Novara suite:** run through the real app three times, run 3 passed 148 of 162 checks with 14 deviations judged by hand. Open problems with proposed solutions: [checks/2026-12-16-novara-problems.md](checks/2026-12-16-novara-problems.md). The main ones are false conflicts next to the real one, about 2 minutes per document, one quote failing verification, the end of the contract missing in one answer, and variation between runs. Nothing proposed there is decided.
-- **Branch state:** everything up to entry 22 is merged into `main`. Nothing is pushed.
-- **Not done from the plan:** deployment, the demo on a server, the one-time held-out run, phase 4 (polish, final README) and the rights to the result.
-- **Known gaps** (from the handoff): long sections cut off at 12 passages without telling the model (two sections of the collective agreement), different contracts from one template suggested as new versions, vectors of an accepted version keep the old title until re-embedded, an answer in progress is aborted by reloading, vertical text in PDFs, only Chromium tested. New: the knowledge diff ignores user decisions without saying so (session handoff and the Novara problem list).
+The entries end on 16 December. What was done after that, and what is still open, is in [status and limitations](status.md) and [future work](future-work.md). The handoff notes cited above were working notes between agent sessions; they are no longer in the tree but remain in the git history (first commit `c8ea41c`).
