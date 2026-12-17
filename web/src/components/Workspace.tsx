@@ -21,6 +21,7 @@ import { usePanes } from '../hooks/usePanes.ts'
 import type { useUploads } from '../hooks/useUploads.ts'
 import { numberCitations } from '../lib/answer.ts'
 import { coverageOf, pendingOf } from '../lib/knowledge.ts'
+import { withLayoutTransition } from '../lib/scroll.ts'
 import { titlesOf } from '../lib/title.ts'
 import { Chat } from './Chat.tsx'
 import { Evidence, type Opened } from './Evidence.tsx'
@@ -78,12 +79,20 @@ export function Workspace(props: Props) {
   useImportNews(notebook, setNews)
   useKnowledgeNews(notebook, knowledge.view, setNews)
 
+  // Nur ein neuer Spaltenschnitt gleitet, der Wechsel zwischen Belegen scrollt schon selbst.
+  const shown = useRef(false)
+  shown.current = opened !== null && !panes.evidenceClosed && area === 'beleg'
+
   const open = useCallback(
     (next: Opened) => {
       returnTo.current = document.activeElement as HTMLElement | null
-      setOpened(next)
-      setPanes({ evidenceClosed: false })
-      setArea('beleg')
+      const update = () => {
+        setOpened(next)
+        setPanes({ evidenceClosed: false })
+        setArea('beleg')
+      }
+      if (shown.current) update()
+      else withLayoutTransition(update)
     },
     [setPanes],
   )
@@ -98,8 +107,10 @@ export function Workspace(props: Props) {
   )
 
   const close = useCallback(() => {
-    setOpened(null)
-    setArea(returnTo.current?.closest('.sources') ? 'quellen' : 'mitte')
+    withLayoutTransition(() => {
+      setOpened(null)
+      setArea(returnTo.current?.closest('.sources') ? 'quellen' : 'mitte')
+    })
     const target = returnTo.current
     requestAnimationFrame(() => target?.isConnected && target.focus())
   }, [])

@@ -1,3 +1,5 @@
+import { flushSync } from 'react-dom'
+
 /*
  * Gescrollt wird nur der nächste scrollbare Container, nie per scrollIntoView: das verschiebt
  * alle Vorfahren mit, auch solche mit overflow: hidden und die Seite selbst. Die Kopfleiste
@@ -44,4 +46,14 @@ export function scrollToMark(element: Element, instant: boolean, last = element)
   const height = last.getBoundingClientRect().bottom - element.getBoundingClientRect().top
   const tall = pane !== null && height > pane.clientHeight * 0.6
   scrollWithin(element, tall ? 'start' : 'center', still ? 'instant' : 'smooth')
+}
+
+/** Ein Wechsel der Spalten gleitet, statt das Layout auf einen Schlag umzustellen. */
+export function withLayoutTransition(update: () => void): void {
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (still || !document.startViewTransition) {
+    update()
+    return
+  }
+  document.startViewTransition(() => flushSync(update))
 }

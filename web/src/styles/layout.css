@@ -500,3 +500,44 @@
 .login-legal {
   justify-content: center;
 }
+
+/* Öffnen und Schließen des Belegs: Die Spalten gleiten an ihren neuen Platz. */
+.workspace > .sources {
+  view-transition-name: sources;
+}
+
+.workspace > .center:not([hidden]) {
+  view-transition-name: center;
+}
+
+.workspace > .evidence {
+  view-transition-name: evidence;
+}
+
+::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+/* Nicht stauchen, während die Spalte ihre Breite ändert, der Text bleibt oben links stehen. */
+::view-transition-old(*),
+::view-transition-new(*) {
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+
+::view-transition-new(evidence):only-child {
+  animation: pane-in 320ms cubic-bezier(0.3, 0, 0.2, 1) both;
+}
+
+::view-transition-old(evidence):only-child {
+  animation: pane-in 240ms cubic-bezier(0.4, 0, 1, 1) reverse both;
+}
+
+@keyframes pane-in {
+  from {
+    opacity: 0;
+    transform: translateX(2rem);
+  }
+}
