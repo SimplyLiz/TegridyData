@@ -62,6 +62,8 @@ After the two rules against false conflicts. "Lost" means that an expected confl
 | V0, thinking | 3/4 | 0/5 | 0/7 | 0/18 |
 | V1, thinking | 1 of the 3 left | not run | not run | not run |
 
+Later the same day, V1 and V2 with thinking ran on all 37 pairs: [result](2026-12-16-second-check-causes.md#qwen-v2-with-thinking-fixed-in-advance).
+
 - Before the rules, the only difference is one more false conflict in run 3: `lauf3-42725097` without thinking (V0 and V1), `lauf3-5fdb78b2` with thinking. The rules removed no real conflict.
 - No replacement was lost and none had the wrong direction. No check failed, but one with V0 without thinking needed the second attempt, because the first output was rejected.
 

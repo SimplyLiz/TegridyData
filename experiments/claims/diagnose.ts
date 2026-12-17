@@ -42,12 +42,13 @@ function swap(system: string, from: string, to: string, name: string): string {
 }
 
 /**
- * V1 ist seit 2026-12-16 der Prompt der App. V0 setzt die frühere Definition von „löst ab“ wieder ein,
- * V2 ändert zusätzlich zu V1 die von `sameAttribute`.
+ * V2 ist seit 2026-12-16 der Prompt der App. V1 setzt die frühere Definition von `sameAttribute`
+ * wieder ein, V0 zusätzlich die von „löst ab“.
  */
 export function promptOf(variant: Variant, system: string): string {
-  if (variant === 'V0') return swap(system, REPLACES_V1, REPLACES_V0, 'löst ab')
-  return variant === 'V1' ? system : swap(system, SAME_V0, SAME_V2, 'sameAttribute')
+  if (variant === 'V2') return system
+  const v1 = swap(system, SAME_V2, SAME_V0, 'sameAttribute')
+  return variant === 'V1' ? v1 : swap(v1, REPLACES_V1, REPLACES_V0, 'löst ab')
 }
 
 export const withVariant = (model: StructuredModel, variant: Variant): StructuredModel => ({
@@ -73,7 +74,7 @@ export function thinkingFetch(
 ): typeof fetch {
   return async (url, init) => {
     const body = JSON.parse(String(init?.body)) as Record<string, unknown>
-    const sent = thinking ? { ...body, chat_template_kwargs: { enable_thinking: true } } : body
+    const sent = { ...body, chat_template_kwargs: { enable_thinking: thinking } }
     const response = await doFetch(url, { ...init, body: JSON.stringify(sent) })
     const json = (await response
       .clone()

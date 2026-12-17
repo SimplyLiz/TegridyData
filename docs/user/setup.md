@@ -37,7 +37,7 @@ LISAPC_API_KEY=…
 
 3. Release an amount in dollars for each use, otherwise nothing is sent: `pnpm claude:freigeben antworten 0.30` and `pnpm claude:freigeben wissen 1.00`. A check with Sonnet reserves up to about $0.40 before it is sent and costs about $0.02, so a much smaller release refuses every call.
 
-**Which model for the contradiction check?** Use Sonnet. On 10 known harmless pairs it reported no false conflict, and it lost none of 18 real ones. Haiku and the local Qwen model are cheaper, but on the same kind of pairs they often report that one statement replaces another although the two answer different questions. Haiku also settled a conflict that is still open. With these two, check every "löst ab" (replaces) against the original text. The test was small: [details](../checks/2026-12-16-second-check-causes.md).
+**Which model for the contradiction check?** Use Sonnet. On 10 known harmless pairs it reported no false conflict, and it lost none of 18 real ones. Haiku and the local Qwen model are cheaper. On the same pairs, Haiku often reported that one statement replaces another although the two answer different questions, and it settled a conflict that is still open. With the current prompt, Qwen made this mistake on 1 of 17 harmless pairs. With these two, check every "löst ab" (replaces) against the original text. The test was small: [details](../checks/2026-12-16-second-check-causes.md).
 
 With Claude, the contradiction check does not start by itself. Each document shows "Noch nicht ausgewertet" (not evaluated yet) until you start it with "Wiederholen" (retry).
 

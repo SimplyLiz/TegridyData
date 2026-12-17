@@ -4,7 +4,7 @@ As of 2026-12-16 · branch `evaluation` · causes read from existing raw data an
 
 **Result.** Extraction and source text are fine in all 9 pairs. The error is in the second check: it lets "document B replaces document A" count as "these two statements answer the same question". Our own instruction for `sameAttribute` says so. The rule that should stop this depends on `sameAttribute`, so it never fires.
 
-**The last test passed.** Sonnet 5.5 with thinking and the narrower definition (V1) reports 0 of 10 harmless pairs as a conflict, without thinking it was 3. None of 18 real conflicts was lost. V2 is not needed. One pass on known pairs, so this is a reason to adopt it, not a quality figure. [Result](#result-of-the-last-test).
+**The last test passed.** Sonnet 5.5 with thinking and the narrower definition (V1) reports 0 of 10 harmless pairs as a conflict, without thinking it was 3. None of 18 real conflicts was lost. With Sonnet V2 was not needed; it was adopted later because of [Qwen](#qwen-v2-with-thinking-fixed-in-advance). One pass on known pairs, so this is a reason to adopt it, not a quality figure. [Result](#result-of-the-last-test).
 
 ## Proven
 
@@ -152,6 +152,8 @@ Raw data: `experiments/claims/results/diagnose-pruefung-claude-sonnet-5-5-thinki
 
 ## Adopted in the app
 
+**Superseded the same evening:** V2 is now the prompt, see the [last section](#adopted-v2). The text below describes the state with V1.
+
 Since 2026-12-16 on branch `evaluation`: V1 is the prompt of the second check for all models, and Sonnet thinks in the second check. Compared offline for one pair, the app's request is identical to the measured one, apart from the random block markers. Comparison and extraction are unchanged. **Not yet tried in the app with real documents.**
 
 `pnpm versuch:diagnose` follows the app: V1 is now the app's prompt and V0 restores the old one. Sonnet runs only with `--thinking`. The numbers without thinking need commit `f506365` or earlier.
@@ -161,3 +163,60 @@ Since 2026-12-16 on branch `evaluation`: V1 is the prompt of the second check fo
 - **One model does everything.** `ANCS_KNOWLEDGE_MODEL` sets extraction, comparison and second check together. Sonnet for the second check alone, with a cheaper model for the rest, needs a small change and is not built.
 - **Old verdicts.** With a local model, a new `RELATE_VERSION` repeats extraction as well, because both versions share one hash. With Claude, finished documents are **not** repeated and old verdicts stay. For the hand-in, a fresh import of the demo documents is enough.
 - **Qwen and Haiku still make false replacements.** `docs/user/setup.md` now recommends Sonnet and names this limit. Not built: a rule that shows "replaces" as "unclear" unless subject and attribute have literally the same names. It would also turn 3 of the 4 real replacements among the 15 stored pairs into "unclear".
+
+## Qwen: V2 with thinking, fixed in advance
+
+Added on 2026-12-16, 22:40, before the first call. No Claude calls. LisaPC, at most 40 minutes.
+
+**Why.** The committed demo database holds verdicts from before the change. Two of its four conflicts shown as resolved are wrong (`97fdd570`, and `42725097` with `e2d8d44f`). Without Claude only Qwen can judge them again, and with V1 and thinking it still reports two false replacements (`5f13ab47`, `97fdd570`), both with `sameAttribute: true`. V2 changes exactly that field and never ran with Qwen.
+
+| Step | Pairs | Variants | Calls |
+|---|---|---|---|
+| 1 | all 37 | V2, once | 37 |
+| 2 | the 9 stored pairs of the demo | V1 and V2, twice | 36 |
+
+The comparison for step 1 is the V1 run of 20:34 UTC (21:34 local time) on the same 37 pairs.
+
+**V2 is better** only if it has fewer false conflicts than V1 and loses no real one, resolves no open one and has no wrong direction, in any pass. Otherwise V1 stays. No further variant after this.
+
+### Result
+
+**V2 meets the rule, with a small margin.** 73 calls in 38.5 minutes, no invalid output. A first start failed on the host name `lisa-linux.local` before any call.
+
+| Qwen with thinking, all 37 pairs, one pass each | V1 | V2 |
+|---|---|---|
+| False contradiction | 0/17 | 0/17 |
+| False replacement | 2/17 | 1/17 |
+| Missed contradiction | 0/8 | 0/8 |
+| Missed replacement | 0/9 | 0/9 |
+| Open conflict falsely resolved | 0/9 | 0/9 |
+| Wrong direction | 0/9 | 0/9 |
+| Unnecessary abstention | 2 | 0 |
+| Justified uncertainty recognised | 1/1 | 1/1 |
+
+**The 9 demo pairs, three passes per variant** (the pass above and two more). 5 are harmless, 3 are real, 1 is disputable.
+
+| Harmless pair | V1 false | V2 false |
+|---|---|---|
+| `5fdb78b2` | 0/3 | 0/3 |
+| `42725097` | 0/3 | 0/3 |
+| `5f13ab47` | 1/3 | 0/3 |
+| `e2d8d44f` | 1/3 | 0/3 |
+| `97fdd570` | 2/3 | 1/3 |
+| Together | 4/15 | 1/15 |
+
+All three real pairs were right in all six passes.
+
+- **One pass proves little.** Three of the five harmless pairs change their verdict between passes of the same prompt, at temperature 0.
+- In the V2 passes where `5f13ab47` and `97fdd570` are right, `sameAttribute` is `false`. The one remaining error has `true`. This fits the cause found above.
+- **`97fdd570` is not solved,** only less frequent.
+- The pairs are known, and V2 was written knowing the errors. Some GPU load during the run came from elsewhere, so the times are rough.
+- With Sonnet, V2 ran on 15 pairs only, with 5 real conflicts. V1 ran on 18 real ones.
+
+### Adopted: V2
+
+Decided by Lisa on 2026-12-16. V2 is the prompt of the second check for all models, on branch `evaluation`. `pnpm versuch:diagnose` follows: V2 is the app's prompt, V1 and V0 restore the earlier ones.
+
+- **Risk with Sonnet:** V2 was checked on 5 real conflicts only, V1 on 18. No error in either.
+- **Old verdicts:** a local instance evaluates its documents again at the next start. With Claude they stay as they are.
+- **Demo database, still the old verdicts.** The night run judges its 9 pairs three times with V2. Only unanimous verdicts are taken over, the rest becomes "unclear". The replacement itself follows after Lisa has seen the result.
