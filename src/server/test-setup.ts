@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { onTestFinished } from 'vitest'
 import { ApiKeys } from '../admin/keys.ts'
+import { type Env, ModelSettings, resolveModels } from '../admin/models.ts'
 import { Answers } from '../answer/answers.ts'
 import type { AnswerEvent, AnswerModel } from '../answer/model.ts'
 import { passagesOnlyModel } from '../answer/passages-only.ts'
@@ -79,6 +80,10 @@ export function setup(
     masterKey?: KeyObject
     /** Für den Schlüsseltest. Ohne Angabe scheitert er, statt ins Netz zu gehen. */
     fetch?: typeof fetch
+    /** Umgebung für die Modellwahl, ohne Angabe leer. */
+    env?: Env
+    /** Neustart nach dem Speichern der Modelle; ohne Angabe startet der Server nicht selbst neu. */
+    restart?: () => void
   } = {},
 ) {
   const dir = options.dir ?? mkdtempSync(join(tmpdir(), 'ancs-'))
@@ -122,11 +127,24 @@ export function setup(
     log,
     onSearchable: (versionId) => knowledge?.enqueue(versionId),
   })
+  const keys = new ApiKeys({
+    store: store.admin,
+    masterKey: options.masterKey ?? null,
+    fetch: options.fetch ?? (() => Promise.reject(new Error('kein Netz im Test'))),
+  })
+  const modelEnv = options.env ?? {}
   const admin = {
-    keys: new ApiKeys({
+    keys,
+    models: new ModelSettings({
       store: store.admin,
-      masterKey: options.masterKey ?? null,
-      fetch: options.fetch ?? (() => Promise.reject(new Error('kein Netz im Test'))),
+      keys,
+      env: modelEnv,
+      running: resolveModels({
+        saved: {},
+        env: modelEnv,
+        masterKey: options.masterKey !== undefined,
+      }),
+      restart: options.restart ?? null,
     }),
   }
   const user =

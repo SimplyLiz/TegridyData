@@ -6,6 +6,7 @@ import { Icon } from '../Icon.tsx'
 import { PathLink } from '../PathLink.tsx'
 import { AdminLogin } from './AdminLogin.tsx'
 import { ApiKeys } from './ApiKeys.tsx'
+import { Models } from './Models.tsx'
 import { Usage } from './Usage.tsx'
 
 type State = 'prueft' | 'fehler' | 'kein_zugang' | 'aus' | 'abgelaufen' | 'abgemeldet' | 'an'
@@ -87,6 +88,7 @@ export function Admin({ onLeave }: { onLeave: () => void }) {
         {state === 'an' && (
           <>
             <ApiKeys />
+            <Models />
             <Usage />
           </>
         )}

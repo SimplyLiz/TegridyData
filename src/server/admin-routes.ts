@@ -3,11 +3,14 @@ import { type Context, Hono } from 'hono'
 import { deleteCookie, getCookie, setCookie } from 'hono/cookie'
 import { z } from 'zod'
 import type { ApiKeys } from '../admin/keys.ts'
+import type { ModelSettings } from '../admin/models.ts'
 import { usageView } from '../admin/usage.ts'
 import type {
   AdminSessionView,
   ApiKeysView,
   KeyTestView,
+  ModelsSavedView,
+  ModelsView,
   UsageDays,
   UsageView,
 } from '../shared/admin.ts'
@@ -22,6 +25,7 @@ const SESSION_SECONDS = 60 * 60
 
 export interface AdminDeps {
   keys: ApiKeys
+  models: ModelSettings
 }
 
 export interface AdminRouteDeps extends AdminDeps {
@@ -34,6 +38,12 @@ export interface AdminRouteDeps extends AdminDeps {
 
 const loginBody = z.object({ password: z.string().min(1).max(1024) })
 const keyBody = z.object({ provider: z.enum(['anthropic', 'openai']), value: z.string() })
+const modelValue = z.string().max(100).nullable().optional()
+const modelsBody = z.strictObject({
+  answerModel: modelValue,
+  knowledgeModel: modelValue,
+  embeddings: modelValue,
+})
 const USAGE_DAYS = new Map<string | undefined, UsageDays>([
   ['7', 7],
   ['30', 30],
@@ -42,7 +52,7 @@ const USAGE_DAYS = new Map<string | undefined, UsageDays>([
 
 /** Alles unter /api/admin. Herkunft, Größe und normale Session prüft `app.ts` davor. */
 export function adminRoutes(deps: AdminRouteDeps): Hono<Env> {
-  const { store, keys, sessionHash, clientAddress } = deps
+  const { store, keys, models, sessionHash, clientAddress } = deps
   const loginLimit = new LoginLimit()
   const testLimit = new LoginLimit()
   const cookie = { path: '/api/admin', secure: deps.secureCookie }
@@ -137,6 +147,16 @@ export function adminRoutes(deps: AdminRouteDeps): Hono<Env> {
       return fail(c, 409, 'Der Schlüssel ist mit dem jetzigen Hauptschlüssel nicht lesbar.')
     }
     return c.json<KeyTestView>({ result })
+  })
+
+  app.get('/models', (c) => c.json<ModelsView>(models.view()))
+
+  /** Speichert für den nächsten Start; mit ANCS_RESTART_ON_SETTINGS=1 beendet sich der Server danach. */
+  app.put('/models', async (c) => {
+    const input = await readJson(c, modelsBody)
+    const result = models.save(input)
+    if (!result.ok) return fail(c, result.reason === 'ungueltig' ? 400 : 409, result.message)
+    return c.json<ModelsSavedView>(result.view)
   })
 
   app.get('/usage', (c) => {

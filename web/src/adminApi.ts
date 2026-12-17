@@ -3,6 +3,9 @@ import type {
   ApiKeysView,
   KeyProvider,
   KeyTestView,
+  ModelsInput,
+  ModelsSavedView,
+  ModelsView,
   UsageDays,
   UsageView,
 } from '../../src/shared/admin.ts'
@@ -35,6 +38,9 @@ export const adminApi = {
     guarded<ApiKeysView>('/admin/keys', withBody('POST', { provider, value })),
   deleteKey: (keyId: string) => guarded<ApiKeysView>(keyPath(keyId), { method: 'DELETE' }),
   testKey: (keyId: string) => guarded<KeyTestView>(`${keyPath(keyId)}/test`, { method: 'POST' }),
+  models: () => guarded<ModelsView>('/admin/models'),
+  saveModels: (input: ModelsInput) =>
+    guarded<ModelsSavedView>('/admin/models', withBody('PUT', input)),
   usage: (days: UsageDays, signal: AbortSignal) =>
     guarded<UsageView>(`/admin/usage?days=${days}`, { signal }),
 }

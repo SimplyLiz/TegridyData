@@ -97,6 +97,8 @@ const PROTECTED = [
   ['DELETE', '/api/admin/keys/x'],
   ['POST', '/api/admin/keys/x/test'],
   ['GET', '/api/admin/usage?days=7'],
+  ['GET', '/api/admin/models'],
+  ['PUT', '/api/admin/models'],
   ['GET', '/api/admin/gibtsnicht'],
 ] as const
 
@@ -403,6 +405,101 @@ describe('Schlüsseltest', () => {
     for (let i = 1; i < MAX_FAILURES; i++) expect((await t.test()).status).toBe(200)
     expect((await t.test()).status).toBe(429)
     expect(doFetch).toHaveBeenCalledTimes(MAX_FAILURES - 1)
+  })
+})
+
+describe('Modellwahl', () => {
+  const put = (t: Awaited<ReturnType<typeof start>>, body: unknown) =>
+    t.request('PUT', '/api/admin/models', body)
+
+  it('zeigt Wert, Herkunft und Auswahl; ohne Admin-Recht verschlossen', async () => {
+    const t = await start({ env: { ANCS_KNOWLEDGE_MODEL: 'claude-haiku-5-5' } })
+    const { status, body } = await t.request('GET', '/api/admin/models')
+    expect(status).toBe(200)
+    expect(body.answerModel).toEqual({
+      value: 'off',
+      source: 'default',
+      running: 'off',
+      options: ['off', 'claude-haiku-5-5', 'claude-sonnet-5-5'],
+    })
+    expect(body.knowledgeModel).toMatchObject({ value: 'claude-haiku-5-5', source: 'env' })
+    expect(body.embeddings.options).toEqual([
+      'bge-m3',
+      'text-embedding-3-small',
+      'text-embedding-3-large',
+    ])
+    expect(body).toMatchObject({ restartPending: false, restartsItself: false, devModel: null })
+    const other = await start({ adminOff: true })
+    expect((await put(other, { answerModel: 'off' })).status).toBe(403)
+  })
+
+  it('speichert für den nächsten Start und setzt mit null zurück', async () => {
+    const t = await start()
+    await t.addKey('anthropic', ANTHROPIC)
+    const saved = await put(t, { answerModel: 'claude-sonnet-5-5' })
+    expect(saved.status).toBe(200)
+    expect(saved.body.answerModel).toMatchObject({
+      value: 'claude-sonnet-5-5',
+      source: 'db',
+      running: 'off',
+    })
+    expect(saved.body).toMatchObject({ restartPending: true, restarting: false })
+    expect(t.store.admin.settings()).toEqual({ answer_model: 'claude-sonnet-5-5' })
+    const reset = await put(t, { answerModel: null })
+    expect(reset.body.answerModel).toMatchObject({ value: 'off', source: 'default' })
+    expect(reset.body.restartPending).toBe(false)
+    expect(t.store.admin.settings()).toEqual({})
+  })
+
+  it('400 bei unbekannten Werten und Feldern, ohne etwas zu speichern', async () => {
+    const t = await start()
+    for (const body of [
+      { answerModel: 'gpt-4o' },
+      { embeddings: 'off' },
+      { knowledgeModel: 'off', answerModel: 'claude-opus' },
+      { sonstiges: 'x' },
+      { answerModel: 3 },
+    ]) {
+      expect((await put(t, body)).status, JSON.stringify(body)).toBe(400)
+    }
+    expect(t.store.admin.settings()).toEqual({})
+  })
+
+  it('409 ohne passenden Schlüssel, mit klarer Meldung', async () => {
+    const t = await start()
+    const claude = await put(t, { embeddings: 'bge-m3', knowledgeModel: 'claude-haiku-5-5' })
+    expect(claude.status).toBe(409)
+    expect(claude.body.error).toContain('Anthropic-Schlüssel')
+    const openai = await put(t, { embeddings: 'text-embedding-3-small' })
+    expect(openai.status).toBe(409)
+    expect(openai.body.error).toContain('OpenAI-Schlüssel')
+    expect(t.store.admin.settings()).toEqual({})
+    await t.addKey('openai', OPENAI)
+    expect((await put(t, { embeddings: 'text-embedding-3-small' })).status).toBe(200)
+    expect((await put(t, { answerModel: 'off' })).status).toBe(200)
+
+    const bare = await start({ noMasterKey: true })
+    const noMaster = await put(bare, { embeddings: 'text-embedding-3-large' })
+    expect(noMaster.status).toBe(409)
+    expect(noMaster.body.error).toContain('ANCS_MASTER_KEY')
+  })
+
+  it('ein Anthropic-Schlüssel aus der Umgebung genügt', async () => {
+    const t = await start({ env: { ANTHROPIC_API_KEY: 'sk-ant-aus-der-umgebung' } })
+    expect((await put(t, { answerModel: 'claude-haiku-5-5' })).status).toBe(200)
+  })
+
+  it('startet mit ANCS_RESTART_ON_SETTINGS nur neu, wenn sich etwas ändert', async () => {
+    const restart = vi.fn()
+    const t = await start({ restart })
+    expect((await t.request('GET', '/api/admin/models')).body.restartsItself).toBe(true)
+    const same = await put(t, { embeddings: 'bge-m3' })
+    expect(same.body).toMatchObject({ restartPending: false, restarting: false })
+    expect(restart).not.toHaveBeenCalled()
+    await t.addKey('anthropic', ANTHROPIC)
+    const changed = await put(t, { answerModel: 'claude-haiku-5-5' })
+    expect(changed.body).toMatchObject({ restartPending: true, restarting: true })
+    expect(restart).toHaveBeenCalledOnce()
   })
 })
 

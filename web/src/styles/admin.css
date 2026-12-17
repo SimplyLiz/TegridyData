@@ -117,7 +117,8 @@
   gap: 0.5rem;
 }
 
-.field input {
+.field input,
+.field select {
   flex: 1;
   min-width: 0;
   min-height: 2.5rem;
@@ -127,6 +128,10 @@
   background: var(--paper);
   /* Unter 16 px zoomt iOS beim Fokus. */
   font-size: 1rem;
+}
+
+.models {
+  max-width: 42rem;
 }
 
 .key-cards {
