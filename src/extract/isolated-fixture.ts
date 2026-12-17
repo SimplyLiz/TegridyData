@@ -23,3 +23,14 @@ export const refusing = broken(async () => {
 export const crashing = broken(async () => {
   throw new TypeError('Interna')
 })
+
+export const hungryBuffers = broken(async () => {
+  const hoard: Uint8Array[] = []
+  for (;;) hoard.push(new Uint8Array(8 * 1024 * 1024).fill(1))
+})
+
+export const slow = broken(async () => {
+  const start = Date.now()
+  await new Promise((done) => setTimeout(done, 200))
+  return { text: `${start}-${Date.now()}`, boxes: [], pages: [], pagesWithoutText: [] }
+})

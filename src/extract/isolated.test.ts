@@ -35,10 +35,23 @@ describe('isolated', () => {
   })
 
   it('begrenzt den Speicher', async () => {
-    const error = await failure('hungry', { maxMemoryMb: 32 })
+    const error = await failure('hungry', { maxHeapMb: 64 })
     expect(error).toBeInstanceOf(ExtractError)
     expect(error.message).toContain('Speicher')
   }, 20_000)
+
+  it('begrenzt auch Speicher außerhalb des Heaps', async () => {
+    const error = await failure('hungryBuffers', { maxRssMb: 256 })
+    expect(error).toBeInstanceOf(ExtractError)
+    expect(error.message).toContain('Speicher')
+  }, 20_000)
+
+  it('liest serverweit nur eine Datei gleichzeitig', async () => {
+    const slow = isolated(pdfExtractor, FIXTURE, 'slow')
+    const spans = await Promise.all([slow.extract(none), slow.extract(none)])
+    const [first, second] = spans.map(({ text }) => text.split('-').map(Number))
+    expect(second?.[0]).toBeGreaterThanOrEqual(first?.[1] as number)
+  })
 
   it('unterscheidet Meldungen für Menschen von Interna', async () => {
     const refused = await failure('refusing')

@@ -1,19 +1,49 @@
-import { Worker } from 'node:worker_threads'
+import { type ChildProcess, fork } from 'node:child_process'
+import { fileURLToPath } from 'node:url'
 import { ExtractError, type ExtractedText, type Extractor } from './extract.ts'
 
-export type WorkerReply =
+export interface ReadRequest {
+  module: string
+  exportName: string
+  bytes: Uint8Array
+  maxRssMb: number
+  timeoutMs: number
+}
+
+export type ReadReply =
   | { ok: true; result: ExtractedText }
-  /** `forUser`: Meldung eines ExtractError; Fehlerklassen überleben den Weg aus dem Thread nicht. */
+  /** `forUser`: Meldung eines ExtractError; Fehlerklassen überleben den Weg aus dem Prozess nicht. */
   | { ok: false; forUser: boolean; message: string }
 
 export interface IsolationOptions {
   timeoutMs?: number
-  maxMemoryMb?: number
+  /** Gesamter Speicher des Lese-Prozesses, auch ArrayBuffer außerhalb des Heaps. */
+  maxRssMb?: number
+  maxHeapMb?: number
+}
+
+const CHILD = fileURLToPath(new URL('./read-process.ts', import.meta.url))
+const TOO_MUCH_MEMORY = 'Die Datei ist zu aufwendig: Das Lesen braucht zu viel Speicher.'
+/** So endet V8, wenn der Heap voll ist: je nach System als Signal oder als Code. */
+const ABORT_EXIT_CODE = 134
+
+const children = new Set<ChildProcess>()
+process.on('exit', () => {
+  for (const child of children) child.kill('SIGKILL')
+})
+
+/** Serverweit liest höchstens ein Prozess, sonst addieren sich die Speichergrenzen. */
+let turn: Promise<unknown> = Promise.resolve()
+function oneAtATime<T>(run: () => Promise<T>): Promise<T> {
+  const result = turn.then(run)
+  turn = result.catch(() => {})
+  return result
 }
 
 /**
- * Führt einen Extractor je Datei in einem eigenen Thread aus. Fremde Dateien dürfen den Server
- * weder blockieren noch seinen Speicher aufbrauchen; bei Überschreitung wird der Thread beendet.
+ * Führt einen Extractor je Datei in einem eigenen Prozess aus. Fremde Dateien dürfen den Server
+ * weder blockieren noch seinen Speicher aufbrauchen. Ein Thread genügt dafür nicht: Seine Grenze
+ * zählt keine ArrayBuffer, und ein voller Heap kann den ganzen Server mitreißen.
  * `module` muss den Extractor unter dem Namen `exportName` bereitstellen.
  */
 export function isolated(
@@ -23,17 +53,21 @@ export function isolated(
   options: IsolationOptions = {},
 ): Extractor {
   const timeoutMs = options.timeoutMs ?? 60_000
-  const maxMemoryMb = options.maxMemoryMb ?? 512
+  const maxRssMb = options.maxRssMb ?? 448
+  const maxHeapMb = options.maxHeapMb ?? 320
 
-  async function extract(bytes: Uint8Array): Promise<ExtractedText> {
-    const worker = new Worker(new URL('./worker.ts', import.meta.url), {
-      workerData: { module: module.href, exportName, bytes },
+  async function read(bytes: Uint8Array): Promise<ExtractedText> {
+    const child = fork(CHILD, [], {
+      // Keine Schlüssel aus der Umgebung des Servers.
       env: {},
-      resourceLimits: { maxOldGenerationSizeMb: maxMemoryMb },
+      execArgv: [`--max-old-space-size=${maxHeapMb}`],
+      serialization: 'advanced',
+      stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
     })
+    children.add(child)
     let timer: NodeJS.Timeout | undefined
     try {
-      const reply = await new Promise<WorkerReply>((resolve, reject) => {
+      const reply = await new Promise<ReadReply>((resolve, reject) => {
         timer = setTimeout(
           () =>
             reject(
@@ -41,23 +75,38 @@ export function isolated(
             ),
           timeoutMs,
         )
-        worker.once('message', resolve)
-        worker.once('error', (error: NodeJS.ErrnoException) =>
+        child.once('message', (message) => resolve(message as ReadReply))
+        child.once('error', reject)
+        child.once('exit', (code, signal) =>
           reject(
-            error.code === 'ERR_WORKER_OUT_OF_MEMORY'
-              ? new ExtractError('Die Datei ist zu aufwendig: Das Lesen braucht zu viel Speicher.')
-              : error,
+            signal === 'SIGKILL' || signal === 'SIGABRT' || code === ABORT_EXIT_CODE
+              ? new ExtractError(TOO_MUCH_MEMORY)
+              : new Error(`Lese-Prozess endete mit ${signal ?? `Code ${code}`}`),
           ),
         )
-        worker.once('exit', (code) => reject(new Error(`Lese-Thread endete mit Code ${code}`)))
+        const request: ReadRequest = {
+          module: module.href,
+          exportName,
+          bytes,
+          maxRssMb,
+          timeoutMs,
+        }
+        child.send(request, (error) => {
+          if (error) reject(error)
+        })
       })
       if (reply.ok) return reply.result
       throw reply.forUser ? new ExtractError(reply.message) : new Error(reply.message)
     } finally {
       clearTimeout(timer)
-      await worker.terminate()
+      child.kill('SIGKILL')
+      children.delete(child)
     }
   }
 
-  return { kind: extractor.kind, parser: extractor.parser, extract }
+  return {
+    kind: extractor.kind,
+    parser: extractor.parser,
+    extract: (bytes) => oneAtATime(() => read(bytes)),
+  }
 }

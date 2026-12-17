@@ -6,6 +6,7 @@ import { ExtractError, type Extractor } from '../extract/extract.ts'
 import { txtExtractor } from '../extract/txt.ts'
 import { searchInput } from '../passages/input.ts'
 import { fakeEmbedder, setup } from '../server/test-setup.ts'
+import { MAX_INTERRUPTIONS } from '../store/store.ts'
 import { MAX_TEXT_CHARS, passageHash } from './queue.ts'
 
 /** Jeder Absatz eine eigene Passage. */
@@ -215,6 +216,20 @@ describe('Fehler und Wiederaufnahme', () => {
     expect((second.embedder as ReturnType<typeof fakeEmbedder>).calls.map((c) => c.length)).toEqual(
       [4, 1],
     )
+  })
+
+  it('gibt einen Import auf, der den Server immer wieder mitreißt', () => {
+    const t = setup()
+    const id = t.register('a.txt', 'Text')
+    for (let i = 1; i <= MAX_INTERRUPTIONS; i++) {
+      expect(t.store.nextImport(t.notebookId)).toBe(id)
+      t.store.beginImportStep(id, 'lesen')
+      t.store.requeueImports('fake')
+    }
+    expect(t.store.nextImport(t.notebookId)).toBeNull()
+    expect(t.versionView(id).import).toMatchObject({ status: 'fehler', retryable: true })
+    expect(t.store.retryImport(id)).toBe(true)
+    expect(t.store.nextImport(t.notebookId)).toBe(id)
   })
 
   it('Regel 8: bettet bei neuem Modell neu ein, ohne die Auswahl zu ändern', async () => {

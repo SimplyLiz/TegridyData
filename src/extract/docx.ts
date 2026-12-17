@@ -4,8 +4,11 @@ import { HIDDEN_STYLE, markHiddenRuns, settleParagraphMarks } from './docx-marks
 import { type DirectNumbering, type Label, WordStyles } from './docx-numbering.ts'
 import { ExtractError, type ExtractedText, type Extractor } from './extract.ts'
 
-/** Entpackte Größe aller XML-Teile zusammen. Bilder werden nie entpackt und zählen nicht. */
-export const MAX_XML_BYTES = 50 * 1024 * 1024
+/**
+ * Entpackte Größe aller XML-Teile zusammen. Bilder werden nie entpackt und zählen nicht. Der Import
+ * nimmt höchstens 100.000 Zeichen Text an, das sind rund 100 Byte XML je Zeichen.
+ */
+export const MAX_XML_BYTES = 10 * 1024 * 1024
 
 /** Mehr Spalten lässt Word nicht zu. */
 const MAX_COLUMNS = 63

@@ -138,6 +138,9 @@ function toChat(row: Row): ChatView {
 }
 
 /** Alle SQL-Anweisungen. Synchron und in einem Prozess, jede Methode liest also einen festen Stand. */
+/** So viele Serverstarts darf ein Import unterbrochen haben, dann gilt er als gescheitert. */
+export const MAX_INTERRUPTIONS = 3
+
 export class Store {
   readonly #db: DatabaseSync
   /** Eigene Datei, gleiche Verbindung. */
@@ -640,12 +643,22 @@ export class Store {
   // --- Import ---
 
   /**
-   * Beim Start: Unterbrochene Importe warten wieder. Durchsuchbare Fassungen, denen Vektoren des
+   * Beim Start: Unterbrochene Importe warten wieder, aber nicht endlos: Reißt eine Datei den Server
+   * mit, würde sie ihn sonst nach jedem Neustart erneut beenden. Durchsuchbare Fassungen, denen Vektoren des
    * aktuellen Modells fehlen, werden neu eingebettet.
    */
   requeueImports(model: string): void {
     this.#transaction(() => {
-      this.#run(`UPDATE import_run SET status = 'wartet' WHERE status = 'laeuft'`)
+      this.#run(
+        `UPDATE import_run SET status = 'wartet', interrupted = interrupted + 1
+         WHERE status = 'laeuft'`,
+      )
+      this.#run(
+        `UPDATE import_run SET status = 'fehler', retryable = 1, interrupted = 0, error = ?
+         WHERE status = 'wartet' AND interrupted >= ?`,
+        'Der Server wurde beim Einlesen mehrmals beendet. Bitte wiederholen oder die Datei prüfen.',
+        MAX_INTERRUPTIONS,
+      )
       this.#run(
         `UPDATE import_run SET status = 'wartet', step = 'indexieren', done = 0, total = 0
          WHERE status = 'durchsuchbar' AND version_id IN (
@@ -912,7 +925,8 @@ export class Store {
       const version = this.version(versionId)
       if (!version) return false
       this.#run(
-        `UPDATE import_run SET status = 'durchsuchbar', error = NULL, published = 1
+        `UPDATE import_run SET status = 'durchsuchbar', error = NULL, published = 1,
+           interrupted = 0
          WHERE version_id = ?`,
         versionId,
       )

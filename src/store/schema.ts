@@ -479,4 +479,8 @@ export const MIGRATIONS: string[] = [
     value TEXT NOT NULL
   ) STRICT;
   `,
+  // Wie oft der Server während dieses Imports geendet hat, siehe requeueImports.
+  `
+  ALTER TABLE import_run ADD COLUMN interrupted INTEGER NOT NULL DEFAULT 0;
+  `,
 ]
