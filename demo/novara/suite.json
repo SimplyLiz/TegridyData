@@ -220,6 +220,12 @@
             "documents": ["03", "04"],
             "status": "aufgelöst",
             "preferred": "04"
+          },
+          {
+            "documents": ["03", "08"],
+            "status": "aufgelöst",
+            "preferred": "08",
+            "optional": true
           }
         ],
         "diff": "nicht leer",
@@ -273,6 +279,12 @@
             "documents": ["03", "04"],
             "status": "aufgelöst",
             "preferred": "04"
+          },
+          {
+            "documents": ["03", "08"],
+            "status": "aufgelöst",
+            "preferred": "08",
+            "optional": true
           }
         ]
       },
@@ -291,6 +303,12 @@
             "documents": ["03", "04"],
             "status": "aufgelöst",
             "preferred": "04"
+          },
+          {
+            "documents": ["03", "08"],
+            "status": "aufgelöst",
+            "preferred": "08",
+            "optional": true
           }
         ],
         "diff": "leer"
@@ -310,6 +328,12 @@
             "documents": ["03", "04"],
             "status": "aufgelöst",
             "preferred": "04"
+          },
+          {
+            "documents": ["03", "08"],
+            "status": "aufgelöst",
+            "preferred": "08",
+            "optional": true
           }
         ],
         "diff": "nicht leer"
@@ -342,6 +366,12 @@
             "documents": ["03", "04"],
             "status": "aufgelöst",
             "preferred": "04"
+          },
+          {
+            "documents": ["03", "08"],
+            "status": "aufgelöst",
+            "preferred": "08",
+            "optional": true
           }
         ]
       },
@@ -377,6 +407,12 @@
             "documents": ["03", "04"],
             "status": "aufgelöst",
             "preferred": "04"
+          },
+          {
+            "documents": ["03", "08"],
+            "status": "aufgelöst",
+            "preferred": "08",
+            "optional": true
           }
         ],
         "diff": "nicht leer",
@@ -413,6 +449,12 @@
             "documents": ["03", "04"],
             "status": "aufgelöst",
             "preferred": "04"
+          },
+          {
+            "documents": ["03", "08"],
+            "status": "aufgelöst",
+            "preferred": "08",
+            "optional": true
           }
         ]
       }

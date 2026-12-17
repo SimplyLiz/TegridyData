@@ -64,6 +64,21 @@ it('meldet fehlende Konflikte und jeden weiteren mit beiden Zitaten', () => {
   expect(further?.details?.[0]).toMatch(/Wortlaut 02.*Wortlaut 04/)
 })
 
+it('ein optionaler Konflikt darf fehlen und zählt nicht als weiterer', () => {
+  const expected = [
+    { documents: ['03', '08'] as [string, string], status: 'aufgelöst' as const, optional: true },
+  ]
+  const passes = (...conflicts: ConflictView[]) =>
+    conflictChecks(conflicts, expected, index).map(({ pass }) => pass)
+  expect(passes()).toEqual([true, true])
+  expect(passes(conflict('03', '08', 'aufgelöst'))).toEqual([true, true])
+  expect(passes(conflict('03', '08', 'offen'))).toEqual([false, true])
+  expect(passes(conflict('03', '08', 'aufgelöst'), conflict('08', '03', 'aufgelöst'))).toEqual([
+    true,
+    false,
+  ])
+})
+
 it('führt einen abgebrochenen Bericht fort und schreibt kein Passwort', () => {
   const dir = mkdtempSync(join(tmpdir(), 'novara-'))
   try {

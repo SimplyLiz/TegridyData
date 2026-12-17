@@ -14,6 +14,11 @@ const expect = z.strictObject({
       status: z.enum(['offen', 'aufgelöst']),
       /** Dokument, dessen Aussage nach der Klärung gilt. */
       preferred: document.optional(),
+      /**
+       * Darf fehlen, zählt aber nicht als weiterer Konflikt. Für sachlich richtige Nebenpaare: 08 hebt
+       * BR-041 auf, das Modell setzt dessen Verbindlichkeit (03) dagegen.
+       */
+      optional: z.boolean().optional(),
     }),
   ),
   /** Wissens-Diff der hochgeladenen Fassung. Fehlt, wenn der Schritt nichts hochlädt. */
