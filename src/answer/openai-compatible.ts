@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import type { UsageRecorder } from '../admin/usage.ts'
 import {
   type AnswerEvent,
@@ -71,18 +72,35 @@ export function rewriteMessages(question: string, history: Turn[]): PromptMessag
   ]
 }
 
-function passagesText(passages: AnswerPassage[], offset = 0): string {
+/** Zeilen, die im Prompt wie das Ende einer Passage oder wie ein eigener Teil aussähen. */
+const LOOKS_LIKE_MARKER =
+  /^[^\p{L}\p{N}\n]*#[^\p{L}\p{N}\n]*(ende\s+)?(passage|bekannte\s+widersprüche)/imu
+
+/**
+ * Zusatz für alle Begrenzer, sobald ein Dokument sie nachahmt. Er hängt am ganzen Inhalt, ein
+ * Dokument kann ihn also nicht vorwegnehmen. Sonst leer, der gemessene Prompt bleibt dann gleich.
+ */
+function markerId({ passages, conflicts }: AnswerRequest): string {
+  const texts = [...passages, ...(conflicts?.passages ?? [])].flatMap((p) => [
+    p.title,
+    ...p.headings,
+    p.text,
+  ])
+  if (!texts.some((text) => LOOKS_LIKE_MARKER.test(text))) return ''
+  return ` ${createHash('sha256').update(JSON.stringify(texts)).digest('hex').slice(0, 12)}`
+}
+
+function passagesText(passages: AnswerPassage[], id: string, offset = 0): string {
   return passages
     .map(({ title, headings, text }, i) => {
       const source = [title, ...headings].join(' > ')
       const nr = offset + i + 1
-      return `### Passage ${nr} (${source})\n${text}\n### Ende Passage ${nr}`
+      return `### Passage ${nr}${id} (${source})\n${text}\n### Ende Passage ${nr}${id}`
     })
     .join('\n\n')
 }
 
-const CONFLICTS_INTRO = `### Bekannte Widersprüche
-Diese Stellen wurden schon miteinander verglichen. Betrifft ein Eintrag die Frage, muss deine Antwort dazu passen. Was du daraus übernimmst, belegst du mit Zitaten aus den genannten Passagen. Andere Einträge lässt du weg.`
+const CONFLICTS_INTRO = `Diese Stellen wurden schon miteinander verglichen. Betrifft ein Eintrag die Frage, muss deine Antwort dazu passen. Was du daraus übernimmst, belegst du mit Zitaten aus den genannten Passagen. Andere Einträge lässt du weg.`
 
 const numbers = (passages: number[]) =>
   `Passage ${passages.map((passage) => passage + 1).join(' und ')}`
@@ -110,18 +128,21 @@ function noteText({ status, sides, hasPriority, evidence }: ConflictNote): strin
 }
 
 /** Eigener Teil hinter den gefundenen Passagen. Ohne Konflikte leer. */
-function conflictsText({ passages, conflicts }: AnswerRequest): string {
+function conflictsText({ passages, conflicts }: AnswerRequest, id: string): string {
   if (!conflicts) return ''
   return [
     '',
-    ...(conflicts.passages.length > 0 ? [passagesText(conflicts.passages, passages.length)] : []),
-    `${CONFLICTS_INTRO}\n${conflicts.notes.map(noteText).join('\n')}\n### Ende Bekannte Widersprüche`,
+    ...(conflicts.passages.length > 0
+      ? [passagesText(conflicts.passages, id, passages.length)]
+      : []),
+    `### Bekannte Widersprüche${id}\n${CONFLICTS_INTRO}\n${conflicts.notes.map(noteText).join('\n')}\n### Ende Bekannte Widersprüche${id}`,
   ].join('\n\n')
 }
 
 /** Erst die Anweisung, dann das Gespräch. */
 export function answerMessages(request: AnswerRequest): PromptMessage[] {
   const { question, history, passages } = request
+  const id = markerId(request)
   return [
     { role: 'system', content: SYSTEM_PROMPT },
     ...history.flatMap((turn): PromptMessage[] => [
@@ -130,7 +151,7 @@ export function answerMessages(request: AnswerRequest): PromptMessage[] {
     ]),
     {
       role: 'user',
-      content: `${passagesText(passages)}${conflictsText(request)}\n\nFrage: ${question}`,
+      content: `${passagesText(passages, id)}${conflictsText(request, id)}\n\nFrage: ${question}`,
     },
   ]
 }
