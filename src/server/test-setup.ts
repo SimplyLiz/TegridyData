@@ -14,7 +14,7 @@ import type { Extractor } from '../extract/extract.ts'
 import { txtExtractor } from '../extract/txt.ts'
 import { ImportQueue } from '../import/queue.ts'
 import type { StructuredModel } from '../model/structured.ts'
-import type { ChatView } from '../shared/api.ts'
+import type { ChatView, DataFlow } from '../shared/api.ts'
 import { hashBytes, originalFiles } from '../store/files.ts'
 import { Store, type User } from '../store/store.ts'
 import { NO_PASSWORD } from './password.ts'
@@ -183,6 +183,7 @@ export function setup(
     answers,
     knowledge,
     admin,
+    dataFlow: { search: 'openai', answers: 'anthropic', knowledge: null } as DataFlow,
     user,
     notebookId,
     chat,

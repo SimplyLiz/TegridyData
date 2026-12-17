@@ -117,7 +117,7 @@ it('die Anmeldung verrät nicht, ob es einen Namen gibt, und nennt das Konto', a
   expect([wrong.status, unknown.status]).toEqual([401, 401])
   expect(await wrong.json()).toEqual(await unknown.json())
   const session = (await (await t.loginAs('GAST')).json()) as SessionView
-  expect(session).toEqual({ loggedIn: true, user: { name: 'gast', admin: false } })
+  expect(session).toMatchObject({ loggedIn: true, user: { name: 'gast', admin: false } })
   expect((await t.request('POST', '/admin/login', { password: PASSWORD })).status).toBe(403)
   expect((await t.request('GET', '/admin/usage?days=7')).status).toBe(403)
 })

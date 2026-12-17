@@ -105,7 +105,9 @@ The demo comes from a [Novara run](novara.md) with a local model on 16 December 
 - **bge-m3 and a local language model:** content stays on your own machines.
 - **OpenAI embeddings:** document text and search queries are sent to OpenAI.
 - **Claude for answers:** questions, chat history and the passages used for the answer are sent to Anthropic.
-- **Claude for the contradiction check:** the full text of every uploaded document is sent to Anthropic.
+- **Claude for the contradiction check:** the full text of a document is sent to Anthropic once you start its check with "Wiederholen" (retry).
+
+The app shows the matching notice below the source list. It follows from the configured models.
 
 ## Running it on a server
 There is no ready-made server package yet. If you run your own server:

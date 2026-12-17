@@ -121,6 +121,7 @@ describe('Login', () => {
     expect(await (await t.request('GET', '/api/session')).json()).toEqual({
       loggedIn: false,
       user: null,
+      dataFlow: null,
     })
     for (const [method, path] of [
       ['GET', '/api/notebooks'],
@@ -144,6 +145,7 @@ describe('Login', () => {
     expect(await response.json()).toEqual({
       loggedIn: true,
       user: { name: 'lisa', admin: true },
+      dataFlow: t.dataFlow,
     })
     const header = response.headers.get('set-cookie') ?? ''
     for (const part of ['HttpOnly', 'Secure', 'SameSite=Strict', 'Path=/']) {
@@ -155,6 +157,7 @@ describe('Login', () => {
     expect(await (await t.request('GET', '/api/session')).json()).toEqual({
       loggedIn: true,
       user: { name: 'lisa', admin: true },
+      dataFlow: t.dataFlow,
     })
 
     const insecure = await start({ loggedOut: true, secureCookie: false })
@@ -167,6 +170,7 @@ describe('Login', () => {
     expect(await (await t.request('POST', '/api/logout')).json()).toEqual({
       loggedIn: false,
       user: null,
+      dataFlow: null,
     })
     t.setCookie(old)
     await expectError(await t.request('GET', '/api/notebooks'), 401)

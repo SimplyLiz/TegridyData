@@ -33,6 +33,8 @@ const password = process.env.ANCS_MOCK_PASSWORD ?? 'mock'
 const sessionView = (name: string | undefined): SessionView => ({
   loggedIn: name !== undefined,
   user: name === undefined ? null : { name, admin: process.env.ANCS_MOCK_ADMIN !== 'aus' },
+  dataFlow:
+    name === undefined ? null : { search: 'openai', answers: 'anthropic', knowledge: 'anthropic' },
 })
 const steps: ImportStep[] = ['registrieren', 'lesen', 'zerlegen', 'indexieren']
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))

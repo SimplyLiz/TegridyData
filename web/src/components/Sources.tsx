@@ -2,14 +2,12 @@ import type { NotebookView, SourceView } from '../../../src/shared/api.ts'
 import type { NotebookState } from '../hooks/useNotebook.ts'
 import type { useUploads } from '../hooks/useUploads.ts'
 import { supportedKinds } from '../lib/fileKinds.ts'
+import { usePrivacyNote } from '../lib/privacy.ts'
 import { displayTitle, versionTitle } from '../lib/title.ts'
 import { FilePicker } from './FilePicker.tsx'
 import { Icon } from './Icon.tsx'
 import { SelectAll } from './SelectAll.tsx'
 import { SourceItem } from './SourceItem.tsx'
-
-export const privacyNote =
-  'Je nach Einstellung des Servers gehen Dokumentinhalte und Fragen an OpenAI. In der fertigen Fassung gehen sie auch an Anthropic.'
 
 interface Props {
   notebook: NotebookView
@@ -116,7 +114,7 @@ export function Sources(props: Props) {
           )
         )}
       </div>
-      <p className="privacy">{privacyNote}</p>
+      <p className="privacy">{usePrivacyNote()}</p>
     </section>
   )
 }

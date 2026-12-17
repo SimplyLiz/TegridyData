@@ -7,12 +7,14 @@ import { Notebooks } from './components/Notebooks.tsx'
 import { useDrafts } from './hooks/useDrafts.ts'
 import { usePath } from './hooks/usePath.ts'
 import { appName } from './lib/app.ts'
+import { PrivacyProvider, privacyNote } from './lib/privacy.ts'
 
 type Session = 'prueft' | 'an' | 'aus' | 'abgelaufen' | 'fehler'
 
 export function App() {
   const [session, setSession] = useState<Session>('prueft')
   const [user, setUser] = useState<SessionView['user']>(null)
+  const [dataFlow, setDataFlow] = useState<SessionView['dataFlow']>(null)
   const [error, setError] = useState('')
   // Liegt über dem Login, damit eine abgelaufene Session die Entwürfe nicht mitnimmt.
   const drafts = useDrafts()
@@ -31,6 +33,7 @@ export function App() {
 
   const enter = useCallback((view: SessionView) => {
     setUser(view.user)
+    setDataFlow(view.dataFlow)
     setSession(view.loggedIn ? 'an' : 'aus')
   }, [])
   const check = useCallback(() => {
@@ -60,22 +63,24 @@ export function App() {
   if (session === 'an' && admin) return <Admin onLeave={() => navigate(beforeAdmin)} />
   if (session === 'an') {
     return (
-      <Notebooks
-        user={user}
-        drafts={drafts}
-        path={path}
-        navigate={navigate}
-        onOpenAdmin={() => {
-          setBeforeAdmin(path)
-          navigate('/admin')
-        }}
-        onLoggedOut={() => {
-          drafts.keepOnly([])
-          // Das nächste Konto soll nicht nach einem fremden Notebook suchen.
-          navigate('/', 'replace')
-          setSession('aus')
-        }}
-      />
+      <PrivacyProvider value={dataFlow && privacyNote(dataFlow)}>
+        <Notebooks
+          user={user}
+          drafts={drafts}
+          path={path}
+          navigate={navigate}
+          onOpenAdmin={() => {
+            setBeforeAdmin(path)
+            navigate('/admin')
+          }}
+          onLoggedOut={() => {
+            drafts.keepOnly([])
+            // Das nächste Konto soll nicht nach einem fremden Notebook suchen.
+            navigate('/', 'replace')
+            setSession('aus')
+          }}
+        />
+      </PrivacyProvider>
     )
   }
   return <Login expired={session === 'abgelaufen'} hasDraft={drafts.any} onLoggedIn={enter} />

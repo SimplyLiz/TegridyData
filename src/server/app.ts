@@ -19,6 +19,7 @@ import type { Log } from '../log.ts'
 import type {
   AnswerView,
   ChatView,
+  DataFlow,
   DocumentTextView,
   FileKind,
   NotebookView,
@@ -51,6 +52,8 @@ export interface AppDeps {
   /** Dateitypen, für die es einen Extractor gibt. */
   kinds: FileKind[]
   admin: AdminDeps
+  /** Daraus entsteht der Datenschutzhinweis in der Oberfläche. */
+  dataFlow: DataFlow
   /** false nur für http ohne TLS, siehe ANCS_INSECURE_COOKIE. */
   secureCookie: boolean
   /** true nur hinter einem eigenen Reverse Proxy: Dann zählt der letzte Eintrag in X-Forwarded-For. */
@@ -143,6 +146,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
   const sessionView = (user: User | null): SessionView => ({
     loggedIn: user !== null,
     user: user && { name: user.name, admin: user.admin },
+    dataFlow: user && deps.dataFlow,
   })
   const clientAddress = (c: Context<Env>) => {
     const forwarded = deps.trustProxy && c.req.header('x-forwarded-for')?.split(',').at(-1)?.trim()

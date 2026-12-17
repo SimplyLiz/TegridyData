@@ -144,6 +144,21 @@ export interface SessionView {
   loggedIn: boolean
   /** null, wenn niemand angemeldet ist. */
   user: { name: string; admin: boolean } | null
+  /** null, wenn niemand angemeldet ist. */
+  dataFlow: DataFlow | null
+}
+
+/**
+ * Wohin Inhalte gehen. `eigen`: ein Modellserver, den der Betreiber selbst eingestellt hat, etwa
+ * Ollama. null: Dafür ist kein Modell eingerichtet.
+ */
+export interface DataFlow {
+  /** Bekommt Dokumenttexte und Suchfragen. */
+  search: 'openai' | 'eigen'
+  /** Bekommt Fragen, Chatverlauf und gefundene Textstellen. */
+  answers: 'anthropic' | 'eigen' | null
+  /** Bekommt ganze Dokumente. */
+  knowledge: 'anthropic' | 'eigen' | null
 }
 
 /** Jede Antwort mit Status ab 400. */

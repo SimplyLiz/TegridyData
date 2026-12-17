@@ -161,6 +161,11 @@ const app = createApp({
   knowledge,
   kinds: extractors.map((e) => e.kind),
   admin: { keys },
+  dataFlow: {
+    search: openAiModel ? 'openai' : 'eigen',
+    answers: claudeAnswers ? 'anthropic' : endpoint ? 'eigen' : null,
+    knowledge: claudeKnowledge ? 'anthropic' : endpoint ? 'eigen' : null,
+  },
   secureCookie: env.ANCS_INSECURE_COOKIE !== '1',
   trustProxy: env.ANCS_TRUST_PROXY === '1',
   webRoot: resolve(import.meta.dirname, '../../web/dist'),

@@ -3,12 +3,12 @@ import type { AnswerView, NotebookView } from '../../../src/shared/api.ts'
 import type { AnswersState } from '../hooks/useAnswers.ts'
 import { supportedKinds } from '../lib/fileKinds.ts'
 import { searchScope } from '../lib/format.ts'
+import { usePrivacyNote } from '../lib/privacy.ts'
 import { Answer, answerElementId } from './Answer.tsx'
 import { Composer } from './Composer.tsx'
 import { FilePicker } from './FilePicker.tsx'
 import { Icon } from './Icon.tsx'
 import { Markdown } from './Markdown.tsx'
-import { privacyNote } from './Sources.tsx'
 
 interface Props {
   notebook: NotebookView
@@ -29,6 +29,7 @@ interface Props {
 export function Chat(props: Props) {
   const { notebook, state, draft, setDraft, onAsk, onOpenCitation, onShowSources } = props
   const { answers, live } = state
+  const privacyNote = usePrivacyNote()
   const scroller = useRef<HTMLDivElement>(null)
   const following = useRef(true)
   const [above, setAbove] = useState(false)
