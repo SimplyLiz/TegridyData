@@ -1,0 +1,13 @@
+# tegridydata.lisawelsch.com: TegridyData (Repo Everlast), Compose-Stack tegridydata in /opt/tegridydata.
+# Die App setzt CSP und Sicherheits-Header selbst; Uploads bis 20 MB (Grenze der App).
+tegridydata.lisawelsch.com {
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+	request_body {
+		max_size 25MB
+	}
+	reverse_proxy tegridydata:4173
+}

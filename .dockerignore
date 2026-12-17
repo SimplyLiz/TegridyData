@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+data
+.env*
+.git
+web/dist
+coverage
+e2e
+e2e-live
+evals
+experiments
+docs
+*.log
+.DS_Store
+index.scip

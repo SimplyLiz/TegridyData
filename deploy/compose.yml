@@ -1,0 +1,21 @@
+# Auf klippster in /opt/tegridydata: docker compose -p tegridydata up -d --build
+# Caddy (Stack deploy) erreicht die App im Netz deploy_default unter tegridydata:4173.
+services:
+  tegridydata:
+    build: ..
+    image: tegridydata:latest
+    restart: unless-stopped
+    env_file: .env
+    volumes:
+      - data:/data
+      - budget:/home/node/.ancs
+    networks: [deploy_default]
+    mem_limit: 768m
+
+volumes:
+  data:
+  budget:
+
+networks:
+  deploy_default:
+    external: true
