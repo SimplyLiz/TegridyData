@@ -69,7 +69,11 @@ try {
   const uebersicht = page.getByRole('region', { name: 'Konflikte im Notebook' })
   await expect(uebersicht).toBeVisible()
   await lesen(2500)
-  await uebersicht.getByRole('button', { name: 'Ansehen' }).click()
+  await uebersicht
+    .getByRole('listitem')
+    .filter({ hasText: '62 Euro netto pro Organisation' })
+    .getByRole('button', { name: 'Ansehen' })
+    .click()
   await expect(page.getByText('Warum der Konflikt aufgelöst ist')).toBeVisible()
   await lesen(3500)
   await page.getByRole('button', { name: 'Zurück' }).click()

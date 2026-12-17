@@ -68,6 +68,8 @@ it('kopiert die Demo vollständig: gleiche Inhalte, neue IDs, sofort durchsuchba
   const relations = store.claims.stateInput(novara.id).relations
   const contradiction = relations.find((r) => r.kind === 'widerspricht')
   if (!contradiction) throw new Error('Die Demo hat Widersprüche')
+  // Die Demo bringt eigene Entscheidungen mit; gezählt wird die hier angelegte dazu.
+  const shipped = counts(raw, novara.id).decision ?? 0
   const decided = store.claims.createDecision(novara.id, {
     kind: 'vorrang',
     preferredId: contradiction.a,
@@ -79,7 +81,7 @@ it('kopiert die Demo vollständig: gleiche Inhalte, neue IDs, sofort durchsuchba
   const before = counts(raw, novara.id)
   expect(before.passage).toBeGreaterThan(0)
   expect(before.claim).toBeGreaterThan(0)
-  expect(before.decision).toBe(1)
+  expect(before.decision).toBe(shipped + 1)
 
   const everlast = store.createUser({
     name: 'everlast',
@@ -142,12 +144,11 @@ it('kopiert die Demo vollständig: gleiche Inhalte, neue IDs, sofort durchsuchba
   // Aussagen und Entscheidung samt Schnappschuss.
   const claimIds = new Set(store.claims.claimsOfNotebook(copy.id).map((c) => c.id))
   expect(claimIds.size).toBe(store.claims.claimsOfNotebook(novara.id).length)
-  const [decision] = store.claims.decisions(copy.id)
+  const decision = store.claims.decisions(copy.id).find((d) => d.reason === 'Neuer Bericht')
   if (!decision) throw new Error('Entscheidung fehlt')
-  expect(decision.reason).toBe('Neuer Bericht')
   const snapshot = raw
-    .prepare('SELECT a_id, a_snapshot FROM decision WHERE notebook_id = ?')
-    .get(copy.id) as { a_id: string; a_snapshot: string }
+    .prepare('SELECT a_id, a_snapshot FROM decision WHERE notebook_id = ? AND reason = ?')
+    .get(copy.id, 'Neuer Bericht') as { a_id: string; a_snapshot: string }
   expect(claimIds.has(snapshot.a_id)).toBe(true)
   const side = JSON.parse(snapshot.a_snapshot)
   expect(side.id).toBe(snapshot.a_id)
@@ -156,7 +157,7 @@ it('kopiert die Demo vollständig: gleiche Inhalte, neue IDs, sofort durchsuchba
 
   // Widerruf im Original lässt die Entscheidung der Kopie stehen.
   expect(store.claims.revokeDecision(decided as string)).toBe(true)
-  expect(store.claims.decisions(copy.id).map((d) => d.revoked)).toEqual([false])
+  expect(store.claims.decisions(copy.id).every((d) => !d.revoked)).toBe(true)
 })
 
 it('Änderungen an Kopie oder Original bleiben dort', () => {
