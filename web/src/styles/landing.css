@@ -1,0 +1,630 @@
+/*
+ * Landingpage mit Anmeldung. Als einzige Seite dunkel: Die Farben gelten nur unter `.login`,
+ * die App nach der Anmeldung bleibt hell. Violett trägt Glanz und Beleg, Bernstein den
+ * Widerspruch. Das Original im Schaubild bleibt helles Papier, wie in der App.
+ * Kontrast auf --night: Text 17:1, --ink-soft 7.9:1, --accent-text 8.5:1, Knopf weiß auf
+ * --button 4.8:1.
+ */
+.login {
+  color-scheme: dark;
+  --night: #0d0b1a;
+  --glass: rgb(30 24 56 / 0.62);
+  --ink: #f4f1fb;
+  --ink-soft: #a8a1bd;
+  --ink-faint: #8e87a6;
+  --line: rgb(255 255 255 / 0.1);
+  --line-strong: rgb(255 255 255 / 0.18);
+  --paper: rgb(255 255 255 / 0.04);
+  --hover: rgb(255 255 255 / 0.08);
+  --accent: #9b6cff;
+  --accent-text: #b99bff;
+  --accent-glow: rgb(155 108 255 / 0.55);
+  --button: #7c4dff;
+  --on-accent: #ffffff;
+  --alarm: #ff8a7a;
+  --amber: #f0a73c;
+  --amber-text: #ffc46b;
+
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "brand" "intro" "form" "points" "stage";
+  align-content: start;
+  gap: 2rem;
+  padding: 1.5rem max(1.25rem, (100% - 80rem) / 2) 3rem;
+  background:
+    radial-gradient(48rem 34rem at 100% 0%, rgb(124 77 255 / 0.3), transparent 65%),
+    radial-gradient(26rem 48rem at 104% 62%, rgb(155 108 255 / 0.16), transparent 70%),
+    radial-gradient(60rem 26rem at 30% 108%, rgb(98 56 214 / 0.32), transparent 70%),
+    radial-gradient(40rem 22rem at 88% 100%, rgb(124 77 255 / 0.22), transparent 70%), var(--night);
+  color: var(--ink);
+}
+
+body:has(> #root > .login) {
+  background: #0d0b1a;
+}
+
+.login > :not(.login-wave) {
+  position: relative;
+}
+
+.login-wave {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Marke: Fadensymbol auf violetter Kachel, wie das Favicon. */
+.login .brand {
+  gap: 0.625rem;
+  font-size: var(--text-l);
+}
+
+.login .brand .icon {
+  width: 2rem;
+  height: 2rem;
+  padding: 0.375rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(140deg, #a77dff, #6a3df0);
+  color: #ffffff;
+  stroke-width: 2;
+  box-shadow: 0 0 24px -4px var(--accent-glow);
+}
+
+.login-brand {
+  grid-area: brand;
+}
+
+.login-intro {
+  grid-area: intro;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.login-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+}
+
+.login-eyebrow::after {
+  content: "";
+  width: 2.5rem;
+  height: 1px;
+  background: linear-gradient(90deg, var(--accent), transparent);
+}
+
+.login h1 {
+  max-width: 15ch;
+  font-size: clamp(2.5rem, 4.6vw, 4rem);
+  font-weight: 700;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+}
+
+.login-glow {
+  color: var(--accent-text);
+  text-shadow:
+    0 0 18px rgb(155 108 255 / 0.55),
+    0 0 56px rgb(124 77 255 / 0.45);
+}
+
+.login-lede {
+  max-width: 41rem;
+  color: var(--ink-soft);
+  font-size: clamp(1rem, 1.6vw, 1.125rem);
+  line-height: 1.6;
+}
+
+/* Drei Kernpunkte: Kachel, Titel, zwei Zeilen. Dünne Trennstriche dazwischen. */
+.login-points {
+  grid-area: points;
+  display: grid;
+  gap: 1.25rem;
+}
+
+.login-points li {
+  display: grid;
+  grid-template-columns: 2.75rem minmax(0, 1fr);
+  column-gap: 0.875rem;
+  row-gap: 0.25rem;
+  align-content: start;
+}
+
+.login-tile {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 1px solid var(--line);
+  border-radius: 0.75rem;
+  background: linear-gradient(160deg, rgb(155 108 255 / 0.16), rgb(255 255 255 / 0.02));
+  color: var(--accent-text);
+}
+
+.login-points strong {
+  font-size: 0.9375rem;
+  text-wrap: balance;
+  font-weight: 600;
+}
+
+.login-points span:last-child {
+  color: var(--ink-soft);
+  font-size: var(--text-m);
+  line-height: 1.5;
+}
+
+/* Anmeldekarte aus getöntem Glas, links ein violetter Lichtrand. */
+.login-form {
+  grid-area: form;
+  display: grid;
+  gap: 0.875rem;
+  width: 100%;
+  max-width: 28rem;
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+  border: 1px solid var(--line-strong);
+  border-radius: 1.5rem;
+  background: linear-gradient(165deg, rgb(40 32 74 / 0.66), rgb(18 15 36 / 0.6));
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  box-shadow:
+    -28px 0 60px -40px var(--accent),
+    0 30px 60px -36px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.08);
+}
+
+.login-form::before {
+  content: "";
+  position: absolute;
+  top: 18%;
+  bottom: 18%;
+  left: -1px;
+  width: 1px;
+  background: linear-gradient(transparent, var(--accent), transparent);
+  box-shadow: 0 0 14px 1px var(--accent);
+}
+
+.login-form-brand {
+  display: none;
+  justify-self: center;
+  margin-bottom: 0.5rem;
+}
+
+.login-form h2 {
+  font-size: 1.5rem;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  text-align: center;
+}
+
+.login-hint {
+  margin: -0.5rem 0 0.75rem;
+  text-wrap: balance;
+  color: var(--ink-soft);
+  text-align: center;
+}
+
+.login label {
+  margin-bottom: -0.375rem;
+  color: var(--ink-soft);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+.login-field {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.login-field > .icon {
+  position: absolute;
+  left: 0.875rem;
+  color: var(--ink-faint);
+  pointer-events: none;
+}
+
+.login input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.5rem 0.875rem 0.5rem 2.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: 0.75rem;
+  background: rgb(8 6 20 / 0.5);
+  /* Unter 16 px zoomt iOS beim Fokus. */
+  font-size: 1rem;
+  transition:
+    border-color 150ms,
+    box-shadow 150ms;
+}
+
+.login-field:has(.login-reveal) input {
+  padding-right: 3rem;
+}
+
+.login input:focus-visible {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgb(155 108 255 / 0.3);
+}
+
+.login input:-webkit-autofill {
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: 0 0 0 100px #1d1836 inset;
+}
+
+.login-reveal {
+  position: absolute;
+  right: 0.375rem;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  color: var(--ink-faint);
+}
+
+.login-reveal:hover {
+  background: var(--hover);
+  color: var(--ink);
+}
+
+.login .notice {
+  border-color: var(--amber);
+  color: var(--ink-soft);
+}
+
+.login-submit.button.primary {
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  margin-top: 0.75rem;
+  border: 0;
+  border-radius: 0.75rem;
+  background: var(--button);
+  font-size: 1rem;
+  font-weight: 600;
+  box-shadow:
+    0 12px 32px -12px rgb(124 77 255 / 0.9),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
+  transition: box-shadow 200ms;
+}
+
+.login-submit .icon {
+  transition: translate 200ms;
+}
+
+.login-submit:hover:not(:disabled) {
+  box-shadow:
+    0 14px 40px -10px rgb(155 108 255 / 1),
+    inset 0 1px 0 rgb(255 255 255 / 0.28);
+}
+
+.login-submit:hover:not(:disabled) .icon {
+  translate: 3px 0;
+}
+
+/*
+ * Schaubild als dunkles App-Fenster. Frage und Antwort links, das Original als helles Papier
+ * rechts, dazwischen der Faden vom 62-€-Beleg.
+ */
+.login-stage {
+  grid-area: stage;
+  margin-top: 1rem;
+}
+
+.specimen {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--line-strong);
+  border-radius: 1rem;
+  background: linear-gradient(180deg, rgb(28 23 50 / 0.97), rgb(16 13 31 / 0.98));
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.4),
+    0 50px 100px -30px rgb(0 0 0 / 0.8),
+    0 0 80px -30px rgb(124 77 255 / 0.5);
+}
+
+.specimen-bar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.625rem 1rem;
+  border-bottom: 1px solid var(--line);
+  background: rgb(255 255 255 / 0.03);
+  color: var(--ink-faint);
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+.specimen-dots,
+.specimen-dots::before,
+.specimen-dots::after {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.14);
+}
+
+.specimen-dots {
+  position: relative;
+  margin-left: 1.125rem;
+}
+
+.specimen-dots::before,
+.specimen-dots::after {
+  content: "";
+  position: absolute;
+  top: 0;
+}
+
+.specimen-dots::before {
+  left: -1.125rem;
+}
+
+.specimen-dots::after {
+  left: 1.125rem;
+}
+
+.specimen-bar span:last-child {
+  margin-left: 1.25rem;
+}
+
+.specimen-chat {
+  display: grid;
+  gap: 0.75rem;
+  padding: 1.25rem 1.25rem 0;
+  font-size: var(--text-m);
+  line-height: 1.55;
+}
+
+.specimen-question {
+  justify-self: end;
+  max-width: 85%;
+  padding: 0.5rem 0.875rem;
+  border-radius: 1rem 1rem 0.25rem 1rem;
+  background: rgb(155 108 255 / 0.2);
+}
+
+.specimen-answer {
+  padding: 0.875rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.875rem;
+  background: rgb(255 255 255 / 0.04);
+  color: var(--ink);
+}
+
+.specimen-cite {
+  display: inline-block;
+  padding: 0 0.4em;
+  border: 1px solid var(--amber);
+  border-radius: 0.375rem;
+  background: rgb(240 167 60 / 0.14);
+  color: var(--amber-text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.specimen-cite.is-active {
+  border-color: var(--accent);
+  background: rgb(155 108 255 / 0.22);
+  color: #e2d6ff;
+  box-shadow: 0 0 16px -2px var(--accent-glow);
+}
+
+/* Der Faden: vom aktiven Beleg hinunter ins Original. */
+.specimen-thread {
+  position: relative;
+  justify-self: center;
+  width: 2px;
+  height: 1.75rem;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
+  transform-origin: top;
+  animation: thread-draw 450ms 650ms cubic-bezier(0.3, 0, 0.2, 1) backwards;
+}
+
+.specimen-thread::before {
+  content: "";
+  position: absolute;
+  top: -3px;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Das Original bleibt Papier in den hellen Farben der App. */
+.specimen-paper {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 1.25rem;
+  padding: 1.125rem 1.25rem 1rem;
+  border-radius: 0.5rem;
+  background: #faf8f4;
+  color: #292632;
+  box-shadow: 0 20px 40px -20px rgb(0 0 0 / 0.7);
+}
+
+.specimen-source {
+  color: #625d6d;
+  font-size: var(--text-s);
+  font-weight: 500;
+}
+
+.specimen-original {
+  font: 400 1.0625rem / 1.6 var(--original);
+}
+
+.specimen-original mark {
+  padding: 0.05em 0.1em;
+  background: #ddcff6;
+  color: #292632;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: mark-fade 500ms 1150ms ease-out backwards;
+}
+
+.specimen-conflict {
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid #b7791f;
+  border-radius: 0 0.375rem 0.375rem 0;
+  background: #faf0de;
+  color: #845310;
+  font-size: var(--text-s);
+}
+
+.specimen figcaption {
+  padding: 1rem 1.25rem 1.25rem;
+  color: var(--ink-faint);
+  font-size: var(--text-s);
+}
+
+@keyframes thread-draw {
+  from {
+    scale: 1 0;
+  }
+}
+
+@keyframes mark-fade {
+  from {
+    background: transparent;
+  }
+}
+
+/* Breit: Text links, Karte rechts, das Fenster schräg unten links und angeschnitten. */
+@media (min-width: 60rem) {
+  .login {
+    grid-template-columns: minmax(0, 1fr) minmax(22rem, 25rem);
+    grid-template-areas:
+      "brand brand"
+      "intro form"
+      "points form"
+      "stage stage";
+    column-gap: clamp(3rem, 5vw, 5rem);
+    row-gap: 2.25rem;
+    padding-top: 1.75rem;
+    padding-bottom: 0;
+  }
+
+  .login-brand {
+    margin-bottom: 0.5rem;
+  }
+
+  .login-form {
+    align-self: center;
+    justify-self: end;
+  }
+
+  .login-form-brand {
+    display: flex;
+  }
+
+  .login-points {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  .login-points li {
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: 0.75rem;
+    padding: 0 1.25rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .login-points .login-tile {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+
+  .login-points li:first-child {
+    padding-left: 0;
+    border-left: 0;
+  }
+
+  .login-stage {
+    width: min(100%, 60rem);
+    margin-top: 0.5rem;
+    margin-bottom: -3.5rem;
+    perspective: 2200px;
+  }
+
+  .specimen {
+    grid-template-columns: minmax(0, 1fr) 3.5rem minmax(0, 1.2fr);
+    grid-template-areas:
+      "bar bar bar"
+      "chat thread paper"
+      "caption caption caption";
+    align-items: center;
+    padding-bottom: 3.5rem;
+    transform-origin: 0 100%;
+    transform: rotateX(16deg) rotateY(9deg) rotateZ(-2deg);
+  }
+
+  .specimen-bar {
+    grid-area: bar;
+  }
+
+  .specimen-chat {
+    grid-area: chat;
+    padding: 1.5rem 0 0 1.5rem;
+  }
+
+  .specimen-paper {
+    grid-area: paper;
+    margin: 1.5rem 1.5rem 0 0;
+  }
+
+  .specimen figcaption {
+    grid-area: caption;
+    padding: 1rem 1.5rem 0;
+  }
+
+  /* Waagrecht: vom Antwortfeld hinüber zum Papier. */
+  .specimen-thread {
+    grid-area: thread;
+    justify-self: stretch;
+    width: auto;
+    height: 2px;
+    margin-top: 1.5rem;
+    transform-origin: left;
+  }
+
+  .specimen-thread::before {
+    left: -4px;
+  }
+
+  @keyframes thread-draw {
+    from {
+      scale: 0 1;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .specimen-thread,
+  .specimen-original mark {
+    animation: none;
+  }
+
+  .login input,
+  .login-submit,
+  .login-submit .icon {
+    transition: none;
+  }
+}

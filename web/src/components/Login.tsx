@@ -3,6 +3,7 @@ import type { SessionView } from '../../../src/shared/api.ts'
 import { api, messageOf } from '../api.ts'
 import { appName } from '../lib/app.ts'
 import { Icon } from './Icon.tsx'
+import { LandingWave } from './LandingWave.tsx'
 
 interface Props {
   expired: boolean
@@ -15,6 +16,7 @@ export function Login({ expired, hasDraft, onLoggedIn }: Props) {
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [shown, setShown] = useState(false)
 
   const submit = async (event: FormEvent) => {
     event.preventDefault()
@@ -32,63 +34,81 @@ export function Login({ expired, hasDraft, onLoggedIn }: Props) {
 
   return (
     <main className="login">
+      <LandingWave />
+      <p className="brand login-brand">
+        <Icon name="thread" />
+        {appName}
+      </p>
       <section className="login-intro">
-        <p className="brand">
+        <p className="login-eyebrow">Demo-Umgebung</p>
+        <h1>
+          Jede Antwort zeigt ihre Stelle im <span className="login-glow">Original.</span>
+        </h1>
+        <p className="login-lede">
+          Ein Notizbuch für Firmenwissen: Jede Aussage lässt sich mit einem Klick im Original
+          prüfen, und Widersprüche zwischen Dokumenten bleiben sichtbar.
+        </p>
+      </section>
+      <ul className="login-points">
+        <li>
+          <span className="login-tile">
+            <Icon name="quoteCheck" />
+          </span>
+          <strong>Geprüfte Zitate</strong>
+          <span>Zeichen für Zeichen mit dem Original abgeglichen.</span>
+        </li>
+        <li>
+          <span className="login-tile">
+            <Icon name="conflict" />
+          </span>
+          <strong>Widersprüche offen</strong>
+          <span>Zwei Preise bleiben zwei, bis ein Dokument es klärt.</span>
+        </li>
+        <li>
+          <span className="login-tile">
+            <Icon name="document" />
+          </span>
+          <strong>Nur Dokumente sind Quellen</strong>
+          <span>Was das Modell schreibt, wird nie selbst Wissen.</span>
+        </li>
+      </ul>
+      <form className="login-form" onSubmit={submit}>
+        <p className="brand login-form-brand">
           <Icon name="thread" />
           {appName}
         </p>
-        <h1>
-          <span className="login-mark">Jede Antwort zeigt ihre Stelle im Original.</span>
-        </h1>
-        <p className="login-lede">
-          Ein Notizbuch für Firmenwissen: Dokumente hochladen, Fragen stellen, jede Aussage mit
-          einem Klick im Original prüfen. Widersprechen sich zwei Dokumente, sagt die App das, statt
-          zu raten.
-        </p>
-        <ul className="login-points">
-          <li>
-            <strong>Geprüfte Zitate.</strong> Jedes Zitat wird Zeichen für Zeichen mit dem Original
-            abgeglichen.
-          </li>
-          <li>
-            <strong>Widersprüche offen.</strong> Zwei Preise für denselben Zeitraum bleiben zwei
-            Preise, bis ein Dokument es klärt.
-          </li>
-          <li>
-            <strong>Nur Dokumente sind Quellen.</strong> Was das Modell schreibt, wird nie selbst
-            zum Wissen.
-          </li>
-        </ul>
-      </section>
-      <Specimen />
-      <form className="login-form" onSubmit={submit}>
         <h2>Anmelden</h2>
+        <p className="login-hint">Mit Name und Passwort deines Demo-Zugangs.</p>
         {expired && (
           <p className="notice">
             Die Sitzung ist abgelaufen.{hasDraft && ' Dein Entwurf im Fragefeld ist noch da.'}
           </p>
         )}
         <label htmlFor="name">Name</label>
-        <input
-          id="name"
-          type="text"
-          autoComplete="username"
-          autoCapitalize="none"
-          autoCorrect="off"
-          spellCheck={false}
-          // biome-ignore lint/a11y/noAutofocus: Erstes Feld einer Seite, die nur der Anmeldung dient.
-          autoFocus
-          required
-          value={name}
-          onChange={(event) => setName(event.target.value)}
-          aria-invalid={error !== null}
-          aria-describedby={error ? 'login-error' : undefined}
-        />
+        <div className="login-field">
+          <Icon name="user" />
+          <input
+            id="name"
+            type="text"
+            autoComplete="username"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            // biome-ignore lint/a11y/noAutofocus: Erstes Feld einer Seite, die nur der Anmeldung dient.
+            autoFocus
+            required
+            value={name}
+            onChange={(event) => setName(event.target.value)}
+            aria-invalid={error !== null}
+            aria-describedby={error ? 'login-error' : undefined}
+          />
+        </div>
         <label htmlFor="password">Passwort</label>
-        <div className="login-row">
+        <div className="login-field">
+          <Icon name="lock" />
           <input
             id="password"
-            type="password"
+            type={shown ? 'text' : 'password'}
             autoComplete="current-password"
             required
             value={password}
@@ -96,8 +116,14 @@ export function Login({ expired, hasDraft, onLoggedIn }: Props) {
             aria-invalid={error !== null}
             aria-describedby={error ? 'login-error' : undefined}
           />
-          <button type="submit" className="button primary" disabled={busy}>
-            {busy ? 'Prüft …' : 'Anmelden'}
+          <button
+            type="button"
+            className="login-reveal"
+            aria-label="Passwort anzeigen"
+            aria-pressed={shown}
+            onClick={() => setShown(!shown)}
+          >
+            <Icon name={shown ? 'eyeOff' : 'eye'} />
           </button>
         </div>
         {error && (
@@ -105,7 +131,14 @@ export function Login({ expired, hasDraft, onLoggedIn }: Props) {
             {error}
           </p>
         )}
+        <button type="submit" className="button primary login-submit" disabled={busy}>
+          {busy ? 'Prüft …' : 'Anmelden'}
+          <Icon name="arrowRight" />
+        </button>
       </form>
+      <div className="login-stage">
+        <Specimen />
+      </div>
     </main>
   )
 }
@@ -114,6 +147,10 @@ export function Login({ expired, hasDraft, onLoggedIn }: Props) {
 function Specimen() {
   return (
     <figure className="specimen" aria-label="Beispiel: eine Antwort mit Beleg und Widerspruch">
+      <div className="specimen-bar" aria-hidden="true">
+        <span className="specimen-dots" />
+        <span>Notizbuch Novara</span>
+      </div>
       <div className="specimen-chat" aria-hidden="true">
         <p className="specimen-question">Was kostet der Standardtarif 2027 im Monat?</p>
         <p className="specimen-answer">
