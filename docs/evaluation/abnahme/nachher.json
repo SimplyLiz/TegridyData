@@ -10,10 +10,7 @@
     "name": "Abnahme 2026-12-17 23:08",
     "url": "http://127.0.0.1:4190/n/d1e723a7-8911-49b6-a022-4dc2e42773be/c/4171f9d3-ba55-41a2-a35b-9193e38491d6"
   },
-  "sources": [
-    "Preisrichtlinie v1.0",
-    "Kaputt"
-  ],
+  "sources": ["Preisrichtlinie v1.0", "Kaputt"],
   "turns": [
     {
       "question": "Was kostet der Enterprise-Tarif im Monat?",
