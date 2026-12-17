@@ -25,6 +25,7 @@ import type {
 } from '../shared/api.ts'
 import { AdminStore } from './admin.ts'
 import { type AnswerTrace, ClaimStore } from './claims.ts'
+import { copyNotebookRows } from './copy.ts'
 import { MIGRATIONS } from './schema.ts'
 import { titleOfVersion, VERSION_TITLE } from './title.ts'
 import { transaction } from './transaction.ts'
@@ -309,6 +310,24 @@ export class Store {
     this.#run('INSERT INTO notebook (id, name, owner_id) VALUES (?, ?, ?)', id, name, ownerId)
     this.createChat(id)
     return this.notebook(id) as NotebookView
+  }
+
+  /**
+   * Eigenständige Kopie samt Vektoren, Chats, Aussagen und Entscheidungen, sofort durchsuchbar.
+   * Was danach in einem der beiden geschieht, sieht das andere nicht. null: kein Notebook.
+   */
+  copyNotebook(notebookId: string, ownerId: string | null, name?: string): NotebookView | null {
+    return this.#transaction(() => this.#copyNotebook(notebookId, ownerId, name))
+  }
+
+  #copyNotebook(notebookId: string, ownerId: string | null, name?: string): NotebookView | null {
+    const id = copyNotebookRows(this.#db, notebookId, ownerId, name)
+    if (id === null) return null
+    this.#indexMissingWords()
+    if (this.#get('PRAGMA foreign_key_check')) {
+      throw new Error('Die Kopie hinterlässt ungültige Verweise')
+    }
+    return this.notebook(id)
   }
 
   /** Ohne neue Revision: Der Name ändert keine Antwort. */
@@ -1145,11 +1164,23 @@ export class Store {
 
   /**
    * Jedes Konto hat mindestens ein Notebook. Das erste Admin-Konto übernimmt die Notebooks ohne
-   * Besitzer: den Bestand aus der Zeit vor den Konten oder die Demo. null: Der Name ist vergeben.
+   * Besitzer: den Bestand aus der Zeit vor den Konten oder die Demo. Mit `copyOf` bekommt das
+   * Konto stattdessen eine eigene Kopie dieses Notebooks. null: Der Name ist vergeben.
    */
-  createUser(input: { name: string; passwordHash: string; admin: boolean }): User | null {
+  createUser(input: {
+    name: string
+    passwordHash: string
+    admin: boolean
+    copyOf?: string | undefined
+  }): User | null {
     return this.#transaction(() => {
       if (this.userByName(input.name)) return null
+      if (
+        input.copyOf !== undefined &&
+        !this.#get('SELECT 1 FROM notebook WHERE id = ?', input.copyOf)
+      ) {
+        throw new Error('Das Notebook für die Kopie gibt es nicht')
+      }
       const firstAdmin = input.admin && !this.#get('SELECT 1 FROM user WHERE admin = 1')
       const id = randomUUID()
       this.#run(
@@ -1160,11 +1191,12 @@ export class Store {
         Number(input.admin),
         new Date().toISOString(),
       )
+      if (input.copyOf !== undefined) this.#copyNotebook(input.copyOf, id)
       if (firstAdmin) this.#run('UPDATE notebook SET owner_id = ? WHERE owner_id IS NULL', id)
       if (!this.#get('SELECT 1 FROM notebook WHERE owner_id = ?', id)) {
         this.#insertNotebook('Mein Notebook', id)
       }
-      return { id, ...input }
+      return { id, name: input.name, passwordHash: input.passwordHash, admin: input.admin }
     })
   }
 

@@ -62,13 +62,29 @@ Each account sees only its own notebooks. Accounts live in the database, so your
 
 | Command | Effect |
 |---|---|
-| `pnpm konto anlegen <name>` | Creates an account. `--admin` gives access to `/admin`: API keys, usage, costs |
+| `pnpm konto anlegen <name>` | Creates an account. `--admin` gives access to `/admin`: API keys, usage, costs. `--kopie <notebook>` gives it its own copy of that notebook instead of an empty one |
+| `pnpm konto kopie <name> <notebook>` | Gives an existing account one more copy of a notebook |
 | `pnpm konto passwort <name>` | Sets a new password and ends all sessions of the account |
-| `pnpm konto liste` | Shows accounts and their notebooks |
+| `pnpm konto liste` | Shows accounts and their notebooks, and notebooks without an owner |
 
 Passwords need at least 12 characters. `--kurz` lifts that, for local use only.
 
-The first admin account takes over all notebooks without an owner: the demo, or data from the time before accounts. Until then nobody sees them.
+The first admin account takes over all notebooks without an owner: the demo, or data from the time before accounts. Until then nobody sees them. Every other account starts with an empty notebook called "Mein Notebook", unless it gets a copy.
+
+### Copies of a notebook
+A copy is independent: sources, chats, answers, claims, contradictions and decisions are copied with new IDs, including the embeddings, so it is searchable right away and nothing is embedded or extracted again. Whatever one account then uploads, asks, decides or deletes stays in its own notebook. The original files are shared on disk; a file is only removed when no notebook uses it anymore.
+
+`<notebook>` is the name or the ID. Once copies exist, several notebooks share the name, so add `--von <account>` to say whose notebook to copy; `pnpm konto liste` shows the owners. Copy a notebook while none of its documents is still being imported or checked: those steps only continue in the copy after the next server start.
+
+To give three accounts the demo, each with its own copy, on a fresh demo folder:
+
+```sh
+pnpm konto anlegen lisa --admin --demo                     # takes over the demo notebook "Novara"
+pnpm konto anlegen everlast --demo --kopie Novara --von lisa
+pnpm konto anlegen demo --demo --kopie Novara --von lisa
+```
+
+The first account keeps the original, the others get copies. Leave out `--demo` to do the same in your own data.
 
 ## All settings
 
