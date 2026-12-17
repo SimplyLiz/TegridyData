@@ -134,13 +134,19 @@ export class QuoteTagParser {
     return { type: 'citation', passage, start, end, quoted }
   }
 
-  /** Nennt das Modell die falsche Nummer, gilt das Zitat nur, wenn es in genau einer anderen Passage steht. */
+  /**
+   * Nennt das Modell die falsche Nummer, gilt das Zitat nur, wenn es in genau einer anderen Passage steht.
+   * Steht es in mehreren, entscheidet das Dokument der genannten Passage: Formulare und Beschlüsse
+   * wiederholen Sätze wortgleich, und das Modell verrutscht meist nur innerhalb des Dokuments.
+   */
   #locate(named: number, quote: string): { passage: number; located: LocatedQuote } {
     const located = locateQuote(this.#passages[named]?.text ?? '', quote)
     if (located.match !== 'ungültig') return { passage: named, located }
-    const others = this.#passages
-      .map(({ text }, passage) => ({ passage, located: locateQuote(text, quote) }))
+    const found = this.#passages
+      .map(({ text, title }, passage) => ({ passage, title, located: locateQuote(text, quote) }))
       .filter((other) => other.located.match !== 'ungültig')
+    const sameDocument = found.filter(({ title }) => title === this.#passages[named]?.title)
+    const others = found.length > 1 ? sameDocument : found
     const [only] = others
     if (!only || others.length > 1) return { passage: named, located }
     return { passage: only.passage, located: { ...only.located, match: 'andere Passage' } }

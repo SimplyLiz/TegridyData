@@ -60,6 +60,21 @@ describe('QuoteTagParser', () => {
     twice.push('a<zitat nr="1">Zuschlag</zitat>')
     expect(twice.matches).toEqual(['ungültig'])
   })
+  it('nimmt bei wortgleichen Sätzen in mehreren Dokumenten die Passage aus dem genannten Dokument', () => {
+    const clause = 'Eine Aufhebung bedarf einer ausdrücklichen Entscheidung.'
+    const parser = new QuoteTagParser([
+      { title: '03', headings: [], text: 'Preis 54 Euro.' },
+      { title: '03', headings: [], text: clause },
+      { title: '04', headings: [], text: 'Preis 62 Euro.' },
+      { title: '04', headings: [], text: clause },
+    ])
+    const events = [
+      ...parser.push(`a<zitat nr="1">${clause}</zitat><zitat nr="3">${clause}</zitat>`),
+      ...parser.end(),
+    ]
+    expect(events.filter((e) => e.type === 'citation').map((e) => e.passage)).toEqual([1, 3])
+    expect(parser.matches).toEqual(['andere Passage', 'andere Passage'])
+  })
   it('nimmt auch ein schließendes Tag mit Nummer, ohne den Text danach zu verschlucken', () => {
     const { events, matches } = run('a<zitat nr="1">30 Tage</zitat nr="1"> Danach.', 4)
     expect(matches).toEqual(['exakt'])
