@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import type { SessionView } from '../../src/shared/api.ts'
 import { api, messageOf, setSessionLostHandler } from './api.ts'
 import { Admin } from './components/admin/Admin.tsx'
+import { Legal, legalPage } from './components/Legal.tsx'
 import { Login } from './components/Login.tsx'
 import { Notebooks } from './components/Notebooks.tsx'
 import { useDrafts } from './hooks/useDrafts.ts'
@@ -49,6 +50,9 @@ export function App() {
     check()
   }, [check])
 
+  // Ohne Sitzung erreichbar, auch mit Adresse direkt: vor allem anderen.
+  const page = legalPage(path)
+  if (page) return <Legal page={page} navigate={navigate} />
   if (session === 'prueft') return <main className="boot" aria-busy="true" />
   if (session === 'fehler') {
     return (
@@ -83,5 +87,12 @@ export function App() {
       </PrivacyProvider>
     )
   }
-  return <Login expired={session === 'abgelaufen'} hasDraft={drafts.any} onLoggedIn={enter} />
+  return (
+    <Login
+      expired={session === 'abgelaufen'}
+      hasDraft={drafts.any}
+      onLoggedIn={enter}
+      navigate={navigate}
+    />
+  )
 }

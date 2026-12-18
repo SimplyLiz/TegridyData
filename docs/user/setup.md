@@ -116,6 +116,12 @@ The first account keeps the original, the others get copies. Leave out `--demo` 
 | `LISAPC_URL` | address of the local test machine, so always set it | OpenAI-compatible endpoint, including `/v1` |
 | `LISAPC_API_KEY` | none | Required once `ANCS_DEV_MODEL` is set |
 | `ANCS_MASTER_KEY` | none | 32 bytes in Base64, encrypts the API keys |
+| `ANCS_OPERATOR_NAME` | none | Name of the operator, shown on the public imprint (`/impressum`) and privacy policy (`/datenschutz`) |
+| `ANCS_OPERATOR_ADDRESS` | none | Postal address of the operator. Write it on one line and separate lines with `\n` |
+| `ANCS_OPERATOR_EMAIL` | none | Contact email, also the address for data subject requests |
+| `ANCS_HOSTER` | none | Free text: name and address of the hosting provider (processor) |
+
+The four `ANCS_OPERATOR_*` / `ANCS_HOSTER` values are all required together. If one is missing, both legal pages say that the operator has entered nothing, and a server listening on a non-loopback address logs a warning at start naming the missing variables. The values are served unauthenticated at `/api/legal`, together with the active data flow, and nothing else.
 
 ## Own data or demo
 When started in a terminal, the server asks whether to use your own data or the demo. To skip the question, pass `--eigene` (own data) or `--demo`, or set `ANCS_START`. Without a terminal, for example as a service, it uses your own data unless told otherwise.

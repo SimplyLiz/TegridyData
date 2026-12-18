@@ -8,6 +8,7 @@ import { appName } from '../lib/app.ts'
 import { notebookIdOf, notebookPath, resolveNotebook } from '../lib/route.ts'
 import { Icon } from './Icon.tsx'
 import { ItemMenu } from './ItemMenu.tsx'
+import { LegalLinks } from './Legal.tsx'
 import { PathLink } from './PathLink.tsx'
 import { Room } from './Room.tsx'
 
@@ -128,6 +129,7 @@ export function Notebooks({ user, drafts, path, navigate, onOpenAdmin, onLoggedO
         <button type="button" className="topbar-link" onClick={logout}>
           Abmelden
         </button>
+        <LegalLinks className="topbar-legal" navigate={navigate} />
       </header>
       {fallback === current.id && (
         <div className="shell-note" role="alert">

@@ -34,6 +34,7 @@ import { openAiStructuredModel } from '../model/structured.ts'
 import { originalFiles } from '../store/files.ts'
 import { Store } from '../store/store.ts'
 import { createApp } from './app.ts'
+import { operatorFrom } from './legal.ts'
 import { askStart, demoDataDir, type Start, startFrom } from './start.ts'
 
 const SHUTDOWN_MS = 5000
@@ -176,8 +177,16 @@ const imports = new ImportQueue({
   log,
   onSearchable: (versionId) => knowledge?.enqueue(versionId),
 })
+const { operator, missing: missingOperator } = operatorFrom(env)
+const LOOPBACK = ['127.0.0.1', 'localhost', '::1', '[::1]']
+if (!operator && !LOOPBACK.includes(hostname)) {
+  log(
+    `Impressum und Datenschutz ohne Betreiberangaben, es fehlt: ${missingOperator.join(', ')}. Die Seiten sagen das offen.`,
+  )
+}
 const app = createApp({
   store,
+  operator,
   files,
   imports,
   answers,

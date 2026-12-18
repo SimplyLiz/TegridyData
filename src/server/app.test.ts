@@ -3,8 +3,15 @@ import { join } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import type { Extractor } from '../extract/extract.ts'
 import { txtExtractor } from '../extract/txt.ts'
-import type { AnswerStreamEvent, AnswerView, NotebookView } from '../shared/api.ts'
+import type {
+  AnswerStreamEvent,
+  AnswerView,
+  LegalView,
+  NotebookView,
+  Operator,
+} from '../shared/api.ts'
 import { createApp, MAX_FILE_BYTES } from './app.ts'
+import { operatorFrom } from './legal.ts'
 import { ACCOUNT_MAX_FAILURES, MAX_FAILURES, WINDOW_MS } from './login-limit.ts'
 import { hashPassword, passwordCheck } from './password.ts'
 import { fakeEmbedder, scriptedModel, setup } from './test-setup.ts'
@@ -28,6 +35,7 @@ async function start(
     secureCookie?: boolean
     web?: boolean
     loggedOut?: boolean
+    operator?: Operator | null
   } = {},
 ) {
   const t = setup({ extractors: [txtExtractor, pdfExtractor], passwordHash, ...options })
@@ -42,6 +50,7 @@ async function start(
     kinds: t.extractors.map((e) => e.kind),
     secureCookie: options.secureCookie ?? true,
     trustProxy: options.trustProxy ?? false,
+    ...(options.operator !== undefined && { operator: options.operator }),
     webRoot,
   })
   let cookie = ''
@@ -228,6 +237,68 @@ describe('Login', () => {
     } finally {
       vi.useRealTimers()
     }
+  })
+})
+
+describe('Impressum und Datenschutz', () => {
+  const operator: Operator = {
+    name: 'Erika Beispiel',
+    address: 'Musterweg 1\n12345 Beispielstadt',
+    email: 'erika@example.invalid',
+    hoster: 'Beispiel-Hosting GmbH, Hostweg 2, 54321 Hostdorf',
+  }
+
+  it('liefert Betreiber und Datenfluss ohne Sitzung, sonst nichts', async () => {
+    const t = await start({ web: true, loggedOut: true, operator })
+    const response = await t.request('GET', '/api/legal')
+    expect(response.status).toBe(200)
+    expect(await response.json()).toEqual({ operator, dataFlow: t.dataFlow })
+  })
+
+  it('ohne Angaben ist der Betreiber null', async () => {
+    const t = await start({ web: true, loggedOut: true })
+    expect(((await (await t.request('GET', '/api/legal')).json()) as LegalView).operator).toBeNull()
+  })
+
+  it('beide Seiten öffnen per Adresse ohne Sitzung', async () => {
+    const t = await start({ web: true, loggedOut: true })
+    for (const path of ['/impressum', '/datenschutz']) {
+      const response = await t.request('GET', path)
+      expect(response.status).toBe(200)
+      expect(await response.text()).toContain('<title>')
+    }
+  })
+
+  it('lässt das Anmeldelimit unberührt', async () => {
+    const t = await start({ loggedOut: true, operator })
+    for (let i = 0; i < MAX_FAILURES + 2; i++) await t.request('GET', '/api/legal')
+    expect((await t.login()).status).toBe(200)
+  })
+})
+
+describe('Betreiberangaben aus der Umgebung', () => {
+  it('braucht alle vier Angaben und nennt, was fehlt', () => {
+    expect(operatorFrom({ ANCS_OPERATOR_NAME: 'Erika Beispiel' }).missing).toEqual([
+      'ANCS_OPERATOR_ADDRESS',
+      'ANCS_OPERATOR_EMAIL',
+      'ANCS_HOSTER',
+    ])
+    expect(operatorFrom({}).operator).toBeNull()
+  })
+
+  it('liest die Anschrift mit \\n als Zeilenumbruch', () => {
+    const { operator } = operatorFrom({
+      ANCS_OPERATOR_NAME: ' Erika Beispiel ',
+      ANCS_OPERATOR_ADDRESS: 'Musterweg 1\\n12345 Beispielstadt',
+      ANCS_OPERATOR_EMAIL: 'erika@example.invalid',
+      ANCS_HOSTER: 'Beispiel-Hosting GmbH',
+    })
+    expect(operator).toEqual({
+      name: 'Erika Beispiel',
+      address: 'Musterweg 1\n12345 Beispielstadt',
+      email: 'erika@example.invalid',
+      hoster: 'Beispiel-Hosting GmbH',
+    })
   })
 })
 

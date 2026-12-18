@@ -4,6 +4,7 @@ import type {
   ApiError,
   ChatView,
   DocumentTextView,
+  LegalView,
   NotebookView,
   SessionView,
 } from '../../src/shared/api.ts'
@@ -69,6 +70,7 @@ const id = encodeURIComponent
 
 export const api = {
   session: () => json<SessionView>('/session'),
+  legal: () => json<LegalView>('/legal'),
   login: (name: string, password: string) =>
     json<SessionView>('/login', withBody('POST', { name, password })),
   logout: () => json<SessionView>('/logout', { method: 'POST' }),

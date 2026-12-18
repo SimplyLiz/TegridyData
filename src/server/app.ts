@@ -22,7 +22,9 @@ import type {
   DataFlow,
   DocumentTextView,
   FileKind,
+  LegalView,
   NotebookView,
+  Operator,
   SessionView,
 } from '../shared/api.ts'
 import type { KnowledgeDiffView, KnowledgeRunView, KnowledgeView } from '../shared/knowledge.ts'
@@ -54,6 +56,8 @@ export interface AppDeps {
   admin: AdminDeps
   /** Daraus entsteht der Datenschutzhinweis in der Oberfläche. */
   dataFlow: DataFlow
+  /** Für Impressum und Datenschutz. null oder fehlend: Der Betreiber hat nichts eingetragen. */
+  operator?: Operator | null
   /** false nur für http ohne TLS, siehe ANCS_INSECURE_COOKIE. */
   secureCookie: boolean
   /** true nur hinter einem eigenen Reverse Proxy: Dann zählt der letzte Eintrag in X-Forwarded-For. */
@@ -209,7 +213,7 @@ export function createApp(deps: AppDeps): Hono<Env> {
         return fail(c, 403, 'Anfrage von fremder Herkunft abgelehnt.')
       }
     }
-    const open = ['/api/session', '/api/login'].includes(c.req.path)
+    const open = ['/api/session', '/api/login', '/api/legal'].includes(c.req.path)
     if (!open) {
       const user = userOf(c)
       if (!user) return fail(c, 401, 'Bitte anmelden.')
@@ -228,6 +232,11 @@ export function createApp(deps: AppDeps): Hono<Env> {
   app.use('/api/*', (c, next) => (upload.test(c.req.path) ? uploadLimit : jsonLimit)(c, next))
 
   // --- Login ---
+
+  // Ohne Sitzung, aber nur Betreiber und Datenfluss: nichts, was ein Konto oder Inhalte berührt.
+  app.get('/api/legal', (c) =>
+    c.json<LegalView>({ operator: deps.operator ?? null, dataFlow: deps.dataFlow }),
+  )
 
   app.get('/api/session', (c) => c.json<SessionView>(sessionView(userOf(c))))
 

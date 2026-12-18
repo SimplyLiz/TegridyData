@@ -165,3 +165,20 @@ export interface DataFlow {
 export interface ApiError {
   error: string
 }
+
+/** Wer die Demo betreibt. Kommt aus der Server-Umgebung, nie aus dem Repository. */
+export interface Operator {
+  name: string
+  /** Mehrzeilig, eine Zeile je Eintrag. */
+  address: string
+  email: string
+  /** Name und Anschrift des Hosters, Freitext. */
+  hoster: string
+}
+
+/** Öffentlich, ohne Sitzung: Grundlage für Impressum und Datenschutzerklärung. */
+export interface LegalView {
+  /** null, wenn der Betreiber nichts eingetragen hat (lokaler Lauf). */
+  operator: Operator | null
+  dataFlow: DataFlow
+}

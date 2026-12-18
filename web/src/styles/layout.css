@@ -469,3 +469,34 @@
     fill: var(--accent);
   }
 }
+
+/* Impressum und Datenschutz */
+.legal {
+  width: min(44rem, 100%);
+  margin: 0 auto;
+  padding: 0.5rem 1rem 3rem;
+}
+
+.legal h1 {
+  margin-bottom: 0.25rem;
+}
+
+.legal h2 {
+  margin-top: 1.75rem;
+  font-size: var(--text-l, 1.125rem);
+}
+
+.legal-block {
+  display: block;
+  white-space: pre-line;
+}
+
+.topbar-legal,
+.login-legal {
+  display: flex;
+  gap: 1rem;
+}
+
+.login-legal {
+  justify-content: center;
+}

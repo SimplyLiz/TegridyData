@@ -1,17 +1,20 @@
 import { type FormEvent, useEffect, useState } from 'react'
 import type { SessionView } from '../../../src/shared/api.ts'
 import { api, messageOf } from '../api.ts'
+import type { Navigate } from '../hooks/usePath.ts'
 import { appName } from '../lib/app.ts'
 import { Icon } from './Icon.tsx'
 import { LandingWave } from './LandingWave.tsx'
+import { LegalLinks } from './Legal.tsx'
 
 interface Props {
   expired: boolean
   hasDraft: boolean
   onLoggedIn: (session: SessionView) => void
+  navigate: Navigate
 }
 
-export function Login({ expired, hasDraft, onLoggedIn }: Props) {
+export function Login({ expired, hasDraft, onLoggedIn, navigate }: Props) {
   const [name, setName] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -143,6 +146,7 @@ export function Login({ expired, hasDraft, onLoggedIn }: Props) {
           {busy ? 'Prüft …' : 'Anmelden'}
           <Icon name="arrowRight" />
         </button>
+        <LegalLinks className="login-legal" navigate={navigate} />
       </form>
       <div className="login-stage">
         <Specimen />
