@@ -81,7 +81,7 @@ function Imprint({ operator }: { operator: Operator | null }) {
       <h1>Impressum</h1>
       {operator ? (
         <>
-          <h2>Angaben gemäß § 5 DDG</h2>
+          <h2>Offenlegung gemäß § 25 Mediengesetz, Angaben gemäß § 5 E-Commerce-Gesetz</h2>
           <Contact operator={operator} />
           <p>
             {appName} ist ein privates, nicht kommerzielles Demonstrationsprojekt. Konten gibt es
@@ -193,7 +193,7 @@ function Privacy({ view: { operator, dataFlow } }: { view: LegalView }) {
           </li>
         </ul>
         <p>
-          Alle sind technisch notwendig (§ 25 Abs. 2 TDDDG). Deshalb gibt es kein
+          Alle sind technisch notwendig (§ 165 Abs. 3 TKG 2021). Deshalb gibt es kein
           Einwilligungsbanner. Es gibt kein Tracking, keine Analyse und keine Inhalte von
           Drittanbietern.
         </p>
@@ -236,8 +236,8 @@ function Privacy({ view: { operator, dataFlow } }: { view: LegalView }) {
         <p>
           Sie haben das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung,
           Datenübertragbarkeit und Widerspruch (Art. 15 bis 21 DSGVO). Sie können sich bei einer
-          Datenschutz-Aufsichtsbehörde beschweren (Art. 77 DSGVO). Eine automatisierte
-          Entscheidungsfindung findet nicht statt.
+          Datenschutz-Aufsichtsbehörde beschweren, in Österreich bei der Datenschutzbehörde,
+          dsb.gv.at (Art. 77 DSGVO). Eine automatisierte Entscheidungsfindung findet nicht statt.
         </p>
         {operator ? (
           <p>
