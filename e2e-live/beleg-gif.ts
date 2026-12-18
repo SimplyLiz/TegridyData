@@ -65,9 +65,19 @@ const video = readdirSync(TMP).find((n) => n.endsWith('.webm'))
 if (!video) throw new Error('keine Aufnahme')
 renameSync(join(TMP, video), join(TMP, 'a.webm'))
 const start = String((t0 - tStart) / 1000 - 0.3)
-execFileSync('ffmpeg', [
-  '-y', ...(start ? ['-ss', start] : []), '-i', join(TMP, 'a.webm'),
-  '-vf', 'fps=24,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle',
-  '-loop', '0', ZIEL,
-], { stdio: 'ignore' })
+execFileSync(
+  'ffmpeg',
+  [
+    '-y',
+    ...(start ? ['-ss', start] : []),
+    '-i',
+    join(TMP, 'a.webm'),
+    '-vf',
+    'fps=24,scale=960:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=96:stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle',
+    '-loop',
+    '0',
+    ZIEL,
+  ],
+  { stdio: 'ignore' },
+)
 console.log(join(TMP, 'a.webm'))
