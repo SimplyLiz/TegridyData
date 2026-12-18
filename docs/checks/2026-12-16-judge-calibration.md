@@ -75,7 +75,7 @@ On citation support the judge was always the more lenient one. Many of these cas
 
 ## Against our reference
 
-The reference covers the 120 calibration answers: 99 correct, 12 wrong, 9 deliberately left open. It was written by the Claude session that also developed the judge. It is neither blind nor human.
+The reference covers the 120 calibration answers: 99 correct, 12 wrong, 9 deliberately left open. It was drafted with AI assistance by the Claude session that also developed the judge and reviewed by the author. It is not blind, and no validation on held-out data has been done yet.
 
 | Reference / judge | `e03ed6af` | `74124888` |
 |---|---|---|
