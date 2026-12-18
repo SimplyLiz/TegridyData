@@ -1,5 +1,12 @@
 # TegridyData
 
+[![License: PolyForm Noncommercial 1.0.0](https://img.shields.io/badge/license-PolyForm%20Noncommercial%201.0.0-blue)](LICENSE)
+[![Commercial use: ask first](https://img.shields.io/badge/commercial%20use-ask%20first-orange)](#license)
+[![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://tegridydata.lisawelsch.com)
+![Node.js 24 or newer](https://img.shields.io/badge/node-%E2%89%A524-339933?logo=nodedotjs&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
+![pnpm 10](https://img.shields.io/badge/pnpm-10-F69220?logo=pnpm&logoColor=white)
+
 **A notebook for company documents that answers with verified citations and shows where the documents contradict each other, instead of picking one side.**
 
 **Live demo:** <https://tegridydata.lisawelsch.com>. Accounts are by invitation only. Each account gets its own copy of the demo notebook "Novara". To run it on your own machine, see [Run the demo locally](#run-the-demo-locally) (about five minutes).
@@ -160,3 +167,13 @@ Leave out `--demo` in both commands and start the server with `--eigene`; withou
 | [`docs/architecture/`](docs/architecture/), [`docs/checks/`](docs/checks/) | Technical contracts and individual measurement reports |
 
 All documentation is in English. Code comments, the user interface and the test documents are in German.
+
+## License
+
+Copyright © 2026 Lisa Welsch. TegridyData is source-available under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+
+- **Noncommercial use is free.** You may read, run, change and share the code for any noncommercial purpose, under the terms of the license.
+- **Evaluating my application is allowed.** In addition to the license, anyone assessing this repository as part of a hiring process may read, run and test it for that purpose, also inside a for-profit company.
+- **Commercial use is not allowed without my written agreement.** If you want to use TegridyData or parts of it commercially, write to <lisa.welsch1985@gmail.com> first and we will sort out the terms.
+
+Required Notice: Copyright © 2026 Lisa Welsch (<https://tegridydata.lisawelsch.com>)
