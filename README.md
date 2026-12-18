@@ -105,7 +105,7 @@ TypeScript throughout: React in the browser, a small Node server, SQLite as the 
 | Answers, knowledge layer | Qwen4-35B-A3B, 4-bit, via any OpenAI-compatible endpoint (developed on an RTX 3070 with 8 GB and 32 GB RAM) | Claude Sonnet 5.5 or Haiku 5.5 |
 | Embeddings | bge-m3 via Ollama | OpenAI `text-embedding-3-small` or `-large` |
 
-With Claude as the knowledge model, documents are never evaluated automatically: each document waits until the user starts it with "Wiederholen" (retry), so only the user triggers spending.
+With Claude as the knowledge model, every evaluation costs API credit, so the app does not evaluate new documents on its own. Each document is marked as not yet evaluated, and the user starts its evaluation with the "Erschließen wiederholen" button.
 
 Details: [How it works](docs/user/how-it-works.md), [Architecture](docs/user/architecture.md).
 
